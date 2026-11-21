@@ -99,15 +99,15 @@ def clickthecity_schedule(url, minimum_rows=8):
     # Prefer ClickTheCity's explicit page heading date. A broad date scan
     # can accidentally match decorative alt text such as "Image 1 2026".
     date_match = re.search(
-        r"Complete TV schedule and programming guide for\\s+"
-        r"([A-Za-z]+\\s+\\d{1,2}),?\\s*(\\d{4})",
+        r"Complete TV schedule and programming guide for\s+"
+        r"([A-Za-z]+\s+\d{1,2}),?\s*(\d{4})",
         page_text,
         re.I,
     )
     if not date_match:
         date_match = re.search(
-            r"(?m)^\\s*(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)?[,]?\\s*"
-            r"([A-Za-z]+ \\d{1,2})(?:,?\\s*(\\d{4}))?\\s*$",
+            r"(?m)^\s*(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)?[,]?\s*"
+            r"([A-Za-z]+ \d{1,2})(?:,?\s*(\d{4}))?\s*$",
             page_text,
             re.I,
         )
