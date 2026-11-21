@@ -825,14 +825,14 @@
     <desc>An award-winning investigative documentary program hosted by multi-awarded broadcast journalist Kara David.</desc>
     <date>2026-11-22</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261121131500 -0800" stop="20261121141500 -0800">
-    <title lang="zh">Magpakailanman</title>
-    <desc>A drama anthology featuring real-life inspired stories.</desc>
-    <date>2026-11-22</date>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261121131500 -0800" stop="20261121134500 -0800">
     <title lang="zh">Dami Mong Alam, Kuya Kim!</title>
     <desc>A family-friendly magazine show that showcases viral videos from social media, offering deeper insights and added value by exploring the stories behind the videos and providing a fresh perspective on the lessons viewers can learn from them.</desc>
+    <date>2026-11-22</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261121131500 -0800" stop="20261121141500 -0800">
+    <title lang="zh">Magpakailanman</title>
+    <desc>A drama anthology featuring real-life inspired stories.</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261121134500 -0800" stop="20261121141500 -0800">
@@ -1482,11 +1482,6 @@
     <title lang="zh">Pagpag Siyam Na Buhay</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261122080000 -0800" stop="20261123080000 -0800">
-    <title lang="zh">24 Oras Weekend</title>
-    <desc>A weekend report on the latest happenings in the Philippines and around the world.</desc>
-    <date>2026-11-23</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261122080000 -0800" stop="20261122084500 -0800">
     <title lang="zh">24 Oras Weekend</title>
