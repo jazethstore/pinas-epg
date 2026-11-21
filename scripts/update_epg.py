@@ -516,83 +516,85 @@ def main():
     except Exception as exc:
         print(f"TFC channel feed unavailable; retained existing TFC schedule: {exc}")
 
-    # Refresh PBO and Cinema One from ClickTheCity (Philippine schedule times
-    # are converted to America/Los_Angeles by the helper).
-    for channel_id, url in (
-        ("pbo", "https://www.clickthecity.com/tv/channels/pbo"),
-        ("cinemaone", "https://www.clickthecity.com/tv/channels/cinema-one"),
-    ):
-        # Cinema One's primary source is its date-specific EPG.PW feed.
-        # ClickTheCity is retained only as a fallback if EPG.PW is unavailable.
-        if channel_id == "cinemaone":
-            try:
-                count = refresh_epgpw_date_channel(current, "cinemaone", "492842")
-                applied_targets.add("cinemaone")
-                print(f"Cinema One: refreshed {count} entries from primary EPG.PW channel 492842.")
-                continue
-            except Exception as cinema_exc:
-                print(f"Cinema One primary EPG.PW feed unavailable; trying ClickTheCity fallback: {cinema_exc}")
-
-        try:
-            count = replace_clickthecity_channel(current, channel_id, url)
-            applied_targets.add(channel_id)
-            print(f"{channel_id}: refreshed {count} ClickTheCity programmes")
-        except Exception as exc:
-            fallback = replacement.get(channel_id, []) if feed is not None else []
-
-            # PBO also has a dedicated EPG.PW endpoint. Use it only when it
-            # supplies a substantial schedule; never replace a good schedule
-            # with a handful of incomplete rows.
-            if channel_id == "pbo":
+    if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
+        # Refresh PBO and Cinema One from ClickTheCity (Philippine schedule times
+        # are converted to America/Los_Angeles by the helper).
+        for channel_id, url in (
+            ("pbo", "https://www.clickthecity.com/tv/channels/pbo"),
+            ("cinemaone", "https://www.clickthecity.com/tv/channels/cinema-one"),
+        ):
+            # Cinema One's primary source is its date-specific EPG.PW feed.
+            # ClickTheCity is retained only as a fallback if EPG.PW is unavailable.
+            if channel_id == "cinemaone":
                 try:
-                    req = Request(
-                        "https://epg.pw/api/epg.xml?channel_id=575516",
-                        headers={"User-Agent": "pinas-epg-updater/1.0"},
-                    )
-                    with urlopen(req, timeout=60) as response:
-                        pbo_feed = ET.fromstring(response.read())
-                    pbo_rows = []
-                    for program in pbo_feed.findall("programme"):
-                        start = parse_dt(program.get("start"))
-                        stop = parse_dt(program.get("stop"))
-                        if not start or not stop or stop <= now or start >= horizon or stop <= start:
-                            continue
-                        program.set("channel", "pbo")
-                        program.set("start", fmt_dt(start))
-                        program.set("stop", fmt_dt(stop))
-                        pbo_rows.append(program)
-                    if len(pbo_rows) >= 8:
-                        fallback = pbo_rows
-                        print(f"PBO: dedicated EPG.PW feed supplied {len(pbo_rows)} programmes.")
-                    else:
-                        print(f"PBO: dedicated EPG.PW feed supplied only {len(pbo_rows)} programmes; not replacing the current schedule.")
-                except Exception as pbo_exc:
-                    print(f"PBO: dedicated EPG.PW feed unavailable: {pbo_exc}")
+                    count = refresh_epgpw_date_channel(current, "cinemaone", "492842")
+                    applied_targets.add("cinemaone")
+                    print(f"Cinema One: refreshed {count} entries from primary EPG.PW channel 492842.")
+                    continue
+                except Exception as cinema_exc:
+                    print(f"Cinema One primary EPG.PW feed unavailable; trying ClickTheCity fallback: {cinema_exc}")
 
-            if len(fallback) >= 8:
-                for old in list(current.findall(f"programme[@channel='{channel_id}']")):
-                    current.remove(old)
-                current.extend(fallback)
+            try:
+                count = replace_clickthecity_channel(current, channel_id, url)
                 applied_targets.add(channel_id)
-                print(f"{channel_id}: ClickTheCity unavailable; used {len(fallback)} EPG.PW fallback programmes.")
-            else:
-                print(f"{channel_id}: kept previous schedule; ClickTheCity refresh failed: {exc}")
+                print(f"{channel_id}: refreshed {count} ClickTheCity programmes")
+            except Exception as exc:
+                fallback = replacement.get(channel_id, []) if feed is not None else []
 
-    # ClickTheCity channel pages for channels whose EPG.PW/FreeEPG feeds
-    # currently return no future listings. Accept four or more rows, while
-    # rejecting stale pages and preserving old data on parse failures.
-    for channel_id, url in (
-        ("kapamilya_channel", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
-        ("solar_flix", "https://www.clickthecity.com/tv/channels/solar-flix"),
-        ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva-cinema"),
-        ("gma7", "https://www.clickthecity.com/tv/channels/gma"),
-    ):
-        try:
-            count = replace_clickthecity_channel(current, channel_id, url, minimum_rows=4)
-            applied_targets.add(channel_id)
-            print(f"{channel_id}: refreshed {count} ClickTheCity programmes.")
-        except Exception as click_exc:
-            print(f"{channel_id}: ClickTheCity page unavailable/stale/incomplete; keeping existing schedule: {click_exc}")
+                # PBO also has a dedicated EPG.PW endpoint. Use it only when it
+                # supplies a substantial schedule; never replace a good schedule
+                # with a handful of incomplete rows.
+                if channel_id == "pbo":
+                    try:
+                        req = Request(
+                            "https://epg.pw/api/epg.xml?channel_id=575516",
+                            headers={"User-Agent": "pinas-epg-updater/1.0"},
+                        )
+                        with urlopen(req, timeout=60) as response:
+                            pbo_feed = ET.fromstring(response.read())
+                        pbo_rows = []
+                        for program in pbo_feed.findall("programme"):
+                            start = parse_dt(program.get("start"))
+                            stop = parse_dt(program.get("stop"))
+                            if not start or not stop or stop <= now or start >= horizon or stop <= start:
+                                continue
+                            program.set("channel", "pbo")
+                            program.set("start", fmt_dt(start))
+                            program.set("stop", fmt_dt(stop))
+                            pbo_rows.append(program)
+                        if len(pbo_rows) >= 8:
+                            fallback = pbo_rows
+                            print(f"PBO: dedicated EPG.PW feed supplied {len(pbo_rows)} programmes.")
+                        else:
+                            print(f"PBO: dedicated EPG.PW feed supplied only {len(pbo_rows)} programmes; not replacing the current schedule.")
+                    except Exception as pbo_exc:
+                        print(f"PBO: dedicated EPG.PW feed unavailable: {pbo_exc}")
+
+                if len(fallback) >= 8:
+                    for old in list(current.findall(f"programme[@channel='{channel_id}']")):
+                        current.remove(old)
+                    current.extend(fallback)
+                    applied_targets.add(channel_id)
+                    print(f"{channel_id}: ClickTheCity unavailable; used {len(fallback)} EPG.PW fallback programmes.")
+                else:
+                    print(f"{channel_id}: kept previous schedule; ClickTheCity refresh failed: {exc}")
+
+    if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
+        # ClickTheCity channel pages for channels whose EPG.PW/FreeEPG feeds
+        # currently return no future listings. Accept four or more rows, while
+        # rejecting stale pages and preserving old data on parse failures.
+        for channel_id, url in (
+            ("kapamilya_channel", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
+            ("solar_flix", "https://www.clickthecity.com/tv/channels/solar-flix"),
+            ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva-cinema"),
+            ("gma7", "https://www.clickthecity.com/tv/channels/gma"),
+        ):
+            try:
+                count = replace_clickthecity_channel(current, channel_id, url, minimum_rows=4)
+                applied_targets.add(channel_id)
+                print(f"{channel_id}: refreshed {count} ClickTheCity programmes.")
+            except Exception as click_exc:
+                print(f"{channel_id}: ClickTheCity page unavailable/stale/incomplete; keeping existing schedule: {click_exc}")
 
     # EPG.PW now exposes dated schedules for several channels that were
     # previously empty. Query each channel's date-specific endpoint directly.
