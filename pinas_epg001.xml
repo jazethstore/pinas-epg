@@ -37,6 +37,9 @@
   <channel id="pbo">
     <display-name>PBO</display-name>
   </channel>
+  <channel id="kapatid_tv5">
+    <display-name lang="en">Kapatid TV5</display-name>
+  </channel>
   <programme start="20261119223000 -0800" stop="20261119232000 -0800" channel="gmapinoytv_asia">
     <title lang="en">Tiktoclock: Happy Hour Na</title>
   </programme>
