@@ -995,6 +995,16 @@
     <title lang="en">Etcetera</title>
     <desc lang="en">ClickTheCity solar flix schedule for Nov 22, 2026; Philippine times converted to Los Angeles (PST).</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261121170000 -0800" stop="20261121180000 -0800">
+    <title lang="zh">Tabi Po</title>
+    <desc>Elias, a newborn aswang, journeys with fellow aswangs Tasyo and Sabel to learn more about their true nature. As they travel, Elias falls in love with Salome, a human woman.</desc>
+    <date>2026-11-22</date>
+  </programme>
+  <programme channel="cinemaone" start="20261121170000 -0800" stop="20261121190000 -0800">
+    <title lang="zh">Aagos Ang Dugo</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="one_ph" start="20261121170000 -0800" stop="20261121180000 -0800">
     <title lang="zh">Inays, Level Up!</title>
     <desc />
@@ -1006,16 +1016,6 @@
   <programme channel="tfc" start="20261121170000 -0800" stop="20261121173000 -0800">
     <title lang="zh">Chef RV's Kitchen</title>
     <desc>Professional chef RV Manabat shares some of his signature recipes as he prepares them in the kitchen while sharing useful tips.</desc>
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261121170000 -0800" stop="20261121180000 -0800">
-    <title lang="zh">Tabi Po</title>
-    <desc>Elias, a newborn aswang, journeys with fellow aswangs Tasyo and Sabel to learn more about their true nature. As they travel, Elias falls in love with Salome, a human woman.</desc>
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="cinemaone" start="20261121170000 -0800" stop="20261121190000 -0800">
-    <title lang="zh">Aagos Ang Dugo</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261121170000 -0800" stop="20261121174500 -0800">
@@ -1066,6 +1066,11 @@
     <title lang="en">Pretty Boy Segovia</title>
     <desc lang="en">ClickTheCity viva cinema schedule for Nov 22, 2026; Philippine times converted to Los Angeles (PST).</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261121180000 -0800" stop="20261121203000 -0800">
+    <title lang="zh">PBA Games</title>
+    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="one_ph" start="20261121180000 -0800" stop="20261121190000 -0800">
     <title lang="zh">Julius Babao Unplugged</title>
     <desc />
@@ -1073,11 +1078,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261121180000 -0800" stop="20261121203000 -0800">
-    <title lang="zh">PBA Games</title>
-    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
-    <date>2026-11-22</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261121180000 -0800" stop="20261121183000 -0800">
     <title lang="zh">Born Impact</title>
@@ -1125,6 +1125,11 @@
     <title lang="en">Di Lalim, Di Lalum</title>
     <desc lang="en">ClickTheCity solar flix schedule for Nov 22, 2026; Philippine times converted to Los Angeles (PST).</desc>
   </programme>
+  <programme channel="cinemaone" start="20261121190000 -0800" stop="20261121210000 -0800">
+    <title lang="zh">Txt</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="one_ph" start="20261121190000 -0800" stop="20261121200000 -0800">
     <title lang="zh">Stars Under Pressure</title>
     <desc />
@@ -1136,11 +1141,6 @@
   <programme channel="tfc" start="20261121190000 -0800" stop="20261121200000 -0800">
     <title lang="zh">Kapamilya Deal or No Deal</title>
     <desc>The contestants receive a set of briefcases with randomly assigned amounts of prize money and rely on their luck and wits to win the biggest prize.</desc>
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="cinemaone" start="20261121190000 -0800" stop="20261121210000 -0800">
-    <title lang="zh">Txt</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261121190000 -0800" stop="20261121210000 -0800">
@@ -1222,6 +1222,16 @@
     <title lang="en">Endless Love</title>
     <desc lang="en">ClickTheCity solar flix schedule for Nov 22, 2026; Philippine times converted to Los Angeles (PST).</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261121210000 -0800" stop="20261122000000 -0800">
+    <title lang="zh">Totoy Bato Marathon</title>
+    <desc />
+    <date>2026-11-22</date>
+  </programme>
+  <programme channel="cinemaone" start="20261121210000 -0800" stop="20261121230000 -0800">
+    <title lang="zh">Tag-Ulan Sa Tag-Araw</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="one_ph" start="20261121210000 -0800" stop="20261121220000 -0800">
     <title lang="zh">Perfect Morning</title>
     <desc />
@@ -1233,16 +1243,6 @@
   <programme channel="tfc" start="20261121210000 -0800" stop="20261121214500 -0800">
     <title lang="zh">Basta't Maghintay Ka Lamang: the Story of Mary Jane Veloso</title>
     <desc />
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261121210000 -0800" stop="20261122000000 -0800">
-    <title lang="zh">Totoy Bato Marathon</title>
-    <desc />
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="cinemaone" start="20261121210000 -0800" stop="20261121230000 -0800">
-    <title lang="zh">Tag-Ulan Sa Tag-Araw</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261121210000 -0800" stop="20261121230000 -0800">
@@ -1297,6 +1297,11 @@
     <title lang="en">ANC Conversations</title>
     <desc lang="en">ClickTheCity anc singapore schedule for Nov 22, 2026; Philippine times converted to Los Angeles (PST).</desc>
   </programme>
+  <programme channel="cinemaone" start="20261121230000 -0800" stop="20261122010000 -0800">
+    <title lang="zh">Isa Pa With Feelings</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="one_ph" start="20261121230000 -0800" stop="20261122000000 -0800">
     <title lang="zh">Masaganang Buhay</title>
     <desc />
@@ -1304,11 +1309,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="cinemaone" start="20261121230000 -0800" stop="20261122010000 -0800">
-    <title lang="zh">Isa Pa With Feelings</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
-    <date>2026-11-22</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261121230000 -0800" stop="20261121234500 -0800">
     <title lang="zh">Imbestigador</title>
@@ -1359,6 +1359,11 @@
     <title lang="en">Batang Lansangan</title>
     <desc lang="en">ClickTheCity viva cinema schedule for Nov 22, 2026; Philippine times converted to Los Angeles (PST).</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261122000000 -0800" stop="20261122010000 -0800">
+    <title lang="zh">Face 2 Face</title>
+    <desc>The hosts invite two arguing parties and try to resolve their conflicts through the help of a panel of experts and counselors representing different disciplines.</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="one_ph" start="20261122000000 -0800" stop="20261122010000 -0800">
     <title lang="zh">Woman In Action</title>
     <desc />
@@ -1370,11 +1375,6 @@
   <programme channel="tfc" start="20261122000000 -0800" stop="20261122013000 -0800">
     <title lang="zh">Direct Response</title>
     <desc />
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261122000000 -0800" stop="20261122010000 -0800">
-    <title lang="zh">Face 2 Face</title>
-    <desc>The hosts invite two arguing parties and try to resolve their conflicts through the help of a panel of experts and counselors representing different disciplines.</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261122000000 -0800" stop="20261122010000 -0800">
@@ -1404,14 +1404,6 @@
     <title lang="en">Mobil 1 The Grid</title>
     <desc lang="en">ClickTheCity anc singapore schedule for Nov 22, 2026; Philippine times converted to Los Angeles (PST).</desc>
   </programme>
-  <programme channel="one_ph" start="20261122010000 -0800" stop="20261122020000 -0800">
-    <title lang="zh">Chink Positive</title>
-    <desc />
-    <date>20261122</date>
-    <audio>
-      <stereo>stereo</stereo>
-    </audio>
-  </programme>
   <programme channel="kapatid_tv5" start="20261122010000 -0800" stop="20261122050000 -0800">
     <title lang="zh">PBA Games</title>
     <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
@@ -1421,6 +1413,14 @@
     <title lang="zh">The B Side</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-22</date>
+  </programme>
+  <programme channel="one_ph" start="20261122010000 -0800" stop="20261122020000 -0800">
+    <title lang="zh">Chink Positive</title>
+    <desc />
+    <date>20261122</date>
+    <audio>
+      <stereo>stereo</stereo>
+    </audio>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261122010000 -0800" stop="20261122013000 -0800">
     <title lang="zh">I-Witness</title>
@@ -1467,6 +1467,11 @@
     <title lang="en">Ang Pumatay Ng Dahil Sa'yo</title>
     <desc lang="en">ClickTheCity viva cinema schedule for Nov 22, 2026; Philippine times converted to Los Angeles (PST).</desc>
   </programme>
+  <programme channel="cinemaone" start="20261122020000 -0800" stop="20261122040000 -0800">
+    <title lang="zh">Loving In Tandem</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="one_ph" start="20261122020000 -0800" stop="20261122023000 -0800">
     <title lang="zh">Doctor Next Door</title>
     <desc />
@@ -1478,11 +1483,6 @@
   <programme channel="tfc" start="20261122020000 -0800" stop="20261122030000 -0800">
     <title lang="zh">Viral Scandal</title>
     <desc>A young woman's quiet life is disrupted when she unwillingly becomes the subject of a viral internet scandal.</desc>
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="cinemaone" start="20261122020000 -0800" stop="20261122040000 -0800">
-    <title lang="zh">Loving In Tandem</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261122020000 -0800" stop="20261122030000 -0800">
@@ -1583,14 +1583,14 @@
     <title lang="en">Flying Guillotine</title>
     <desc lang="en">ClickTheCity solar flix schedule for Nov 22, 2026; Philippine times converted to Los Angeles (PST).</desc>
   </programme>
-  <programme channel="tfc" start="20261122040000 -0800" stop="20261122045000 -0800">
-    <title lang="zh">Tulong Ko Pasa Mo</title>
-    <desc>An advocacy radio program providing help, helping others and paying it forward; hosted by bestselling authors and motivational speakers, Vic and Avelynn Garcia.</desc>
-    <date>2026-11-22</date>
-  </programme>
   <programme channel="cinemaone" start="20261122040000 -0800" stop="20261122060000 -0800">
     <title lang="zh">Born To Love You</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-22</date>
+  </programme>
+  <programme channel="tfc" start="20261122040000 -0800" stop="20261122045000 -0800">
+    <title lang="zh">Tulong Ko Pasa Mo</title>
+    <desc>An advocacy radio program providing help, helping others and paying it forward; hosted by bestselling authors and motivational speakers, Vic and Avelynn Garcia.</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261122040000 -0800" stop="20261122041500 -0800">
@@ -1696,14 +1696,6 @@
     <title lang="en">Journey to the Forbidden Valley</title>
     <desc lang="en">ClickTheCity solar flix schedule for Nov 22, 2026; Philippine times converted to Los Angeles (PST).</desc>
   </programme>
-  <programme channel="one_ph" start="20261122060000 -0800" stop="20261122063000 -0800">
-    <title lang="zh">Dokumentado</title>
-    <desc />
-    <date>20261122</date>
-    <audio>
-      <stereo>stereo</stereo>
-    </audio>
-  </programme>
   <programme channel="kapatid_tv5" start="20261122060000 -0800" stop="20261122063000 -0800">
     <title lang="zh">Doctor Next Door</title>
     <desc>Providing an exploration of the human experience with any illness.</desc>
@@ -1713,6 +1705,14 @@
     <title lang="zh">Pak! Pak! My Dr. Kwak</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-22</date>
+  </programme>
+  <programme channel="one_ph" start="20261122060000 -0800" stop="20261122063000 -0800">
+    <title lang="zh">Dokumentado</title>
+    <desc />
+    <date>20261122</date>
+    <audio>
+      <stereo>stereo</stereo>
+    </audio>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261122060000 -0800" stop="20261122064500 -0800">
     <title lang="zh">Pinas Sarap</title>
@@ -1737,6 +1737,11 @@
     <title lang="en">Asian Air Safari</title>
     <desc lang="en">ClickTheCity anc singapore schedule for Nov 22, 2026; Philippine times converted to Los Angeles (PST).</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261122063000 -0800" stop="20261122070000 -0800">
+    <title lang="zh">Chronicles</title>
+    <desc>Get to know the story of the 16 Philippine Presidents and how their administration changed the course of history.</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="one_ph" start="20261122063000 -0800" stop="20261122073000 -0800">
     <title lang="zh">Julius Babao Unplugged</title>
     <desc />
@@ -1744,11 +1749,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261122063000 -0800" stop="20261122070000 -0800">
-    <title lang="zh">Chronicles</title>
-    <desc>Get to know the story of the 16 Philippine Presidents and how their administration changed the course of history.</desc>
-    <date>2026-11-22</date>
   </programme>
   <programme start="20261122064500 -0800" stop="20261122120000 -0800" channel="kapamilya_channel">
     <title lang="en">Basta't Maghintay Ka Lamang</title>
@@ -1763,14 +1763,14 @@
     <title lang="en">Women of Style</title>
     <desc lang="en">ClickTheCity anc singapore schedule for Nov 22, 2026; Philippine times converted to Los Angeles (PST).</desc>
   </programme>
-  <programme channel="tfc" start="20261122070000 -0800" stop="20261122073000 -0800">
-    <title lang="zh">So Jannelle</title>
-    <desc>The host, Janelle So, invites politicians, celebrities, chefs, athletes, businessmen, and local experts to discuss various topics concerning the country.</desc>
-    <date>2026-11-22</date>
-  </programme>
   <programme channel="kapatid_tv5" start="20261122070000 -0800" stop="20261122100000 -0800">
     <title lang="zh">Nina Nino</title>
     <desc>A story of two siblings who venture out to the big city and discover that life is anything but a bed of roses. An event will change their lives and the course of their destinies forever.</desc>
+    <date>2026-11-22</date>
+  </programme>
+  <programme channel="tfc" start="20261122070000 -0800" stop="20261122073000 -0800">
+    <title lang="zh">So Jannelle</title>
+    <desc>The host, Janelle So, invites politicians, celebrities, chefs, athletes, businessmen, and local experts to discuss various topics concerning the country.</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261122070000 -0800" stop="20261122073000 -0800">
@@ -1865,14 +1865,6 @@
     <desc>Chef JR gives our viewers a peek into the fascinating process of food preparation -- from picking and harvesting fresh ingredients to cooking and plating a delicious dish.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="one_ph" start="20261122100000 -0800" stop="20261122110000 -0800">
-    <title lang="zh">Kapatid Mo, Idol Rafy Tulfo</title>
-    <desc />
-    <date>20261122</date>
-    <audio>
-      <stereo>stereo</stereo>
-    </audio>
-  </programme>
   <programme channel="kapatid_tv5" start="20261122100000 -0800" stop="20261122110000 -0800">
     <title lang="zh">Face 2 Face</title>
     <desc>The hosts invite two arguing parties and try to resolve their conflicts through the help of a panel of experts and counselors representing different disciplines.</desc>
@@ -1882,6 +1874,14 @@
     <title lang="zh">He's Into Her The Moviecut Part 2</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-22</date>
+  </programme>
+  <programme channel="one_ph" start="20261122100000 -0800" stop="20261122110000 -0800">
+    <title lang="zh">Kapatid Mo, Idol Rafy Tulfo</title>
+    <desc />
+    <date>20261122</date>
+    <audio>
+      <stereo>stereo</stereo>
+    </audio>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261122100000 -0800" stop="20261122104500 -0800">
     <title lang="zh">Biyahe ni Drew</title>
@@ -1903,6 +1903,11 @@
     <desc>A food and travel program that aims to discover the origins of our favorite Pinoy cuisines by traveling to various places in the country.</desc>
     <date>2026-11-23</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261122110000 -0800" stop="20261122113000 -0800">
+    <title lang="zh">Makilala TV</title>
+    <desc>The hosts invite a variety of personalities who have had an impact on their community and who have made a difference.</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="one_ph" start="20261122110000 -0800" stop="20261122120000 -0800">
     <title lang="zh">Gretchen Ho Reports</title>
     <desc />
@@ -1914,11 +1919,6 @@
   <programme channel="tfc" start="20261122110000 -0800" stop="20261122120000 -0800">
     <title lang="zh">Y Speak 2.0</title>
     <desc>A civic education talk show for the next generation of Filipinos, transforming the Filipino youth's voice into something more informed and driven toward purposeful action.</desc>
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261122110000 -0800" stop="20261122113000 -0800">
-    <title lang="zh">Makilala TV</title>
-    <desc>The hosts invite a variety of personalities who have had an impact on their community and who have made a difference.</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261122111500 -0800" stop="20261122121500 -0800">
@@ -1936,6 +1936,16 @@
     <desc>A travel and wildlife documentary series that brings viewers up close with nature, wildlife, and environmental conservation issues across the Philippines and beyond.</desc>
     <date>2026-11-23</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261122120000 -0800" stop="20261122130000 -0800">
+    <title lang="zh">Kapatid Mo, Idol Raffy Tulfo</title>
+    <desc>The program brings Idol Raffy's signature brand of public service in addressing the concerns of distressed Filipinos and bringing to light the most touching stories that will inspire viewers.</desc>
+    <date>2026-11-22</date>
+  </programme>
+  <programme channel="cinemaone" start="20261122120000 -0800" stop="20261122130000 -0800">
+    <title lang="zh">The B Side</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="one_ph" start="20261122120000 -0800" stop="20261122123000 -0800">
     <title lang="zh">PCSO - Hindi Umuurong sa Pagtulong</title>
     <desc />
@@ -1947,16 +1957,6 @@
   <programme channel="tfc" start="20261122120000 -0800" stop="20261122132000 -0800">
     <title lang="zh">ASAP XP</title>
     <desc>A lineup of talented Filipino artists showcases their world-class musicality in a series of captivating performances.</desc>
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261122120000 -0800" stop="20261122130000 -0800">
-    <title lang="zh">Kapatid Mo, Idol Raffy Tulfo</title>
-    <desc>The program brings Idol Raffy's signature brand of public service in addressing the concerns of distressed Filipinos and bringing to light the most touching stories that will inspire viewers.</desc>
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="cinemaone" start="20261122120000 -0800" stop="20261122130000 -0800">
-    <title lang="zh">The B Side</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261122120000 -0800" stop="20261122124500 -0800">
@@ -1982,14 +1982,6 @@
     <desc>The show rounds up the top trending topics, hottest issues, and viral content of the week, covering a wide range of stories in showbiz, pop culture, and social media as well as sports, politics and current events.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="one_ph" start="20261122130000 -0800" stop="20261122133000 -0800">
-    <title lang="zh">Ride PH</title>
-    <desc />
-    <date>20261122</date>
-    <audio>
-      <stereo>stereo</stereo>
-    </audio>
-  </programme>
   <programme channel="kapatid_tv5" start="20261122130000 -0800" stop="20261122133000 -0800">
     <title lang="zh">From Helen's Kitchen</title>
     <desc>Host Helen Gamboa talks to different guests and presents various recipes for the viewers' consumption.</desc>
@@ -2000,8 +1992,21 @@
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-22</date>
   </programme>
+  <programme channel="one_ph" start="20261122130000 -0800" stop="20261122133000 -0800">
+    <title lang="zh">Ride PH</title>
+    <desc />
+    <date>20261122</date>
+    <audio>
+      <stereo>stereo</stereo>
+    </audio>
+  </programme>
   <programme channel="tfc" start="20261122132000 -0800" stop="20261122140000 -0800">
     <title lang="zh">Are You G? With MJ Felipe</title>
+    <desc />
+    <date>2026-11-22</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261122133000 -0800" stop="20261122143000 -0800">
+    <title lang="zh">Dama</title>
     <desc />
     <date>2026-11-22</date>
   </programme>
@@ -2012,11 +2017,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261122133000 -0800" stop="20261122143000 -0800">
-    <title lang="zh">Dama</title>
-    <desc />
-    <date>2026-11-22</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261122133000 -0800" stop="20261122141500 -0800">
     <title lang="zh">Front Row</title>
@@ -2048,6 +2048,11 @@
     <desc>A magazine program that delves deep into different aspects of Filipino culture to gain better understanding of traditions, folklore, cuisine, and also demystifying old beliefs and mysteries.</desc>
     <date>2026-11-23</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261122143000 -0800" stop="20261122160000 -0800">
+    <title lang="zh">PBA Games</title>
+    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="one_ph" start="20261122143000 -0800" stop="20261122150000 -0800">
     <title lang="zh">Gus Abelgas Forensics</title>
     <desc />
@@ -2056,15 +2061,15 @@
       <stereo>stereo</stereo>
     </audio>
   </programme>
-  <programme channel="kapatid_tv5" start="20261122143000 -0800" stop="20261122160000 -0800">
-    <title lang="zh">PBA Games</title>
-    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
-    <date>2026-11-22</date>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261122144500 -0800" stop="20261122153000 -0800">
     <title lang="zh">Good News</title>
     <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
     <date>2026-11-23</date>
+  </programme>
+  <programme channel="cinemaone" start="20261122150000 -0800" stop="20261122160000 -0800">
+    <title lang="zh">Shake, Rattle &amp; Roll X</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-22</date>
   </programme>
   <programme channel="one_ph" start="20261122150000 -0800" stop="20261122160000 -0800">
     <title lang="zh">Dokumentado</title>
@@ -2077,11 +2082,6 @@
   <programme channel="tfc" start="20261122150000 -0800" stop="20261122160000 -0800">
     <title lang="zh">The B Side</title>
     <desc>The host leads conversations exploring current trends in sports, fashion and entertainment; she delves into diverse aspects of popular culture with leading personalities.</desc>
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="cinemaone" start="20261122150000 -0800" stop="20261122160000 -0800">
-    <title lang="zh">Shake, Rattle &amp; Roll X</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261122150000 -0800" stop="20261122160000 -0800">
@@ -2137,14 +2137,6 @@
     <desc>A food and travel program that aims to discover the origins of our favorite Pinoy cuisines by traveling to various places in the country.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="one_ph" start="20261122170000 -0800" stop="20261122180000 -0800">
-    <title lang="zh">Masaganang Buhay</title>
-    <desc />
-    <date>20261123</date>
-    <audio>
-      <stereo>stereo</stereo>
-    </audio>
-  </programme>
   <programme channel="kapatid_tv5" start="20261122170000 -0800" stop="20261122180000 -0800">
     <title lang="zh">Gen Z</title>
     <desc>Professor Ren accepts troublemaker Sun Tou Tou into the TCM (Traditional Chinese Medicine) course to give her a fresh start in life; she accepts the challenge of learning under Ren Xin Zheng and eventually inherits his family's TCM practice.</desc>
@@ -2154,6 +2146,14 @@
     <title lang="zh">Bantay-Bahay</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-23</date>
+  </programme>
+  <programme channel="one_ph" start="20261122170000 -0800" stop="20261122180000 -0800">
+    <title lang="zh">Masaganang Buhay</title>
+    <desc />
+    <date>20261123</date>
+    <audio>
+      <stereo>stereo</stereo>
+    </audio>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261122170000 -0800" stop="20261122173000 -0800">
     <title lang="zh">Born to Shine</title>
@@ -2170,6 +2170,11 @@
     <desc>The show rounds up the top trending topics, hottest issues, and viral content of the week, covering a wide range of stories in showbiz, pop culture, and social media as well as sports, politics and current events.</desc>
     <date>2026-11-23</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261122180000 -0800" stop="20261122203000 -0800">
+    <title lang="zh">PBA Games</title>
+    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
+    <date>2026-11-23</date>
+  </programme>
   <programme channel="one_ph" start="20261122180000 -0800" stop="20261122190000 -0800">
     <title lang="zh">Chink Positive</title>
     <desc />
@@ -2177,11 +2182,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261122180000 -0800" stop="20261122203000 -0800">
-    <title lang="zh">PBA Games</title>
-    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
-    <date>2026-11-23</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261122183000 -0800" stop="20261122191500 -0800">
     <title lang="zh">i-Listen</title>
@@ -2193,6 +2193,11 @@
     <desc>A compilation of the award-winning I-Witness documentaries.</desc>
     <date>2026-11-23</date>
   </programme>
+  <programme channel="cinemaone" start="20261122190000 -0800" stop="20261122200000 -0800">
+    <title lang="zh">The B Side</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-23</date>
+  </programme>
   <programme channel="one_ph" start="20261122190000 -0800" stop="20261122200000 -0800">
     <title lang="zh">Stars Under Pressure</title>
     <desc />
@@ -2200,11 +2205,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="cinemaone" start="20261122190000 -0800" stop="20261122200000 -0800">
-    <title lang="zh">The B Side</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
-    <date>2026-11-23</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261122191500 -0800" stop="20261122200000 -0800">
     <title lang="zh">Turbo Zone</title>
@@ -2216,6 +2216,11 @@
     <desc>An award-winning investigative documentary program hosted by multi-awarded broadcast journalist Kara David.</desc>
     <date>2026-11-23</date>
   </programme>
+  <programme channel="cinemaone" start="20261122200000 -0800" stop="20261122220000 -0800">
+    <title lang="zh">Love Is Color Blind</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-23</date>
+  </programme>
   <programme channel="one_ph" start="20261122200000 -0800" stop="20261122220000 -0800">
     <title lang="zh">LIVE Good morning, Bayan!</title>
     <desc />
@@ -2223,11 +2228,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="cinemaone" start="20261122200000 -0800" stop="20261122220000 -0800">
-    <title lang="zh">Love Is Color Blind</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
-    <date>2026-11-23</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261122200000 -0800" stop="20261122223000 -0800">
     <title lang="zh">It's Showtime</title>
@@ -2269,6 +2269,11 @@
     <desc>The show features scientific experiments and explores different scientific facts and theories surrounding everyday events presented in magical manner. The show also features some cosplay pictures by different cosplayers.</desc>
     <date>2026-11-23</date>
   </programme>
+  <programme channel="cinemaone" start="20261122220000 -0800" stop="20261123000000 -0800">
+    <title lang="zh">Love Me Tomorrow</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-23</date>
+  </programme>
   <programme channel="one_ph" start="20261122220000 -0800" stop="20261123030000 -0800">
     <title lang="zh">LIVE Ted Failon DJ Cha Cha Sa Radyo 5</title>
     <desc />
@@ -2276,11 +2281,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="cinemaone" start="20261122220000 -0800" stop="20261123000000 -0800">
-    <title lang="zh">Love Me Tomorrow</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
-    <date>2026-11-23</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261122221500 -0800" stop="20261122231500 -0800">
     <title lang="zh">Investigative Documentaries</title>
@@ -2430,6 +2430,11 @@
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-11-23</date>
   </programme>
+  <programme channel="cinemaone" start="20261123040000 -0800" stop="20261123060000 -0800">
+    <title lang="zh">Amorosa: The Revenge</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-23</date>
+  </programme>
   <programme channel="one_ph" start="20261123040000 -0800" stop="20261123050000 -0800">
     <title lang="zh">LIVE One Balita Pilipinas Noon</title>
     <desc />
@@ -2437,11 +2442,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="cinemaone" start="20261123040000 -0800" stop="20261123060000 -0800">
-    <title lang="zh">Amorosa: The Revenge</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
-    <date>2026-11-23</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261123043000 -0800" stop="20261123051500 -0800">
     <title lang="zh">Pera Paraan</title>
@@ -2458,6 +2458,11 @@
     <desc>Follows a former scout ranger-turned-tailor who discovers his biological daughter is tied to a criminal syndicate.</desc>
     <date>2026-11-23</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261123050000 -0800" stop="20261123060000 -0800">
+    <title lang="zh">PBA Games</title>
+    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
+    <date>2026-11-23</date>
+  </programme>
   <programme channel="one_ph" start="20261123050000 -0800" stop="20261123060000 -0800">
     <title lang="zh">LIVE Cristy Ferminute</title>
     <desc />
@@ -2465,11 +2470,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261123050000 -0800" stop="20261123060000 -0800">
-    <title lang="zh">PBA Games</title>
-    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
-    <date>2026-11-23</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261123051500 -0800" stop="20261123061500 -0800">
     <title lang="zh">Brigada</title>
@@ -2486,14 +2486,6 @@
     <desc>It centers on a specialized team against cybercrime.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="one_ph" start="20261123060000 -0800" stop="20261123080000 -0800">
-    <title lang="zh">LIVE Wanted Sa Radyo</title>
-    <desc />
-    <date>20261123</date>
-    <audio>
-      <stereo>stereo</stereo>
-    </audio>
-  </programme>
   <programme channel="kapatid_tv5" start="20261123060000 -0800" stop="20261123070000 -0800">
     <title lang="zh">Frontline Pilipinas</title>
     <desc>Newscast anchored by journalists Luchi Cruz-Valdes, Raffy Tulfo, Ed Lingao, Cheryl Cosim and Lourd De Veyra.</desc>
@@ -2503,6 +2495,14 @@
     <title lang="zh">Buhawi Jack</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-23</date>
+  </programme>
+  <programme channel="one_ph" start="20261123060000 -0800" stop="20261123080000 -0800">
+    <title lang="zh">LIVE Wanted Sa Radyo</title>
+    <desc />
+    <date>20261123</date>
+    <audio>
+      <stereo>stereo</stereo>
+    </audio>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261123061000 -0800" stop="20261123064000 -0800">
     <title lang="zh">Born to Shine</title>
@@ -2534,14 +2534,6 @@
     <desc>Pokwang and DJ JhaiHo showcase popular dishes from all over the Philippines and demonstrate how each one is intricately prepared.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="one_ph" start="20261123080000 -0800" stop="20261123084500 -0800">
-    <title lang="zh">Julius And Tintin</title>
-    <desc />
-    <date>20261123</date>
-    <audio>
-      <stereo>stereo</stereo>
-    </audio>
-  </programme>
   <programme channel="kapatid_tv5" start="20261123080000 -0800" stop="20261123100000 -0800">
     <title lang="zh">Wanted</title>
     <desc>Host Raffy Tulfo helps ordinary citizens who complain of abuse at the hands of the authorities.</desc>
@@ -2551,6 +2543,14 @@
     <title lang="zh">Everyday I Love You</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-23</date>
+  </programme>
+  <programme channel="one_ph" start="20261123080000 -0800" stop="20261123084500 -0800">
+    <title lang="zh">Julius And Tintin</title>
+    <desc />
+    <date>20261123</date>
+    <audio>
+      <stereo>stereo</stereo>
+    </audio>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261123080000 -0800" stop="20261123084500 -0800">
     <title lang="zh">Chika Cart</title>
@@ -2593,14 +2593,6 @@
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="one_ph" start="20261123100000 -0800" stop="20261123103000 -0800">
-    <title lang="zh">LIVE Una sa Lahat</title>
-    <desc />
-    <date>20261123</date>
-    <audio>
-      <stereo>stereo</stereo>
-    </audio>
-  </programme>
   <programme channel="kapatid_tv5" start="20261123100000 -0800" stop="20261123110000 -0800">
     <title lang="zh">One Balita Pilipinas</title>
     <desc>One Balita Pilipinas delivers fast and factual news and information that headlined the day. Anchored by Raffy Tulfo.</desc>
@@ -2610,6 +2602,14 @@
     <title lang="zh">Can't Help Falling In Love</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-23</date>
+  </programme>
+  <programme channel="one_ph" start="20261123100000 -0800" stop="20261123103000 -0800">
+    <title lang="zh">LIVE Una sa Lahat</title>
+    <desc />
+    <date>20261123</date>
+    <audio>
+      <stereo>stereo</stereo>
+    </audio>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261123100000 -0800" stop="20261123103000 -0800">
     <title lang="zh">Saksi</title>
@@ -2654,14 +2654,6 @@
     <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="one_ph" start="20261123120000 -0800" stop="20261123130000 -0800">
-    <title lang="zh">Sa Totoo Lang</title>
-    <desc />
-    <date>20261123</date>
-    <audio>
-      <stereo>stereo</stereo>
-    </audio>
-  </programme>
   <programme channel="kapatid_tv5" start="20261123120000 -0800" stop="20261123143000 -0800">
     <title lang="zh">Eat Bulaga</title>
     <desc>The longest noontime variety show that constantly presents innovative and remarkable segments.</desc>
@@ -2671,6 +2663,14 @@
     <title lang="zh">Galvez, Hanggang Sa Dulo Ng Mundo Hahanapin Kita</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-23</date>
+  </programme>
+  <programme channel="one_ph" start="20261123120000 -0800" stop="20261123130000 -0800">
+    <title lang="zh">Sa Totoo Lang</title>
+    <desc />
+    <date>20261123</date>
+    <audio>
+      <stereo>stereo</stereo>
+    </audio>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261123120000 -0800" stop="20261123124500 -0800">
     <title lang="zh">One Mindanao</title>
@@ -2713,6 +2713,11 @@
     <desc>The flagship nightly news program that delivers the latest news and happenings around the country.</desc>
     <date>2026-11-23</date>
   </programme>
+  <programme channel="cinemaone" start="20261123140000 -0800" stop="20261123160000 -0800">
+    <title lang="zh">Michael &amp; Madonna 2</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-23</date>
+  </programme>
   <programme channel="one_ph" start="20261123140000 -0800" stop="20261123144500 -0800">
     <title lang="zh">Kapatid Mo Idol Raffy Tulfo</title>
     <desc />
@@ -2720,11 +2725,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="cinemaone" start="20261123140000 -0800" stop="20261123160000 -0800">
-    <title lang="zh">Michael &amp; Madonna 2</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
-    <date>2026-11-23</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261123141500 -0800" stop="20261123150000 -0800">
     <title lang="zh">Chika Cart</title>
@@ -2777,14 +2777,6 @@
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="one_ph" start="20261123160000 -0800" stop="20261123170000 -0800">
-    <title lang="zh">Woman In Action</title>
-    <desc />
-    <date>20261124</date>
-    <audio>
-      <stereo>stereo</stereo>
-    </audio>
-  </programme>
   <programme channel="cinemaone" start="20261123160000 -0800" stop="20261124160000 -0800">
     <title lang="zh">Para Sa Hopeless Romantic</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -2794,6 +2786,14 @@
     <title lang="zh">Para Sa Hopeless Romantic</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-24</date>
+  </programme>
+  <programme channel="one_ph" start="20261123160000 -0800" stop="20261123170000 -0800">
+    <title lang="zh">Woman In Action</title>
+    <desc />
+    <date>20261124</date>
+    <audio>
+      <stereo>stereo</stereo>
+    </audio>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261123161500 -0800" stop="20261123171500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
@@ -2823,6 +2823,11 @@
     <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
     <date>2026-11-24</date>
   </programme>
+  <programme channel="cinemaone" start="20261123180000 -0800" stop="20261123200000 -0800">
+    <title lang="zh">Ang Tag-Araw Ni Twinkle</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-24</date>
+  </programme>
   <programme channel="one_ph" start="20261123180000 -0800" stop="20261123200000 -0800">
     <title lang="zh">Wanted Sa Radyo</title>
     <desc />
@@ -2830,11 +2835,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="cinemaone" start="20261123180000 -0800" stop="20261123200000 -0800">
-    <title lang="zh">Ang Tag-Araw Ni Twinkle</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
-    <date>2026-11-24</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261123181500 -0800" stop="20261123190000 -0800">
     <title lang="zh">Chika Cart</title>
@@ -2861,14 +2861,6 @@
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-11-24</date>
   </programme>
-  <programme channel="one_ph" start="20261123200000 -0800" stop="20261123220000 -0800">
-    <title lang="zh">LIVE Good morning, Bayan!</title>
-    <desc />
-    <date>20261124</date>
-    <audio>
-      <stereo>stereo</stereo>
-    </audio>
-  </programme>
   <programme channel="kapatid_tv5" start="20261123200000 -0800" stop="20261123203000 -0800">
     <title lang="zh">Maine Goals</title>
     <desc>Maine Mendoza goes on adventures all over the Philippines and experiences local cultures as she ticks off goals from her bucket list.</desc>
@@ -2878,6 +2870,14 @@
     <title lang="zh">Can't Help Falling In Love</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-24</date>
+  </programme>
+  <programme channel="one_ph" start="20261123200000 -0800" stop="20261123220000 -0800">
+    <title lang="zh">LIVE Good morning, Bayan!</title>
+    <desc />
+    <date>20261124</date>
+    <audio>
+      <stereo>stereo</stereo>
+    </audio>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261123200000 -0800" stop="20261123210000 -0800">
     <title lang="zh">Pickle Yard Conference League Season 2</title>
@@ -2909,6 +2909,11 @@
     <desc>An award-winning investigative documentary program hosted by multi-awarded broadcast journalist Kara David.</desc>
     <date>2026-11-24</date>
   </programme>
+  <programme channel="cinemaone" start="20261123220000 -0800" stop="20261124000000 -0800">
+    <title lang="zh">My Perfect You</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-24</date>
+  </programme>
   <programme channel="one_ph" start="20261123220000 -0800" stop="20261124160000 -0800">
     <title lang="zh">LIVE Ted Failon DJ Cha Cha Sa Radyo 5</title>
     <desc />
@@ -2916,11 +2921,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="cinemaone" start="20261123220000 -0800" stop="20261124000000 -0800">
-    <title lang="zh">My Perfect You</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
-    <date>2026-11-24</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261123221500 -0800" stop="20261123231500 -0800">
     <title lang="zh">Balitanghali</title>
