@@ -47,21 +47,22 @@ def main():
     rows = sorted(unique.values(), key=lambda p: p.get("start", ""))
 
     # Do not erase a working schedule if EPG.PW temporarily returns sparse data.
+    kapatid_count = 0
     if len(rows) < 8:
-        raise RuntimeError(
+        print(
             f"EPG.PW channel 464818 returned only {len(rows)} titled future programmes; "
             "existing Kapatid TV5 listings were left untouched."
         )
-
-    first_start = parse_dt(rows[0].get("start"))
-    last_stop = max(parse_dt(program.get("stop")) for program in rows)
-    for old in list(root.findall(f"programme[@channel='{CHANNEL_ID}']")):
-        old_start = parse_dt(old.get("start"))
-        old_stop = parse_dt(old.get("stop"))
-        if old_start and old_stop and old_start < last_stop and old_stop > first_start:
-            root.remove(old)
-
-    root.extend(rows)
+    else:
+        first_start = parse_dt(rows[0].get("start"))
+        last_stop = max(parse_dt(program.get("stop")) for program in rows)
+        for old in list(root.findall(f"programme[@channel='{CHANNEL_ID}']")):
+            old_start = parse_dt(old.get("start"))
+            old_stop = parse_dt(old.get("stop"))
+            if old_start and old_stop and old_start < last_stop and old_stop > first_start:
+                root.remove(old)
+        root.extend(rows)
+        kapatid_count = len(rows)
 
     # Refresh the ClickTheCity channels on the same 8-hour cycle.
     clickthecity_channels = (
@@ -87,7 +88,7 @@ def main():
     root.set("generator-info-name", "Pinas EPG - Kapatid TV5 US feed refreshed every 8 hours; America/Los_Angeles")
     ET.indent(root, space="  ")
     tree.write(TARGET, encoding="utf-8", xml_declaration=True)
-    print(f"Kapatid TV5: refreshed {len(rows)} programmes from {SOURCE_URL}; times converted to Los Angeles.")
+    if kapatid_count:\n        print(f"Kapatid TV5: refreshed {kapatid_count} programmes from {SOURCE_URL}; times converted to Los Angeles.")\n    else:\n        print(f"Kapatid TV5: retained existing listings; source was incomplete ({len(rows)} rows).")
 
 
 if __name__ == "__main__":
