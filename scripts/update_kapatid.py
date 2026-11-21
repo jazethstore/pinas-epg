@@ -88,7 +88,10 @@ def main():
     root.set("generator-info-name", "Pinas EPG - Kapatid TV5 US feed refreshed every 8 hours; America/Los_Angeles")
     ET.indent(root, space="  ")
     tree.write(TARGET, encoding="utf-8", xml_declaration=True)
-    if kapatid_count:\n        print(f"Kapatid TV5: refreshed {kapatid_count} programmes from {SOURCE_URL}; times converted to Los Angeles.")\n    else:\n        print(f"Kapatid TV5: retained existing listings; source was incomplete ({len(rows)} rows).")
+    if kapatid_count:
+        print(f"Kapatid TV5: refreshed {kapatid_count} programmes from {SOURCE_URL}; times converted to Los Angeles.")
+    else:
+        print(f"Kapatid TV5: retained existing listings; source was incomplete ({len(rows)} rows).")
 
 
 if __name__ == "__main__":
