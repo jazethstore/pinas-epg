@@ -516,15 +516,6 @@ def main():
     except Exception as exc:
         print(f"TFC channel feed unavailable; retained existing TFC schedule: {exc}")
 
-    # Kapatid TV5 International: EPG.PW US-area channel 464818.
-    # Only replace schedule data when the dated feed supplies at least 8 programmes.
-    try:
-        count = refresh_epgpw_date_channel(current, "kapatid_tv5", "464818")
-        applied_targets.add("kapatid_tv5")
-        print(f"Kapatid TV5: refreshed {count} entries from EPG.PW channel 464818.")
-    except Exception as kapatid_exc:
-        print(f"Kapatid TV5: EPG.PW channel 464818 unavailable/incomplete; keeping existing schedule: {kapatid_exc}")
-
     # Refresh PBO and Cinema One from ClickTheCity (Philippine schedule times
     # are converted to America/Los_Angeles by the helper).
     for channel_id, url in (
