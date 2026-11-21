@@ -5,7 +5,7 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
 
-from update_epg import parse_dt, fmt_dt
+from update_epg import parse_dt, fmt_dt, replace_clickthecity_channel
 
 TARGET = "pinas_epg001.xml"
 SOURCE_URL = "https://epg.pw/api/epg.xml?channel_id=464818"
@@ -62,6 +62,22 @@ def main():
             root.remove(old)
 
     root.extend(rows)
+
+    # Refresh the ClickTheCity channels on the same 8-hour cycle.
+    clickthecity_channels = (
+        ("pbo", "https://www.clickthecity.com/tv/channels/pbo"),
+        ("cinemaone", "https://www.clickthecity.com/tv/channels/cinema-one"),
+        ("kapamilya_channel", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
+        ("solar_flix", "https://www.clickthecity.com/tv/channels/solar-flix"),
+        ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva-cinema"),
+    )
+    for channel_id, page_url in clickthecity_channels:
+        try:
+            count = replace_clickthecity_channel(root, channel_id, page_url)
+            print(f"{channel_id}: refreshed {count} ClickTheCity programmes.")
+        except Exception as exc:
+            print(f"{channel_id}: ClickTheCity refresh failed; existing schedule retained: {exc}")
+
     programmes = list(root.findall("programme"))
     for program in programmes:
         root.remove(program)
