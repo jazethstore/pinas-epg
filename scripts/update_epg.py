@@ -75,21 +75,14 @@ def clickthecity_schedule(url, minimum_rows=8):
             })
             with urlopen(req, timeout=45) as response:
                 candidate_raw = response.read().decode("utf-8", errors="replace")
-            if "channels/pbo" in url:
-                title_match = re.search(r"<title[^>]*>(.*?)</title>", candidate_raw, re.I | re.S)
-                print(f"ClickTheCity diagnostic {candidate}: bytes={len(candidate_raw)} title={(title_match.group(1)[:160] if title_match else 'NO TITLE')}")
-                scripts = re.findall(r"<script[^>]+src=['\\\"]([^'\\\"]+)", candidate_raw, re.I)
-                print("ClickTheCity script src:", scripts[:30])
-                for marker in ("Mang Kepweng", "programme", "schedule", "__NEXT_DATA__", "__NUXT__", "application/ld+json"):
-                    pos = candidate_raw.lower().find(marker.lower())
-                    if pos >= 0:
-                        print(f"ClickTheCity marker {marker}: {candidate_raw[max(0,pos-300):pos+900]}")
-            # Keep trying if the response is only an error/interstitial page.
-            if re.search(r"\d{1,2}:\d{2}\s*[AP]M", candidate_raw, re.I):
-                raw = candidate_raw
-                break
             if candidate_raw:
                 raw = candidate_raw
+                # Jina Reader is the source format that exposes the current
+                # channel-card layout as Markdown headings followed by times.
+                if "Markdown Content:" in candidate_raw or re.search(r"^\s*#{1,6}\s+.+", candidate_raw, re.M):
+                    break
+                if re.search(r"\d{1,2}:\d{2}\s*[AP]M", candidate_raw, re.I):
+                    break
         except Exception as exc:
             fetch_errors.append(f"{candidate}: {exc}")
 
@@ -100,15 +93,31 @@ def clickthecity_schedule(url, minimum_rows=8):
         )
 
     # Jina Reader returns Markdown, while the publisher may return HTML.
-    # Parse each line independently so numbered Markdown rows (e.g.
-    # '1. 2:00 AM – The Bride') are not lost by HTML-only selectors.
     page_text = unescape(re.sub(r"<[^>]+>", " ", raw))
     page_text = re.sub(r"[ \t]+", " ", page_text)
-    date_match = re.search(r"([A-Za-z]+ \d{1,2}, \d{4})", page_text, re.I)
+
+    date_match = re.search(
+        r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)?[,]?\s*"
+        r"([A-Za-z]+ \d{1,2})(?:,?\s*(\d{4}))?",
+        page_text,
+        re.I,
+    )
+    manila_today = datetime.now(ZoneInfo("Asia/Manila")).date()
     if date_match:
-        schedule_date = datetime.strptime(date_match.group(1), "%B %d, %Y").date()
+        month_day = date_match.group(1)
+        year = int(date_match.group(2)) if date_match.group(2) else manila_today.year
+        schedule_date = datetime.strptime(f"{month_day} {year}", "%B %d %Y").date()
+        if not date_match.group(2):
+            # When the reader omits the year, choose the occurrence nearest
+            # the current Manila date (handles New Year rollover safely).
+            candidates = [
+                schedule_date.replace(year=year + offset)
+                for offset in (-1, 0, 1)
+                if year + offset > 0
+            ]
+            schedule_date = min(candidates, key=lambda d: abs((d - manila_today).days))
     else:
-        schedule_date = datetime.now(ZoneInfo("Asia/Manila")).date()
+        schedule_date = manila_today
 
     entries = []
     row_re = re.compile(
@@ -125,6 +134,28 @@ def clickthecity_schedule(url, minimum_rows=8):
             if title and not title.lower().startswith("view full"):
                 entries.append((match.group(1), title))
 
+    # Current ClickTheCity pages rendered by Jina use a heading for the
+    # programme title and a following line like "4:00 AM • Sunday, Nov 22".
+    lines = [unescape(line).strip() for line in page_text.splitlines()]
+    heading_re = re.compile(r"^\s*#{1,6}\s+(.+?)\s*$")
+    time_line_re = re.compile(
+        r"^\s*(\d{1,2}:\d{2}\s*[AP]M)\s*[•|]\s*"
+        r"(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s*)?"
+        r"[A-Za-z]+ \d{1,2}(?:,?\s*\d{4})?\s*$",
+        re.I,
+    )
+    for index, line in enumerate(lines):
+        heading = heading_re.match(line)
+        if not heading:
+            continue
+        title = re.sub(r"\s+", " ", heading.group(1)).strip()
+        for following in lines[index + 1:index + 4]:
+            time_match = time_line_re.match(following)
+            if time_match:
+                if title and title.lower() not in {"today's programs", "today’s programs"}:
+                    entries.append((time_match.group(1), title))
+                break
+
     # Some HTML responses place several rows on one line or omit list markers.
     if len(entries) < minimum_rows:
         pattern = re.compile(
@@ -138,7 +169,7 @@ def clickthecity_schedule(url, minimum_rows=8):
             if title and not title.lower().startswith("view full"):
                 entries.append((match.group(1), title))
 
-    # Deduplicate rows collected by the two parsers.
+    # Deduplicate rows collected by the multiple parsers.
     unique_entries = []
     seen_rows = set()
     for time_text, title in entries:
@@ -149,13 +180,12 @@ def clickthecity_schedule(url, minimum_rows=8):
     entries = unique_entries
 
     if len(entries) < minimum_rows:
-        preview = re.sub(r"\s+", " ", page_text)[:240]
+        preview = re.sub(r"\s+", " ", page_text)[:300]
         raise RuntimeError(
             f"ClickTheCity returned only {len(entries)} programme rows (need {minimum_rows}); "
             f"page preview: {preview}"
         )
 
-    manila_today = datetime.now(ZoneInfo("Asia/Manila")).date()
     if schedule_date < manila_today - timedelta(days=1):
         raise RuntimeError(f"ClickTheCity page is stale ({schedule_date}); Manila date is {manila_today}")
 
