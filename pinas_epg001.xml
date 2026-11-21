@@ -797,23 +797,15 @@
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-21</date>
   </programme>
-  <programme channel="tfc" start="20261121120000 -0800" stop="20261121140000 -0800">
-    <title lang="zh">It's Showtime</title>
-    <desc>Pinoys strut and display their unique talents for the world.</desc>
-    <date>2026-11-21</date>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261121120000 -0800" stop="20261121130000 -0800">
     <title lang="zh">Good News</title>
     <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
     <date>2026-11-22</date>
   </programme>
-  <programme channel="one_ph" start="20261121123000 -0800" stop="20261121130000 -0800">
-    <title lang="zh">Gus Abelgas Forensics</title>
-    <desc />
-    <date>20261121</date>
-    <audio>
-      <stereo>stereo</stereo>
-    </audio>
+  <programme channel="tfc" start="20261121120000 -0800" stop="20261121140000 -0800">
+    <title lang="zh">It's Showtime</title>
+    <desc>Pinoys strut and display their unique talents for the world.</desc>
+    <date>2026-11-21</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261121124500 -0800" stop="20261121131500 -0800">
     <title lang="zh">I Bilib</title>
