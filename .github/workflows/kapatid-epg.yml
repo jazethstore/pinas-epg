@@ -1,0 +1,44 @@
+name: Kapatid TV5 US EPG refresh
+
+on:
+  schedule:
+    # Refresh the US-based Kapatid TV5 International feed every 8 hours (UTC).
+    - cron: "41 */8 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/update_kapatid.py"
+      - ".github/workflows/kapatid-epg.yml"
+
+permissions:
+  contents: write
+
+# Share the lock with the main updater so both workflows cannot write the XML at once.
+concurrency:
+  group: daily-epg-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh-kapatid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Refresh Kapatid TV5 US feed
+        run: python scripts/update_kapatid.py
+      - name: Commit updated XML when changed
+        run: |
+          if git diff --quiet -- pinas_epg001.xml; then
+            echo "No Kapatid TV5 EPG changes to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pinas_epg001.xml
+          git commit -m "Kapatid TV5 US EPG refresh (every 8 hours)"
+          git push
