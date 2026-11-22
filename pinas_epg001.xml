@@ -757,11 +757,11 @@
     <desc>The longest noontime variety show that constantly presents innovative and remarkable segments.</desc>
     <date>2026-11-21</date>
   </programme>
-  <programme channel="pbo" start="20261121113000 -0800" stop="20261121120000 -0800">
+  <programme channel="pbo" start="20261121113000 -0800" stop="20261121160000 -0800">
     <title lang="en">Hanggang Kailan?</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
-  <programme channel="kapamilya_channel" start="20261121114500 -0800" stop="20261121120000 -0800">
+  <programme channel="kapamilya_channel" start="20261121114500 -0800" stop="20261121155000 -0800">
     <title lang="en">Movie Central Presents</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
@@ -774,19 +774,11 @@
     <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
     <date>2026-11-22</date>
   </programme>
-  <programme channel="pbo" start="20261121120000 -0800" stop="20261121140000 -0800">
-    <title lang="en">Dulo</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
   <programme channel="cinemaone" start="20261121120000 -0800" stop="20261121130000 -0800">
     <title lang="en">Da Best In Da West</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
-  <programme channel="kapamilya_channel" start="20261121120000 -0800" stop="20261121140000 -0800">
-    <title lang="en">Movie Central Presents</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
-  <programme channel="solar_flix" start="20261121120000 -0800" stop="20261121140000 -0800">
+  <programme channel="solar_flix" start="20261121120000 -0800" stop="20261121160000 -0800">
     <title lang="en">Si Malakas, Si Maganda At Si Mahinhin</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
@@ -857,18 +849,6 @@
     <desc>A gripping reality-documentary that captures real-time rescue operations and crises, showcasing modern-day heroism in the face of danger.</desc>
     <date>2026-11-22</date>
   </programme>
-  <programme channel="pbo" start="20261121140000 -0800" stop="20261121160000 -0800">
-    <title lang="en">Kidnap for Romance</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
-  <programme channel="kapamilya_channel" start="20261121140000 -0800" stop="20261121150000 -0800">
-    <title lang="en">The Healing Eucharist Sunday Mass</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
-  <programme channel="solar_flix" start="20261121140000 -0800" stop="20261121160000 -0800">
-    <title lang="en">Batang Lansangan</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
   <programme channel="gmapinoytv_asia" start="20261121141500 -0800" stop="20261121144500 -0800">
     <title lang="zh">Barangay Love Stories</title>
     <desc>A TV adaptation of the widely popular radio drama program of the same title. The program will feature stories that are relatable and emotionally engaging, reflecting the everyday struggles and joys of Filipino relationships.</desc>
@@ -933,18 +913,10 @@
     <title lang="en">Family Tree</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
-  <programme channel="kapamilya_channel" start="20261121150000 -0800" stop="20261121152500 -0800">
-    <title lang="en">Wikaharian</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261121151500 -0800" stop="20261121160000 -0800">
     <title lang="zh">Imbestigador</title>
     <desc>An investigative show highlighting societal issues like corruption, local government problems, illegal activities, poverty, disloyalty, cleanliness, education, wasted public funds, youth, and public health and safety.</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="kapamilya_channel" start="20261121152500 -0800" stop="20261121155000 -0800">
-    <title lang="en">Ready Set Read</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="one_ph" start="20261121153000 -0800" stop="20261121160000 -0800">
     <title lang="zh">History with Lourd Espesyal</title>
@@ -1046,14 +1018,14 @@
     <desc>A magazine program that delves deep into different aspects of Filipino culture to gain better understanding of traditions, folklore, cuisine, and also demystifying old beliefs and mysteries.</desc>
     <date>2026-11-22</date>
   </programme>
+  <programme channel="cinemaone" start="20261121170000 -0800" stop="20261121190000 -0800">
+    <title lang="en">Oki Doki Doc</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="kapatid_tv5" start="20261121170000 -0800" stop="20261121180000 -0800">
     <title lang="zh">Tabi Po</title>
     <desc>Elias, a newborn aswang, journeys with fellow aswangs Tasyo and Sabel to learn more about their true nature. As they travel, Elias falls in love with Salome, a human woman.</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="cinemaone" start="20261121170000 -0800" stop="20261121190000 -0800">
-    <title lang="en">Oki Doki Doc</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="kapamilya_channel" start="20261121170000 -0800" stop="20261121180000 -0800">
     <title lang="en">Wansapanataym</title>
@@ -1175,12 +1147,12 @@
     <desc>Ride along with Nanding, an honest and brave taxi driver whose simple life takes an unexpected turn. Forced to fight for justice and protect his family and friends, he embarks on a journey filled with action and drama.</desc>
     <date>2026-11-22</date>
   </programme>
-  <programme channel="pbo" start="20261121190000 -0800" stop="20261121210000 -0800">
-    <title lang="en">Panabla</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
   <programme channel="cinemaone" start="20261121190000 -0800" stop="20261121210000 -0800">
     <title lang="en">Gobernador</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
+  <programme channel="pbo" start="20261121190000 -0800" stop="20261121210000 -0800">
+    <title lang="en">Panabla</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="solar_flix" start="20261121190000 -0800" stop="20261121193000 -0800">
@@ -1271,6 +1243,10 @@
     <desc>GMA's weekend musical comedy variety show that showcases a fun musical experience.</desc>
     <date>2026-11-22</date>
   </programme>
+  <programme channel="cinemaone" start="20261121210000 -0800" stop="20261121230000 -0800">
+    <title lang="en">Ang Dalawang Mrs. Reyes</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="kapatid_tv5" start="20261121210000 -0800" stop="20261122000000 -0800">
     <title lang="zh">Totoy Bato Marathon</title>
     <desc />
@@ -1278,10 +1254,6 @@
   </programme>
   <programme channel="pbo" start="20261121210000 -0800" stop="20261121231500 -0800">
     <title lang="en">Sunny</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
-  <programme channel="cinemaone" start="20261121210000 -0800" stop="20261121230000 -0800">
-    <title lang="en">Ang Dalawang Mrs. Reyes</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="solar_flix" start="20261121210000 -0800" stop="20261122020000 -0800">
@@ -1459,14 +1431,14 @@
     <desc>A health and beauty show that aims to help viewers understand various factors concerning  overall wellness.</desc>
     <date>2026-11-22</date>
   </programme>
+  <programme channel="cinemaone" start="20261122010000 -0800" stop="20261122030000 -0800">
+    <title lang="en">You're My Boss</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="kapatid_tv5" start="20261122010000 -0800" stop="20261122050000 -0800">
     <title lang="zh">PBA Games</title>
     <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="cinemaone" start="20261122010000 -0800" stop="20261122030000 -0800">
-    <title lang="en">You're My Boss</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="pbo" start="20261122011500 -0800" stop="20261122031500 -0800">
     <title lang="en">Rooftop</title>
@@ -1677,14 +1649,14 @@
     <desc>A travel and wildlife program that features breathtaking wildlife encounters and the most extensive archive of nature footages.</desc>
     <date>2026-11-22</date>
   </programme>
+  <programme channel="cinemaone" start="20261122050000 -0800" stop="20261122060000 -0800">
+    <title lang="en">The B Side</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="kapatid_tv5" start="20261122050000 -0800" stop="20261122060000 -0800">
     <title lang="zh">PBA Games</title>
     <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="cinemaone" start="20261122050000 -0800" stop="20261122060000 -0800">
-    <title lang="en">The B Side</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261122051500 -0800" stop="20261122061500 -0800">
     <title lang="zh">The Voice Kids</title>
@@ -1739,14 +1711,14 @@
     <desc>A food and travel program that aims to discover the origins of our favorite Pinoy cuisines by traveling to various places in the country.</desc>
     <date>2026-11-22</date>
   </programme>
+  <programme channel="cinemaone" start="20261122060000 -0800" stop="20261122080000 -0800">
+    <title lang="en">Kapag Langit Ang Humatol</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="kapatid_tv5" start="20261122060000 -0800" stop="20261122063000 -0800">
     <title lang="zh">Doctor Next Door</title>
     <desc>Providing an exploration of the human experience with any illness.</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="cinemaone" start="20261122060000 -0800" stop="20261122080000 -0800">
-    <title lang="en">Kapag Langit Ang Humatol</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="solar_flix" start="20261122060000 -0800" stop="20261122080000 -0800">
     <title lang="en">Journey to the Forbidden Valley</title>
@@ -2170,11 +2142,6 @@
     <desc>A food and travel program that aims to discover the origins of our favorite Pinoy cuisines by traveling to various places in the country.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="kapatid_tv5" start="20261122170000 -0800" stop="20261122180000 -0800">
-    <title lang="zh">Gen Z</title>
-    <desc>Professor Ren accepts troublemaker Sun Tou Tou into the TCM (Traditional Chinese Medicine) course to give her a fresh start in life; she accepts the challenge of learning under Ren Xin Zheng and eventually inherits his family's TCM practice.</desc>
-    <date>2026-11-23</date>
-  </programme>
   <programme channel="cinemaone" start="20261122170000 -0800" stop="20261122190000 -0800">
     <title lang="zh">Bantay-Bahay</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -2193,6 +2160,11 @@
     <desc>The series revolves around music and chasing dreams.</desc>
     <date>2026-11-23</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261122170000 -0800" stop="20261122180000 -0800">
+    <title lang="zh">Gen Z</title>
+    <desc>Professor Ren accepts troublemaker Sun Tou Tou into the TCM (Traditional Chinese Medicine) course to give her a fresh start in life; she accepts the challenge of learning under Ren Xin Zheng and eventually inherits his family's TCM practice.</desc>
+    <date>2026-11-23</date>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261122173000 -0800" stop="20261122200000 -0800">
     <title lang="zh">Unang Hirit</title>
     <desc>A news magazine show that offers humor and information from hard news to special interests segments on travel, health, housekeeping and entertainment.</desc>
@@ -2203,11 +2175,6 @@
     <desc>The show rounds up the top trending topics, hottest issues, and viral content of the week, covering a wide range of stories in showbiz, pop culture, and social media as well as sports, politics and current events.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="kapatid_tv5" start="20261122180000 -0800" stop="20261122203000 -0800">
-    <title lang="zh">PBA Games</title>
-    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
-    <date>2026-11-23</date>
-  </programme>
   <programme channel="one_ph" start="20261122180000 -0800" stop="20261122190000 -0800">
     <title lang="zh">Chink Positive</title>
     <desc />
@@ -2215,6 +2182,11 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261122180000 -0800" stop="20261122203000 -0800">
+    <title lang="zh">PBA Games</title>
+    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
+    <date>2026-11-23</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261122183000 -0800" stop="20261122191500 -0800">
     <title lang="zh">i-Listen</title>
@@ -2272,11 +2244,6 @@
     <desc>A family-friendly magazine show that showcases viral videos from social media, offering deeper insights and added value by exploring the stories behind the videos and providing a fresh perspective on the lessons viewers can learn from them.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="kapatid_tv5" start="20261122203000 -0800" stop="20261122230000 -0800">
-    <title lang="zh">Eat Bulaga</title>
-    <desc>The longest noontime variety show that constantly presents innovative and remarkable segments.</desc>
-    <date>2026-11-23</date>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261122203000 -0800" stop="20261122213000 -0800">
     <title lang="zh">Good News</title>
     <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
@@ -2285,6 +2252,11 @@
   <programme channel="gma_life_tv_410427" start="20261122203000 -0800" stop="20261122211500 -0800">
     <title lang="zh">Heart World</title>
     <desc>A reality-lifestyle series that follows Heart Evangelista as she opens up about her personal life, relationships, family, fashion career, and experiences around the world.</desc>
+    <date>2026-11-23</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261122203000 -0800" stop="20261122230000 -0800">
+    <title lang="zh">Eat Bulaga</title>
+    <desc>The longest noontime variety show that constantly presents innovative and remarkable segments.</desc>
     <date>2026-11-23</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261122211500 -0800" stop="20261122214500 -0800">
@@ -2380,11 +2352,6 @@
     <desc>After a heroic act goes viral, delivery rider “Boi” (Will Ashley) earns a job at a delivery service provider, where he gradually earns confidence thru co-worker Sheryl (Mika Salamanca). Through his kindness and leadership, he unites the riders, encouraging them to fight for their rights and dignity.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="kapatid_tv5" start="20261123010000 -0800" stop="20261123050000 -0800">
-    <title lang="zh">PBA Games</title>
-    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
-    <date>2026-11-23</date>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261123010000 -0800" stop="20261123020000 -0800">
     <title lang="zh">Balitanghali</title>
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
@@ -2393,6 +2360,11 @@
   <programme channel="gmapinoytv_asia" start="20261123010000 -0800" stop="20261123014000 -0800">
     <title lang="zh">Task Force Firewall</title>
     <desc>It centers on a specialized team against cybercrime.</desc>
+    <date>2026-11-23</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261123010000 -0800" stop="20261123050000 -0800">
+    <title lang="zh">PBA Games</title>
+    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
     <date>2026-11-23</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261123014000 -0800" stop="20261123021500 -0800">
@@ -2491,11 +2463,6 @@
     <desc>Follows a former scout ranger-turned-tailor who discovers his biological daughter is tied to a criminal syndicate.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="kapatid_tv5" start="20261123050000 -0800" stop="20261123060000 -0800">
-    <title lang="zh">PBA Games</title>
-    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
-    <date>2026-11-23</date>
-  </programme>
   <programme channel="one_ph" start="20261123050000 -0800" stop="20261123060000 -0800">
     <title lang="zh">LIVE Cristy Ferminute</title>
     <desc />
@@ -2503,6 +2470,11 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261123050000 -0800" stop="20261123060000 -0800">
+    <title lang="zh">PBA Games</title>
+    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
+    <date>2026-11-23</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261123051500 -0800" stop="20261123061500 -0800">
     <title lang="zh">Brigada</title>
@@ -2519,11 +2491,6 @@
     <desc>It centers on a specialized team against cybercrime.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="kapatid_tv5" start="20261123060000 -0800" stop="20261123070000 -0800">
-    <title lang="zh">Frontline Pilipinas</title>
-    <desc>Newscast anchored by journalists Luchi Cruz-Valdes, Raffy Tulfo, Ed Lingao, Cheryl Cosim and Lourd De Veyra.</desc>
-    <date>2026-11-23</date>
-  </programme>
   <programme channel="cinemaone" start="20261123060000 -0800" stop="20261123080000 -0800">
     <title lang="zh">Buhawi Jack</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -2536,6 +2503,11 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261123060000 -0800" stop="20261123070000 -0800">
+    <title lang="zh">Frontline Pilipinas</title>
+    <desc>Newscast anchored by journalists Luchi Cruz-Valdes, Raffy Tulfo, Ed Lingao, Cheryl Cosim and Lourd De Veyra.</desc>
+    <date>2026-11-23</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261123061000 -0800" stop="20261123064000 -0800">
     <title lang="zh">Born to Shine</title>
@@ -2567,11 +2539,6 @@
     <desc>Pokwang and DJ JhaiHo showcase popular dishes from all over the Philippines and demonstrate how each one is intricately prepared.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="kapatid_tv5" start="20261123080000 -0800" stop="20261123100000 -0800">
-    <title lang="zh">Wanted</title>
-    <desc>Host Raffy Tulfo helps ordinary citizens who complain of abuse at the hands of the authorities.</desc>
-    <date>2026-11-23</date>
-  </programme>
   <programme channel="cinemaone" start="20261123080000 -0800" stop="20261123100000 -0800">
     <title lang="zh">Everyday I Love You</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -2588,6 +2555,11 @@
   <programme channel="gma_life_tv_410427" start="20261123080000 -0800" stop="20261123084500 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
+    <date>2026-11-23</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261123080000 -0800" stop="20261123100000 -0800">
+    <title lang="zh">Wanted</title>
+    <desc>Host Raffy Tulfo helps ordinary citizens who complain of abuse at the hands of the authorities.</desc>
     <date>2026-11-23</date>
   </programme>
   <programme channel="one_ph" start="20261123084500 -0800" stop="20261123090000 -0800">
@@ -2626,11 +2598,6 @@
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="kapatid_tv5" start="20261123100000 -0800" stop="20261123110000 -0800">
-    <title lang="zh">One Balita Pilipinas</title>
-    <desc>One Balita Pilipinas delivers fast and factual news and information that headlined the day. Anchored by Raffy Tulfo.</desc>
-    <date>2026-11-23</date>
-  </programme>
   <programme channel="cinemaone" start="20261123100000 -0800" stop="20261123120000 -0800">
     <title lang="zh">Can't Help Falling In Love</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -2647,6 +2614,11 @@
   <programme channel="gma_news_tv_410428" start="20261123100000 -0800" stop="20261123103000 -0800">
     <title lang="zh">Saksi</title>
     <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
+    <date>2026-11-23</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261123100000 -0800" stop="20261123110000 -0800">
+    <title lang="zh">One Balita Pilipinas</title>
+    <desc>One Balita Pilipinas delivers fast and factual news and information that headlined the day. Anchored by Raffy Tulfo.</desc>
     <date>2026-11-23</date>
   </programme>
   <programme channel="one_ph" start="20261123103000 -0800" stop="20261123120000 -0800">
@@ -2667,19 +2639,14 @@
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="kapatid_tv5" start="20261123110000 -0800" stop="20261123113000 -0800">
-    <title lang="zh">Totoy Bato</title>
-    <desc>A resilient fighter uses his fists and heart to defend his community.</desc>
-    <date>2026-11-23</date>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261123110000 -0800" stop="20261123113000 -0800">
     <title lang="zh">Balitang Bisdak</title>
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="kapatid_tv5" start="20261123113000 -0800" stop="20261123120000 -0800">
-    <title lang="zh">Nina Nino</title>
-    <desc>A story of two siblings who venture out to the big city and discover that life is anything but a bed of roses. An event will change their lives and the course of their destinies forever.</desc>
+  <programme channel="kapatid_tv5" start="20261123110000 -0800" stop="20261123113000 -0800">
+    <title lang="zh">Totoy Bato</title>
+    <desc>A resilient fighter uses his fists and heart to defend his community.</desc>
     <date>2026-11-23</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261123113000 -0800" stop="20261123120000 -0800">
@@ -2687,9 +2654,9 @@
     <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
     <date>2026-11-23</date>
   </programme>
-  <programme channel="kapatid_tv5" start="20261123120000 -0800" stop="20261123143000 -0800">
-    <title lang="zh">Eat Bulaga</title>
-    <desc>The longest noontime variety show that constantly presents innovative and remarkable segments.</desc>
+  <programme channel="kapatid_tv5" start="20261123113000 -0800" stop="20261123120000 -0800">
+    <title lang="zh">Nina Nino</title>
+    <desc>A story of two siblings who venture out to the big city and discover that life is anything but a bed of roses. An event will change their lives and the course of their destinies forever.</desc>
     <date>2026-11-23</date>
   </programme>
   <programme channel="cinemaone" start="20261123120000 -0800" stop="20261123140000 -0800">
@@ -2708,6 +2675,11 @@
   <programme channel="gma_news_tv_410428" start="20261123120000 -0800" stop="20261123124500 -0800">
     <title lang="zh">One Mindanao</title>
     <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
+    <date>2026-11-23</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261123120000 -0800" stop="20261123143000 -0800">
+    <title lang="zh">Eat Bulaga</title>
+    <desc>The longest noontime variety show that constantly presents innovative and remarkable segments.</desc>
     <date>2026-11-23</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261123123000 -0800" stop="20261123131500 -0800">
