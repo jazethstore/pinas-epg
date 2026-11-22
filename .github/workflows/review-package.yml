@@ -1,0 +1,41 @@
+name: Build final EPG review ZIP
+
+on:
+  push:
+    branches:
+      - epg-live-feed-review
+    paths:
+      - "pinas_epg001.xml"
+      - "scripts/**"
+      - ".github/workflows/**"
+      - "REVIEW_README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate XMLTV
+        run: |
+          python scripts/validate_epg.py pinas_epg001.xml | tee validation-report.txt
+      - name: Build review ZIP
+        run: |
+          mkdir -p package
+          cp pinas_epg001.xml REVIEW_README.md validation-report.txt package/
+          cp -r scripts .github package/
+          cd package
+          zip -qr ../pinas-epg-final-review.zip .
+      - name: Upload review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: pinas-epg-final-review
+          path: pinas-epg-final-review.zip
+          if-no-files-found: error
+          retention-days: 30
