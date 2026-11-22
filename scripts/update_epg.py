@@ -248,12 +248,15 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8):
 
 
 
-def refresh_epgpw_date_channel(root, target_channel_id, source_channel_id):
-    """Refresh one EPG.PW channel for today and tomorrow in Philippines date."""
-    manila_today = datetime.now(ZoneInfo("Asia/Manila")).date()
+def refresh_epgpw_date_channel(
+    root, target_channel_id, source_channel_id,
+    source_timezone="Asia/Manila", days=2,
+):
+    """Refresh an EPG.PW channel over consecutive dates in its own schedule timezone."""
+    source_today = datetime.now(ZoneInfo(source_timezone)).date()
     rows = []
-    for day_offset in (0, 1):
-        schedule_date = manila_today + timedelta(days=day_offset)
+    for day_offset in range(days):
+        schedule_date = source_today + timedelta(days=day_offset)
         url = (
             "https://www.epg.pw/api/epg.xml"
             f"?lang=en&date={schedule_date:%Y%m%d}&channel_id={source_channel_id}"
@@ -525,24 +528,25 @@ def main():
     except Exception as exc:
         print(f"TFC channel feed unavailable; retained existing TFC schedule: {exc}")
 
+    # Cinema One Global is confirmed against the user's IPTV stream. Use only
+    # EPG.PW channel 492842, whose schedule dates are in America/Chicago.
+    # Fetch the full eight-day window shown by the source page, then convert
+    # each XML timestamp (including its UTC offset) to America/Los_Angeles.
+    try:
+        count = refresh_epgpw_date_channel(
+            current, "cinemaone", "492842",
+            source_timezone="America/Chicago", days=8,
+        )
+        applied_targets.add("cinemaone")
+        print(f"Cinema One: refreshed {count} entries from EPG.PW channel 492842.")
+    except Exception as cinema_exc:
+        print(f"Cinema One EPG.PW channel 492842 unavailable/incomplete; kept existing schedule: {cinema_exc}")
+
     if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
-        # Refresh PBO and Cinema One from ClickTheCity (Philippine schedule times
-        # are converted to America/Los_Angeles by the helper).
+        # PBO is refreshed from ClickTheCity (with its EPG.PW fallback below).
         for channel_id, url in (
             ("pbo", "https://www.clickthecity.com/tv/channels/pbo"),
-            ("cinemaone", "https://www.clickthecity.com/tv/channels/cinema-one"),
         ):
-            # Cinema One's primary source is its date-specific EPG.PW feed.
-            # ClickTheCity is retained only as a fallback if EPG.PW is unavailable.
-            if channel_id == "cinemaone":
-                try:
-                    count = refresh_epgpw_date_channel(current, "cinemaone", "492842")
-                    applied_targets.add("cinemaone")
-                    print(f"Cinema One: refreshed {count} entries from primary EPG.PW channel 492842.")
-                    continue
-                except Exception as cinema_exc:
-                    print(f"Cinema One primary EPG.PW feed unavailable; trying ClickTheCity fallback: {cinema_exc}")
-
             try:
                 count = replace_clickthecity_channel(current, channel_id, url)
                 applied_targets.add(channel_id)
