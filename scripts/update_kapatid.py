@@ -5,7 +5,7 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
 
-from update_epg import parse_dt, fmt_dt, replace_clickthecity_channel
+from update_epg import parse_dt, fmt_dt, replace_clickthecity_channel, merge_new_programmes, report_channel_gaps
 
 TARGET = "pinas_epg001.xml"
 SOURCE_URL = "https://epg.pw/api/epg.xml?channel_id=464818"
@@ -54,15 +54,9 @@ def main():
             "existing Kapatid TV5 listings were left untouched."
         )
     else:
-        first_start = parse_dt(rows[0].get("start"))
-        last_stop = max(parse_dt(program.get("stop")) for program in rows)
-        for old in list(root.findall(f"programme[@channel='{CHANNEL_ID}']")):
-            old_start = parse_dt(old.get("start"))
-            old_stop = parse_dt(old.get("stop"))
-            if old_start and old_stop and old_start < last_stop and old_stop > first_start:
-                root.remove(old)
-        root.extend(rows)
+        added, replaced, skipped = merge_new_programmes(root, CHANNEL_ID, rows)
         kapatid_count = len(rows)
+        print(f"Kapatid TV5 incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped}.")
 
     # Refresh the ClickTheCity channels on the same 8-hour cycle.
     clickthecity_channels = (
@@ -70,10 +64,14 @@ def main():
         ("kapamilya_channel", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
         ("solar_flix", "https://www.clickthecity.com/tv/channels/solar-flix"),
         ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva-cinema"),
+        ("gtv", "https://www.clickthecity.com/tv/channels/gtv"),
     )
     for channel_id, page_url in clickthecity_channels:
         try:
-            count = replace_clickthecity_channel(root, channel_id, page_url)
+            count = replace_clickthecity_channel(
+                root, channel_id, page_url,
+                minimum_rows=4 if channel_id == "gtv" else 8,
+            )
             print(f"{channel_id}: refreshed {count} ClickTheCity programmes.")
         except Exception as exc:
             print(f"{channel_id}: ClickTheCity refresh failed; existing schedule retained: {exc}")
@@ -84,9 +82,11 @@ def main():
     programmes.sort(key=lambda p: p.get("start", ""))
     root.extend(programmes)
 
-    root.set("generator-info-name", "Pinas EPG - Kapatid TV5 US feed refreshed every 8 hours; America/Los_Angeles")
+    root.set("generator-info-name", "Pinas EPG - Kapatid TV5 US feed refreshed every 8 hours; incremental merge; America/Los_Angeles")
     ET.indent(root, space="  ")
     tree.write(TARGET, encoding="utf-8", xml_declaration=True)
+    report_channel_gaps(root, CHANNEL_ID)
+    report_channel_gaps(root, "gtv")
     if kapatid_count:
         print(f"Kapatid TV5: refreshed {kapatid_count} programmes from {SOURCE_URL}; times converted to Los Angeles.")
     else:
@@ -95,3 +95,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Review-run trigger: refresh ClickTheCity schedules on the isolated review branch.
