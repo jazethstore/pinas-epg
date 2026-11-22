@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - epg-live-feed-review
+      - epg-gtv-final
+      - main
     paths:
       - "pinas_epg001.xml"
       - "scripts/**"
