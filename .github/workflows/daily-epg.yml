@@ -2,8 +2,8 @@ name: Philippines EPG refresh
 
 on:
   schedule:
-    # Run every 3 hours (UTC). This is independent of daylight-saving changes.
-    - cron: "17 */3 * * *"
+    # Run every 8 hours (UTC). This is independent of daylight-saving changes.
+    - cron: "17 */8 * * *"
   workflow_dispatch:
   push:
     paths:
@@ -28,18 +28,27 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Refresh EPG (non-ClickTheCity sources)
-        env:
-          EPG_SKIP_CLICKTHECITY: "1"
-        run: python scripts/update_epg.py
-      - name: Commit updated XML when changed
+      - name: Refresh all EPG sources and publish with retry
         run: |
-          if git diff --quiet -- pinas_epg001.xml; then
-            echo "No EPG changes to publish."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pinas_epg001.xml
-          git commit -m "EPG refresh (every 3 hours, Los Angeles time)"
-          git push
+          for attempt in 1 2 3; do
+            echo "EPG refresh attempt $attempt"
+            git fetch origin "$GITHUB_REF_NAME"
+            git reset --hard "origin/$GITHUB_REF_NAME"
+            EPG_SKIP_CLICKTHECITY=1 python scripts/update_epg.py
+            python scripts/update_kapatid.py
+            if git diff --quiet -- pinas_epg001.xml; then
+              echo "No EPG changes to publish."
+              exit 0
+            fi
+            git add pinas_epg001.xml
+            git commit -m "EPG refresh (every 8 hours, Los Angeles time)"
+            if git push origin HEAD:"$GITHUB_REF_NAME"; then
+              echo "EPG update published."
+              exit 0
+            fi
+            echo "Push race on attempt $attempt; retrying from latest branch."
+          done
+          echo "Could not publish after three attempts."
+          exit 1
