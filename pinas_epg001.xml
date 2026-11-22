@@ -578,12 +578,12 @@
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-21</date>
   </programme>
-  <programme channel="solar_flix" start="20261121080000 -0800" stop="20261121090000 -0800">
-    <title lang="en">Forbidden Fruit S2</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
   <programme channel="viva_cinema" start="20261121080000 -0800" stop="20261121100000 -0800">
     <title lang="en">Pagbabalik Ni Kumander Lawin</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
+  <programme channel="solar_flix" start="20261121080000 -0800" stop="20261121090000 -0800">
+    <title lang="en">Forbidden Fruit S2</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme start="20261121084500 -0800" stop="20261121093000 -0800" channel="gmapinoytv_asia">
@@ -605,16 +605,16 @@
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-21</date>
   </programme>
+  <programme channel="viva_cinema" start="20261121100000 -0800" stop="20261121120000 -0800">
+    <title lang="en">Zacarias</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="kapamilya_channel" start="20261121100000 -0800" stop="20261121114500 -0800">
     <title lang="en">Movie Central Presents</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="solar_flix" start="20261121100000 -0800" stop="20261121120000 -0800">
     <title lang="en">Ganti Ng Puso</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
-  <programme channel="viva_cinema" start="20261121100000 -0800" stop="20261121120000 -0800">
-    <title lang="en">Zacarias</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme start="20261121103000 -0800" stop="20261121111500 -0800" channel="gmapinoytv_asia">
@@ -634,7 +634,7 @@
     <title lang="en">Hanggang Kailan?</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
-  <programme channel="kapamilya_channel" start="20261121114500 -0800" stop="20261121170000 -0800">
+  <programme channel="kapamilya_channel" start="20261121114500 -0800" stop="20261122004500 -0800">
     <title lang="en">Movie Central Presents</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
@@ -648,12 +648,12 @@
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-21</date>
   </programme>
-  <programme channel="solar_flix" start="20261121120000 -0800" stop="20261121170000 -0800">
-    <title lang="en">Si Malakas, Si Maganda At Si Mahinhin</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
   <programme channel="viva_cinema" start="20261121120000 -0800" stop="20261121161500 -0800">
     <title lang="en">Segurista</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
+  <programme channel="solar_flix" start="20261121120000 -0800" stop="20261121210000 -0800">
+    <title lang="en">Si Malakas, Si Maganda At Si Mahinhin</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261121124500 -0800" stop="20261121131500 -0800">
@@ -769,27 +769,27 @@
     <title lang="en">In Her Shoes</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
+  <programme channel="pbo" start="20261121160000 -0800" stop="20261121180000 -0800">
+    <title lang="en">Expensive Candy</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261121160000 -0800" stop="20261121164500 -0800">
     <title lang="zh">Agripreneur</title>
     <desc>Features the local agriculture industry from practical tips on animal raising and planting to stories of entrepreneurs behind the country's most profitable farms and agricultural spaces.</desc>
     <date>2026-11-22</date>
   </programme>
-  <programme channel="pbo" start="20261121160000 -0800" stop="20261121180000 -0800">
-    <title lang="en">Expensive Candy</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
   <programme channel="kapamilya_channel" start="20261121161500 -0800" stop="20261121164000 -0800">
     <title lang="en">Estudyantipid</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
+  <programme channel="viva_cinema" start="20261121161500 -0800" stop="20261121180000 -0800">
+    <title lang="en">Ben Delubyo</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261121161500 -0800" stop="20261121170000 -0800">
     <title lang="zh">Biyahe Ni Drew</title>
     <desc>Let Drew Arellano be your personal tour guide every week on GMA Life TV's top travel show. Travel hacks, bucket list ideas, and tipid tips for local and international? Biyahero Drew has got you covered!</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="viva_cinema" start="20261121161500 -0800" stop="20261121180000 -0800">
-    <title lang="en">Ben Delubyo</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme start="20261121163000 -0800" stop="20261121170000 -0800" channel="gma">
     <title lang="en">Kuroko's Basketball</title>
@@ -838,6 +838,14 @@
     <desc>Elias, a newborn aswang, journeys with fellow aswangs Tasyo and Sabel to learn more about their true nature. As they travel, Elias falls in love with Salome, a human woman.</desc>
     <date>2026-11-22</date>
   </programme>
+  <programme channel="kapamilya_channel" start="20261121170000 -0800" stop="20261121180000 -0800">
+    <title lang="en">Wansapanataym</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
+  <programme channel="solar_flix" start="20261121170000 -0800" stop="20261121173000 -0800">
+    <title lang="en">Etcetera</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261121170000 -0800" stop="20261121190000 -0800">
     <title lang="zh">Aagos Ang Dugo</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -847,14 +855,6 @@
     <title lang="zh">I Juander</title>
     <desc>A magazine program that delves deep into different aspects of Filipino culture to gain better understanding of traditions, folklore, cuisine, and also demystifying old beliefs and mysteries.</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="kapamilya_channel" start="20261121170000 -0800" stop="20261121180000 -0800">
-    <title lang="en">Wansapanataym</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
-  <programme channel="solar_flix" start="20261121170000 -0800" stop="20261121173000 -0800">
-    <title lang="en">Etcetera</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="anc_singapore" start="20261121173000 -0800" stop="20261121180000 -0800">
     <title lang="zh">At The Moment</title>
@@ -881,14 +881,14 @@
     <title lang="en">iBilib: Wonders Of Horus</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
+  <programme channel="gma_life_tv_410427" start="20261121174500 -0800" stop="20261121181500 -0800">
+    <title lang="zh">I Heart Ph</title>
+    <desc>A travel and lifestyle program that explores beautiful destinations, local culture, food and inspiring stories about Filipino people.</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261121174500 -0800" stop="20261121180000 -0800">
     <title lang="zh">Pinoy Klasiks</title>
     <desc>Explores nostalgic stories, urban legends, and iconic pop culture moments that have left a lasting impact on Philippine history.</desc>
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="gma_life_tv_410427" start="20261121174500 -0800" stop="20261121181500 -0800">
-    <title lang="zh">I Heart PH</title>
-    <desc>A travel and lifestyle program that explores beautiful destinations, local culture, food and inspiring stories about Filipino people.</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="anc_singapore" start="20261121180000 -0800" stop="20261121190000 -0800">
@@ -906,11 +906,6 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
-  </programme>
-  <programme channel="gma_news_tv_410428" start="20261121180000 -0800" stop="20261121183000 -0800">
-    <title lang="zh">Born Impact</title>
-    <desc>A travel and wildlife program that features breathtaking wildlife encounters and the most extensive archive of nature footages.</desc>
-    <date>2026-11-22</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261121180000 -0800" stop="20261121190000 -0800">
     <title lang="zh">Family TV Mass</title>
@@ -938,23 +933,23 @@
     <title lang="en">Pretty Boy Segovia</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261121180000 -0800" stop="20261121183000 -0800">
+    <title lang="zh">Born Impact</title>
+    <desc>A travel and wildlife program that features breathtaking wildlife encounters and the most extensive archive of nature footages.</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="gma" start="20261121180500 -0800" stop="20261121200000 -0800">
     <title lang="en">Kapuso Movie Festival</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261121181500 -0800" stop="20261121184500 -0800">
-    <title lang="zh">Sarap 'di ba?</title>
+    <title lang="zh">Sarap 'di Ba?</title>
     <desc>A talk-variety show hosted by no less than celebrity mom Carmina Villarroel together with her talented twins Mavy and Cassy. Learn new recipes from Carmina and her twins while she shares parenting tips with their Kapuso celebrity guests.</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="tfc" start="20261121183000 -0800" stop="20261121190000 -0800">
     <title lang="zh">Soco: Limited Crime Docu Drama</title>
     <desc />
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="gma_news_tv_410428" start="20261121183000 -0800" stop="20261121193000 -0800">
-    <title lang="zh">Investigative Documentaries</title>
-    <desc>A documentary program that provides in-depth analysis on current national issues.</desc>
     <date>2026-11-22</date>
   </programme>
   <programme channel="solar_flix" start="20261121183000 -0800" stop="20261121190000 -0800">
@@ -965,8 +960,13 @@
     <title lang="en">Cardcaptor Sakura</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261121183000 -0800" stop="20261121193000 -0800">
+    <title lang="zh">Investigative Documentaries</title>
+    <desc>A documentary program that provides in-depth analysis on current national issues.</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261121184500 -0800" stop="20261121191500 -0800">
-    <title lang="zh">Tunay na Buhay</title>
+    <title lang="zh">Tunay Na Buhay</title>
     <desc>Pia Arcanghel takes you on a journey of hope, courage, and determination; real people, real stories providing you with real inspiration.</desc>
     <date>2026-11-22</date>
   </programme>
@@ -991,11 +991,6 @@
     <desc>The contestants receive a set of briefcases with randomly assigned amounts of prize money and rely on their luck and wits to win the biggest prize.</desc>
     <date>2026-11-22</date>
   </programme>
-  <programme channel="cinemaone" start="20261121190000 -0800" stop="20261121210000 -0800">
-    <title lang="zh">Txt</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
-    <date>2026-11-22</date>
-  </programme>
   <programme channel="gmapinoytv_asia" start="20261121190000 -0800" stop="20261121210000 -0800">
     <title lang="zh">GMA Pinoy Blockbuster: "May Isang Tsuper ng Taxi"</title>
     <desc>Ride along with Nanding, an honest and brave taxi driver whose simple life takes an unexpected turn. Forced to fight for justice and protect his family and friends, he embarks on a journey filled with action and drama.</desc>
@@ -1013,6 +1008,11 @@
     <title lang="en">Superhero Academy</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
+  <programme channel="cinemaone" start="20261121190000 -0800" stop="20261121210000 -0800">
+    <title lang="zh">Txt</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261121191500 -0800" stop="20261121200000 -0800">
     <title lang="zh">Heart World</title>
     <desc>A reality-lifestyle series that follows Heart Evangelista as she opens up about her personal life, relationships, family, fashion career, and experiences around the world.</desc>
@@ -1026,11 +1026,6 @@
       <stereo>stereo</stereo>
     </audio>
   </programme>
-  <programme channel="gma_news_tv_410428" start="20261121193000 -0800" stop="20261121200000 -0800">
-    <title lang="zh">Rescue</title>
-    <desc>A gripping reality-documentary that captures real-time rescue operations and crises, showcasing modern-day heroism in the face of danger.</desc>
-    <date>2026-11-22</date>
-  </programme>
   <programme channel="solar_flix" start="20261121193000 -0800" stop="20261121200000 -0800">
     <title lang="en">Bilanggo Ng Kinahinatnan</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
@@ -1038,6 +1033,11 @@
   <programme channel="gtv" start="20261121193000 -0800" stop="20261121200000 -0800">
     <title lang="en">Kamen Rider Zero-One</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261121193000 -0800" stop="20261121200000 -0800">
+    <title lang="zh">Rescue</title>
+    <desc>A gripping reality-documentary that captures real-time rescue operations and crises, showcasing modern-day heroism in the face of danger.</desc>
+    <date>2026-11-22</date>
   </programme>
   <programme channel="anc_singapore" start="20261121200000 -0800" stop="20261122160000 -0800">
     <title lang="zh">G Diaries: Stronger Together</title>
@@ -1060,16 +1060,6 @@
     <desc />
     <date>2026-11-22</date>
   </programme>
-  <programme channel="gma_news_tv_410428" start="20261121200000 -0800" stop="20261121230000 -0800">
-    <title lang="zh">Dokumentaryo Marathon</title>
-    <desc>A compilation of the award-winning I-Witness documentaries.</desc>
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="gma_life_tv_410427" start="20261121200000 -0800" stop="20261121220000 -0800">
-    <title lang="zh">Reel Life Weekend "That Boy in the Dark"</title>
-    <desc>A blind teenager experiences strange hauntings while living with his grandfather and uncovers dark family secrets.</desc>
-    <date>2026-11-22</date>
-  </programme>
   <programme channel="kapamilya_channel" start="20261121200000 -0800" stop="20261121214500 -0800">
     <title lang="en">Vibe Playback</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
@@ -1089,6 +1079,16 @@
   <programme channel="gma" start="20261121200000 -0800" stop="20261121214000 -0800">
     <title lang="en">All-Out Sundays</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20261121200000 -0800" stop="20261121220000 -0800">
+    <title lang="zh">Reel Life Weekend 'That Boy In The Dark'</title>
+    <desc>A blind teenager experiences strange hauntings while living with his grandfather and uncovers dark family secrets.</desc>
+    <date>2026-11-22</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261121200000 -0800" stop="20261121230000 -0800">
+    <title lang="zh">Dokumentaryo Marathon</title>
+    <desc>A compilation of the award-winning I-Witness documentaries.</desc>
+    <date>2026-11-22</date>
   </programme>
   <programme channel="kapatid_tv5" start="20261121203000 -0800" stop="20261121210000 -0800">
     <title lang="zh">From Helen's Kitchen</title>
@@ -1112,11 +1112,6 @@
     <desc />
     <date>2026-11-22</date>
   </programme>
-  <programme channel="cinemaone" start="20261121210000 -0800" stop="20261121230000 -0800">
-    <title lang="zh">Tag-Ulan Sa Tag-Araw</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
-    <date>2026-11-22</date>
-  </programme>
   <programme channel="gmapinoytv_asia" start="20261121210000 -0800" stop="20261121230000 -0800">
     <title lang="zh">All-Out Sundays</title>
     <desc>GMA's weekend musical comedy variety show that showcases a fun musical experience.</desc>
@@ -1130,6 +1125,11 @@
   <programme channel="pbo" start="20261121210000 -0800" stop="20261121231500 -0800">
     <title lang="en">Sunny</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261121210000 -0800" stop="20261121230000 -0800">
+    <title lang="zh">Tag-Ulan Sa Tag-Araw</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-22</date>
   </programme>
   <programme channel="solar_flix" start="20261121210000 -0800" stop="20261122020000 -0800">
     <title lang="en">Endless Love</title>
@@ -1156,11 +1156,6 @@
       <stereo>stereo</stereo>
     </audio>
   </programme>
-  <programme channel="gma_life_tv_410427" start="20261121220000 -0800" stop="20261121224500 -0800">
-    <title lang="zh">Wish Ko Lang</title>
-    <desc>A public-service program hosted by Vicky Morales that shares real-life stories of Filipinos' struggles and hopes, aiming to inspire and help make meaningful wishes come true.</desc>
-    <date>2026-11-22</date>
-  </programme>
   <programme channel="viva_cinema" start="20261121220000 -0800" stop="20261122000000 -0800">
     <title lang="en">Estudyante Blues</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
@@ -1168,6 +1163,11 @@
   <programme channel="gtv" start="20261121220000 -0800" stop="20261122000000 -0800">
     <title lang="en">Afternoon Movie Break</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20261121220000 -0800" stop="20261121224500 -0800">
+    <title lang="zh">Wish Ko Lang</title>
+    <desc>A public-service program hosted by Vicky Morales that shares real-life stories of Filipinos' struggles and hopes, aiming to inspire and help make meaningful wishes come true.</desc>
+    <date>2026-11-22</date>
   </programme>
   <programme channel="gma" start="20261121222500 -0800" stop="20261121225500 -0800">
     <title lang="en">Resibo</title>
@@ -1190,6 +1190,11 @@
       <stereo>stereo</stereo>
     </audio>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261121230000 -0800" stop="20261121233500 -0800">
+    <title lang="zh">BBLGang</title>
+    <desc>A refreshing, exciting and funny show with an assortment of gags, spoofs, and comic performances.</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="cinemaone" start="20261121230000 -0800" stop="20261122010000 -0800">
     <title lang="zh">Isa Pa With Feelings</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -1200,16 +1205,6 @@
     <desc>An investigative show highlighting societal issues like corruption, local government problems, illegal activities, poverty, disloyalty, cleanliness, education, wasted public funds, youth, and public health and safety.</desc>
     <date>2026-11-22</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261121230000 -0800" stop="20261121233500 -0800">
-    <title lang="zh">BBLGang</title>
-    <desc>A refreshing, exciting and funny show with an assortment of gags, spoofs, and comic performances.</desc>
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="gma_life_tv_410427" start="20261121231500 -0800" stop="20261122000000 -0800">
-    <title lang="zh">Biyahe ni Drew</title>
-    <desc>Let Drew Arellano be your personal tour guide every week on GMA Life TV's top travel show. Travel hacks, bucket list ideas, and tipid tips for local and international? Biyahero Drew has got you covered!</desc>
-    <date>2026-11-22</date>
-  </programme>
   <programme channel="pbo" start="20261121231500 -0800" stop="20261122011500 -0800">
     <title lang="en">Talk Back and You're Dead</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
@@ -1218,19 +1213,24 @@
     <title lang="en">My Puhunan</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
+  <programme channel="gma_life_tv_410427" start="20261121231500 -0800" stop="20261122000000 -0800">
+    <title lang="zh">Biyahe Ni Drew</title>
+    <desc>Let Drew Arellano be your personal tour guide every week on GMA Life TV's top travel show. Travel hacks, bucket list ideas, and tipid tips for local and international? Biyahero Drew has got you covered!</desc>
+    <date>2026-11-22</date>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261121233500 -0800" stop="20261122002500 -0800">
     <title lang="zh">Pepito Manaloto, Tuloy Ang Kuwento</title>
     <desc>The continuing comedic chronicle of the life of Pepito Manaloto, a lucky multimillion lotto winner, his family, and the merry mix of neighbors and colleagues.</desc>
     <date>2026-11-22</date>
   </programme>
+  <programme channel="kapamilya_channel" start="20261121234500 -0800" stop="20261122004500 -0800">
+    <title lang="en">Rated Korina</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261121234500 -0800" stop="20261122003000 -0800">
     <title lang="zh">Pinoy Crime Stories</title>
     <desc>The show tackled real-life crimes such as murder, trafficking, and abductions through interviews and dramatizations, offering insight into investigations.</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="kapamilya_channel" start="20261121234500 -0800" stop="20261122004500 -0800">
-    <title lang="en">Rated Korina</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="one_ph" start="20261122000000 -0800" stop="20261122010000 -0800">
     <title lang="zh">Woman In Action</title>
@@ -1239,6 +1239,15 @@
     <audio>
       <stereo>stereo</stereo>
     </audio>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261122000000 -0800" stop="20261122010000 -0800">
+    <title lang="zh">Face 2 Face</title>
+    <desc>The hosts invite two arguing parties and try to resolve their conflicts through the help of a panel of experts and counselors representing different disciplines.</desc>
+    <date>2026-11-22</date>
+  </programme>
+  <programme channel="viva_cinema" start="20261122000000 -0800" stop="20261122020000 -0800">
+    <title lang="en">Batang Lansangan</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="tfc" start="20261122000000 -0800" stop="20261122013000 -0800">
     <title lang="zh">Direct Response</title>
@@ -1249,15 +1258,6 @@
     <title lang="zh">Weekend Getaway</title>
     <desc>Drew Arellano treats two adventure-seekers to a weekend trip and shows them that traveling can be fun on a budget! Weekend Getaway will showcase affordable, off-the-beaten-track weekend getaway options in the Philippines and around Asia.</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261122000000 -0800" stop="20261122010000 -0800">
-    <title lang="zh">Face 2 Face</title>
-    <desc>The hosts invite two arguing parties and try to resolve their conflicts through the help of a panel of experts and counselors representing different disciplines.</desc>
-    <date>2026-11-22</date>
-  </programme>
-  <programme channel="viva_cinema" start="20261122000000 -0800" stop="20261122020000 -0800">
-    <title lang="en">Batang Lansangan</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="gtv" start="20261122000000 -0800" stop="20261122015500 -0800">
     <title lang="en">Afternoon Movie Break</title>
@@ -1340,6 +1340,10 @@
     <title lang="en">24 Oras Weekend</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
+  <programme channel="viva_cinema" start="20261122020000 -0800" stop="20261122041500 -0800">
+    <title lang="en">Ang Pumatay Ng Dahil Sa'yo</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="one_ph" start="20261122020000 -0800" stop="20261122023000 -0800">
     <title lang="zh">Doctor Next Door</title>
     <desc />
@@ -1372,10 +1376,6 @@
     <title lang="en">Loving Vincent</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
-  <programme channel="viva_cinema" start="20261122020000 -0800" stop="20261122041500 -0800">
-    <title lang="en">Ang Pumatay Ng Dahil Sa'yo</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
   <programme channel="gma" start="20261122020500 -0800" stop="20261122030000 -0800">
     <title lang="en">BBLGang</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
@@ -1400,6 +1400,10 @@
     <title lang="zh">Regal Studio Presents</title>
     <desc>A collection of weekly specials which feature timely, feel-good stories.</desc>
     <date>2026-11-22</date>
+  </programme>
+  <programme channel="gma" start="20261122030000 -0800" stop="20261122041500 -0800">
+    <title lang="en">The Voice Kids</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="one_ph" start="20261122030000 -0800" stop="20261122043000 -0800">
     <title lang="zh">LIVE Holy Mass</title>
@@ -1427,8 +1431,8 @@
     <title lang="en">Farm to Table</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
-  <programme channel="gma" start="20261122030000 -0800" stop="20261122041500 -0800">
-    <title lang="en">The Voice Kids</title>
+  <programme channel="pbo" start="20261122031500 -0800" stop="20261122053000 -0800">
+    <title lang="en">100 Tula Para Kay Stella</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261122031500 -0800" stop="20261122040000 -0800">
@@ -1440,10 +1444,6 @@
     <title lang="zh">Taste Buddies</title>
     <desc>Solenn and Gil serve up new experiences through mouth-watering food features, trips to the most happening places and explorations on the different facets of Filipino modern living.</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="pbo" start="20261122031500 -0800" stop="20261122053000 -0800">
-    <title lang="en">100 Tula Para Kay Stella</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="tfc" start="20261122033000 -0800" stop="20261122040000 -0800">
     <title lang="zh">Ano Na Bev?</title>
@@ -1483,6 +1483,14 @@
     <title lang="en">Flying Guillotine</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
+  <programme channel="viva_cinema" start="20261122041500 -0800" stop="20261122061500 -0800">
+    <title lang="en">Captain Barbell (Herbert Bautista)</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
+  <programme channel="gma" start="20261122041500 -0800" stop="20261122060000 -0800">
+    <title lang="en">Kapuso Mo, Jessica Soho</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261122041500 -0800" stop="20261122050000 -0800">
     <title lang="zh">Pinoy Crime Stories</title>
     <desc>The show tackled real-life crimes such as murder, trafficking, and abductions through interviews and dramatizations, offering insight into investigations.</desc>
@@ -1492,14 +1500,6 @@
     <title lang="zh">Magpakailanman</title>
     <desc>A drama anthology featuring real-life inspired stories.</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="viva_cinema" start="20261122041500 -0800" stop="20261122061500 -0800">
-    <title lang="en">Captain Barbell (Herbert Bautista)</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
-  <programme channel="gma" start="20261122041500 -0800" stop="20261122060000 -0800">
-    <title lang="en">Kapuso Mo, Jessica Soho</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="one_ph" start="20261122043000 -0800" stop="20261122053000 -0800">
     <title lang="zh">Stars Under Pressure</title>
@@ -1552,6 +1552,10 @@
     <desc>A weekly TV Mass broadcasted from the ABS-CBN Studios.</desc>
     <date>2026-11-22</date>
   </programme>
+  <programme channel="pbo" start="20261122053000 -0800" stop="20261122073000 -0800">
+    <title lang="en">Alas Dose</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="one_ph" start="20261122053000 -0800" stop="20261122060000 -0800">
     <title lang="zh">Money Masters</title>
     <desc />
@@ -1565,16 +1569,16 @@
     <desc>A reality documentary program that features honest and unpretentious stories of simple people and takes an unfiltered look at various social issues.</desc>
     <date>2026-11-22</date>
   </programme>
-  <programme channel="pbo" start="20261122053000 -0800" stop="20261122073000 -0800">
-    <title lang="en">Alas Dose</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
   <programme channel="gtv" start="20261122053000 -0800" stop="20261122071500 -0800">
     <title lang="en">Kapuso Mo, Jessica Soho</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="kapamilya_channel" start="20261122054500 -0800" stop="20261122064500 -0800">
     <title lang="en">Maalaala Mo Kaya</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
+  <programme channel="gma" start="20261122060000 -0800" stop="20261122070000 -0800">
+    <title lang="en">Gandang Gabi Vice</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="one_ph" start="20261122060000 -0800" stop="20261122063000 -0800">
@@ -1604,18 +1608,14 @@
     <title lang="en">Journey to the Forbidden Valley</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
-  <programme channel="gma" start="20261122060000 -0800" stop="20261122070000 -0800">
-    <title lang="en">Gandang Gabi Vice</title>
+  <programme channel="viva_cinema" start="20261122061500 -0800" stop="20261122081500 -0800">
+    <title lang="en">I'm Sorry My Love</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261122061500 -0800" stop="20261122070000 -0800">
     <title lang="zh">Barangay Love Stories</title>
     <desc>A TV adaptation of the widely popular radio drama program of the same title. The program will feature stories that are relatable and emotionally engaging, reflecting the everyday struggles and joys of Filipino relationships.</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="viva_cinema" start="20261122061500 -0800" stop="20261122081500 -0800">
-    <title lang="en">I'm Sorry My Love</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="tfc" start="20261122062000 -0800" stop="20261122070000 -0800">
     <title lang="zh">Citizen Pinoy</title>
@@ -1644,6 +1644,10 @@
     <title lang="en">Basta't Maghintay Ka Lamang</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
+  <programme channel="gma" start="20261122070000 -0800" stop="20261122090000 -0800">
+    <title lang="en">Just For Laughs Gags</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
   <programme channel="tfc" start="20261122070000 -0800" stop="20261122073000 -0800">
     <title lang="zh">So Jannelle</title>
     <desc>The host, Janelle So, invites politicians, celebrities, chefs, athletes, businessmen, and local experts to discuss various topics concerning the country.</desc>
@@ -1659,10 +1663,6 @@
     <desc>A story of two siblings who venture out to the big city and discover that life is anything but a bed of roses. An event will change their lives and the course of their destinies forever.</desc>
     <date>2026-11-22</date>
   </programme>
-  <programme channel="gma" start="20261122070000 -0800" stop="20261122090000 -0800">
-    <title lang="en">Just For Laughs Gags</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261122071500 -0800" stop="20261122080000 -0800">
     <title lang="zh">Pinoy M.D.</title>
     <desc>A health and beauty show that aims to help viewers understand various factors concerning  overall wellness.</desc>
@@ -1670,6 +1670,10 @@
   </programme>
   <programme channel="gtv" start="20261122071500 -0800" stop="20261122091500 -0800">
     <title lang="en">Karelasyon Hosted by Carla Abellana</title>
+    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
+  </programme>
+  <programme channel="pbo" start="20261122073000 -0800" stop="20261122093000 -0800">
+    <title lang="en">Manila's Finest</title>
     <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="one_ph" start="20261122073000 -0800" stop="20261122083000 -0800">
@@ -1689,10 +1693,6 @@
     <title lang="zh">Resibo: Walang Lusot ang May Atraso</title>
     <desc>A public service program aimed at giving a voice to the public's grievances and complaints, exposing wrongdoing, and providing concrete resolutions.</desc>
     <date>2026-11-22</date>
-  </programme>
-  <programme channel="pbo" start="20261122073000 -0800" stop="20261122093000 -0800">
-    <title lang="en">Manila's Finest</title>
-    <desc>ClickTheCity schedule; Philippine time converted to America/Los_Angeles.</desc>
   </programme>
   <programme channel="cinemaone" start="20261122080000 -0800" stop="20261122100000 -0800">
     <title lang="zh">Pagpag Siyam Na Buhay</title>
