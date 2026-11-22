@@ -5,7 +5,7 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
 
-from update_epg import parse_dt, fmt_dt, replace_clickthecity_channel
+from update_epg import parse_dt, fmt_dt, replace_clickthecity_channel, merge_new_programmes, report_channel_gaps
 
 TARGET = "pinas_epg001.xml"
 SOURCE_URL = "https://epg.pw/api/epg.xml?channel_id=464818"
@@ -81,6 +81,7 @@ def main():
     root.set("generator-info-name", "Pinas EPG - Kapatid TV5 US feed refreshed every 8 hours; incremental merge; America/Los_Angeles")
     ET.indent(root, space="  ")
     tree.write(TARGET, encoding="utf-8", xml_declaration=True)
+    report_channel_gaps(root, CHANNEL_ID)
     if kapatid_count:
         print(f"Kapatid TV5: refreshed {kapatid_count} programmes from {SOURCE_URL}; times converted to Los Angeles.")
     else:
