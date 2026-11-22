@@ -68,7 +68,10 @@ def main():
     )
     for channel_id, page_url in clickthecity_channels:
         try:
-            count = replace_clickthecity_channel(root, channel_id, page_url)
+            count = replace_clickthecity_channel(
+                root, channel_id, page_url,
+                minimum_rows=4 if channel_id == "gtv" else 8,
+            )
             print(f"{channel_id}: refreshed {count} ClickTheCity programmes.")
         except Exception as exc:
             print(f"{channel_id}: ClickTheCity refresh failed; existing schedule retained: {exc}")
