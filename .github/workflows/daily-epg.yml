@@ -32,6 +32,8 @@ jobs:
         env:
           EPG_SKIP_CLICKTHECITY: "1"
         run: python scripts/update_epg.py
+      - name: Refresh Kapatid and ClickTheCity sources
+        run: python scripts/update_kapatid.py
       - name: Commit updated XML when changed
         run: |
           if git diff --quiet -- pinas_epg001.xml; then
