@@ -21,6 +21,9 @@
   <channel id="gtv">
     <display-name lang="en">GTV</display-name>
   </channel>
+  <channel id="gma">
+    <display-name lang="en">GMA</display-name>
+  </channel>
   <channel id="gma_life_tv_410427">
     <display-name>GMA Life TV</display-name>
   </channel>
@@ -43,6 +46,82 @@
   <channel id="kapatid_tv5">
     <display-name lang="en">Kapatid TV5</display-name>
   </channel>
+  <programme start="20261121143000 -0800" stop="20261121150000 -0800" channel="gma">
+    <title lang="en">Yokai Watch</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261121150000 -0800" stop="20261121153000 -0800" channel="gma">
+    <title lang="en">Kamen Rider Saber</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261121153000 -0800" stop="20261121160000 -0800" channel="gma">
+    <title lang="en">Power Rangers Beast Morphers</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261121160000 -0800" stop="20261121163000 -0800" channel="gma">
+    <title lang="en">Transformers: EarthSpark</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261121163000 -0800" stop="20261121170000 -0800" channel="gma">
+    <title lang="en">Kuroko's Basketball</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261121170000 -0800" stop="20261121173500 -0800" channel="gma">
+    <title lang="en">Born To Be Wild PH</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261121173500 -0800" stop="20261121180500 -0800" channel="gma">
+    <title lang="en">iBilib: Wonders Of Horus</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261121180500 -0800" stop="20261121200000 -0800" channel="gma">
+    <title lang="en">Kapuso Movie Festival</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261121200000 -0800" stop="20261121214000 -0800" channel="gma">
+    <title lang="en">All-Out Sundays</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261121214000 -0800" stop="20261121222500 -0800" channel="gma">
+    <title lang="en">Regal Studio Presents</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261121222500 -0800" stop="20261121225500 -0800" channel="gma">
+    <title lang="en">Resibo</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261121225500 -0800" stop="20261122004000 -0800" channel="gma">
+    <title lang="en">from VLOG to love</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261122004000 -0800" stop="20261122014000 -0800" channel="gma">
+    <title lang="en">Pinoy Big Brother Collab Edition 3.0</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261122014000 -0800" stop="20261122020500 -0800" channel="gma">
+    <title lang="en">24 Oras Weekend</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261122020500 -0800" stop="20261122030000 -0800" channel="gma">
+    <title lang="en">BBLGang</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261122030000 -0800" stop="20261122041500 -0800" channel="gma">
+    <title lang="en">The Voice Kids</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261122041500 -0800" stop="20261122060000 -0800" channel="gma">
+    <title lang="en">Kapuso Mo, Jessica Soho</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261122060000 -0800" stop="20261122070000 -0800" channel="gma">
+    <title lang="en">Gandang Gabi Vice</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261122070000 -0800" stop="20261122090000 -0800" channel="gma">
+    <title lang="en">Just For Laughs Gags</title>
+    <desc lang="en">ClickTheCity GMA schedule for Nov 22, 2026; Philippine time converted to Los Angeles time.</desc>
+  </programme>
   <programme start="20261119223000 -0800" stop="20261119232000 -0800" channel="gmapinoytv_asia">
     <title lang="en">Tiktoclock: Happy Hour Na</title>
   </programme>
