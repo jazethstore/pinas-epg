@@ -65,6 +65,7 @@ def main():
         ("solar_flix", "https://www.clickthecity.com/tv/channels/solar-flix"),
         ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva-cinema"),
         ("gtv", "https://www.clickthecity.com/tv/channels/gtv"),
+        ("gma", "https://www.clickthecity.com/tv/channels/gma"),
     )
     for channel_id, page_url in clickthecity_channels:
         try:
@@ -87,6 +88,7 @@ def main():
     tree.write(TARGET, encoding="utf-8", xml_declaration=True)
     report_channel_gaps(root, CHANNEL_ID)
     report_channel_gaps(root, "gtv")
+    report_channel_gaps(root, "gma")
     if kapatid_count:
         print(f"Kapatid TV5: refreshed {kapatid_count} programmes from {SOURCE_URL}; times converted to Los Angeles.")
     else:
