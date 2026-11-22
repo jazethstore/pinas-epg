@@ -67,7 +67,6 @@ def main():
     # Refresh the ClickTheCity channels on the same 8-hour cycle.
     clickthecity_channels = (
         ("pbo", "https://www.clickthecity.com/tv/channels/pbo"),
-        ("cinemaone", "https://www.clickthecity.com/tv/channels/cinema-one"),
         ("kapamilya_channel", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
         ("solar_flix", "https://www.clickthecity.com/tv/channels/solar-flix"),
         ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva-cinema"),
