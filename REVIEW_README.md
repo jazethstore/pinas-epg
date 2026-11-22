@@ -12,7 +12,8 @@ This package is a review build from the `epg-live-feed-review` branch. It does n
 ## Source ownership
 - Cinema One: EPG.PW channel 492842 only.
 - Kapatid TV5 International: EPG.PW channel 464818.
-- PBO, Kapamilya Channel, Solar Flix, VIVA Cinema: ClickTheCity channel pages.
+- PBO, Kapamilya Channel, Solar Flix, VIVA Cinema, GTV: ClickTheCity channel pages.
+- GTV has its own XMLTV channel ID (`gtv`) and is not mapped to GMA News TV.
 - Other existing channel schedules are preserved from the repository XML and refreshed only by their configured EPG.PW mappings.
 
 All programme times use explicit Los Angeles offsets. When a ClickTheCity row omitted a stop time but the next listed programme supplied a definite start, the stop was set to that next start and marked as inferred in the programme description.
