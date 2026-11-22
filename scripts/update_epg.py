@@ -129,6 +129,8 @@ def clickthecity_schedule(url, minimum_rows=8):
     if "www.clickthecity.com" in url:
         candidate_urls.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
 
+    best_raw = ""
+    best_score = -1
     for candidate in candidate_urls:
         try:
             req = Request(candidate, headers={
@@ -140,16 +142,45 @@ def clickthecity_schedule(url, minimum_rows=8):
             })
             with urlopen(req, timeout=45) as response:
                 candidate_raw = response.read().decode("utf-8", errors="replace")
-            if candidate_raw:
+            if not candidate_raw:
+                continue
+
+            # Do not stop merely because Jina returned Markdown or a stray
+            # time string. Score actual schedule rows and try the other
+            # publisher endpoints when a page layout is not parseable.
+            candidate_text = unescape(re.sub(r"<[^>]+>", " ", candidate_raw))
+            candidate_lines = [line.strip() for line in candidate_text.splitlines()]
+            row_re = re.compile(
+                r"^\s*(?:[-*]\s*|\d+[.)]\s*)?"
+                r"(\d{1,2}:\d{2}\s*[AP]M)\s*[–—-]\s*(.*?)\s*$", re.I
+            )
+            row_score = sum(bool(row_re.match(line)) for line in candidate_lines)
+            heading_re = re.compile(r"^\s*#{1,6}\s+(.+?)\s*$")
+            time_line_re = re.compile(
+                r"^\s*(\d{1,2}:\d{2}\s*[AP]M)\s*[•|]\s*"
+                r"(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s*)?"
+                r"[A-Za-z]+ \d{1,2}(?:,?\s*\d{4})?\s*$", re.I
+            )
+            for index, line in enumerate(candidate_lines):
+                if heading_re.match(line) and any(
+                    time_line_re.match(following)
+                    for following in candidate_lines[index + 1:index + 4]
+                ):
+                    row_score += 1
+            fallback_rows = re.findall(
+                r"\d{1,2}:\d{2}\s*[AP]M\s*[–—-]\s*[^\n]+", candidate_text, re.I
+            )
+            row_score = max(row_score, len(fallback_rows))
+            if row_score > best_score:
+                best_raw, best_score = candidate_raw, row_score
+            if row_score >= minimum_rows:
                 raw = candidate_raw
-                # Jina Reader is the source format that exposes the current
-                # channel-card layout as Markdown headings followed by times.
-                if "Markdown Content:" in candidate_raw or re.search(r"^\s*#{1,6}\s+.+", candidate_raw, re.M):
-                    break
-                if re.search(r"\d{1,2}:\d{2}\s*[AP]M", candidate_raw, re.I):
-                    break
+                break
         except Exception as exc:
             fetch_errors.append(f"{candidate}: {exc}")
+
+    if not raw:
+        raw = best_raw
 
     if not raw or not re.search(r"\d{1,2}:\d{2}\s*[AP]M", raw, re.I):
         raise RuntimeError(
