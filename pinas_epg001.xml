@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<tv generator-info-name="Pinas EPG - refreshed every 3 hours; America/Los_Angeles" generator-info-url="https://epg.pw/">
+<tv generator-info-name="Pinas EPG - refreshed every 8 hours; incremental merge; America/Los_Angeles" generator-info-url="https://epg.pw/">
   <channel id="gmapinoytv_asia">
     <display-name lang="en">GMA Pinoy TV</display-name>
   </channel>
@@ -17,6 +17,9 @@
   </channel>
   <channel id="gma_news_tv_410428">
     <display-name>GMA News TV</display-name>
+  </channel>
+  <channel id="gtv">
+    <display-name lang="en">GTV</display-name>
   </channel>
   <channel id="gma_life_tv_410427">
     <display-name>GMA Life TV</display-name>
