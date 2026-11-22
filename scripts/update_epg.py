@@ -643,19 +643,24 @@ def main():
 
     # EPG.PW now exposes dated schedules for several channels that were
     # previously empty. Query each channel's date-specific endpoint directly.
+    # EPG.PW's date parameter is interpreted in the channel page's configured
+    # schedule timezone, not the viewer's Los Angeles timezone. Querying every
+    # source as Asia/Manila shifted several channels onto the wrong calendar day.
     epgpw_missing_channels = {
-        "gma": "575517",
-        "gma_life_tv_410427": "410427",
-        "gma_news_tv_410428": "410428",
-        "kapamilya_channel": "575514",
-        "solar_flix": "575515",
-        "pbo": "575516",
-        "gtv": "575520",
-        "viva_cinema": "575519",
+        "gma": ("575517", "America/Chicago"),
+        "gma_life_tv_410427": ("410427", "Asia/Manila"),
+        "gma_news_tv_410428": ("410428", "Asia/Manila"),
+        "kapamilya_channel": ("575514", "Asia/Taipei"),
+        "solar_flix": ("575515", "America/Chicago"),
+        "pbo": ("575516", "America/Chicago"),
+        "gtv": ("575520", "America/Chicago"),
+        "viva_cinema": ("575519", "America/Chicago"),
     }
-    for target_id, source_id in epgpw_missing_channels.items():
+    for target_id, (source_id, source_timezone) in epgpw_missing_channels.items():
         try:
-            count = refresh_epgpw_date_channel(current, target_id, source_id)
+            count = refresh_epgpw_date_channel(
+                current, target_id, source_id, source_timezone=source_timezone
+            )
             applied_targets.add(target_id)
             print(f"{target_id}: refreshed {count} entries from dated EPG.PW channel {source_id}.")
         except Exception as epgpw_exc:
