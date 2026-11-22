@@ -34,8 +34,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3; do
-            git fetch origin main
-            git reset --hard origin/main
+            git fetch origin "$GITHUB_REF_NAME"
+            git reset --hard "origin/$GITHUB_REF_NAME"
             python scripts/update_kapatid.py
             if git diff --quiet -- pinas_epg001.xml; then
               echo "No Kapatid or ClickTheCity changes to publish."
@@ -43,7 +43,7 @@ jobs:
             fi
             git add pinas_epg001.xml
             git commit -m "Kapatid TV5 US and ClickTheCity EPG refresh (8-hour cycle)"
-            if git push origin HEAD:main; then
+            if git push origin HEAD:"$GITHUB_REF_NAME"; then
               echo "EPG update published."
               exit 0
             fi
