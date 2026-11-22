@@ -53,6 +53,71 @@ def fmt_dt(dt):
     return dt.strftime("%Y%m%d%H%M%S %z")
 
 
+def merge_new_programmes(root, channel_id, rows):
+    """Add only genuinely new time slots; preserve existing listings across source gaps.
+
+    A fresh row with the same start time corrects that existing slot. A row that
+    overlaps a different existing slot is skipped rather than creating a
+    duplicate/overlap or deleting known schedule data.
+    """
+    existing = list(root.findall(f"programme[@channel='{channel_id}']"))
+    added = replaced = skipped = 0
+    for incoming in sorted(rows, key=lambda p: p.get("start", "")):
+        start = parse_dt(incoming.get("start"))
+        stop = parse_dt(incoming.get("stop"))
+        title = " ".join((incoming.findtext("title") or "").split())
+        if not start or not stop or stop <= start or not title:
+            skipped += 1
+            continue
+        same_start = None
+        overlap = False
+        for old in existing:
+            old_start, old_stop = parse_dt(old.get("start")), parse_dt(old.get("stop"))
+            if not old_start or not old_stop:
+                continue
+            if old_start == start:
+                same_start = old
+                break
+            if old_start < stop and old_stop > start:
+                overlap = True
+        if same_start is not None:
+            root.remove(same_start)
+            existing.remove(same_start)
+            root.append(incoming)
+            existing.append(incoming)
+            replaced += 1
+        elif overlap:
+            skipped += 1
+        else:
+            root.append(incoming)
+            existing.append(incoming)
+            added += 1
+    return added, replaced, skipped
+
+
+def report_channel_gaps(root, channel_id, threshold_minutes=5):
+    """Report uncovered intervals; never fabricate programme titles to hide them."""
+    intervals = []
+    for program in root.findall(f"programme[@channel='{channel_id}']"):
+        start, stop = parse_dt(program.get("start")), parse_dt(program.get("stop"))
+        if start and stop and stop > start:
+            intervals.append((start, stop))
+    intervals.sort()
+    gaps = []
+    for (_, previous_stop), (next_start, _) in zip(intervals, intervals[1:]):
+        if next_start > previous_stop:
+            minutes = int((next_start - previous_stop).total_seconds() // 60)
+            if minutes >= threshold_minutes:
+                gaps.append((previous_stop, next_start, minutes))
+    if gaps:
+        preview = "; ".join(
+            f"{fmt_dt(start)}–{fmt_dt(stop)} ({minutes} min)"
+            for start, stop, minutes in gaps[:8]
+        )
+        print(f"WARNING: {channel_id}: {len(gaps)} uncovered interval(s) >= {threshold_minutes} min: {preview}")
+    return gaps
+
+
 def clickthecity_schedule(url, minimum_rows=8):
     raw = ""
     fetch_errors = []
@@ -223,13 +288,7 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8):
     last_start = entries[-1][0]
     last_stop = last_start + timedelta(hours=2)
 
-    # Remove only rows overlapping the schedule window being refreshed.
-    for old in programmes:
-        old_start = parse_dt(old.get("start"))
-        old_stop = parse_dt(old.get("stop"))
-        if old_start and old_stop and old_start < last_stop and old_stop > first_start:
-            root.remove(old)
-
+    new_rows = []
     for index, (start, title) in enumerate(entries):
         stop = entries[index + 1][0] if index + 1 < len(entries) else last_stop
         if stop <= start:
@@ -241,9 +300,11 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8):
         })
         ET.SubElement(program, "title", {"lang": "en"}).text = title
         ET.SubElement(program, "desc").text = (
-            f"ClickTheCity schedule; Philippine time converted to America/Los_Angeles."
+            "ClickTheCity schedule; Philippine time converted to America/Los_Angeles."
         )
-        root.append(program)
+        new_rows.append(program)
+    added, replaced, skipped = merge_new_programmes(root, channel_id, new_rows)
+    print(f"{channel_id}: incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped}.")
     return len(entries)
 
 
@@ -285,14 +346,8 @@ def refresh_epgpw_date_channel(
             f"EPG.PW channel {source_channel_id} returned only {len(rows)} programmes"
         )
 
-    first_start = parse_dt(rows[0].get("start"))
-    last_stop = max(parse_dt(p.get("stop")) for p in rows)
-    for old in list(root.findall(f"programme[@channel='{target_channel_id}']")):
-        old_start = parse_dt(old.get("start"))
-        old_stop = parse_dt(old.get("stop"))
-        if old_start and old_stop and old_start < last_stop and old_stop > first_start:
-            root.remove(old)
-    root.extend(rows)
+    added, replaced, skipped = merge_new_programmes(root, target_channel_id, rows)
+    print(f"{target_channel_id}: incremental EPG.PW merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped}.")
     return len(rows)
 
 
@@ -333,16 +388,9 @@ def refresh_freeepg_channels(root, target_map):
             counts[target_id] = 0
             continue
 
-        first_start = min(parse_dt(p.get("start")) for p in rows)
-        last_stop = max(parse_dt(p.get("stop")) for p in rows)
-        for old in list(root.findall(f"programme[@channel='{target_id}']")):
-            old_start = parse_dt(old.get("start"))
-            old_stop = parse_dt(old.get("stop"))
-            if old_start and old_stop and old_start < last_stop and old_stop > first_start:
-                root.remove(old)
-        root.extend(rows)
+        added, replaced, skipped = merge_new_programmes(root, target_id, rows)
         counts[target_id] = len(rows)
-        print(f"{target_id}: refreshed {len(rows)} programmes from FreeEPG ({source_id}).")
+        print(f"{target_id}: FreeEPG incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped} ({source_id}).")
     return counts
 
 
@@ -383,45 +431,12 @@ def refresh_allepgneedko_gma_channels(root):
             counts[target_id] = 0
             continue
 
-        first_start = min(parse_dt(p.get("start")) for p in rows)
-        last_stop = max(parse_dt(p.get("stop")) for p in rows)
-        for old in list(root.findall(f"programme[@channel='{target_id}']")):
-            old_start = parse_dt(old.get("start"))
-            old_stop = parse_dt(old.get("stop"))
-            if old_start and old_stop and old_start < last_stop and old_stop > first_start:
-                root.remove(old)
-        root.extend(rows)
+        added, replaced, skipped = merge_new_programmes(root, target_id, rows)
         counts[target_id] = len(rows)
-        print(f"{target_id}: refreshed {len(rows)} programmes from allepgneedko-mo; Manila timestamps converted to Los Angeles.")
+        print(f"{target_id}: allepgneedko incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped}; Manila timestamps converted to Los Angeles.")
 
     return counts
 
-def fill_tfc_unlisted_gaps(root):
-    # Preserve known programme titles. For long gaps in the third-party feed,
-    # use a clearly labelled generic block rather than leaving the guide blank.
-    items = []
-    for program in root.findall("programme[@channel='tfc']"):
-        start, stop = parse_dt(program.get("start")), parse_dt(program.get("stop"))
-        if start and stop and stop > start:
-            items.append((start, stop))
-    items.sort(key=lambda item: item[0])
-    added = 0
-    for (_, previous_stop), (next_start, _) in zip(items, items[1:]):
-        gap = next_start - previous_stop
-        if gap >= timedelta(minutes=90):
-            filler = ET.Element("programme", {
-                "channel": "tfc",
-                "start": fmt_dt(previous_stop),
-                "stop": fmt_dt(next_start),
-            })
-            ET.SubElement(filler, "title", {"lang": "en"}).text = "TFC Programming"
-            ET.SubElement(filler, "desc").text = (
-                "No individual programme title was supplied for this time slot; "
-                "check the official MyTFC Pacific guide."
-            )
-            root.append(filler)
-            added += 1
-    return added
 
 def main():
     with open(TARGET, "rb") as f:
@@ -492,9 +507,8 @@ def main():
             for target_id, items in replacement.items():
                 if target_id in {"pbo", "cinemaone"} or len(items) < 4:
                     continue  # ClickTheCity is preferred; do not erase sparse channels.
-                for old in list(current.findall(f"programme[@channel='{target_id}']")):
-                    current.remove(old)
-                current.extend(items)
+                added, replaced, skipped = merge_new_programmes(current, target_id, items)
+                print(f"{target_id}: combined feed incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped}.")
                 applied_targets.add(target_id)
         else:
             print(f"General feed validation failed ({len(matched)} matches, {total_new} programmes); keeping existing schedules.")
@@ -518,11 +532,9 @@ def main():
             program.set("stop", fmt_dt(stop))
             tfc_rows.append(program)
         if len(tfc_rows) >= 10:
-            for old in list(current.findall("programme[@channel='tfc']")):
-                current.remove(old)
-            current.extend(tfc_rows)
+            added, replaced, skipped = merge_new_programmes(current, "tfc", tfc_rows)
             applied_targets.add("tfc")
-            print(f"TFC: refreshed {len(tfc_rows)} entries from channel 474984.")
+            print(f"TFC: incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped} from channel 474984.")
         else:
             print(f"TFC channel feed returned only {len(tfc_rows)} entries; retained existing TFC schedule.")
     except Exception as exc:
@@ -584,11 +596,9 @@ def main():
                         print(f"PBO: dedicated EPG.PW feed unavailable: {pbo_exc}")
 
                 if len(fallback) >= 8:
-                    for old in list(current.findall(f"programme[@channel='{channel_id}']")):
-                        current.remove(old)
-                    current.extend(fallback)
+                    added, replaced, skipped = merge_new_programmes(current, channel_id, fallback)
                     applied_targets.add(channel_id)
-                    print(f"{channel_id}: ClickTheCity unavailable; used {len(fallback)} EPG.PW fallback programmes.")
+                    print(f"{channel_id}: ClickTheCity unavailable; fallback incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped}.")
                 else:
                     print(f"{channel_id}: kept previous schedule; ClickTheCity refresh failed: {exc}")
 
@@ -650,9 +660,6 @@ def main():
     except Exception as alternate_exc:
         print(f"Combined PH EPG source unavailable; retained current GMA schedules: {alternate_exc}")
 
-    filler_count = fill_tfc_unlisted_gaps(current)
-    print(f"TFC: added {filler_count} clearly labelled blocks where the EPG source has no title.")
-
     # Keep XMLTV programme rows chronological for IPTV clients.
     programme_rows = list(current.findall("programme"))
     for program in programme_rows:
@@ -660,13 +667,15 @@ def main():
     programme_rows.sort(key=lambda program: program.get("start", ""))
     current.extend(programme_rows)
 
-    current.set("generator-info-name", "Pinas EPG - refreshed every 3 hours; America/Los_Angeles")
+    current.set("generator-info-name", "Pinas EPG - refreshed every 8 hours; incremental merge; America/Los_Angeles")
     ET.indent(current, space="  ")
     output = ET.tostring(current, encoding="utf-8", xml_declaration=True)
     with open(TARGET, "wb") as f:
         f.write(output)
 
     print(f"General channels matched: {len(matched)}; future programmes loaded: {total_new}.")
+    for target_id in ALIASES:
+        report_channel_gaps(current, target_id)
     for target_id in ALIASES:
         print(f"{target_id}: {'updated' if target_id in applied_targets else 'kept existing schedule'}")
 
