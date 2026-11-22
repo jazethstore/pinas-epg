@@ -3,14 +3,12 @@ name: Build final EPG review ZIP
 on:
   push:
     branches:
-      - epg-live-feed-review
-      - epg-gtv-final
       - main
     paths:
       - "pinas_epg001.xml"
       - "scripts/**"
       - ".github/workflows/**"
-      - "REVIEW_README.md"
+      - "README.md"
   workflow_dispatch:
 
 permissions:
@@ -31,7 +29,7 @@ jobs:
       - name: Build review ZIP
         run: |
           mkdir -p package
-          cp pinas_epg001.xml REVIEW_README.md validation-report.txt package/
+          cp pinas_epg001.xml README.md validation-report.txt package/
           cp -r scripts .github package/
           cd package
           zip -qr ../pinas-epg-final-review.zip .
