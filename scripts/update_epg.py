@@ -26,7 +26,7 @@ ALIASES = {
     "gma_life_tv_410427": ["GMA Life TV", "GMA Life"],
     "viva_cinema": ["VIVA Cinema", "Viva Cinemas"],
     "solar_flix": ["Solar Flix", "SolarFlix"],
-    "gma7": ["GMA 7", "GMA", "GMA-7"],
+    "gma": ["GMA 7", "GMA", "GMA-7"],
     "kapamilya_channel": ["Kapamilya Channel"],
     "one_ph": ["One PH", "OnePH"],
 }
@@ -118,226 +118,217 @@ def report_channel_gaps(root, channel_id, threshold_minutes=5):
     return gaps
 
 
-def clickthecity_schedule(url, minimum_rows=8):
-    raw = ""
-    fetch_errors = []
-    # Prefer Jina's readable rendering, then try the publisher's HTML endpoints.
-    candidate_urls = [
-        "https://r.jina.ai/http://" + url.removeprefix("https://").removeprefix("http://"),
-        url,
-    ]
-    if "www.clickthecity.com" in url:
-        candidate_urls.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
-
-    best_raw = ""
-    best_score = -1
-    for candidate in candidate_urls:
-        try:
-            req = Request(candidate, headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                              "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-                "Accept": "text/plain,text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language": "en-US,en;q=0.9",
-                "Referer": "https://www.google.com/",
-            })
-            with urlopen(req, timeout=45) as response:
-                candidate_raw = response.read().decode("utf-8", errors="replace")
-            if not candidate_raw:
-                continue
-
-            # Do not stop merely because Jina returned Markdown or a stray
-            # time string. Score actual schedule rows and try the other
-            # publisher endpoints when a page layout is not parseable.
-            candidate_text = unescape(re.sub(r"<[^>]+>", " ", candidate_raw))
-            candidate_lines = [line.strip() for line in candidate_text.splitlines()]
-            row_re = re.compile(
-                r"^\s*(?:[-*]\s*|\d+[.)]\s*)?"
-                r"(\d{1,2}:\d{2}\s*[AP]M)\s*[–—-]\s*(.*?)\s*$", re.I
-            )
-            row_score = sum(bool(row_re.match(line)) for line in candidate_lines)
-            heading_re = re.compile(r"^\s*#{1,6}\s+(.+?)\s*$")
-            time_line_re = re.compile(
-                r"^\s*(\d{1,2}:\d{2}\s*[AP]M)\s*[•|]\s*"
-                r"(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s*)?"
-                r"[A-Za-z]+ \d{1,2}(?:,?\s*\d{4})?\s*$", re.I
-            )
-            for index, line in enumerate(candidate_lines):
-                if heading_re.match(line) and any(
-                    time_line_re.match(following)
-                    for following in candidate_lines[index + 1:index + 4]
-                ):
-                    row_score += 1
-            fallback_rows = re.findall(
-                r"\d{1,2}:\d{2}\s*[AP]M\s*[–—-]\s*[^\n]+", candidate_text, re.I
-            )
-            row_score = max(row_score, len(fallback_rows))
-            if row_score > best_score:
-                best_raw, best_score = candidate_raw, row_score
-            if row_score >= minimum_rows:
-                raw = candidate_raw
-                break
-        except Exception as exc:
-            fetch_errors.append(f"{candidate}: {exc}")
-
-    if not raw:
-        raw = best_raw
-
-    if not raw or not re.search(r"\d{1,2}:\d{2}\s*[AP]M", raw, re.I):
-        raise RuntimeError(
-            "No readable programme times found on ClickTheCity page"
-            + (": " + "; ".join(fetch_errors) if fetch_errors else "")
-        )
-
-    # Jina Reader returns Markdown, while the publisher may return HTML.
-    page_text = unescape(re.sub(r"<[^>]+>", " ", raw))
-    page_text = re.sub(r"[ \t]+", " ", page_text)
-
-    # Prefer ClickTheCity's explicit page heading date. A broad date scan
-    # can accidentally match decorative alt text such as "Image 1 2026".
+def parse_clickthecity_text(raw):
+    """Extract the date and programme starts from ClickTheCity text/HTML/Markdown."""
+    text = unescape(raw or "")
+    text = re.sub(r"(?i)<br\s*/?>|</(?:li|p|h[1-6]|tr|section|article|div)>", "\n", text)
+    text = re.sub(r"<[^>]+>", " ", text).replace("\r", "\n")
+    text = re.sub(r"[ \t]+", " ", text)
     date_match = re.search(
         r"Complete TV schedule and programming guide for\s+"
-        r"([A-Za-z]+\s+\d{1,2}),?\s*(\d{4})",
-        page_text,
-        re.I,
-    )
-    if not date_match:
-        date_match = re.search(
-            r"(?m)^\s*(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)?[,]?\s*"
-            r"([A-Za-z]+ \d{1,2})(?:,?\s*(\d{4}))?\s*$",
-            page_text,
-            re.I,
-        )
-    manila_today = datetime.now(ZoneInfo("Asia/Manila")).date()
+        r"([A-Za-z]+\s+\d{1,2}),?\s*(\d{4})", text, re.I
+    ) or re.search(r"\b([A-Za-z]+\s+\d{1,2}),\s*(\d{4})\b", text, re.I)
+    schedule_date = None
     if date_match:
-        month_day = date_match.group(1)
-        year = int(date_match.group(2)) if date_match.group(2) else manila_today.year
-        schedule_date = datetime.strptime(f"{month_day} {year}", "%B %d %Y").date()
-        if not date_match.group(2):
-            # When the reader omits the year, choose the occurrence nearest
-            # the current Manila date (handles New Year rollover safely).
-            candidates = [
-                schedule_date.replace(year=year + offset)
-                for offset in (-1, 0, 1)
-                if year + offset > 0
-            ]
-            schedule_date = min(candidates, key=lambda d: abs((d - manila_today).days))
-    else:
-        schedule_date = manila_today
-
+        schedule_date = datetime.strptime(
+            f"{date_match.group(1)} {date_match.group(2)}", "%B %d %Y"
+        ).date()
     entries = []
     row_re = re.compile(
         r"^\s*(?:[-*]\s*|\d+[.)]\s*)?"
-        r"(\d{1,2}:\d{2}\s*[AP]M)\s*[–—-]\s*(.*?)\s*$",
-        re.I,
+        r"(\d{1,2}:\d{2}\s*[AP]M)\s*[–—-]\s*(.*?)\s*$", re.I
     )
-    for line in page_text.splitlines():
-        line = unescape(line).strip()
-        match = row_re.match(line)
+    for line in text.splitlines():
+        match = row_re.match(line.strip())
         if match:
             title = re.sub(r"\s+", " ", match.group(2)).strip(" .")
             title = re.sub(r"\s*\[[^\]]+\]\s*$", "", title).strip()
             if title and not title.lower().startswith("view full"):
                 entries.append((match.group(1), title))
-
-    # Current ClickTheCity pages rendered by Jina use a heading for the
-    # programme title and a following line like "4:00 AM • Sunday, Nov 22".
-    lines = [unescape(line).strip() for line in page_text.splitlines()]
-    heading_re = re.compile(r"^\s*#{1,6}\s+(.+?)\s*$")
     time_line_re = re.compile(
         r"^\s*(\d{1,2}:\d{2}\s*[AP]M)\s*[•|]\s*"
         r"(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s*)?"
-        r"[A-Za-z]+ \d{1,2}(?:,?\s*\d{4})?\s*$",
-        re.I,
+        r"[A-Za-z]+\s+\d{1,2}(?:,?\s*\d{4})?\s*$", re.I
     )
+    lines = [line.strip() for line in text.splitlines()]
+    heading_re = re.compile(r"^\s*#{1,6}\s+(.+?)\s*$")
     for index, line in enumerate(lines):
         heading = heading_re.match(line)
-        if not heading:
-            continue
-        title = re.sub(r"\s+", " ", heading.group(1)).strip()
-        for following in lines[index + 1:index + 4]:
-            time_match = time_line_re.match(following)
-            if time_match:
-                if title and title.lower() not in {"today's programs", "today’s programs"}:
-                    entries.append((time_match.group(1), title))
-                break
-
-    # Some HTML responses place several rows on one line or omit list markers.
-    if len(entries) < minimum_rows:
-        pattern = re.compile(
-            r"(\d{1,2}:\d{2}\s*[AP]M)\s*[–—-]\s*(.*?)"
-            r"(?=(?:\s+\d+[.)]\s*)?\s+\d{1,2}:\d{2}\s*[AP]M\s*[–—-]|$)",
-            re.I | re.S,
-        )
-        for match in pattern.finditer(page_text):
-            title = re.sub(r"\s+", " ", match.group(2)).strip(" .")
-            title = re.split(r"View Full Philippine TV Schedule", title, flags=re.I)[0].strip()
-            if title and not title.lower().startswith("view full"):
-                entries.append((match.group(1), title))
-
-    # Deduplicate rows collected by the multiple parsers.
-    unique_entries = []
-    seen_rows = set()
+        if heading:
+            title = re.sub(r"\s+", " ", heading.group(1)).strip()
+            for following in lines[index + 1:index + 4]:
+                time_match = time_line_re.match(following)
+                if time_match:
+                    if title and title.lower() not in {"today's programs", "today’s programs"}:
+                        entries.append((time_match.group(1), title))
+                    break
+        elif index + 1 < len(lines) and time_line_re.match(lines[index + 1]):
+            title = re.sub(r"\s+", " ", line).strip(" #")
+            if title and title.lower() not in {
+                "today's programs", "today’s programs", "home", "tv", "tv schedule"
+            } and len(title) < 140:
+                entries.append((time_line_re.match(lines[index + 1]).group(1), title))
+    unique, seen = [], set()
     for time_text, title in entries:
         key = (time_text.upper().replace(" ", ""), title.casefold())
-        if key not in seen_rows:
-            unique_entries.append((time_text, title))
-            seen_rows.add(key)
-    entries = unique_entries
+        if key not in seen:
+            seen.add(key)
+            unique.append((time_text, title))
+    return schedule_date, unique, text
 
-    if len(entries) < minimum_rows:
-        preview = re.sub(r"\s+", " ", page_text)[:300]
+
+def _fetch_clickthecity_browser_text(url):
+    """Render ClickTheCity with Chromium when static HTML/reader output is incomplete."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as exc:
+        raise RuntimeError("Playwright is not installed; JS-render fallback unavailable") from exc
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page(
+                locale="en-US", timezone_id="Asia/Manila",
+                user_agent=(
+                    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                ),
+            )
+            page.goto(url, wait_until="domcontentloaded", timeout=45000)
+            try:
+                page.wait_for_load_state("networkidle", timeout=12000)
+            except Exception:
+                pass
+            page.wait_for_timeout(2500)
+            return page.locator("body").inner_text(timeout=15000)
+        finally:
+            browser.close()
+
+
+def clickthecity_schedule(url, minimum_rows=8):
+    """Fetch a dated, complete ClickTheCity schedule; use Chromium for JS-loaded rows."""
+    manila_today = datetime.now(ZoneInfo("Asia/Manila")).date()
+    candidates = [
+        "https://r.jina.ai/http://" + url.removeprefix("https://").removeprefix("http://"),
+        url,
+    ]
+    if "www.clickthecity.com" in url:
+        candidates.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
+    best = (None, [], "")
+    fetch_errors = []
+    for candidate in candidates:
+        try:
+            req = Request(candidate, headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                ),
+                "Accept": "text/plain,text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "en-US,en;q=0.9",
+                "Referer": "https://www.google.com/",
+            })
+            with urlopen(req, timeout=45) as response:
+                raw = response.read().decode("utf-8", errors="replace")
+            day, entries, text = parse_clickthecity_text(raw)
+            if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
+                best = (day, entries, text)
+            if len(entries) >= minimum_rows and day == manila_today:
+                break
+        except Exception as exc:
+            fetch_errors.append(f"{candidate}: {exc}")
+    if len(best[1]) < minimum_rows or best[0] != manila_today:
+        try:
+            rendered = _fetch_clickthecity_browser_text(url)
+            day, entries, text = parse_clickthecity_text(rendered)
+            if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
+                best = (day, entries, text)
+        except Exception as exc:
+            fetch_errors.append(f"browser render: {exc}")
+    schedule_date, entries, page_text = best
+    if not entries or schedule_date is None:
+        preview = re.sub(r"\s+", " ", page_text)[:240]
         raise RuntimeError(
-            f"ClickTheCity returned only {len(entries)} programme rows (need {minimum_rows}); "
-            f"page preview: {preview}"
+            f"ClickTheCity did not return a dated programme schedule "
+            f"(parsed {len(entries)} rows). {preview}. " + "; ".join(fetch_errors[-3:])
         )
-
-    if schedule_date < manila_today - timedelta(days=1):
-        raise RuntimeError(f"ClickTheCity page is stale ({schedule_date}); Manila date is {manila_today}")
-
+    if schedule_date != manila_today:
+        raise RuntimeError(
+            f"ClickTheCity schedule is dated {schedule_date}; current Manila date "
+            f"is {manila_today}; refusing stale/future data."
+        )
+    if len(entries) < minimum_rows:
+        preview = re.sub(r"\s+", " ", page_text)[:240]
+        raise RuntimeError(
+            f"ClickTheCity returned only {len(entries)} rows (need {minimum_rows}); "
+            f"refusing partial schedule. {preview}. " + "; ".join(fetch_errors[-3:])
+        )
     la_entries = []
-    seen = set()
     for time_text, title in entries:
         local_time = datetime.strptime(time_text.upper().replace(" ", ""), "%I:%M%p").time()
-        manila = datetime.combine(schedule_date, local_time).replace(
-            tzinfo=ZoneInfo("Asia/Manila")
-        )
-        start = manila.astimezone(LA)
-        key = (start, title)
-        if key not in seen:
-            la_entries.append((start, title))
-            seen.add(key)
+        manila = datetime.combine(schedule_date, local_time).replace(tzinfo=ZoneInfo("Asia/Manila"))
+        la_entries.append((manila.astimezone(LA), title))
     la_entries.sort(key=lambda item: item[0])
+    if any(b[0] <= a[0] for a, b in zip(la_entries, la_entries[1:])):
+        raise RuntimeError("ClickTheCity returned duplicate or non-increasing programme times.")
+    if len(la_entries) >= 2:
+        max_gap = max((b[0] - a[0]).total_seconds() / 3600 for a, b in zip(la_entries, la_entries[1:]))
+        if max_gap > 5:
+            raise RuntimeError(
+                f"ClickTheCity schedule has a {max_gap:.1f}-hour unexplained gap; "
+                "refusing incomplete source data."
+            )
     return la_entries
 
+
+def replace_authoritative_window(root, channel_id, new_rows, window_start, window_stop):
+    """Replace only the interval covered by a complete authoritative source."""
+    removed = trimmed = 0
+    for old in list(root.findall(f"programme[@channel='{channel_id}']")):
+        old_start, old_stop = parse_dt(old.get("start")), parse_dt(old.get("stop"))
+        if not old_start or not old_stop or old_stop <= window_start or old_start >= window_stop:
+            continue
+        root.remove(old)
+        removed += 1
+        if old_start < window_start:
+            left = ET.fromstring(ET.tostring(old, encoding="utf-8"))
+            left.set("stop", fmt_dt(window_start))
+            root.append(left)
+            trimmed += 1
+        if old_stop > window_stop:
+            right = ET.fromstring(ET.tostring(old, encoding="utf-8"))
+            right.set("start", fmt_dt(window_stop))
+            root.append(right)
+            trimmed += 1
+    root.extend(new_rows)
+    return removed, trimmed, len(new_rows)
+
+
 def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8):
+    """Replace stale overlapping listings only after a complete dated source is parsed."""
     entries = clickthecity_schedule(url, minimum_rows=minimum_rows)
-    if len(entries) < minimum_rows:
-        raise RuntimeError(f"Not enough schedule data for {channel_id}")
-
-    programmes = root.findall(f"programme[@channel='{channel_id}']")
-    first_start = entries[0][0]
-    last_start = entries[-1][0]
-    last_stop = last_start + timedelta(hours=2)
-
     new_rows = []
     for index, (start, title) in enumerate(entries):
-        stop = entries[index + 1][0] if index + 1 < len(entries) else last_stop
+        stop = entries[index + 1][0] if index + 1 < len(entries) else start + timedelta(hours=2)
         if stop <= start:
-            continue
+            raise RuntimeError(f"{channel_id}: invalid inferred stop for {title!r}")
         program = ET.Element("programme", {
-            "channel": channel_id,
-            "start": fmt_dt(start),
-            "stop": fmt_dt(stop),
+            "channel": channel_id, "start": fmt_dt(start), "stop": fmt_dt(stop)
         })
         ET.SubElement(program, "title", {"lang": "en"}).text = title
         ET.SubElement(program, "desc").text = (
-            "ClickTheCity schedule; Philippine time converted to America/Los_Angeles."
+            "ClickTheCity schedule; Philippine time converted to America/Los_Angeles; "
+            "stop time inferred from the next listed programme start."
         )
         new_rows.append(program)
-    added, replaced, skipped = merge_new_programmes(root, channel_id, new_rows)
-    print(f"{channel_id}: incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped}.")
+    window_start = parse_dt(new_rows[0].get("start"))
+    window_stop = parse_dt(new_rows[-1].get("stop"))
+    removed, trimmed, added = replace_authoritative_window(
+        root, channel_id, new_rows, window_start, window_stop
+    )
+    print(
+        f"{channel_id}: ClickTheCity replaced {added} programmes in its verified window; "
+        f"removed {removed} stale overlaps and preserved {trimmed} out-of-window fragments."
+    )
     return len(entries)
-
 
 
 def refresh_epgpw_date_channel(
@@ -641,7 +632,7 @@ def main():
             ("kapamilya_channel", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
             ("solar_flix", "https://www.clickthecity.com/tv/channels/solar-flix"),
             ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva-cinema"),
-            ("gma7", "https://www.clickthecity.com/tv/channels/gma"),
+            ("gma", "https://www.clickthecity.com/tv/channels/gma"),
         ):
             try:
                 count = replace_clickthecity_channel(current, channel_id, url, minimum_rows=4)
@@ -653,12 +644,14 @@ def main():
     # EPG.PW now exposes dated schedules for several channels that were
     # previously empty. Query each channel's date-specific endpoint directly.
     epgpw_missing_channels = {
-        "gma7": "575517",
+        "gma": "575517",
         "gma_life_tv_410427": "410427",
         "gma_news_tv_410428": "410428",
         "kapamilya_channel": "575514",
         "solar_flix": "575515",
         "pbo": "575516",
+        "gtv": "575520",
+        "viva_cinema": "575519",
     }
     for target_id, source_id in epgpw_missing_channels.items():
         try:
@@ -671,7 +664,7 @@ def main():
     # FreeEPG is a secondary source for channels missing from the old EPG.PW
     # all-channel feed. Match by its documented XMLTV channel identifiers.
     freeepg_targets = {
-        "GMATV.ph": "gma7",
+        "GMATV.ph": "gma",
         "GMALifeTV.ph": "gma_life_tv_410427",
         "GMANewsTV.ph": "gma_news_tv_410428",
         "KapamilyaChannel.ph": "kapamilya_channel",

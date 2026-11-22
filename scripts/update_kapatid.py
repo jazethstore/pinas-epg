@@ -71,7 +71,7 @@ def main():
         try:
             count = replace_clickthecity_channel(
                 root, channel_id, page_url,
-                minimum_rows=4 if channel_id == "gtv" else 8,
+                minimum_rows=8,
             )
             print(f"{channel_id}: refreshed {count} ClickTheCity programmes.")
         except Exception as exc:
