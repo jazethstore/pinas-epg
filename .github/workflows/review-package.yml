@@ -24,6 +24,7 @@ jobs:
           python-version: "3.12"
       - name: Validate XMLTV
         run: |
+          set -o pipefail
           python scripts/validate_epg.py pinas_epg001.xml | tee validation-report.txt
       - name: Build review ZIP
         run: |
