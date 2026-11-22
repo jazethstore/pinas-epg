@@ -7,7 +7,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 PATH = sys.argv[1] if len(sys.argv) > 1 else "pinas_epg001.xml"
-STAMP = re.compile(r"^(\\d{14}) ([+-])(\\d{2})(\\d{2})$")
+STAMP = re.compile(r"^(\d{14}) ([+-])(\d{2})(\d{2})$")
 
 def parse_stamp(value):
     match = STAMP.fullmatch(value or "")
@@ -62,7 +62,7 @@ def main():
         if "stop inferred from the next listed programme start" in desc:
             warnings.append(f"{channel}: stop inferred from next listed programme start ({title})")
     if errors:
-        print("\\n".join("ERROR: " + e for e in errors))
+        print("\n".join("ERROR: " + e for e in errors))
         raise SystemExit(1)
     print(f"VALID: {len(channel_ids)} channels, {sum(counts.values())} programmes, 0 structural errors.")
     for channel in channel_ids:
