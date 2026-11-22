@@ -675,6 +675,8 @@ def main():
         "KapamilyaChannel.ph": "kapamilya_channel",
         "SolarFlix.ph": "solar_flix",
         "PBO.ph": "pbo",
+        "GTV.ph": "gtv",
+        "VivaCinema.ph": "viva_cinema",
     }
     try:
         freeepg_counts = refresh_freeepg_channels(current, freeepg_targets)
