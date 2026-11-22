@@ -526,13 +526,13 @@
   <programme channel="gma_life_tv_410427" start="20261121060000 -0800" stop="20261121064500 -0800">
     <title>I Juander</title>
   </programme>
-  <programme start="20261121060000 -0800" channel="solar_flix">
+  <programme start="20261121060000 -0800" channel="solar_flix" stop="20261121080000 -0800">
     <title lang="en">Arthur Newman</title>
-    <desc lang="en">Schedule source: ClickTheCity Solar Flix TV guide. Times converted from Philippine time to Los Angeles time (PST).</desc>
+    <desc lang="en">Schedule source: ClickTheCity Solar Flix TV guide. Times converted from Philippine time to Los Angeles time (PST). Stop inferred from the next listed programme start.</desc>
   </programme>
-  <programme start="20261121060000 -0800" channel="viva_cinema">
+  <programme start="20261121060000 -0800" channel="viva_cinema" stop="20261121080000 -0800">
     <title lang="en">Gising Na Ang Higanteng Natutulog</title>
-    <desc lang="en">Schedule source: ClickTheCity VIVA Cinema TV guide. Times converted from Philippine time to Los Angeles time (PST).</desc>
+    <desc lang="en">Schedule source: ClickTheCity VIVA Cinema TV guide. Times converted from Philippine time to Los Angeles time (PST). Stop inferred from the next listed programme start.</desc>
   </programme>
   <programme channel="cinemaone" start="20261121060000 -0800" stop="20261121080000 -0800">
     <title lang="zh">Eh Kasi Bata</title>
