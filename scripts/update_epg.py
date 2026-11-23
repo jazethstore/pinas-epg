@@ -273,13 +273,22 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
         except Exception as exc:
             fetch_errors.append(f"{candidate}: {exc}")
     if len(best[1]) < minimum_rows or best[0] != manila_today:
-        try:
-            rendered = _fetch_clickthecity_browser_text(url)
-            day, entries, text = parse_clickthecity_text(rendered)
-            if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
-                best = (day, entries, text)
-        except Exception as exc:
-            fetch_errors.append(f"browser render: {exc}")
+        # The production hostname can return a shell page saying channel data
+        # failed while the beta hostname serves the same schedule correctly.
+        # Try both in a real browser: the beta page may require client-side JS.
+        browser_candidates = [url]
+        if "www.clickthecity.com" in url:
+            browser_candidates.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
+        for browser_url in browser_candidates:
+            try:
+                rendered = _fetch_clickthecity_browser_text(browser_url)
+                day, entries, text = parse_clickthecity_text(rendered)
+                if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
+                    best = (day, entries, text)
+                if len(best[1]) >= minimum_rows and best[0] == manila_today:
+                    break
+            except Exception as exc:
+                fetch_errors.append(f"browser render {browser_url}: {exc}")
     schedule_date, entries, page_text = best
     if not entries or schedule_date is None:
         preview = re.sub(r"\s+", " ", page_text)[:240]
