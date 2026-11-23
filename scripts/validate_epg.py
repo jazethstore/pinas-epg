@@ -99,8 +99,9 @@ def validate_future_coverage(root, channel_ids, hours=8, gap_minutes=5, *, now=N
             # Explicit gap placeholders are display annotations, never programme
             # data and must never satisfy the 8-hour source-coverage gate.
             if (
-                title == "schedule information not published by clickthecity"
+                title.startswith("schedule information not published")
                 or "explicit gap marker" in description
+                or "this marker is not a claimed programme title" in description
             ):
                 continue
             start, stop = parse_stamp(program.get("start")), parse_stamp(program.get("stop"))
