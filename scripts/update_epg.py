@@ -900,8 +900,9 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
         )
         counts[target_id] = added
         print(
-            f"{target_id}: combined source replaced {added} programmes; "
-            f"removed {removed} stale overlaps and preserved {trimmed} outside fragments."
+            f"{target_id}: combined source gap-filled {added} programmes; "
+            f"skipped {skipped} overlapping/invalid rows and replaced "
+            f"{markers_replaced} explicit gap markers."
         )
 
     return counts
@@ -936,9 +937,9 @@ def refresh_kapatid_channel(root, *, source, clock):
         root, source.config.channel_id, rows, clock, hours=3
     )
     print(
-        f"Kapatid TV5 International: refreshed {count} programmes from "
-        f"EPG.PW {source.config.source_id}; removed {removed} stale overlaps "
-        f"and preserved {trimmed} outside fragments."
+        f"Kapatid TV5 International: gap-filled {count} programmes from "
+        f"EPG.PW {source.config.source_id}; skipped {skipped} overlapping/invalid "
+        f"rows and replaced {markers_replaced} explicit gap markers."
     )
     return count
 
