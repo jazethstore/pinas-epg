@@ -65,17 +65,18 @@ def fmt_dt(dt):
 
 
 def parse_clickthecity_json(payload, *, expected_netid=None, today=None):
-    """Parse ClickTheCity's observed JSON schedule into verified (start, stop, title) rows.
+    """Parse ClickTheCity JSON into verified (start, stop, title) rows.
 
-    Dates/times are interpreted in Asia/Manila. Stops come only from the next
-    listed start, including the first programme on the following day. An
-    unbounded final entry is quarantined rather than assigned a guessed stop.
-    This parser performs no HTTP requests and does not authorize API use.
+    Dates/times use Asia/Manila. Stops come only from the next listed start,
+    including the following day. An unbounded final entry is quarantined.
+    This pure parser performs no HTTP requests and does not authorize API use.
     """
     manila = ZoneInfo("Asia/Manila")
     today = today or datetime.now(manila).date()
     if isinstance(today, datetime):
-        today = today.date()
+        today = today.astimezone(manila).date() if today.tzinfo else today.date()
+    if not isinstance(today, date):
+        raise ValueError("today must be a date or datetime")
     if not isinstance(payload, dict) or payload.get("status") is not True:
         raise ValueError("ClickTheCity JSON status is not true")
     data = payload.get("data")
@@ -92,44 +93,56 @@ def parse_clickthecity_json(payload, *, expected_netid=None, today=None):
             f"ClickTheCity network_id mismatch: expected {expected_netid}, got {actual_netid}"
         )
     sched_days = data.get("sched")
-    if not isinstance(sched_days, list) or not sched_days:
-        raise ValueError("ClickTheCity JSON has no dated schedule days")
+    if not isinstance(sched_days, list):
+        raise ValueError("ClickTheCity JSON sched must be a list")
+    if not sched_days:
+        return []
 
     def parse_day(label, previous=None):
         if not isinstance(label, str):
             raise ValueError("ClickTheCity schedule day has no date label")
-        match = re.search(r"([A-Za-z]+)\s+(\d{1,2})$", label.strip())
+        match = re.fullmatch(
+            r"(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*)?"
+            r"([A-Za-z]+)\s+(\d{1,2})",
+            label.strip(),
+            re.I,
+        )
         if not match:
             raise ValueError(f"Unrecognized ClickTheCity date: {label!r}")
         month_day = f"{match.group(1)} {match.group(2)}"
-        years = [today.year - 1, today.year, today.year + 1]
         candidates = []
-        for year in years:
+        for year in (today.year, today.year + 1):
             try:
                 candidate = datetime.strptime(f"{month_day} {year}", "%B %d %Y").date()
             except ValueError:
                 continue
-            if previous is not None and candidate < previous:
-                continue
-            candidates.append(candidate)
+            if today <= candidate <= today + timedelta(days=1):
+                if previous is None or candidate >= previous:
+                    candidates.append(candidate)
         if not candidates:
-            raise ValueError(f"Cannot infer year for ClickTheCity date {label!r}")
-        reference = previous or today
-        return min(candidates, key=lambda day: abs((day - reference).days))
+            raise ValueError(
+                f"ClickTheCity date {label!r} is not today or tomorrow in Asia/Manila"
+            )
+        candidate = min(candidates)
+        weekday_match = re.match(r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),", label.strip(), re.I)
+        if weekday_match and candidate.strftime("%A").casefold() != weekday_match.group(1).casefold():
+            raise ValueError(f"ClickTheCity weekday does not match date {label!r}")
+        return candidate
 
     all_rows = []
     previous_day = None
     for day_obj in sched_days:
         if not isinstance(day_obj, dict):
-            continue
+            raise ValueError("ClickTheCity schedule day must be an object")
         day = parse_day(day_obj.get("date"), previous_day)
-        if previous_day is not None and day < previous_day:
-            raise ValueError("ClickTheCity schedule days are not chronological")
+        if previous_day is not None and day <= previous_day:
+            raise ValueError("ClickTheCity schedule days are not strictly chronological")
         previous_day = day
         items = day_obj.get("sched")
         if not isinstance(items, list):
             continue
         day_rows = []
+        seen_starts = set()
         for item in items:
             if not isinstance(item, dict):
                 continue
@@ -142,26 +155,23 @@ def parse_clickthecity_json(payload, *, expected_netid=None, today=None):
             except ValueError:
                 continue
             start = datetime.combine(day, local_time).replace(tzinfo=manila)
+            # Keep the first source row at a duplicated start; quarantine later
+            # rows at that same instant rather than creating zero-length shows.
+            if start in seen_starts:
+                continue
+            seen_starts.add(start)
             day_rows.append((start, title))
         day_rows.sort(key=lambda row: row[0])
-        if any(b[0] <= a[0] for a, b in zip(day_rows, day_rows[1:])):
-            raise ValueError(f"Duplicate or non-increasing starts on {day}")
         all_rows.extend(day_rows)
 
-    if not all_rows:
-        raise ValueError("ClickTheCity JSON contains no valid programme entries")
     result = []
     for index, (start, title) in enumerate(all_rows):
         if index + 1 >= len(all_rows):
             continue
         stop = all_rows[index + 1][0]
-        if stop <= start:
-            continue
-        result.append((start, stop, title))
+        if stop > start:
+            result.append((start, stop, title))
     return result
-
-
-
 def require_future_coverage(rows, now, hours=3, gap_minutes=5):
     """Reject a source window that does not cover the full near-term horizon."""
     cursor = now.astimezone(timezone.utc)
