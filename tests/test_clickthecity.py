@@ -282,6 +282,54 @@ Slam Dunk
         with self.assertRaisesRegex(ValueError, "status"):
             parse_clickthecity_json({"status": False, "data": {}})
 
+
+    def test_json_parser_accepts_empty_schedule_without_programmes(self):
+        payload = {
+            "status": True,
+            "data": {"details": {"network_id": "2"}, "sched": []},
+        }
+        self.assertEqual(
+            parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23).date()),
+            [],
+        )
+
+    def test_json_parser_rejects_dates_outside_today_and_tomorrow(self):
+        payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "2"},
+                "sched": [{"date": "Friday, November 27", "sched": [
+                    {"time": "5:30 AM", "title": "Unang Hirit"},
+                ]}],
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "today or tomorrow"):
+            parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23).date())
+
+    def test_json_parser_keeps_first_duplicate_start_and_quarantines_tail(self):
+        payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "2"},
+                "sched": [{"date": "Tuesday, November 24", "sched": [
+                    {"time": "5:30 AM", "title": "First Listing"},
+                    {"time": "5:30 AM", "title": "Duplicate Listing"},
+                ]}],
+            },
+        }
+        rows = parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23).date())
+        self.assertEqual(rows, [])
+
+    def test_unbounded_json_tail_cannot_be_gap_filled(self):
+        root = ET.Element("tv")
+        incoming = ET.Element("programme", {
+            "channel": "gma", "start": "20261124053000 +0800",
+        })
+        ET.SubElement(incoming, "title").text = "Unbounded tail"
+        added, skipped, markers = merge_missing_programmes(root, "gma", [incoming])
+        self.assertEqual((added, skipped, markers), (0, 1, 0))
+        self.assertEqual(root.findall("programme"), [])
+
     def test_json_parser_rejects_wrong_network_id(self):
         payload = {
             "status": True,
