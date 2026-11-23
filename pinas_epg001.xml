@@ -4154,10 +4154,6 @@
     <title lang="en">State Of The Nation</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="gma" start="20261124073000 -0800" stop="20261124080000 -0800">
-    <title lang="en">The Baker King</title>
-    <desc lang="en">ClickTheCity schedule; starts at 11:30 PM Manila time on November 24, 2026. End at midnight corroborated by the following GMA schedule listing.</desc>
-  </programme>
   <programme channel="one_ph" start="20261124073000 -0800" stop="20261124080000 -0800">
     <title lang="zh">LIVE Wanted Sa Radyo</title>
     <desc />
