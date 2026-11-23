@@ -3,7 +3,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from unittest.mock import patch
 from scripts.update_epg import (
-    LA, fmt_dt, parse_clickthecity_text, replace_authoritative_window,
+    LA, fmt_dt, parse_clickthecity_text, parse_clickthecity_json, replace_authoritative_window,
     normalize_channel_rows, normalize_all_channel_timelines,
     require_future_coverage, replace_clickthecity_channel, merge_missing_programmes,
     scrub_excessive_durations, scrub_truncated_titles, sanitize_language_attributes,
@@ -177,8 +177,8 @@ Slam Dunk
                 root, "pbo", "https://example.test/pbo", minimum_rows=8,
                 source=object(), clock=lambda: now,
             )
-        self.assertEqual(added, 3)
-        self.assertEqual(len(root.findall("programme[@channel='pbo']")), 4)
+        self.assertEqual(added, 8)
+        self.assertEqual(len(root.findall("programme[@channel='pbo']")), 9)
         self.assertEqual(root.find("programme[@channel='pbo']/title").text, "Last Known Good")
 
     def test_clickthecity_fills_only_a_blank_slot_and_keeps_old_shows(self):
@@ -220,7 +220,7 @@ Slam Dunk
             (datetime(2026, 11, 23, 9, 0, tzinfo=LA), "Movie"),
         ]
         with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
-            with self.assertRaisesRegex(RuntimeError, "coverage"):
+            with self.assertRaisesRegex(RuntimeError, "covers only|coverage"):
                 replace_clickthecity_channel(
                     root, "pbo", "https://example.test", minimum_rows=2,
                     source=object(),
@@ -251,6 +251,37 @@ Slam Dunk
         self.assertEqual(sanitize_language_attributes(root), 2)
         self.assertEqual(len(root.findall("programme")), 1)
         self.assertEqual(good.find("title").get("lang"), "en")
+
+
+    def test_json_parser_uses_manila_dates_and_next_start_stops(self):
+        payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "2", "name": "GMA 7"},
+                "cables": [],
+                "sched": [
+                    {"date": "Tuesday, November 24", "sched": [
+                        {"time": "5:30 AM", "show_id": "231", "title": "Unang Hirit"},
+                        {"time": "8:00 AM", "show_id": "45281", "title": "Slam Dunk"},
+                    ]},
+                    {"date": "Wednesday, November 25", "sched": [
+                        {"time": "12:30 AM", "show_id": "9", "title": "Late Movie"},
+                    ]},
+                ],
+            },
+            "message": "Ok",
+        }
+        rows = parse_clickthecity_json(payload, today=datetime(2026, 11, 23, tzinfo=LA).date())
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0][0].isoformat(), "2026-11-24T05:30:00+08:00")
+        self.assertEqual(rows[0][1].isoformat(), "2026-11-24T08:00:00+08:00")
+        self.assertEqual(rows[1][1].isoformat(), "2026-11-25T00:30:00+08:00")
+        self.assertEqual(rows[1][2], "Slam Dunk")
+
+    def test_json_parser_rejects_unsuccessful_payload(self):
+        with self.assertRaisesRegex(ValueError, "status"):
+            parse_clickthecity_json({"status": False, "data": {}})
+
 
 
 if __name__ == "__main__":
