@@ -38,14 +38,20 @@ def main():
             start = parse_dt(source_program.get("start"))
             stop = parse_dt(source_program.get("stop"))
             title = " ".join((source_program.findtext("title") or "").split())
-            if not title or not start or not stop or stop <= now.astimezone(start.tzinfo):
+            if len(title) < 2 or not start or not stop or stop <= now.astimezone(start.tzinfo):
                 continue
             if start >= horizon.astimezone(start.tzinfo) or stop <= start:
+                continue
+            if stop - start > timedelta(hours=8):
                 continue
             program = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
             program.set("channel", CHANNEL_ID)
             program.set("start", fmt_dt(start))
             program.set("stop", fmt_dt(stop))
+            for tag in ("title", "desc"):
+                element = program.find(tag)
+                if element is not None and element.get("lang") == "zh":
+                    element.set("lang", "en")
             rows.append(program)
 
         rows = normalize_channel_rows(rows)
