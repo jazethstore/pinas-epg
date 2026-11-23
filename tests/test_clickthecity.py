@@ -4,6 +4,7 @@ from datetime import datetime
 from scripts.update_epg import (
     LA, fmt_dt, parse_clickthecity_text, replace_authoritative_window,
     normalize_channel_rows, normalize_all_channel_timelines,
+    require_future_coverage,
 )
 
 
@@ -120,6 +121,37 @@ Slam Dunk
         actual = sorted(root.findall("programme"), key=lambda row: row.get("start"))
         self.assertEqual([row.findtext("title") for row in actual], ["Correct slot", "Next slot"])
         self.assertEqual(actual[0].get("stop"), "20261123113000 -0800")
+
+    def test_future_coverage_rejects_sparse_source_even_with_many_rows(self):
+        from datetime import timedelta, timezone
+        now = datetime(2026, 11, 23, 10, 0, tzinfo=timezone.utc)
+        rows = []
+        for index in range(10):
+            start = now + timedelta(minutes=index * 20)
+            stop = start + timedelta(minutes=10)
+            row = ET.Element("programme", {
+                "start": fmt_dt(start.astimezone(LA)),
+                "stop": fmt_dt(stop.astimezone(LA)),
+            })
+            ET.SubElement(row, "title").text = f"Show {index}"
+            rows.append(row)
+        with self.assertRaisesRegex(RuntimeError, "gap"):
+            require_future_coverage(rows, now, hours=8)
+
+    def test_future_coverage_accepts_continuous_eight_hour_window(self):
+        from datetime import timedelta, timezone
+        now = datetime(2026, 11, 23, 10, 0, tzinfo=timezone.utc)
+        rows = []
+        for index in range(8):
+            start = now + timedelta(hours=index)
+            stop = start + timedelta(hours=1)
+            row = ET.Element("programme", {
+                "start": fmt_dt(start.astimezone(LA)),
+                "stop": fmt_dt(stop.astimezone(LA)),
+            })
+            ET.SubElement(row, "title").text = f"Show {index}"
+            rows.append(row)
+        require_future_coverage(rows, now, hours=8)
 
 
 if __name__ == "__main__":
