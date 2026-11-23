@@ -8,6 +8,10 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from zoneinfo import ZoneInfo
 from urllib.request import Request, urlopen
+try:
+    from refresh_core import FileEpgStore, build_source_registry, urllib_http_get, utc_clock
+except ImportError:
+    from scripts.refresh_core import FileEpgStore, build_source_registry, urllib_http_get, utc_clock
 import base64
 import gzip
 import os
@@ -238,9 +242,9 @@ def _fetch_clickthecity_browser_text(url):
             browser.close()
 
 
-def clickthecity_schedule(url, minimum_rows=8):
+def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
     """Fetch a dated, complete ClickTheCity schedule; use Chromium for JS-loaded rows."""
-    manila_today = datetime.now(ZoneInfo("Asia/Manila")).date()
+    manila_today = clock().astimezone(ZoneInfo("Asia/Manila")).date()
     candidates = [
         "https://r.jina.ai/http://" + url.removeprefix("https://").removeprefix("http://"),
         url,
@@ -260,8 +264,7 @@ def clickthecity_schedule(url, minimum_rows=8):
                 "Accept-Language": "en-US,en;q=0.9",
                 "Referer": "https://www.google.com/",
             })
-            with urlopen(req, timeout=45) as response:
-                raw = response.read().decode("utf-8", errors="replace")
+            raw = source.get(candidate, 45).decode("utf-8", errors="replace")
             day, entries, text = parse_clickthecity_text(raw)
             if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
                 best = (day, entries, text)
@@ -374,13 +377,13 @@ def replace_authoritative_window(root, channel_id, new_rows, window_start, windo
     return removed, trimmed, len(new_rows)
 
 
-def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8):
+def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, source, clock):
     """Replace stale rows using only ClickTheCity entries with a confirmed next-start stop.
 
     The final listed programme has no source-confirmed stop and is therefore
     quarantined rather than assigned an invented duration.
     """
-    entries = clickthecity_schedule(url, minimum_rows=minimum_rows)
+    entries = clickthecity_schedule(url, minimum_rows=minimum_rows, source=source, clock=clock)
     new_rows = []
     dropped_tail = 0
     for index, (start, title) in enumerate(entries):
@@ -484,7 +487,7 @@ def sanitize_language_attributes(root):
 
 def refresh_epgpw_date_channel(
     root, target_channel_id, source_channel_id,
-    source_timezone="Asia/Manila", days=2,
+    source_timezone="Asia/Manila", days=2, *, source, clock,
 ):
     """Refresh a channel from EPG.PW's normal rolling XML feed.
 
@@ -492,13 +495,10 @@ def refresh_epgpw_date_channel(
     runs. The channel endpoint already returns a rolling schedule and carries
     explicit XMLTV timezone offsets, so parse those timestamps directly.
     """
-    url = f"https://www.epg.pw/api/epg.xml?channel_id={source_channel_id}"
-    req = Request(url, headers={"User-Agent": "pinas-epg-updater/1.0"})
-    with urlopen(req, timeout=90) as response:
-        feed = ET.fromstring(response.read())
+    feed = source.fetch_channel()
 
     rows = []
-    now_local = datetime.now(timezone.utc).astimezone(LA)
+    now_local = clock().astimezone(LA)
     horizon_local = now_local + timedelta(days=max(days, 2))
     for program in feed.findall("programme"):
         start = parse_dt(program.get("start"))
@@ -560,7 +560,7 @@ def refresh_freeepg_channels(root, target_map):
     feed = ET.fromstring(payload)
 
     counts = {}
-    now_local = datetime.now(timezone.utc).astimezone(LA)
+    now_local = clock().astimezone(LA)
     horizon_local = now_local + timedelta(days=14)
     for source_id, target_id in target_map.items():
         rows = []
@@ -588,12 +588,9 @@ def refresh_freeepg_channels(root, target_map):
     return counts
 
 
-def refresh_allepgneedko_gma_channels(root):
+def refresh_allepgneedko_gma_channels(root, *, source, clock):
     """Use the combined PH EPG as a secondary source for the three GMA feeds."""
-    url = "https://raw.githubusercontent.com/kupsbabaero-ux/allepgneedko-mo/main/epg/epg.xml"
-    req = Request(url, headers={"User-Agent": "pinas-epg-updater/1.0"})
-    with urlopen(req, timeout=120) as response:
-        feed = ET.fromstring(response.read())
+    feed = source.fetch_feed()
 
     source_map = {
         owner.source_id: owner.channel_id
@@ -645,8 +642,12 @@ def refresh_allepgneedko_gma_channels(root):
 
 
 def main():
-    with open(TARGET, "rb") as f:
-        current = ET.fromstring(f.read())
+    # Composition root: production adapters are selected here; tests inject fakes.
+    store = FileEpgStore(TARGET)
+    http_get = urllib_http_get
+    clock = utc_clock
+    sources = build_source_registry(DEFAULT_REGISTRY, http_get, clock)
+    current = store.load()
 
     # Normalize malformed timestamps left by earlier manual imports.
     for program in current.findall("programme"):
@@ -655,7 +656,7 @@ def main():
             if re.fullmatch(r"\d{16}\s*[+-]\d{4}", value):
                 program.set(attr, value[:14] + " " + value[-5:])
 
-    now = datetime.now(timezone.utc).astimezone(LA)
+    now = clock().astimezone(LA)
     horizon = now + timedelta(days=14)
     applied_targets = set()
 
@@ -667,6 +668,7 @@ def main():
         count = refresh_epgpw_date_channel(
             current, cinemaone_owner.channel_id, cinemaone_owner.source_id,
             source_timezone="America/Chicago", days=8,
+            source=sources["cinemaone"], clock=clock,
         )
         applied_targets.add("cinemaone")
         print(f"Cinema One: refreshed {count} programmes from EPG.PW 492842 only.")
@@ -676,10 +678,7 @@ def main():
     # TFC: dedicated EPG.PW channel 474984 ONLY.
     try:
         tfc_owner = DEFAULT_REGISTRY["tfc"]
-        url = f"https://epg.pw/api/epg.xml?channel_id={tfc_owner.source_id}"
-        req = Request(url, headers={"User-Agent": "pinas-epg-updater/1.0"})
-        with urlopen(req, timeout=60) as response:
-            feed = ET.fromstring(response.read())
+        feed = sources["tfc"].fetch_channel()
         rows = []
         for source_program in feed.findall("programme"):
             start, stop = parse_dt(source_program.get("start")), parse_dt(source_program.get("stop"))
@@ -716,7 +715,8 @@ def main():
         for channel_id, url, minimum_rows in clickthecity_sources:
             try:
                 count = replace_clickthecity_channel(
-                    current, channel_id, url, minimum_rows=minimum_rows
+                    current, channel_id, url, minimum_rows=minimum_rows,
+                    source=sources[channel_id], clock=clock,
                 )
                 applied_targets.add(channel_id)
                 print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
@@ -726,7 +726,8 @@ def main():
     # GMA Pinoy TV, GMA News TV, and GMA Life TV each use their mapped
     # channel in the combined PH EPG feed; no EPG.PW/FreeEPG competitor.
     try:
-        counts = refresh_allepgneedko_gma_channels(current)
+        combined_source = sources["gma_news_tv_410428"]
+        counts = refresh_allepgneedko_gma_channels(current, source=combined_source, clock=clock)
         applied_targets.update(target for target, count in counts.items() if count >= 8)
     except Exception as exc:
         print(f"Combined PH EPG unavailable/incomplete; preserved existing GMA schedules: {exc}")
@@ -754,10 +755,7 @@ def main():
         "generator-info-name",
         "Pinas EPG - one authoritative source per channel; refreshed every 8 hours; America/Los_Angeles",
     )
-    ET.indent(current, space="  ")
-    output = ET.tostring(current, encoding="utf-8", xml_declaration=True)
-    with open(TARGET, "wb") as f:
-        f.write(output)
+    store.save(current)
 
     print(f"Successfully refreshed {len(applied_targets)} channel(s): {', '.join(sorted(applied_targets))}")
     for channel in current.findall("channel"):
