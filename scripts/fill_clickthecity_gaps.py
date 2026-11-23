@@ -11,10 +11,21 @@ import xml.etree.ElementTree as ET
 from update_epg import LA, fmt_dt, parse_dt
 
 TARGET = "pinas_epg001.xml"
-CHANNELS = ("gma", "gtv", "kapamilya_channel", "pbo", "solar_flix", "viva_cinema")
+CHANNELS = ("gma", "gtv", "kapamilya_channel", "pbo", "solar_flix", "viva_cinema", "kapatid_tv5")
 HOURS = 8
 MIN_GAP = timedelta(minutes=1)
-TITLE = "Schedule information not published by ClickTheCity"
+GAP_LABELS = {
+    "kapatid_tv5": (
+        "Kapatid schedule information not published by EPG.PW",
+        "EPG.PW channel 464818 did not provide a verified programme for this interval. "
+        "This marker is not a claimed programme title.",
+    ),
+}
+DEFAULT_GAP_TITLE = "Schedule information not published by ClickTheCity"
+DEFAULT_GAP_DESC = (
+    "Explicit gap marker: ClickTheCity did not publish a programme "
+    "for this interval. This is not a claimed programme title."
+)
 
 
 def fill_channel(root, channel_id, now, horizon):
@@ -56,11 +67,11 @@ def fill_channel(root, channel_id, now, horizon):
             "start": fmt_dt(local_start),
             "stop": fmt_dt(local_stop),
         })
-        ET.SubElement(row, "title", {"lang": "en"}).text = TITLE
-        ET.SubElement(row, "desc").text = (
-            "Explicit gap marker: ClickTheCity did not publish a programme "
-            "for this interval. This is not a claimed programme title."
+        title, description = GAP_LABELS.get(
+            channel_id, (DEFAULT_GAP_TITLE, DEFAULT_GAP_DESC)
         )
+        ET.SubElement(row, "title", {"lang": "en"}).text = title
+        ET.SubElement(row, "desc", {"lang": "en"}).text = description
         root.append(row)
         print(
             f"{channel_id}: marked unpublished interval "
