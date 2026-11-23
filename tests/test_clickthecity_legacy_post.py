@@ -32,10 +32,8 @@ class ClickTheCityLegacyPostTests(unittest.TestCase):
     def test_parser_uses_explicit_source_start_and_stop_times(self):
         html = '''
         <table id="tvlistings"><tbody>
-          <tr><td class="cPrg"><a href="/tv/channels/?starttime=8%3A00+AM&amp;endtime=9%3A00+AM">8:00 AM</a></td>
-              <td><a href="/show/one">Morning News</a></td></tr>
-          <tr><td class="cPrg"><a href="/tv/channels/?starttime=9%3A00+AM&amp;endtime=10%3A30+AM">9:00 AM</a></td>
-              <td><a href="/show/two">Breakfast Show</a></td></tr>
+          <tr><td class="cPrg"><a href="/tv/channels/?starttime=8%3A00+AM&amp;endtime=9%3A00+AM">Morning News</a></td></tr>
+          <tr><td class="cPrg"><a href="/tv/channels/?starttime=9%3A00+AM&amp;endtime=10%3A30+AM">Breakfast Show</a></td></tr>
         </tbody></table>
         '''
         rows = parse_clickthecity_legacy_html(html, date(2026, 11, 23))
