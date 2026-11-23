@@ -220,7 +220,7 @@ Slam Dunk
             (datetime(2026, 11, 23, 9, 0, tzinfo=LA), "Movie"),
         ]
         with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
-            with self.assertRaisesRegex(RuntimeError, "confirmed stops"):
+            with self.assertRaisesRegex(RuntimeError, "coverage"):
                 replace_clickthecity_channel(
                     root, "pbo", "https://example.test", minimum_rows=2,
                     source=object(),
