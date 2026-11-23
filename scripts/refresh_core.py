@@ -183,3 +183,13 @@ class RefreshOrchestrator:
             refresh(root, source)
         self.save(root)
         return root
+
+    def run_pipeline(
+        self,
+        refresh: Callable[[ET.Element, Mapping[str, SourceClient], Clock], object],
+    ) -> ET.Element:
+        """Execute the coordinated pipeline with one load and one final save."""
+        root = self.load()
+        refresh(root, self.registry, self.clock)
+        self.save(root)
+        return root
