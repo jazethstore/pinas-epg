@@ -686,6 +686,8 @@ def main():
     clock = utc_clock
     sources = build_source_registry(DEFAULT_REGISTRY, http_get, clock)
     orchestrator = RefreshOrchestrator(store, http_get, clock, sources)
+    refresh_result = {}
+
     def refresh_all(current, sources, clock):
 
         # Normalize malformed timestamps left by earlier manual imports.
@@ -800,8 +802,10 @@ def main():
             "generator-info-name",
             "Pinas EPG - one authoritative source per channel; refreshed every 8 hours; America/Los_Angeles",
         )
+        refresh_result["applied_targets"] = applied_targets
 
-    orchestrator.run_pipeline(refresh_all)
+    current = orchestrator.run_pipeline(refresh_all)
+    applied_targets = refresh_result["applied_targets"]
 
     print(f"Successfully refreshed {len(applied_targets)} channel(s): {', '.join(sorted(applied_targets))}")
     for channel in current.findall("channel"):
