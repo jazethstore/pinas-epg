@@ -2,8 +2,8 @@ name: Philippines EPG refresh
 
 on:
   schedule:
-    # Run every 8 hours (UTC). This is independent of daylight-saving changes.
-    - cron: "17 */8 * * *"
+    # Run every 3 hours (UTC). This is independent of daylight-saving changes.
+    - cron: "17 */3 * * *"
   workflow_dispatch:
   push:
     paths:
@@ -58,7 +58,7 @@ jobs:
               exit 0
             fi
             git add pinas_epg001.xml
-            git commit -m "EPG refresh (every 8 hours, Los Angeles time)"
+            git commit -m "EPG refresh (every 3 hours, Los Angeles time)"
             if git push origin HEAD:"$GITHUB_REF_NAME"; then
               echo "EPG update published."
               exit 0
