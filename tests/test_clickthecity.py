@@ -187,7 +187,7 @@ Slam Dunk
         for start_hour, stop_hour, title in (
             (8, 9, "Completed show"),
             (9, 11, "Show already airing"),
-            (11, 13, "Outdated future listing"),
+            (11, 15, "Outdated future listing"),
         ):
             row = ET.SubElement(root, "programme", {
                 "channel": "pbo",
@@ -201,17 +201,17 @@ Slam Dunk
         # programme history and the pre-update portion of the airing show remain.
         entries = [
             (now + timedelta(hours=index), f"Verified show {index}")
-            for index in range(5)
+            for index in range(4)
         ]
         with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
             added = replace_clickthecity_channel(
-                root, "pbo", "https://example.test/pbo", minimum_rows=4,
+                root, "pbo", "https://example.test/pbo", minimum_rows=3,
                 source=object(), clock=lambda: now,
             )
 
         rows = sorted(root.findall("programme[@channel='pbo']"), key=lambda p: p.get("start"))
         titles = [row.findtext("title") for row in rows]
-        self.assertEqual(added, 4)
+        self.assertEqual(added, 3)
         self.assertIn("Completed show", titles)
         self.assertIn("Show already airing", titles)
         self.assertIn("Outdated future listing", titles)  # retained only after the verified replacement window
