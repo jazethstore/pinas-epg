@@ -8,6 +8,7 @@ on:
   push:
     paths:
       - "scripts/**"
+      - "tests/**"
       - ".github/workflows/daily-epg.yml"
 
 permissions:
@@ -20,7 +21,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -28,6 +29,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install Chromium fallback for JavaScript-rendered ClickTheCity schedules
+        run: |
+          python -m pip install --upgrade pip playwright
+          python -m playwright install --with-deps chromium
+      - name: Run EPG regression tests
+        run: python -m unittest discover -s tests -v
       - name: Refresh all EPG sources and publish with retry
         run: |
           git config user.name "github-actions[bot]"
@@ -36,8 +43,10 @@ jobs:
             echo "EPG refresh attempt $attempt"
             git fetch origin "$GITHUB_REF_NAME"
             git reset --hard "origin/$GITHUB_REF_NAME"
-            EPG_SKIP_CLICKTHECITY=1 python scripts/update_epg.py
+            python scripts/update_epg.py
             python scripts/update_kapatid.py
+            python scripts/fill_clickthecity_gaps.py
+            python scripts/validate_epg.py pinas_epg001.xml --require-coverage gma,gtv,kapamilya_channel,pbo,solar_flix,viva_cinema --coverage-hours 8
             if git diff --quiet -- pinas_epg001.xml; then
               echo "No EPG changes to publish."
               exit 0
