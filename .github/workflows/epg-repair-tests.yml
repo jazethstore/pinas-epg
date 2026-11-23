@@ -1,0 +1,27 @@
+name: EPG repair regression tests
+
+on:
+  push:
+    branches:
+      - fix/permanent-blank-epg
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  regression-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile updater and validator
+        run: python -m py_compile scripts/update_epg.py scripts/update_kapatid.py scripts/validate_epg.py
+      - name: Run schedule replacement regression tests
+        run: python -m unittest discover -s scripts -p "test_*.py" -v
