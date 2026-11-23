@@ -686,121 +686,122 @@ def main():
     clock = utc_clock
     sources = build_source_registry(DEFAULT_REGISTRY, http_get, clock)
     orchestrator = RefreshOrchestrator(store, http_get, clock, sources)
-    current = orchestrator.load()
+    def refresh_all(current, sources, clock):
 
-    # Normalize malformed timestamps left by earlier manual imports.
-    for program in current.findall("programme"):
-        for attr in ("start", "stop"):
-            value = program.get(attr, "")
-            if re.fullmatch(r"\d{16}\s*[+-]\d{4}", value):
-                program.set(attr, value[:14] + " " + value[-5:])
+        # Normalize malformed timestamps left by earlier manual imports.
+        for program in current.findall("programme"):
+            for attr in ("start", "stop"):
+                value = program.get(attr, "")
+                if re.fullmatch(r"\d{16}\s*[+-]\d{4}", value):
+                    program.set(attr, value[:14] + " " + value[-5:])
 
-    now = clock().astimezone(LA)
-    horizon = now + timedelta(days=14)
-    applied_targets = set()
+        now = clock().astimezone(LA)
+        horizon = now + timedelta(days=14)
+        applied_targets = set()
 
-    # Each channel has exactly one authoritative owner. No secondary feed is
-    # merged into a channel already assigned to another source.
-    # Cinema One: EPG.PW 492842 ONLY.
-    try:
-        cinemaone_owner = DEFAULT_REGISTRY["cinemaone"]
-        count = refresh_epgpw_date_channel(
-            current, cinemaone_owner.channel_id, cinemaone_owner.source_id,
-            source_timezone="America/Chicago", days=8,
-            source=sources["cinemaone"], clock=clock,
+        # Each channel has exactly one authoritative owner. No secondary feed is
+        # merged into a channel already assigned to another source.
+        # Cinema One: EPG.PW 492842 ONLY.
+        try:
+            cinemaone_owner = DEFAULT_REGISTRY["cinemaone"]
+            count = refresh_epgpw_date_channel(
+                current, cinemaone_owner.channel_id, cinemaone_owner.source_id,
+                source_timezone="America/Chicago", days=8,
+                source=sources["cinemaone"], clock=clock,
+            )
+            applied_targets.add("cinemaone")
+            print(f"Cinema One: refreshed {count} programmes from EPG.PW 492842 only.")
+        except Exception as exc:
+            print(f"Cinema One source unavailable/incomplete; preserved last good schedule: {exc}")
+
+        # TFC: dedicated EPG.PW channel 474984 ONLY.
+        try:
+            tfc_owner = DEFAULT_REGISTRY["tfc"]
+            feed = sources["tfc"].fetch_channel()
+            rows = []
+            for source_program in feed.findall("programme"):
+                start, stop = parse_dt(source_program.get("start")), parse_dt(source_program.get("stop"))
+                title = " ".join((source_program.findtext("title") or "").split())
+                if not title or not start or not stop or stop <= now or start >= horizon or stop <= start:
+                    continue
+                row = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
+                row.set("channel", "tfc")
+                row.set("start", fmt_dt(start))
+                row.set("stop", fmt_dt(stop))
+                rows.append(row)
+            rows = normalize_channel_rows(rows)
+            if len(rows) < 10:
+                raise RuntimeError(f"only {len(rows)} valid future programmes")
+            window_start = parse_dt(rows[0].get("start"))
+            window_stop = max(parse_dt(row.get("stop")) for row in rows)
+            removed, trimmed, count = replace_authoritative_window(
+                current, "tfc", rows, window_start, window_stop
+            )
+            applied_targets.add("tfc")
+            print(f"TFC: refreshed {count} programmes from EPG.PW 474984 only.")
+        except Exception as exc:
+            print(f"TFC source unavailable/incomplete; preserved last good schedule: {exc}")
+
+        # Kapatid TV5 International is refreshed in this same transaction; there is one XML writer.
+        try:
+            refresh_kapatid_channel(
+                current, source=sources["kapatid_tv5"], clock=clock
+            )
+            applied_targets.add("kapatid_tv5")
+        except Exception as exc:
+            print(f"Kapatid TV5 International source unavailable/incomplete; preserved last good schedule: {exc}")
+
+        # ClickTheCity is the sole source owner for these six channels. Use the
+        # user-provided /viva page for VIVA Cinema. The parser tries Reader/static
+        # HTML and then Chromium for JavaScript-rendered schedule rows.
+        clickthecity_sources = tuple(
+            (owner.channel_id, owner.url, owner.min_rows)
+            for owner in DEFAULT_REGISTRY.values()
+            if owner.kind == "clickthecity"
         )
-        applied_targets.add("cinemaone")
-        print(f"Cinema One: refreshed {count} programmes from EPG.PW 492842 only.")
-    except Exception as exc:
-        print(f"Cinema One source unavailable/incomplete; preserved last good schedule: {exc}")
+        if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
+            for channel_id, url, minimum_rows in clickthecity_sources:
+                try:
+                    count = replace_clickthecity_channel(
+                        current, channel_id, url, minimum_rows=minimum_rows,
+                        source=sources[channel_id], clock=clock,
+                    )
+                    applied_targets.add(channel_id)
+                    print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
+                except Exception as exc:
+                    print(f"{channel_id}: ClickTheCity unavailable/stale/incomplete; preserved last good schedule: {exc}")
 
-    # TFC: dedicated EPG.PW channel 474984 ONLY.
-    try:
-        tfc_owner = DEFAULT_REGISTRY["tfc"]
-        feed = sources["tfc"].fetch_channel()
-        rows = []
-        for source_program in feed.findall("programme"):
-            start, stop = parse_dt(source_program.get("start")), parse_dt(source_program.get("stop"))
-            title = " ".join((source_program.findtext("title") or "").split())
-            if not title or not start or not stop or stop <= now or start >= horizon or stop <= start:
-                continue
-            row = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
-            row.set("channel", "tfc")
-            row.set("start", fmt_dt(start))
-            row.set("stop", fmt_dt(stop))
-            rows.append(row)
-        rows = normalize_channel_rows(rows)
-        if len(rows) < 10:
-            raise RuntimeError(f"only {len(rows)} valid future programmes")
-        window_start = parse_dt(rows[0].get("start"))
-        window_stop = max(parse_dt(row.get("stop")) for row in rows)
-        removed, trimmed, count = replace_authoritative_window(
-            current, "tfc", rows, window_start, window_stop
+        # GMA Pinoy TV, GMA News TV, and GMA Life TV each use their mapped
+        # channel in the combined PH EPG feed; no EPG.PW/FreeEPG competitor.
+        try:
+            combined_source = sources["gma_news_tv_410428"]
+            counts = refresh_allepgneedko_gma_channels(current, source=combined_source, clock=clock)
+            applied_targets.update(target for target, count in counts.items() if count >= 8)
+        except Exception as exc:
+            print(f"Combined PH EPG unavailable/incomplete; preserved existing GMA schedules: {exc}")
+
+        # Remove stale/unsafe legacy metadata before final timeline normalization.
+        # Remove only genuinely empty/truncated titles. Preserve valid long
+        # source-confirmed programmes and original language metadata.
+        scrub_truncated = scrub_truncated_titles(current)
+        if scrub_truncated:
+            print(f"Final XML cleanup: removed {scrub_truncated} empty/single-character title row(s).")
+
+        # Retire legacy duplicate-start and overlap records created by older
+        # multi-source workflows, then sort the XMLTV programme section.
+        normalize_all_channel_timelines(current)
+        programme_rows = list(current.findall("programme"))
+        for program in programme_rows:
+            current.remove(program)
+        programme_rows.sort(key=lambda program: program.get("start", ""))
+        current.extend(programme_rows)
+
+        current.set(
+            "generator-info-name",
+            "Pinas EPG - one authoritative source per channel; refreshed every 8 hours; America/Los_Angeles",
         )
-        applied_targets.add("tfc")
-        print(f"TFC: refreshed {count} programmes from EPG.PW 474984 only.")
-    except Exception as exc:
-        print(f"TFC source unavailable/incomplete; preserved last good schedule: {exc}")
 
-    # Kapatid TV5 International is refreshed in this same transaction; there is one XML writer.
-    try:
-        refresh_kapatid_channel(
-            current, source=sources["kapatid_tv5"], clock=clock
-        )
-        applied_targets.add("kapatid_tv5")
-    except Exception as exc:
-        print(f"Kapatid TV5 International source unavailable/incomplete; preserved last good schedule: {exc}")
-
-    # ClickTheCity is the sole source owner for these six channels. Use the
-    # user-provided /viva page for VIVA Cinema. The parser tries Reader/static
-    # HTML and then Chromium for JavaScript-rendered schedule rows.
-    clickthecity_sources = tuple(
-        (owner.channel_id, owner.url, owner.min_rows)
-        for owner in DEFAULT_REGISTRY.values()
-        if owner.kind == "clickthecity"
-    )
-    if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
-        for channel_id, url, minimum_rows in clickthecity_sources:
-            try:
-                count = replace_clickthecity_channel(
-                    current, channel_id, url, minimum_rows=minimum_rows,
-                    source=sources[channel_id], clock=clock,
-                )
-                applied_targets.add(channel_id)
-                print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
-            except Exception as exc:
-                print(f"{channel_id}: ClickTheCity unavailable/stale/incomplete; preserved last good schedule: {exc}")
-
-    # GMA Pinoy TV, GMA News TV, and GMA Life TV each use their mapped
-    # channel in the combined PH EPG feed; no EPG.PW/FreeEPG competitor.
-    try:
-        combined_source = sources["gma_news_tv_410428"]
-        counts = refresh_allepgneedko_gma_channels(current, source=combined_source, clock=clock)
-        applied_targets.update(target for target, count in counts.items() if count >= 8)
-    except Exception as exc:
-        print(f"Combined PH EPG unavailable/incomplete; preserved existing GMA schedules: {exc}")
-
-    # Remove stale/unsafe legacy metadata before final timeline normalization.
-    # Remove only genuinely empty/truncated titles. Preserve valid long
-    # source-confirmed programmes and original language metadata.
-    scrub_truncated = scrub_truncated_titles(current)
-    if scrub_truncated:
-        print(f"Final XML cleanup: removed {scrub_truncated} empty/single-character title row(s).")
-
-    # Retire legacy duplicate-start and overlap records created by older
-    # multi-source workflows, then sort the XMLTV programme section.
-    normalize_all_channel_timelines(current)
-    programme_rows = list(current.findall("programme"))
-    for program in programme_rows:
-        current.remove(program)
-    programme_rows.sort(key=lambda program: program.get("start", ""))
-    current.extend(programme_rows)
-
-    current.set(
-        "generator-info-name",
-        "Pinas EPG - one authoritative source per channel; refreshed every 8 hours; America/Los_Angeles",
-    )
-    orchestrator.save(current)
+    orchestrator.run_pipeline(refresh_all)
 
     print(f"Successfully refreshed {len(applied_targets)} channel(s): {', '.join(sorted(applied_targets))}")
     for channel in current.findall("channel"):
