@@ -549,7 +549,9 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
     The final listed programme has no source-confirmed stop and is therefore
     quarantined rather than assigned an invented duration.
     """
-    entries = clickthecity_schedule(url, minimum_rows=minimum_rows, source=source, clock=clock)
+    # A single verified listing can fill a real gap; coverage is judged after
+    # merging it with the existing schedule, not by source row count alone.
+    entries = clickthecity_schedule(url, minimum_rows=1, source=source, clock=clock)
     new_rows = []
     dropped_tail = 0
     for index, entry in enumerate(entries):
@@ -587,11 +589,8 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
             f"stop time taken from {stop_basis}."
         )
         new_rows.append(program)
-    if len(new_rows) < minimum_rows:
-        raise RuntimeError(
-            f"{channel_id}: only {len(new_rows)} programmes with confirmed stops "
-            f"(need {minimum_rows}); refused partial schedule."
-        )
+    if not new_rows:
+        raise RuntimeError(f"{channel_id}: source returned no programmes with confirmed stops")
     # Merge only into real gaps. Existing programme rows are never replaced,
     # even when the source reports a different title for the same time slot.
     # Validate the combined old+new timeline, not the new source in isolation.
@@ -692,16 +691,12 @@ def refresh_epgpw_date_channel(
         title = " ".join((program.findtext("title") or "").split())
         unique[(program.get("start"), program.get("stop"), title.casefold())] = program
     rows = sorted(unique.values(), key=lambda p: p.get("start", ""))
-    if len(rows) < 8:
-        raise RuntimeError(
-            f"EPG.PW channel {source_channel_id} returned only {len(rows)} future programmes"
-        )
+    if not rows:
+        raise RuntimeError(f"EPG.PW channel {source_channel_id} returned no valid future programmes")
 
     rows = normalize_channel_rows(rows)
-    if len(rows) < 8:
-        raise RuntimeError(
-            f"EPG.PW channel {source_channel_id} returned only {len(rows)} usable future programmes"
-        )
+    if not rows:
+        raise RuntimeError(f"EPG.PW channel {source_channel_id} returned no usable future programmes")
     added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
         root, target_channel_id, rows, clock, hours=8
     )
@@ -747,9 +742,9 @@ def refresh_freeepg_channels(root, target_map, *, http_get, clock):
             program.set("stop", fmt_dt(stop))
             rows.append(program)
 
-        # Require a meaningful schedule before replacing existing listings.
-        if len(rows) < 8:
-            print(f"{target_id}: FreeEPG {source_id} supplied only {len(rows)} future programmes; keeping existing schedule.")
+        # One confirmed programme can fill a gap; existing entries are never replaced.
+        if not rows:
+            print(f"{target_id}: FreeEPG {source_id} supplied no valid future programmes; keeping existing schedule.")
             counts[target_id] = 0
             continue
 
@@ -787,16 +782,17 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
             program.set("stop", fmt_dt(stop))
             rows.append(program)
 
-        # Never replace a working schedule with a sparse or empty source.
-        if len(rows) < 8:
-            print(f"{target_id}: combined PH EPG supplied only {len(rows)} future programmes; keeping current schedule.")
+        # A small source result may still fill a missing slot. The combined
+        # existing + new timeline must pass the 8-hour gate below.
+        if not rows:
+            print(f"{target_id}: combined PH EPG supplied no valid future programmes; keeping current schedule.")
             counts[target_id] = 0
             continue
 
         rows = normalize_channel_rows(rows)
-        if len(rows) < 8:
+        if not rows:
             counts[target_id] = 0
-            print(f"{target_id}: combined source returned too few usable rows; preserved previous guide.")
+            print(f"{target_id}: combined source returned no usable rows; preserved previous guide.")
             continue
         added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
             root, target_id, rows, clock, hours=8
@@ -833,8 +829,8 @@ def refresh_kapatid_channel(root, *, source, clock):
         program.set("stop", fmt_dt(stop))
         rows.append(program)
     rows = normalize_channel_rows(rows)
-    if len(rows) < 8:
-        raise RuntimeError(f"EPG.PW {source.config.source_id} returned only {len(rows)} usable future programmes")
+    if not rows:
+        raise RuntimeError(f"EPG.PW {source.config.source_id} returned no usable future programmes")
     count, skipped, markers_replaced = merge_missing_programmes_with_coverage(
         root, source.config.channel_id, rows, clock, hours=8
     )
@@ -963,8 +959,8 @@ def main():
                 row.set("stop", fmt_dt(stop))
                 rows.append(row)
             rows = normalize_channel_rows(rows)
-            if len(rows) < 10:
-                raise RuntimeError(f"only {len(rows)} valid future programmes")
+            if not rows:
+                raise RuntimeError("no valid future programmes")
             count, skipped, markers_replaced = merge_missing_programmes_with_coverage(
                 current, "tfc", rows, clock, hours=8
             )
