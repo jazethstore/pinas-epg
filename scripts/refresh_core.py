@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Mapping, Protocol
 from urllib.request import Request, urlopen
+from urllib.parse import urlencode
 import xml.etree.ElementTree as ET
 
 
@@ -88,6 +89,21 @@ class EpgPwSource(_HttpSource):
 class ClickTheCitySource(_HttpSource):
     def fetch_page(self, url: str | None = None) -> str:
         return self.get(url or self.config.url, 45).decode("utf-8", errors="replace")
+
+    def fetch_schedule(self, schedule_date) -> str:
+        """Fetch the schedule using ClickTheCity's legacy form POST endpoint."""
+        endpoint = f"https://www.clickthecity.com/tv/channels/?netid={self.config.source_id}"
+        body = urlencode({"optDate": schedule_date.isoformat(), "optTime": "00:00:00"}).encode("ascii")
+        request = Request(
+            endpoint, data=body,
+            headers={
+                "User-Agent": "pinas-epg-updater/1.0",
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Accept": "text/html,application/xhtml+xml",
+            },
+            method="POST",
+        )
+        return self._http_get(request, 45).decode("utf-8", errors="replace")
 
 
 class CombinedPhSource(_HttpSource):
