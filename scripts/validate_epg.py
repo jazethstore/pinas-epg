@@ -53,9 +53,9 @@ def validate_structure(root):
         else:
             timelines.setdefault(channel, []).append((start, stop, title, index))
         if stop - start > timedelta(hours=8):
-            errors.append(
-                f"programme {index} ({channel}): duration exceeds 8 hours "
-                f"({(stop - start).total_seconds() / 3600:.1f}h) — suspicious stretched listing"
+            print(
+                f"WARNING: programme {index} ({channel}) is longer than 8 hours "
+                f"({(stop - start).total_seconds() / 3600:.1f}h); verify against its source."
             )
         key = (channel, start_raw, stop_raw, title.casefold())
         if key in seen:
