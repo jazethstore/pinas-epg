@@ -111,6 +111,13 @@ class PhilippineDomesticFactory:
         raise ValueError(f"PhilippineDomesticFactory cannot create {config.kind!r}")
 
 
+class CombinedPhFactory:
+    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
+        if config.kind != "combined_ph":
+            raise ValueError(f"CombinedPhFactory cannot create {config.kind!r}")
+        return CombinedPhSource(config, http_get, clock)
+
+
 class ClickTheCityFamilyFactory:
     def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
         if config.kind != "clickthecity":
@@ -122,7 +129,7 @@ class ClickTheCityFamilyFactory:
 
 FAMILY_FACTORIES: Mapping[str, type] = {
     "epgpw": PhilippineDomesticFactory,
-    "combined_ph": PhilippineDomesticFactory,
+    "combined_ph": CombinedPhFactory,
     "clickthecity": ClickTheCityFamilyFactory,
 }
 
