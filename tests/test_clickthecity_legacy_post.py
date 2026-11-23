@@ -55,14 +55,14 @@ class ClickTheCityLegacyPostTests(unittest.TestCase):
         from scripts.update_epg import clickthecity_schedule, LA
         from datetime import datetime
 
-        with patch.dict(os.environ, {"EPG_ENABLE_CLICKTHECITY_LEGACY_POST": "0"}), \\
-             patch("scripts.update_epg._fetch_clickthecity_browser_text", return_value=""):
-            rows = clickthecity_schedule(
-                "https://www.clickthecity.com/tv/channels/gma",
-                minimum_rows=8,
-                source=source,
-                clock=lambda: datetime(2026, 11, 22, 10, 0, tzinfo=LA),
-            )
+        with patch.dict(os.environ, {"EPG_ENABLE_CLICKTHECITY_LEGACY_POST": "0"}):
+            with patch("scripts.update_epg._fetch_clickthecity_browser_text", return_value=""):
+                rows = clickthecity_schedule(
+                    "https://www.clickthecity.com/tv/channels/gma",
+                    minimum_rows=8,
+                    source=source,
+                    clock=lambda: datetime(2026, 11, 22, 10, 0, tzinfo=LA),
+                )
         self.assertGreaterEqual(len(rows), 8)
         self.assertEqual(source.post_calls, 0)
 
