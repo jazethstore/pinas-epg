@@ -542,6 +542,10 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
             f"{channel_id}: only {len(new_rows)} programmes with confirmed stops "
             f"(need {minimum_rows}); refused partial schedule."
         )
+    # Do not replace a working channel window with a source that has enough
+    # rows but leaves a large gap now or within the next eight hours.
+    # The caller catches this and retains the last-known-good XML schedule.
+    require_future_coverage(new_rows, clock(), hours=8, gap_minutes=5)
     window_start = parse_dt(new_rows[0].get("start"))
     window_stop = parse_dt(new_rows[-1].get("stop"))
     removed, trimmed, added = replace_authoritative_window(
