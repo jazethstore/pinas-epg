@@ -1,46 +1,44 @@
 #!/usr/bin/env python3
-"""Validate the assembled XMLTV guide without inventing schedule data."""
+"""Validate XMLTV structure and optionally require continuous future channel coverage."""
+from argparse import ArgumentParser
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 import re
-import sys
 import xml.etree.ElementTree as ET
 
-PATH = sys.argv[1] if len(sys.argv) > 1 else "pinas_epg001.xml"
 STAMP = re.compile(r"^(\d{14}) ([+-])(\d{2})(\d{2})$")
+
 
 def parse_stamp(value):
     match = STAMP.fullmatch(value or "")
     if not match:
         return None
     raw, sign, hours, minutes = match.groups()
-    offset = int(hours) * 60 + int(minutes)
-    if offset > 14 * 60 or int(minutes) >= 60:
+    hours, minutes = int(hours), int(minutes)
+    if hours > 14 or minutes >= 60 or (hours == 14 and minutes):
         return None
+    offset = hours * 60 + minutes
     tz = timezone(timedelta(minutes=offset if sign == "+" else -offset))
     try:
         return datetime.strptime(raw, "%Y%m%d%H%M%S").replace(tzinfo=tz)
     except ValueError:
         return None
 
-def main():
-    root = ET.parse(PATH).getroot()
+
+def validate_structure(root):
     if root.tag != "tv":
         raise SystemExit("ERROR: root element is not <tv>")
     channel_ids = [c.get("id") for c in root.findall("channel")]
-    if not channel_ids or any(not x for x in channel_ids):
+    if not channel_ids or any(not value for value in channel_ids):
         raise SystemExit("ERROR: missing channel definitions or channel IDs")
     if len(channel_ids) != len(set(channel_ids)):
         raise SystemExit("ERROR: duplicate channel IDs")
     defined = set(channel_ids)
-    counts = Counter()
-    seen = set()
-    errors = []
-    warnings = []
-    for index, p in enumerate(root.findall("programme"), 1):
-        channel = p.get("channel")
-        title = (p.findtext("title") or "").strip()
-        start_raw, stop_raw = p.get("start"), p.get("stop")
+    counts, seen, errors = Counter(), set(), []
+    timelines = {}
+    for index, program in enumerate(root.findall("programme"), 1):
+        channel, title = program.get("channel"), (program.findtext("title") or "").strip()
+        start_raw, stop_raw = program.get("start"), program.get("stop")
         counts[channel] += 1
         if channel not in defined:
             errors.append(f"programme {index}: undefined channel {channel!r}")
@@ -52,23 +50,90 @@ def main():
             continue
         if stop <= start:
             errors.append(f"programme {index} ({channel}): stop is not after start")
+        else:
+            timelines.setdefault(channel, []).append((start, stop, title, index))
         if stop - start > timedelta(hours=24):
             errors.append(f"programme {index} ({channel}): duration exceeds 24 hours")
         key = (channel, start_raw, stop_raw, title.casefold())
         if key in seen:
             errors.append(f"programme {index} ({channel}): duplicate listing")
         seen.add(key)
-        desc = (p.findtext("desc") or "").lower()
-        if "stop inferred from the next listed programme start" in desc:
-            warnings.append(f"{channel}: stop inferred from next listed programme start ({title})")
+    # Detect conflicting slots on every channel, not just channels with
+    # strict near-term coverage requirements.
+    for channel, rows in timelines.items():
+        rows.sort(key=lambda item: item[0])
+        for previous, current in zip(rows, rows[1:]):
+            if current[0] < previous[1]:
+                errors.append(
+                    f"{channel}: overlapping programmes {previous[3]} and {current[3]} "
+                    f"({previous[2]!r} / {current[2]!r})"
+                )
+            elif current[0] - previous[1] >= timedelta(minutes=5):
+                gap = int((current[0] - previous[1]).total_seconds() // 60)
+                print(
+                    f"WARNING: {channel}: {gap}-minute blank interval between "
+                    f"{previous[2]!r} and {current[2]!r}"
+                )
     if errors:
-        print("\n".join("ERROR: " + e for e in errors))
+        print("\n".join("ERROR: " + error for error in errors))
         raise SystemExit(1)
-    print(f"VALID: {len(channel_ids)} channels, {sum(counts.values())} programmes, 0 structural errors.")
-    for channel in channel_ids:
-        print(f"  {channel}: {counts[channel]} programmes")
-    for warning in warnings:
-        print("WARNING: " + warning)
+    print(f"VALID XMLTV: {len(channel_ids)} channels, {sum(counts.values())} programmes, 0 structural errors or overlaps.")
+
+
+def validate_future_coverage(root, channel_ids, hours=8, gap_minutes=5):
+    now = datetime.now(timezone.utc)
+    horizon = now + timedelta(hours=hours)
+    tolerance = timedelta(minutes=gap_minutes)
+    errors = []
+    for channel_id in channel_ids:
+        intervals = []
+        for program in root.findall(f"programme[@channel='{channel_id}']"):
+            start, stop = parse_stamp(program.get("start")), parse_stamp(program.get("stop"))
+            if start and stop and stop > start:
+                intervals.append((start.astimezone(timezone.utc), stop.astimezone(timezone.utc)))
+        intervals.sort()
+        cursor, first_gap = now, None
+        for start, stop in intervals:
+            if stop <= cursor:
+                continue
+            if start > cursor + tolerance:
+                first_gap = (cursor, start)
+                break
+            if start <= cursor + tolerance and stop > cursor:
+                cursor = max(cursor, stop)
+            if cursor >= horizon:
+                break
+        if first_gap:
+            left, right = first_gap
+            errors.append(
+                f"{channel_id}: uncovered future interval {left.isoformat()} to "
+                f"{right.isoformat()} ({(right-left).total_seconds()/60:.0f} minutes)"
+            )
+        elif cursor < horizon:
+            errors.append(
+                f"{channel_id}: guide coverage ends at {cursor.isoformat()}, "
+                f"before required horizon {horizon.isoformat()}"
+            )
+        else:
+            print(f"  COVERED {channel_id}: next {hours} hours")
+    if errors:
+        print("\n".join("ERROR: " + error for error in errors))
+        raise SystemExit(1)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("xml", nargs="?", default="pinas_epg001.xml")
+    parser.add_argument("--require-coverage", default="")
+    parser.add_argument("--coverage-hours", type=int, default=8)
+    parser.add_argument("--gap-minutes", type=int, default=5)
+    args = parser.parse_args()
+    root = ET.parse(args.xml).getroot()
+    validate_structure(root)
+    if args.require_coverage:
+        channels = [item.strip() for item in args.require_coverage.split(",") if item.strip()]
+        validate_future_coverage(root, channels, args.coverage_hours, args.gap_minutes)
+
 
 if __name__ == "__main__":
     main()
