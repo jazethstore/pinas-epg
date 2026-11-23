@@ -95,6 +95,91 @@ def merge_new_programmes(root, channel_id, rows):
     return added, replaced, skipped
 
 
+
+def replace_channel_schedule(root, channel_id, rows):
+    """Replace only the time window covered by one authoritative source.
+
+    Old rows that overlap the fresh source window are removed. Incoming rows
+    are validated, duplicate starts are resolved deterministically (shortest
+    valid duration wins), and overlaps are clipped at the next start time.
+    If a source is empty or sparse, callers must not invoke this function.
+    """
+    candidates = []
+    for row in rows:
+        start = parse_dt(row.get("start"))
+        stop = parse_dt(row.get("stop"))
+        title = " ".join((row.findtext("title") or "").split())
+        if not start or not stop or stop <= start or not title:
+            continue
+        candidates.append((start, stop, row))
+
+    if not candidates:
+        raise RuntimeError(f"{channel_id}: source returned no valid titled programmes")
+
+    # Keep one record per start time; a malformed 24-hour duplicate must not
+    # hide the correctly timed programme beginning at the same instant.
+    by_start = {}
+    for start, stop, row in candidates:
+        current = by_start.get(start)
+        if current is None or stop < current[1]:
+            by_start[start] = (start, stop, row)
+
+    ordered = [by_start[key] for key in sorted(by_start)]
+    normalized = []
+    for index, (start, stop, row) in enumerate(ordered):
+        if index + 1 < len(ordered) and stop > ordered[index + 1][0]:
+            stop = ordered[index + 1][0]
+        if stop <= start:
+            continue
+        row.set("channel", channel_id)
+        row.set("start", fmt_dt(start))
+        row.set("stop", fmt_dt(stop))
+        normalized.append(row)
+
+    if not normalized:
+        raise RuntimeError(f"{channel_id}: source rows became invalid after overlap cleanup")
+
+    window_start = min(parse_dt(row.get("start")) for row in normalized)
+    window_end = max(parse_dt(row.get("stop")) for row in normalized)
+    removed = 0
+    for old in list(root.findall(f"programme[@channel='{channel_id}']")):
+        old_start, old_stop = parse_dt(old.get("start")), parse_dt(old.get("stop"))
+        if old_start and old_stop and old_start < window_end and old_stop > window_start:
+            root.remove(old)
+            removed += 1
+
+    root.extend(normalized)
+    print(
+        f"{channel_id}: authoritative refresh replaced {removed} old row(s) "
+        f"with {len(normalized)} validated row(s) "
+        f"({fmt_dt(window_start)} to {fmt_dt(window_end)})."
+    )
+    return len(normalized)
+
+
+def normalize_all_channel_timelines(root):
+    """Remove duplicate starts and overlaps left by earlier multi-source runs."""
+    channel_ids = [channel.get("id") for channel in root.findall("channel") if channel.get("id")]
+    for channel_id in channel_ids:
+        rows = list(root.findall(f"programme[@channel='{channel_id}']"))
+        by_start = {}
+        for row in rows:
+            start, stop = parse_dt(row.get("start")), parse_dt(row.get("stop"))
+            title = " ".join((row.findtext("title") or "").split())
+            if not start or not stop or stop <= start or not title:
+                continue
+            current = by_start.get(start)
+            if current is None or stop < current[0]:
+                by_start[start] = (stop, row)
+        ordered = sorted(((start, stop, row) for start, (stop, row) in by_start.items()), key=lambda item: item[0])
+        for index, (start, stop, row) in enumerate(ordered):
+            if index + 1 < len(ordered) and stop > ordered[index + 1][0]:
+                row.set("stop", fmt_dt(ordered[index + 1][0]))
+        keep = {id(row) for _, _, row in ordered}
+        for row in rows:
+            if id(row) not in keep:
+                root.remove(row)
+
 def report_channel_gaps(root, channel_id, threshold_minutes=5):
     """Report uncovered intervals; never fabricate programme titles to hide them."""
     intervals = []
@@ -334,9 +419,7 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8):
             "ClickTheCity schedule; Philippine time converted to America/Los_Angeles."
         )
         new_rows.append(program)
-    added, replaced, skipped = merge_new_programmes(root, channel_id, new_rows)
-    print(f"{channel_id}: incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped}.")
-    return len(entries)
+    return replace_channel_schedule(root, channel_id, new_rows)
 
 
 
@@ -377,9 +460,7 @@ def refresh_epgpw_date_channel(
             f"EPG.PW channel {source_channel_id} returned only {len(rows)} programmes"
         )
 
-    added, replaced, skipped = merge_new_programmes(root, target_channel_id, rows)
-    print(f"{target_channel_id}: incremental EPG.PW merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped}.")
-    return len(rows)
+    return replace_channel_schedule(root, target_channel_id, rows)
 
 
 
@@ -425,7 +506,7 @@ def refresh_freeepg_channels(root, target_map):
     return counts
 
 
-def refresh_allepgneedko_gma_channels(root):
+def refresh_allepgneedko_gma_channels(root, target_ids=None):
     """Use the combined PH EPG as a secondary source for the three GMA feeds."""
     url = "https://raw.githubusercontent.com/kupsbabaero-ux/allepgneedko-mo/main/epg/epg.xml"
     req = Request(url, headers={"User-Agent": "pinas-epg-updater/1.0"})
@@ -433,10 +514,15 @@ def refresh_allepgneedko_gma_channels(root):
         feed = ET.fromstring(response.read())
 
     source_map = {
-        "491164": "gma_news_tv_410428",
         "491168": "gmapinoytv_asia",
+        "491164": "gma_news_tv_410428",
         "491154": "gma_life_tv_410427",
     }
+    if target_ids is not None:
+        source_map = {
+            source_id: target_id for source_id, target_id in source_map.items()
+            if target_id in target_ids
+        }
     now_local = datetime.now(timezone.utc).astimezone(LA)
     horizon_local = now_local + timedelta(days=14)
     counts = {}
@@ -462,9 +548,8 @@ def refresh_allepgneedko_gma_channels(root):
             counts[target_id] = 0
             continue
 
-        added, replaced, skipped = merge_new_programmes(root, target_id, rows)
-        counts[target_id] = len(rows)
-        print(f"{target_id}: allepgneedko incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped}; Manila timestamps converted to Los Angeles.")
+        counts[target_id] = replace_channel_schedule(root, target_id, rows)
+        print(f"{target_id}: refreshed from its sole combined-feed owner; Manila timestamps converted to Los Angeles.")
 
     return counts
 
@@ -473,242 +558,109 @@ def main():
     with open(TARGET, "rb") as f:
         current = ET.fromstring(f.read())
 
-    # Normalize malformed XMLTV timestamps left by earlier manual imports.
-    for program in current.findall("programme"):
-        for attr in ("start", "stop"):
-            value = program.get(attr, "")
-            if re.fullmatch(r"\\d{16}\\s*[+-]\\d{4}", value):
-                program.set(attr, value[:14] + " " + value[-5:])
-
-    tz_b64 = base64.b64encode(b"America/Los_Angeles").decode("ascii")
     now = datetime.now(timezone.utc).astimezone(LA)
     horizon = now + timedelta(days=14)
-
-    # The old all-channels EPG.PW endpoint now returns 404. Try it as an
-    # optional source, but do not let that take down the daily refresh.
-    matched = {}
     applied_targets = set()
-    total_new = 0
-    feed = None
-    feed_url = "https://epg.pw/xmltv/epg_PH.xml"
-    try:
-        req = Request(feed_url, headers={"User-Agent": "pinas-epg-updater/1.0"})
-        with urlopen(req, timeout=90) as response:
-            feed = ET.fromstring(response.read())
-    except Exception as exc:
-        print(f"All-channel EPG.PW feed unavailable; keeping existing general-channel data: {exc}")
 
-    if feed is not None:
-        source_names = {}
-        for channel in feed.findall("channel"):
-            names = [x.text.strip() for x in channel.findall("display-name") if x.text and x.text.strip()]
-            source_names[channel.get("id")] = names
-
-        source_by_name = {}
-        for source_id, names in source_names.items():
-            for name in names:
-                source_by_name.setdefault(norm(name), []).append(source_id)
-
-        source_to_target = {}
-        for target_id, aliases in ALIASES.items():
-            candidates = []
-            for alias in aliases:
-                candidates.extend(source_by_name.get(norm(alias), []))
-            candidates = list(dict.fromkeys(candidates))
-            if len(candidates) == 1:
-                source_to_target[candidates[0]] = target_id
-                matched[target_id] = candidates[0]
-
-        replacement = {target_id: [] for target_id in matched}
-        for program in feed.findall("programme"):
-            target_id = source_to_target.get(program.get("channel"))
-            if not target_id:
-                continue
-            start = parse_dt(program.get("start"))
-            stop = parse_dt(program.get("stop"))
-            if not start or not stop or stop <= now or start >= horizon or stop <= start:
-                continue
-            program.set("channel", target_id)
-            program.set("start", fmt_dt(start))
-            program.set("stop", fmt_dt(stop))
-            replacement[target_id].append(program)
-
-        total_new = sum(len(items) for items in replacement.values())
-        if len(matched) >= 5 and total_new >= 50:
-            for target_id, items in replacement.items():
-                if target_id in {"pbo", "cinemaone"} or len(items) < 4:
-                    continue  # ClickTheCity is preferred; do not erase sparse channels.
-                added, replaced, skipped = merge_new_programmes(current, target_id, items)
-                print(f"{target_id}: combined feed incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped}.")
-                applied_targets.add(target_id)
-        else:
-            print(f"General feed validation failed ({len(matched)} matches, {total_new} programmes); keeping existing schedules.")
-
-    # TFC has a stable channel-specific EPG.PW endpoint. Its times are converted
-    # from the feed's timezone to Los Angeles. MyTFC's Pacific guide remains the
-    # preferred reference when checking the programme titles.
-    try:
-        tfc_url = "https://epg.pw/api/epg.xml?channel_id=474984"
-        req = Request(tfc_url, headers={"User-Agent": "pinas-epg-updater/1.0"})
-        with urlopen(req, timeout=60) as response:
-            tfc_feed = ET.fromstring(response.read())
-        tfc_rows = []
-        for program in tfc_feed.findall("programme"):
-            start = parse_dt(program.get("start"))
-            stop = parse_dt(program.get("stop"))
-            if not start or not stop or stop <= now or start >= horizon or stop <= start:
-                continue
-            program.set("channel", "tfc")
-            program.set("start", fmt_dt(start))
-            program.set("stop", fmt_dt(stop))
-            tfc_rows.append(program)
-        if len(tfc_rows) >= 10:
-            added, replaced, skipped = merge_new_programmes(current, "tfc", tfc_rows)
-            applied_targets.add("tfc")
-            print(f"TFC: incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped} from channel 474984.")
-        else:
-            print(f"TFC channel feed returned only {len(tfc_rows)} entries; retained existing TFC schedule.")
-    except Exception as exc:
-        print(f"TFC channel feed unavailable; retained existing TFC schedule: {exc}")
-
-    # Cinema One Global is confirmed against the user's IPTV stream. Use only
-    # EPG.PW channel 492842, whose schedule dates are in America/Chicago.
-    # Fetch the full eight-day window shown by the source page, then convert
-    # each XML timestamp (including its UTC offset) to America/Los_Angeles.
-    try:
-        count = refresh_epgpw_date_channel(
-            current, "cinemaone", "492842",
-            source_timezone="America/Chicago", days=8,
-        )
-        applied_targets.add("cinemaone")
-        print(f"Cinema One: refreshed {count} entries from EPG.PW channel 492842.")
-    except Exception as cinema_exc:
-        print(f"Cinema One EPG.PW channel 492842 unavailable/incomplete; kept existing schedule: {cinema_exc}")
-
-    if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
-        # PBO is refreshed from ClickTheCity (with its EPG.PW fallback below).
-        for channel_id, url in (
-            ("pbo", "https://www.clickthecity.com/tv/channels/pbo"),
-        ):
-            try:
-                count = replace_clickthecity_channel(current, channel_id, url)
-                applied_targets.add(channel_id)
-                print(f"{channel_id}: refreshed {count} ClickTheCity programmes")
-            except Exception as exc:
-                fallback = replacement.get(channel_id, []) if feed is not None else []
-
-                # PBO also has a dedicated EPG.PW endpoint. Use it only when it
-                # supplies a substantial schedule; never replace a good schedule
-                # with a handful of incomplete rows.
-                if channel_id == "pbo":
-                    try:
-                        req = Request(
-                            "https://epg.pw/api/epg.xml?channel_id=575516",
-                            headers={"User-Agent": "pinas-epg-updater/1.0"},
-                        )
-                        with urlopen(req, timeout=60) as response:
-                            pbo_feed = ET.fromstring(response.read())
-                        pbo_rows = []
-                        for program in pbo_feed.findall("programme"):
-                            start = parse_dt(program.get("start"))
-                            stop = parse_dt(program.get("stop"))
-                            if not start or not stop or stop <= now or start >= horizon or stop <= start:
-                                continue
-                            program.set("channel", "pbo")
-                            program.set("start", fmt_dt(start))
-                            program.set("stop", fmt_dt(stop))
-                            pbo_rows.append(program)
-                        if len(pbo_rows) >= 8:
-                            fallback = pbo_rows
-                            print(f"PBO: dedicated EPG.PW feed supplied {len(pbo_rows)} programmes.")
-                        else:
-                            print(f"PBO: dedicated EPG.PW feed supplied only {len(pbo_rows)} programmes; not replacing the current schedule.")
-                    except Exception as pbo_exc:
-                        print(f"PBO: dedicated EPG.PW feed unavailable: {pbo_exc}")
-
-                if len(fallback) >= 8:
-                    added, replaced, skipped = merge_new_programmes(current, channel_id, fallback)
-                    applied_targets.add(channel_id)
-                    print(f"{channel_id}: ClickTheCity unavailable; fallback incremental merge added {added}, corrected {replaced}, preserved/skipped overlaps {skipped}.")
-                else:
-                    print(f"{channel_id}: kept previous schedule; ClickTheCity refresh failed: {exc}")
-
-    if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
-        # ClickTheCity channel pages for channels whose EPG.PW/FreeEPG feeds
-        # currently return no future listings. Accept four or more rows, while
-        # rejecting stale pages and preserving old data on parse failures.
-        for channel_id, url in (
-            ("kapamilya_channel", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
-            ("solar_flix", "https://www.clickthecity.com/tv/channels/solar-flix"),
-            ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva-cinema"),
-            ("gma7", "https://www.clickthecity.com/tv/channels/gma"),
-        ):
-            try:
-                count = replace_clickthecity_channel(current, channel_id, url, minimum_rows=4)
-                applied_targets.add(channel_id)
-                print(f"{channel_id}: refreshed {count} ClickTheCity programmes.")
-            except Exception as click_exc:
-                print(f"{channel_id}: ClickTheCity page unavailable/stale/incomplete; keeping existing schedule: {click_exc}")
-
-    # EPG.PW now exposes dated schedules for several channels that were
-    # previously empty. Query each channel's date-specific endpoint directly.
-    epgpw_missing_channels = {
-        "gma7": "575517",
-        "gma_life_tv_410427": "410427",
-        "gma_news_tv_410428": "410428",
-        "kapamilya_channel": "575514",
-        "solar_flix": "575515",
-        "pbo": "575516",
-    }
-    for target_id, source_id in epgpw_missing_channels.items():
+    # ONE owner per channel. A successful refresh replaces the source-covered
+    # time window; a failed/incomplete refresh leaves the last good guide intact.
+    # Cinema One is intentionally EPG.PW 492842 only.
+    epgpw_sources = (
+        ("cinemaone", "492842", "America/Chicago", 8),
+        ("gma_life_tv_410427", "410427", "Asia/Manila", 2),
+        ("gma_news_tv_410428", "410428", "Asia/Manila", 2),
+    )
+    for target_id, source_id, source_timezone, days in epgpw_sources:
         try:
-            count = refresh_epgpw_date_channel(current, target_id, source_id)
+            count = refresh_epgpw_date_channel(
+                current, target_id, source_id,
+                source_timezone=source_timezone, days=days,
+            )
             applied_targets.add(target_id)
-            print(f"{target_id}: refreshed {count} entries from dated EPG.PW channel {source_id}.")
-        except Exception as epgpw_exc:
-            print(f"{target_id}: dated EPG.PW channel {source_id} unavailable/incomplete; keeping current schedule: {epgpw_exc}")
+            print(f"{target_id}: refreshed {count} programmes from its sole EPG.PW owner {source_id}.")
+        except Exception as exc:
+            print(f"{target_id}: source {source_id} unavailable/incomplete; preserved previous guide: {exc}")
 
-    # FreeEPG is a secondary source for channels missing from the old EPG.PW
-    # all-channel feed. Match by its documented XMLTV channel identifiers.
-    freeepg_targets = {
-        "GMATV.ph": "gma7",
-        "GMALifeTV.ph": "gma_life_tv_410427",
-        "GMANewsTV.ph": "gma_news_tv_410428",
-        "KapamilyaChannel.ph": "kapamilya_channel",
-        "SolarFlix.ph": "solar_flix",
-        "PBO.ph": "pbo",
-    }
+    # ClickTheCity is the sole owner for these channels. Do not also merge
+    # EPG.PW, FreeEPG, or the combined feed into the same channel IDs.
+    clickthecity_sources = (
+        ("pbo", "https://www.clickthecity.com/tv/channels/pbo", 8),
+        ("kapamilya_channel", "https://www.clickthecity.com/tv/channels/kapamilya-channel", 8),
+        ("solar_flix", "https://www.clickthecity.com/tv/channels/solar-flix", 8),
+        ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva-cinema", 8),
+        ("gma", "https://www.clickthecity.com/tv/channels/gma", 8),
+        ("gtv", "https://www.clickthecity.com/tv/channels/gtv", 4),
+    )
+    if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
+        for channel_id, url, minimum_rows in clickthecity_sources:
+            try:
+                count = replace_clickthecity_channel(
+                    current, channel_id, url, minimum_rows=minimum_rows
+                )
+                applied_targets.add(channel_id)
+                print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity owner.")
+            except Exception as exc:
+                print(f"{channel_id}: ClickTheCity unavailable/stale/incomplete; preserved previous guide: {exc}")
+
+    # GMA Pinoy TV has one explicitly mapped combined-feed owner. GMA News and
+    # GMA Life are not also refreshed from that feed; their owner is EPG.PW above.
     try:
-        freeepg_counts = refresh_freeepg_channels(current, freeepg_targets)
-        applied_targets.update(target for target, count in freeepg_counts.items() if count >= 8)
-    except Exception as freeepg_exc:
-        print(f"FreeEPG Philippines feed unavailable; retained existing schedules for the six missing channels: {freeepg_exc}")
+        refresh_allepgneedko_gma_channels(current, target_ids={"gmapinoytv_asia"})
+        if current.findall("programme[@channel='gmapinoytv_asia']"):
+            applied_targets.add("gmapinoytv_asia")
+    except Exception as exc:
+        print(f"GMA Pinoy TV combined source unavailable; preserved previous guide: {exc}")
 
-    # Secondary combined-EPG source for GMA News, GMA Pinoy TV and GMA Life TV.
+    # TFC has its own channel-specific EPG.PW source.
     try:
-        alternate_counts = refresh_allepgneedko_gma_channels(current)
-        applied_targets.update(target for target, count in alternate_counts.items() if count >= 8)
-    except Exception as alternate_exc:
-        print(f"Combined PH EPG source unavailable; retained current GMA schedules: {alternate_exc}")
+        url = "https://epg.pw/api/epg.xml?channel_id=474984"
+        req = Request(url, headers={"User-Agent": "pinas-epg-updater/1.0"})
+        with urlopen(req, timeout=60) as response:
+            feed = ET.fromstring(response.read())
+        rows = []
+        for source_program in feed.findall("programme"):
+            start = parse_dt(source_program.get("start"))
+            stop = parse_dt(source_program.get("stop"))
+            title = " ".join((source_program.findtext("title") or "").split())
+            if not start or not stop or stop <= now or start >= horizon or stop <= start or not title:
+                continue
+            row = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
+            row.set("channel", "tfc")
+            row.set("start", fmt_dt(start))
+            row.set("stop", fmt_dt(stop))
+            rows.append(row)
+        if len(rows) < 10:
+            raise RuntimeError(f"only {len(rows)} future programmes")
+        replace_channel_schedule(current, "tfc", rows)
+        applied_targets.add("tfc")
+    except Exception as exc:
+        print(f"TFC source unavailable/incomplete; preserved previous guide: {exc}")
 
-    # Keep XMLTV programme rows chronological for IPTV clients.
+    # Retire overlaps and duplicate start-times left by previous updater
+    # versions, including the old Cinema One 24-hour/2-hour duplicate records.
+    normalize_all_channel_timelines(current)
+
     programme_rows = list(current.findall("programme"))
     for program in programme_rows:
         current.remove(program)
     programme_rows.sort(key=lambda program: program.get("start", ""))
     current.extend(programme_rows)
 
-    current.set("generator-info-name", "Pinas EPG - refreshed every 8 hours; incremental merge; America/Los_Angeles")
+    current.set(
+        "generator-info-name",
+        "Pinas EPG - single-source-per-channel; validated refresh every 8 hours; America/Los_Angeles",
+    )
     ET.indent(current, space="  ")
     output = ET.tostring(current, encoding="utf-8", xml_declaration=True)
     with open(TARGET, "wb") as f:
         f.write(output)
 
-    print(f"General channels matched: {len(matched)}; future programmes loaded: {total_new}.")
-    for target_id in ALIASES:
-        report_channel_gaps(current, target_id)
-    for target_id in ALIASES:
-        print(f"{target_id}: {'updated' if target_id in applied_targets else 'kept existing schedule'}")
+    print(f"Successfully refreshed {len(applied_targets)} channel(s): {', '.join(sorted(applied_targets))}")
+    for channel in current.findall("channel"):
+        channel_id = channel.get("id")
+        report_channel_gaps(current, channel_id)
+    print("Run scripts/validate_epg.py before publishing the guide.")
+
 
 if __name__ == "__main__":
     main()
