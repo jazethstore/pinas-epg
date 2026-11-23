@@ -163,7 +163,10 @@ Slam Dunk
         ]
         with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
             with self.assertRaisesRegex(RuntimeError, "confirmed stops"):
-                replace_clickthecity_channel(root, "pbo", "https://example.test", minimum_rows=2)
+                replace_clickthecity_channel(
+                root, "pbo", "https://example.test", minimum_rows=2,
+                source=object(), clock=lambda: datetime(2026, 11, 23, 10, 0, tzinfo=LA),
+            )
         self.assertEqual(root.findall("programme"), [])
 
     def test_scrubbers_remove_long_and_single_character_rows_and_fix_lang(self):
