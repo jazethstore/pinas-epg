@@ -69,4 +69,3 @@ jobs:
           path: clickthecity-probe.json
           if-no-files-found: warn
           retention-days: 14
-          exit 1
