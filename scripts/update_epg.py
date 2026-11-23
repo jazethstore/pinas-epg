@@ -371,22 +371,48 @@ def replace_authoritative_window(root, channel_id, new_rows, window_start, windo
 
 
 def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8):
-    """Replace stale overlapping listings only after a complete dated source is parsed."""
+    """Replace stale rows using only ClickTheCity entries with a confirmed next-start stop.
+
+    The final listed programme has no source-confirmed stop and is therefore
+    quarantined rather than assigned an invented duration.
+    """
     entries = clickthecity_schedule(url, minimum_rows=minimum_rows)
     new_rows = []
+    dropped_tail = 0
     for index, (start, title) in enumerate(entries):
-        stop = entries[index + 1][0] if index + 1 < len(entries) else start + timedelta(hours=2)
+        title = " ".join((title or "").split())
+        if len(title) < 2:
+            continue
+        if index + 1 >= len(entries):
+            dropped_tail += 1
+            print(
+                f"{channel_id}: quarantined final ClickTheCity row without stop: "
+                f"{title!r} at {fmt_dt(start)}"
+            )
+            continue
+        stop = entries[index + 1][0]
         if stop <= start:
             raise RuntimeError(f"{channel_id}: invalid inferred stop for {title!r}")
+        if stop - start > timedelta(hours=8):
+            print(
+                f"{channel_id}: quarantined {title!r}; interval to next listed start "
+                f"exceeds 8 hours without an intermediate source time."
+            )
+            continue
         program = ET.Element("programme", {
             "channel": channel_id, "start": fmt_dt(start), "stop": fmt_dt(stop)
         })
         ET.SubElement(program, "title", {"lang": "en"}).text = title
-        ET.SubElement(program, "desc").text = (
+        ET.SubElement(program, "desc", {"lang": "en"}).text = (
             "ClickTheCity schedule; Philippine time converted to America/Los_Angeles; "
-            "stop time inferred from the next listed programme start."
+            "stop time taken from the next listed programme start."
         )
         new_rows.append(program)
+    if len(new_rows) < minimum_rows:
+        raise RuntimeError(
+            f"{channel_id}: only {len(new_rows)} programmes with confirmed stops "
+            f"(need {minimum_rows}); refused partial schedule."
+        )
     window_start = parse_dt(new_rows[0].get("start"))
     window_stop = parse_dt(new_rows[-1].get("stop"))
     removed, trimmed, added = replace_authoritative_window(
@@ -394,9 +420,62 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8):
     )
     print(
         f"{channel_id}: ClickTheCity replaced {added} programmes in its verified window; "
-        f"removed {removed} stale overlaps and preserved {trimmed} out-of-window fragments."
+        f"removed {removed} stale overlaps, preserved {trimmed} out-of-window fragments, "
+        f"quarantined {dropped_tail} unconfirmed final row(s)."
     )
-    return len(entries)
+    return len(new_rows)
+
+
+def purge_competing_source_rows(root, channel_id, forbidden_substrings):
+    """Remove programmes whose descriptions identify a competing source."""
+    removed = 0
+    for program in list(root.findall(f"programme[@channel='{channel_id}']")):
+        desc = (program.findtext("desc") or "")
+        if any(token.casefold() in desc.casefold() for token in forbidden_substrings):
+            root.remove(program)
+            removed += 1
+    return removed
+
+
+def scrub_excessive_durations(root, max_hours=8):
+    """Quarantine implausibly long legacy slots instead of trusting stale stop times."""
+    limit = timedelta(hours=max_hours)
+    removed = 0
+    for program in list(root.findall("programme")):
+        start, stop = parse_dt(program.get("start")), parse_dt(program.get("stop"))
+        if not start or not stop or stop <= start or stop - start > limit:
+            channel = program.get("channel", "")
+            title = " ".join((program.findtext("title") or "").split())
+            print(
+                f"WARNING: quarantined invalid/excessive-duration row on {channel}: "
+                f"{title!r} ({program.get('start')}–{program.get('stop')})"
+            )
+            root.remove(program)
+            removed += 1
+    return removed
+
+
+def scrub_truncated_titles(root, min_length=2):
+    """Drop rows whose title is empty or truncated to a single character."""
+    removed = 0
+    for program in list(root.findall("programme")):
+        title = " ".join((program.findtext("title") or "").split())
+        if len(title) < min_length:
+            root.remove(program)
+            removed += 1
+    return removed
+
+
+def sanitize_language_attributes(root):
+    """Correct EPG.PW's mislabelled zh attributes on English/Filipino guide text."""
+    fixed = 0
+    for program in root.findall("programme"):
+        for tag in ("title", "desc"):
+            element = program.find(tag)
+            if element is not None and element.get("lang") == "zh":
+                element.set("lang", "en")
+                fixed += 1
+    return fixed
 
 
 def refresh_epgpw_date_channel(
@@ -450,6 +529,12 @@ def refresh_epgpw_date_channel(
     removed, trimmed, added = replace_authoritative_window(
         root, target_channel_id, rows, window_start, window_stop
     )
+    if target_channel_id == "cinemaone" and str(source_channel_id) == "492842":
+        purged = purge_competing_source_rows(
+            root, "cinemaone", ("ClickTheCity",)
+        )
+        if purged:
+            print(f"cinemaone: purged {purged} legacy ClickTheCity row(s) after EPG.PW 492842 refresh.")
     print(
         f"{target_channel_id}: EPG.PW {source_channel_id} replaced {added} programmes; "
         f"removed {removed} stale overlaps and preserved {trimmed} outside fragments."
@@ -642,6 +727,16 @@ def main():
         applied_targets.update(target for target, count in counts.items() if count >= 8)
     except Exception as exc:
         print(f"Combined PH EPG unavailable/incomplete; preserved existing GMA schedules: {exc}")
+
+    # Remove stale/unsafe legacy metadata before final timeline normalization.
+    scrub_truncated = scrub_truncated_titles(current)
+    scrub_long = scrub_excessive_durations(current, max_hours=8)
+    lang_fixed = sanitize_language_attributes(current)
+    if scrub_truncated or scrub_long or lang_fixed:
+        print(
+            f"Final XML cleanup: removed {scrub_truncated} truncated titles, "
+            f"removed {scrub_long} invalid or >8h rows, corrected {lang_fixed} language tags."
+        )
 
     # Retire legacy duplicate-start and overlap records created by older
     # multi-source workflows, then sort the XMLTV programme section.
