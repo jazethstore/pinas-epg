@@ -587,7 +587,7 @@ def main():
         ("pbo", "https://www.clickthecity.com/tv/channels/pbo", 8),
         ("kapamilya_channel", "https://www.clickthecity.com/tv/channels/kapamilya-channel", 8),
         ("solar_flix", "https://www.clickthecity.com/tv/channels/solar-flix", 8),
-        ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva-cinema", 8),
+        ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva", 8),
         ("gma", "https://www.clickthecity.com/tv/channels/gma", 8),
         ("gtv", "https://www.clickthecity.com/tv/channels/gtv", 4),
     )
