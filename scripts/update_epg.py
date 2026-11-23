@@ -64,6 +64,95 @@ def fmt_dt(dt):
     return dt.strftime("%Y%m%d%H%M%S %z")
 
 
+def parse_clickthecity_json(payload, *, today=None):
+    """Parse ClickTheCity's observed JSON schedule into verified (start, stop, title) rows.
+
+    Dates/times are interpreted in Asia/Manila. Stops come only from the next
+    listed start, including the first programme on the following day. An
+    unbounded final entry is quarantined rather than assigned a guessed stop.
+    This parser performs no HTTP requests and does not authorize API use.
+    """
+    manila = ZoneInfo("Asia/Manila")
+    today = today or datetime.now(manila).date()
+    if isinstance(today, datetime):
+        today = today.date()
+    if not isinstance(payload, dict) or payload.get("status") is not True:
+        raise ValueError("ClickTheCity JSON status is not true")
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        raise ValueError("ClickTheCity JSON is missing data")
+    details = data.get("details") or {}
+    sched_days = data.get("sched")
+    if not isinstance(sched_days, list) or not sched_days:
+        raise ValueError("ClickTheCity JSON has no dated schedule days")
+
+    def parse_day(label, previous=None):
+        if not isinstance(label, str):
+            raise ValueError("ClickTheCity schedule day has no date label")
+        match = re.search(r"([A-Za-z]+)\s+(\d{1,2})$", label.strip())
+        if not match:
+            raise ValueError(f"Unrecognized ClickTheCity date: {label!r}")
+        month_day = f"{match.group(1)} {match.group(2)}"
+        years = [today.year - 1, today.year, today.year + 1]
+        candidates = []
+        for year in years:
+            try:
+                candidate = datetime.strptime(f"{month_day} {year}", "%B %d %Y").date()
+            except ValueError:
+                continue
+            if previous is not None and candidate < previous:
+                continue
+            candidates.append(candidate)
+        if not candidates:
+            raise ValueError(f"Cannot infer year for ClickTheCity date {label!r}")
+        reference = previous or today
+        return min(candidates, key=lambda day: abs((day - reference).days))
+
+    all_rows = []
+    previous_day = None
+    expected_netid = str(details.get("network_id", "")).strip()
+    for day_obj in sched_days:
+        if not isinstance(day_obj, dict):
+            continue
+        day = parse_day(day_obj.get("date"), previous_day)
+        if previous_day is not None and day < previous_day:
+            raise ValueError("ClickTheCity schedule days are not chronological")
+        previous_day = day
+        items = day_obj.get("sched")
+        if not isinstance(items, list):
+            continue
+        day_rows = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            title = " ".join(str(item.get("title") or "").split())
+            time_text = " ".join(str(item.get("time") or "").split())
+            if not title or len(title) < 2:
+                continue
+            try:
+                local_time = datetime.strptime(time_text.upper(), "%I:%M %p").time()
+            except ValueError:
+                continue
+            start = datetime.combine(day, local_time).replace(tzinfo=manila)
+            day_rows.append((start, title))
+        day_rows.sort(key=lambda row: row[0])
+        if any(b[0] <= a[0] for a, b in zip(day_rows, day_rows[1:])):
+            raise ValueError(f"Duplicate or non-increasing starts on {day}")
+        all_rows.extend(day_rows)
+
+    if not all_rows:
+        raise ValueError("ClickTheCity JSON contains no valid programme entries")
+    result = []
+    for index, (start, title) in enumerate(all_rows):
+        if index + 1 >= len(all_rows):
+            continue
+        stop = all_rows[index + 1][0]
+        if stop <= start:
+            continue
+        result.append((start, stop, title))
+    return result
+
+
 
 def require_future_coverage(rows, now, hours=3, gap_minutes=5):
     """Reject a source window that does not cover the full near-term horizon."""
