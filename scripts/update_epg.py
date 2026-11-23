@@ -6,6 +6,8 @@ Unmatched channels retain their existing entries; the job reports match coverage
 """
 from datetime import datetime, timedelta, timezone
 from html import unescape
+from html.parser import HTMLParser
+from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 from urllib.request import Request
 try:
@@ -215,6 +217,77 @@ def parse_clickthecity_text(raw):
     return schedule_date, list(by_time.values()), text
 
 
+class _ClickTheCityRows(HTMLParser):
+    """Extract legacy ClickTheCity table rows with source start/end times."""
+    def __init__(self):
+        super().__init__()
+        self.rows = []
+        self.in_row = False
+        self.in_program_cell = False
+        self.href = None
+        self.title_parts = []
+        self.in_title_link = False
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "tr":
+            self.in_row, self.href = True, None
+            self.title_parts = []
+        elif self.in_row and tag == "td" and "cPrg" in attrs.get("class", "").split():
+            self.in_program_cell = True
+        elif self.in_row and tag == "a":
+            href = attrs.get("href", "")
+            if self.in_program_cell and href:
+                self.href = href
+            elif href:
+                self.in_title_link = True
+
+    def handle_data(self, data):
+        if self.in_row and self.in_title_link:
+            self.title_parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self.in_title_link = False
+        elif tag == "td":
+            self.in_program_cell = False
+        elif tag == "tr":
+            if self.href:
+                title = " ".join(" ".join(self.title_parts).split())
+                query = parse_qs(urlsplit(self.href).query)
+                starts, stops = query.get("starttime", []), query.get("endtime", [])
+                if title and starts and stops:
+                    self.rows.append((starts[0], stops[0], title))
+            self.in_row = self.in_program_cell = False
+
+
+def parse_clickthecity_legacy_html(raw, schedule_date):
+    """Parse exact programme start/end times supplied in the legacy response."""
+    parser = _ClickTheCityRows()
+    parser.feed(raw or "")
+    result = []
+    manila = ZoneInfo("Asia/Manila")
+    for start_text, stop_text, title in parser.rows:
+        try:
+            start = datetime.strptime(
+                f"{schedule_date.isoformat()} {start_text.replace('+', ' ')}",
+                "%Y-%m-%d %I:%M %p",
+            ).replace(tzinfo=manila)
+            stop = datetime.strptime(
+                f"{schedule_date.isoformat()} {stop_text.replace('+', ' ')}",
+                "%Y-%m-%d %I:%M %p",
+            ).replace(tzinfo=manila)
+        except ValueError:
+            continue
+        if stop <= start:
+            stop += timedelta(days=1)
+        result.append((start.astimezone(LA), title, stop.astimezone(LA)))
+    result.sort(key=lambda row: row[0])
+    if any(b[0] <= a[0] for a, b in zip(result, result[1:])):
+        raise RuntimeError("ClickTheCity legacy response has duplicate or non-increasing starts")
+    return result
+
+
 def _fetch_clickthecity_browser_text(url):
     """Render ClickTheCity with Chromium when static HTML/reader output is incomplete."""
     try:
@@ -245,6 +318,17 @@ def _fetch_clickthecity_browser_text(url):
 def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
     """Fetch a dated, complete ClickTheCity schedule; use Chromium for JS-loaded rows."""
     manila_today = clock().astimezone(ZoneInfo("Asia/Manila")).date()
+    # Try the legacy form POST used by the upstream iptv-org scraper first.
+    try:
+        if hasattr(source, "fetch_schedule"):
+            legacy_rows = parse_clickthecity_legacy_html(source.fetch_schedule(manila_today), manila_today)
+            if len(legacy_rows) >= minimum_rows:
+                return legacy_rows
+            fetch_errors = [f"legacy POST returned only {len(legacy_rows)} rows"]
+        else:
+            fetch_errors = []
+    except Exception as exc:
+        fetch_errors = [f"legacy POST: {exc}"]
     candidates = [
         "https://r.jina.ai/http://" + url.removeprefix("https://").removeprefix("http://"),
         url,
@@ -252,7 +336,6 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
     if "www.clickthecity.com" in url:
         candidates.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
     best = (None, [], "")
-    fetch_errors = []
     for candidate in candidates:
         try:
             req = Request(candidate, headers={
@@ -311,7 +394,7 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
     for time_text, title in entries:
         local_time = datetime.strptime(time_text.upper().replace(" ", ""), "%I:%M%p").time()
         manila = datetime.combine(schedule_date, local_time).replace(tzinfo=ZoneInfo("Asia/Manila"))
-        la_entries.append((manila.astimezone(LA), title))
+        la_entries.append((manila.astimezone(LA), title, None))
     la_entries.sort(key=lambda item: item[0])
     if any(b[0] <= a[0] for a, b in zip(la_entries, la_entries[1:])):
         raise RuntimeError("ClickTheCity returned duplicate or non-increasing programme times.")
@@ -395,18 +478,23 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
     entries = clickthecity_schedule(url, minimum_rows=minimum_rows, source=source, clock=clock)
     new_rows = []
     dropped_tail = 0
-    for index, (start, title) in enumerate(entries):
+    for index, entry in enumerate(entries):
+        start, title = entry[0], entry[1]
         title = " ".join((title or "").split())
         if len(title) < 2:
             continue
-        if index + 1 >= len(entries):
+        source_stop = entry[2] if len(entry) > 2 else None
+        if source_stop is not None:
+            stop = source_stop
+        elif index + 1 < len(entries):
+            stop = entries[index + 1][0]
+        else:
             dropped_tail += 1
             print(
                 f"{channel_id}: quarantined final ClickTheCity row without stop: "
                 f"{title!r} at {fmt_dt(start)}"
             )
             continue
-        stop = entries[index + 1][0]
         if stop <= start:
             raise RuntimeError(f"{channel_id}: invalid inferred stop for {title!r}")
         if stop - start > timedelta(hours=8):
@@ -419,9 +507,10 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
             "channel": channel_id, "start": fmt_dt(start), "stop": fmt_dt(stop)
         })
         ET.SubElement(program, "title", {"lang": "en"}).text = title
+        stop_basis = "source-provided start/end times" if source_stop is not None else "next listed programme start"
         ET.SubElement(program, "desc", {"lang": "en"}).text = (
             "ClickTheCity schedule; Philippine time converted to America/Los_Angeles; "
-            "stop time taken from the next listed programme start."
+            f"stop time taken from {stop_basis}."
         )
         new_rows.append(program)
     if len(new_rows) < minimum_rows:
