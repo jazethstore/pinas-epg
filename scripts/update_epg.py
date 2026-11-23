@@ -781,14 +781,11 @@ def main():
         print(f"Combined PH EPG unavailable/incomplete; preserved existing GMA schedules: {exc}")
 
     # Remove stale/unsafe legacy metadata before final timeline normalization.
+    # Remove only genuinely empty/truncated titles. Preserve valid long
+    # source-confirmed programmes and original language metadata.
     scrub_truncated = scrub_truncated_titles(current)
-    scrub_long = scrub_excessive_durations(current, max_hours=8)
-    lang_fixed = sanitize_language_attributes(current)
-    if scrub_truncated or scrub_long or lang_fixed:
-        print(
-            f"Final XML cleanup: removed {scrub_truncated} truncated titles, "
-            f"removed {scrub_long} invalid or >8h rows, corrected {lang_fixed} language tags."
-        )
+    if scrub_truncated:
+        print(f"Final XML cleanup: removed {scrub_truncated} empty/single-character title row(s).")
 
     # Retire legacy duplicate-start and overlap records created by older
     # multi-source workflows, then sort the XMLTV programme section.
