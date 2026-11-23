@@ -9,10 +9,15 @@ from update_epg import (
     replace_authoritative_window, normalize_all_channel_timelines,
     report_channel_gaps, require_future_coverage,
 )
+try:
+    from deps import DEFAULT_REGISTRY
+except ImportError:
+    from scripts.deps import DEFAULT_REGISTRY
 
 TARGET = "pinas_epg001.xml"
-SOURCE_URL = "https://epg.pw/api/epg.xml?channel_id=464818"
-CHANNEL_ID = "kapatid_tv5"
+OWNER = DEFAULT_REGISTRY["kapatid_tv5"]
+SOURCE_URL = f"https://epg.pw/api/epg.xml?channel_id={OWNER.source_id}"
+CHANNEL_ID = OWNER.channel_id
 
 
 def main():
