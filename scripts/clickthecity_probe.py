@@ -7,6 +7,7 @@ whether the legacy programme-table selectors still exist in the returned HTML.
 from __future__ import annotations
 
 from datetime import date
+import json
 from http.client import HTTPException
 from time import sleep
 from urllib.error import HTTPError, URLError
@@ -37,7 +38,7 @@ def classify_response(body: bytes) -> tuple[str, int]:
     text = body.decode("utf-8", errors="replace")
     import re
 
-    table_rows = len(re.findall(r'class=["\'][^"\']*\\bcPrg\\b', text, re.I))
+    table_rows = len(re.findall(r'class=["\'][^"\']*\bcPrg\b', text, re.I))
     has_listing_table = bool(re.search(r'id=["\']tvlistings["\']', text, re.I))
     if has_listing_table and table_rows:
         return "legacy_table_present", table_rows
@@ -149,6 +150,8 @@ def main():
             f"classification={result['classification']} "
             f"error={result['error'] or '-'}"
         )
+    with open("clickthecity-probe.json", "w", encoding="utf-8") as report:
+        json.dump({"date_manila": schedule_date.isoformat(), "results": results}, report, indent=2)
     usable = sum(item["classification"] == "legacy_table_present" for item in results)
     print(f"Probe summary: {usable}/{len(results)} responses contain legacy programme-table rows.")
     if usable == 0:
