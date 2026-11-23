@@ -1,0 +1,179 @@
+"""Dependency-injected source construction and single-writer XMLTV orchestration.
+
+The public pipeline depends on protocols, not urllib, wall-clock, or filesystem
+implementations. Family factories are wiring objects; runtime state belongs to
+source clients and the orchestrator.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable, Mapping, Protocol
+from urllib.request import Request, urlopen
+import xml.etree.ElementTree as ET
+
+
+class HttpGet(Protocol):
+    def __call__(self, request: Request, timeout: int) -> bytes: ...
+
+
+class Clock(Protocol):
+    def __call__(self) -> datetime: ...
+
+
+class EpgStore(Protocol):
+    def load(self) -> ET.Element: ...
+    def save(self, root: ET.Element) -> None: ...
+
+
+class FileEpgStore:
+    """Production XMLTV store; tests can inject an in-memory implementation."""
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+
+    def load(self) -> ET.Element:
+        return ET.parse(self.path).getroot()
+
+    def save(self, root: ET.Element) -> None:
+        ET.indent(root, space="  ")
+        payload = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+        self.path.write_bytes(payload)
+
+
+def urllib_http_get(request: Request, timeout: int) -> bytes:
+    with urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def utc_clock() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+@dataclass(frozen=True)
+class SourceConfig:
+    channel_id: str
+    kind: str
+    source_id: str
+    url: str = ""
+    min_rows: int = 8
+
+
+class SourceClient(Protocol):
+    config: SourceConfig
+    def get(self, url: str, timeout: int = 90) -> bytes: ...
+
+
+class _HttpSource:
+    def __init__(self, config: SourceConfig, http_get: HttpGet, clock: Clock):
+        self.config = config
+        self._http_get = http_get
+        self._clock = clock
+
+    def get(self, url: str, timeout: int = 90) -> bytes:
+        request = Request(url, headers={"User-Agent": "pinas-epg-updater/1.0"})
+        return self._http_get(request, timeout)
+
+    def now(self) -> datetime:
+        return self._clock()
+
+
+class EpgPwSource(_HttpSource):
+    def fetch_channel(self) -> ET.Element:
+        return ET.fromstring(self.get(
+            f"https://epg.pw/api/epg.xml?channel_id={self.config.source_id}", 90
+        ))
+
+
+class ClickTheCitySource(_HttpSource):
+    def fetch_page(self, url: str | None = None) -> str:
+        return self.get(url or self.config.url, 45).decode("utf-8", errors="replace")
+
+
+class CombinedPhSource(_HttpSource):
+    FEED_URL = "https://raw.githubusercontent.com/kupsbabaero-ux/allepgneedko-mo/main/epg/epg.xml"
+
+    def fetch_feed(self) -> ET.Element:
+        return ET.fromstring(self.get(self.FEED_URL, 120))
+
+
+class FamilyFactory(Protocol):
+    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient: ...
+
+
+class PhilippineDomesticFactory:
+    """Creates EPG.PW and combined-PH source clients only."""
+    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
+        if config.kind == "epgpw":
+            return EpgPwSource(config, http_get, clock)
+        if config.kind == "combined_ph":
+            return CombinedPhSource(config, http_get, clock)
+        raise ValueError(f"PhilippineDomesticFactory cannot create {config.kind!r}")
+
+
+class ClickTheCityFamilyFactory:
+    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
+        if config.kind != "clickthecity":
+            raise ValueError(f"ClickTheCityFamilyFactory cannot create {config.kind!r}")
+        if not config.url:
+            raise ValueError(f"ClickTheCity URL missing for {config.channel_id}")
+        return ClickTheCitySource(config, http_get, clock)
+
+
+FAMILY_FACTORIES: Mapping[str, type] = {
+    "epgpw": PhilippineDomesticFactory,
+    "combined_ph": PhilippineDomesticFactory,
+    "clickthecity": ClickTheCityFamilyFactory,
+}
+
+
+def make_family(kind: str, http_get: HttpGet, clock: Clock) -> FamilyFactory:
+    try:
+        factory_type = FAMILY_FACTORIES[kind]
+    except KeyError as exc:
+        raise ValueError(f"Unsupported EPG source family: {kind}") from exc
+    return factory_type()
+
+
+def build_source_registry(
+    owners: Mapping[str, object], http_get: HttpGet, clock: Clock
+) -> dict[str, SourceClient]:
+    """Build exactly one concrete source client for each validated channel owner."""
+    result: dict[str, SourceClient] = {}
+    for key, owner in owners.items():
+        config = SourceConfig(
+            channel_id=owner.channel_id,
+            kind=owner.kind,
+            source_id=owner.source_id,
+            url=getattr(owner, "url", ""),
+            min_rows=getattr(owner, "min_rows", 8),
+        )
+        if key != config.channel_id or key in result:
+            raise ValueError(f"Duplicate or mismatched source owner: {key}")
+        result[key] = make_family(config.kind, http_get, clock).create(config, http_get, clock)
+    return result
+
+
+class RefreshOrchestrator:
+    """Loads once, applies channel refresh callbacks, and writes once on success."""
+    def __init__(
+        self,
+        store: EpgStore,
+        http_get: HttpGet,
+        clock: Clock,
+        registry: Mapping[str, SourceClient],
+    ):
+        self.store = store
+        self.http_get = http_get
+        self.clock = clock
+        self.registry = dict(registry)
+
+    def run(self, refreshers: Mapping[str, Callable[[ET.Element, SourceClient], object]]) -> ET.Element:
+        root = self.store.load()
+        for channel_id, refresh in refreshers.items():
+            source = self.registry.get(channel_id)
+            if source is None:
+                raise ValueError(f"No registered source owner for {channel_id}")
+            refresh(root, source)
+        self.store.save(root)
+        return root
