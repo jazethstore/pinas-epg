@@ -64,7 +64,7 @@ def fmt_dt(dt):
     return dt.strftime("%Y%m%d%H%M%S %z")
 
 
-def parse_clickthecity_json(payload, *, today=None):
+def parse_clickthecity_json(payload, *, expected_netid=None, today=None):
     """Parse ClickTheCity's observed JSON schedule into verified (start, stop, title) rows.
 
     Dates/times are interpreted in Asia/Manila. Stops come only from the next
@@ -81,7 +81,16 @@ def parse_clickthecity_json(payload, *, today=None):
     data = payload.get("data")
     if not isinstance(data, dict):
         raise ValueError("ClickTheCity JSON is missing data")
-    details = data.get("details") or {}
+    details = data.get("details")
+    if not isinstance(details, dict):
+        raise ValueError("ClickTheCity JSON is missing channel details")
+    actual_netid = str(details.get("network_id", "")).strip()
+    if not actual_netid:
+        raise ValueError("ClickTheCity JSON is missing details.network_id")
+    if expected_netid is not None and actual_netid != str(expected_netid).strip():
+        raise ValueError(
+            f"ClickTheCity network_id mismatch: expected {expected_netid}, got {actual_netid}"
+        )
     sched_days = data.get("sched")
     if not isinstance(sched_days, list) or not sched_days:
         raise ValueError("ClickTheCity JSON has no dated schedule days")
@@ -110,7 +119,6 @@ def parse_clickthecity_json(payload, *, today=None):
 
     all_rows = []
     previous_day = None
-    expected_netid = str(details.get("network_id", "")).strip()
     for day_obj in sched_days:
         if not isinstance(day_obj, dict):
             continue
