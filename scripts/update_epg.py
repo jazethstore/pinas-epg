@@ -53,6 +53,34 @@ def fmt_dt(dt):
     return dt.strftime("%Y%m%d%H%M%S %z")
 
 
+
+def require_future_coverage(rows, now, hours=8, gap_minutes=5):
+    """Reject a source window that does not cover the full near-term horizon."""
+    cursor = now.astimezone(timezone.utc)
+    horizon = cursor + timedelta(hours=hours)
+    tolerance = timedelta(minutes=gap_minutes)
+    intervals = []
+    for row in rows:
+        start, stop = parse_dt(row.get("start")), parse_dt(row.get("stop"))
+        if start and stop and stop > start:
+            intervals.append((start.astimezone(timezone.utc), stop.astimezone(timezone.utc)))
+    intervals.sort()
+    for start, stop in intervals:
+        if stop <= cursor:
+            continue
+        if start > cursor + tolerance:
+            raise RuntimeError(
+                f"source has a {int((start - cursor).total_seconds() // 60)}-minute "
+                f"gap before the next listing; refusing to replace the working guide"
+            )
+        cursor = max(cursor, stop)
+        if cursor >= horizon:
+            return
+    raise RuntimeError(
+        f"source covers only until {cursor.isoformat()}, not the next {hours} hours; "
+        "refusing to replace the working guide"
+    )
+
 def merge_new_programmes(root, channel_id, rows):
     """Add only genuinely new time slots; preserve existing listings across source gaps.
 
