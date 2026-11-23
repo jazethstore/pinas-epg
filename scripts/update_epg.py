@@ -116,12 +116,15 @@ def parse_clickthecity_json(payload, *, expected_netid=None, today=None):
                 candidate = datetime.strptime(f"{month_day} {year}", "%B %d %Y").date()
             except ValueError:
                 continue
-            if today <= candidate <= today + timedelta(days=1):
+            # ClickTheCity may publish schedules many days ahead. Accept
+            # any non-past date and let the source's chronological ordering
+            # disambiguate yearless month/day labels.
+            if candidate >= today:
                 if previous is None or candidate >= previous:
                     candidates.append(candidate)
         if not candidates:
             raise ValueError(
-                f"ClickTheCity date {label!r} is not today or tomorrow in Asia/Manila"
+                f"ClickTheCity date {label!r} is before today in Asia/Manila"
             )
         candidate = min(candidates)
         weekday_match = re.match(r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),", label.strip(), re.I)
@@ -567,7 +570,7 @@ def _fetch_clickthecity_browser_text(url):
 
 
 def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
-    """Fetch a dated, complete ClickTheCity schedule; use Chromium for JS-loaded rows."""
+    """Fetch a dated ClickTheCity schedule, including schedules many days ahead."""
     manila_today = clock().astimezone(ZoneInfo("Asia/Manila")).date()
     # The legacy POST is experimental: the live site may return only a SPA shell.
     # The scheduled workflow probes all six netids separately and does not use
@@ -608,11 +611,11 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
             day, entries, text = parse_clickthecity_text(raw)
             if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
                 best = (day, entries, text)
-            if len(entries) >= minimum_rows and day == manila_today:
+            if len(entries) >= minimum_rows and day is not None and day >= manila_today:
                 break
         except Exception as exc:
             fetch_errors.append(f"{candidate}: {exc}")
-    if len(best[1]) < minimum_rows or best[0] != manila_today:
+    if len(best[1]) < minimum_rows or best[0] is None or best[0] < manila_today:
         # The production hostname can return a shell page saying channel data
         # failed while the beta hostname serves the same schedule correctly.
         # Try both in a real browser: the beta page may require client-side JS.
@@ -625,7 +628,7 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                 day, entries, text = parse_clickthecity_text(rendered)
                 if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
                     best = (day, entries, text)
-                if len(best[1]) >= minimum_rows and best[0] == manila_today:
+                if len(best[1]) >= minimum_rows and best[0] is not None and best[0] >= manila_today:
                     break
             except Exception as exc:
                 fetch_errors.append(f"browser render {browser_url}: {exc}")
@@ -636,10 +639,10 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
             f"ClickTheCity did not return a dated programme schedule "
             f"(parsed {len(entries)} rows). {preview}. " + "; ".join(fetch_errors[-3:])
         )
-    if schedule_date != manila_today:
+    if schedule_date < manila_today:
         raise RuntimeError(
             f"ClickTheCity schedule is dated {schedule_date}; current Manila date "
-            f"is {manila_today}; refusing stale/future data."
+            f"is {manila_today}; refusing stale data."
         )
     if len(entries) < minimum_rows:
         preview = re.sub(r"\s+", " ", page_text)[:240]
