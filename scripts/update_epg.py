@@ -318,17 +318,23 @@ def _fetch_clickthecity_browser_text(url):
 def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
     """Fetch a dated, complete ClickTheCity schedule; use Chromium for JS-loaded rows."""
     manila_today = clock().astimezone(ZoneInfo("Asia/Manila")).date()
-    # Try the legacy form POST used by the upstream iptv-org scraper first.
-    try:
-        if hasattr(source, "fetch_schedule"):
-            legacy_rows = parse_clickthecity_legacy_html(source.fetch_schedule(manila_today), manila_today)
+    # The legacy POST is experimental: the live site may return only a SPA shell.
+    # The scheduled workflow probes all six netids separately and does not use
+    # this response as schedule data unless explicitly enabled for a controlled test.
+    fetch_errors = []
+    if os.environ.get("EPG_ENABLE_CLICKTHECITY_LEGACY_POST") == "1" and hasattr(source, "fetch_schedule"):
+        try:
+            legacy_html = source.fetch_schedule(manila_today)
+            legacy_rows = parse_clickthecity_legacy_html(legacy_html, manila_today)
             if len(legacy_rows) >= minimum_rows:
                 return legacy_rows
-            fetch_errors = [f"legacy POST returned only {len(legacy_rows)} rows"]
-        else:
-            fetch_errors = []
-    except Exception as exc:
-        fetch_errors = [f"legacy POST: {exc}"]
+            fetch_errors.append(
+                f"experimental legacy POST contained only {len(legacy_rows)} parseable legacy-table rows"
+            )
+        except Exception as exc:
+            fetch_errors.append(f"experimental legacy POST failed: {exc}")
+    else:
+        fetch_errors.append("experimental legacy POST not used as schedule data")
     candidates = [
         "https://r.jina.ai/http://" + url.removeprefix("https://").removeprefix("http://"),
         url,
