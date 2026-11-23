@@ -83,8 +83,11 @@ def validate_structure(root):
     print(f"VALID XMLTV: {len(channel_ids)} channels, {sum(counts.values())} programmes, 0 structural errors or overlaps.")
 
 
-def validate_future_coverage(root, channel_ids, hours=8, gap_minutes=5):
-    now = datetime.now(timezone.utc)
+def validate_future_coverage(root, channel_ids, hours=8, gap_minutes=5, *, now=None):
+    # XMLTV timestamps have whole-second precision. Use the same precision for
+    # the coverage window, otherwise a correctly rounded stop time can appear
+    # a fraction of a second short and fail the publish gate.
+    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).replace(microsecond=0)
     horizon = now + timedelta(hours=hours)
     tolerance = timedelta(minutes=gap_minutes)
     errors = []
