@@ -309,8 +309,26 @@ def _fetch_clickthecity_browser_text(url):
                 page.wait_for_load_state("networkidle", timeout=12000)
             except Exception:
                 pass
-            page.wait_for_timeout(2500)
-            return page.locator("body").inner_text(timeout=15000)
+            # The SPA can finish its data request after DOMContentLoaded. Wait
+            # for actual listing rows (or an explicit site error), not just shell.
+            try:
+                page.wait_for_function(
+                    """() => {
+                        const text = document.body?.innerText || "";
+                        const rows = text.match(/\\b\\d{1,2}:\\d{2}\\s*[AP]M\\s*[–—-]\\s*\\S+/gi) || [];
+                        return rows.length >= 8 || /Could not load channel data/i.test(text);
+                    }""",
+                    timeout=15000,
+                )
+            except Exception:
+                pass
+            page.wait_for_timeout(1000)
+            rendered = page.locator("body").inner_text(timeout=15000)
+            if "Could not load channel data" in rendered:
+                print(f"ClickTheCity browser page reported data-load failure: {url}")
+            else:
+                print(f"ClickTheCity browser rendered {len(parse_clickthecity_text(rendered)[1])} schedule row(s): {url}")
+            return rendered
         finally:
             browser.close()
 
