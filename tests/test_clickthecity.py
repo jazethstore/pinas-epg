@@ -271,7 +271,7 @@ Slam Dunk
             },
             "message": "Ok",
         }
-        rows = parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23, tzinfo=LA).date())
+        rows = parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 24).date()  # Asia/Manila date; LA is still Nov 23)
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0][0].isoformat(), "2026-11-24T05:30:00+08:00")
         self.assertEqual(rows[0][1].isoformat(), "2026-11-24T08:00:00+08:00")
