@@ -28,7 +28,7 @@ class ClickTheCityBrowserFallbackTests(unittest.TestCase):
                 "https://www.clickthecity.com/tv/channels/viva",
                 minimum_rows=8,
                 source=StaticSource(),
-                clock=lambda: datetime(2026, 11, 23, 10, 0, tzinfo=LA),
+                clock=lambda: datetime(2026, 11, 22, 10, 0, tzinfo=LA),
             )
 
         self.assertGreaterEqual(len(rows), 8)
