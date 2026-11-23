@@ -27,7 +27,7 @@ def main():
     with urlopen(request, timeout=90) as response:
         source = ET.fromstring(response.read())
 
-    now = datetime.now(timezone.utc).astimezone()
+    now = datetime.now(timezone.utc)
     horizon = now + timedelta(days=14)
     rows = []
     for source_program in source.findall("programme"):
@@ -49,6 +49,12 @@ def main():
             f"EPG.PW channel 464818 returned only {len(rows)} valid future programmes; "
             "the previous Kapatid guide was preserved."
         )
+
+    # Eight rows alone are not enough: a sparse/stale feed can contain many
+    # listings but still leave the channel blank later today. Only replace the
+    # existing schedule after the source proves continuous near-term coverage.
+    from update_epg import require_future_coverage
+    require_future_coverage(rows, now, hours=8, gap_minutes=5)
 
     window_start = parse_dt(rows[0].get("start"))
     window_stop = max(parse_dt(row.get("stop")) for row in rows)
