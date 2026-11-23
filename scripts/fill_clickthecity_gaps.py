@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Fill missing near-term ClickTheCity slots with explicit, honest placeholders.
 
-This never invents programme titles. It guarantees that the selected channels
-have no empty XMLTV intervals in the next eight hours when the source omits data.
+This never invents programme titles. It adds an explicit, clearly labeled
+"schedule not published" interval for the selected channels when a source
+omits data, so IPTV clients do not show a misleading blank slot.
 """
 from datetime import datetime, timedelta, timezone
 import xml.etree.ElementTree as ET
@@ -10,7 +11,7 @@ import xml.etree.ElementTree as ET
 from update_epg import LA, fmt_dt, parse_dt
 
 TARGET = "pinas_epg001.xml"
-CHANNELS = ("gma", "gtv", "kapamilya_channel")
+CHANNELS = ("gma", "gtv", "kapamilya_channel", "pbo", "solar_flix", "viva_cinema")
 HOURS = 8
 MIN_GAP = timedelta(minutes=1)
 TITLE = "Schedule information not published by ClickTheCity"
