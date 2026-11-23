@@ -5,7 +5,7 @@ from unittest.mock import patch
 from scripts.update_epg import (
     LA, fmt_dt, parse_clickthecity_text, replace_authoritative_window,
     normalize_channel_rows, normalize_all_channel_timelines,
-    require_future_coverage, replace_clickthecity_channel,
+    require_future_coverage, replace_clickthecity_channel, merge_missing_programmes,
     scrub_excessive_durations, scrub_truncated_titles, sanitize_language_attributes,
 )
 
@@ -173,13 +173,45 @@ Slam Dunk
             for index in range(9)
         ]
         with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
-            with self.assertRaisesRegex(RuntimeError, "gap"):
-                replace_clickthecity_channel(
-                    root, "pbo", "https://example.test/pbo", minimum_rows=8,
-                    source=object(), clock=lambda: now,
-                )
+            added = replace_clickthecity_channel(
+                root, "pbo", "https://example.test/pbo", minimum_rows=8,
+                source=object(), clock=lambda: now,
+            )
+        self.assertEqual(added, 0)
         self.assertEqual(len(root.findall("programme[@channel='pbo']")), 1)
         self.assertEqual(root.find("programme[@channel='pbo']/title").text, "Last Known Good")
+
+    def test_clickthecity_fills_only_a_blank_slot_and_keeps_old_shows(self):
+        now = datetime(2026, 11, 23, 10, 0, tzinfo=LA)
+        root = ET.Element("tv")
+        # Existing schedule covers 10:00-11:00 and 12:00-18:00.
+        old_intervals = [(10, 11)] + [(hour, hour + 1) for hour in range(12, 18)]
+        for start_hour, stop_hour in old_intervals:
+            row = ET.SubElement(root, "programme", {
+                "channel": "pbo",
+                "start": fmt_dt(now.replace(hour=start_hour)),
+                "stop": fmt_dt(now.replace(hour=stop_hour)),
+            })
+            ET.SubElement(row, "title").text = f"Keep existing {start_hour}:00"
+
+        # Source includes the missing 11:00-12:00 programme plus rows that
+        # overlap existing entries. Only the missing interval may be inserted.
+        entries = [
+            (now + timedelta(hours=index), f"Source show {index}")
+            for index in range(9)
+        ]
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
+            added = replace_clickthecity_channel(
+                root, "pbo", "https://example.test/pbo", minimum_rows=8,
+                source=object(), clock=lambda: now,
+            )
+
+        rows = sorted(root.findall("programme[@channel='pbo']"), key=lambda p: p.get("start"))
+        self.assertEqual(added, 1)
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(rows[0].findtext("title"), "Keep existing 10:00")
+        self.assertEqual(rows[1].findtext("title"), "Source show 1")
+        self.assertEqual(rows[2].findtext("title"), "Keep existing 12:00")
 
     def test_clickthecity_final_entry_is_quarantined_without_fake_stop(self):
         root = ET.Element("tv")
