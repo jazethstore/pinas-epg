@@ -1,5 +1,7 @@
+import os
 import unittest
 from datetime import date
+from unittest.mock import patch
 
 from scripts.refresh_core import ClickTheCitySource, SourceConfig
 from scripts.update_epg import parse_clickthecity_legacy_html
@@ -28,6 +30,41 @@ class ClickTheCityLegacyPostTests(unittest.TestCase):
         self.assertEqual(request.full_url, "https://www.clickthecity.com/tv/channels/?netid=142")
         self.assertEqual(request.data, b"optDate=2026-11-23&optTime=00%3A00%3A00")
         self.assertEqual(request.headers["Content-type"], "application/x-www-form-urlencoded")
+
+
+    def test_legacy_post_is_not_used_as_schedule_source_by_default(self):
+        class SourceWithLegacyPost(FakeHttp):
+            def __init__(self):
+                super().__init__(b"Could not load channel data")
+                self.post_calls = 0
+
+            def fetch_schedule(self, schedule_date):
+                self.post_calls += 1
+                return b'<html><body>Could not load channel data</body></html>'
+
+            def get(self, url, timeout=45):
+                return (
+                    b"Complete TV schedule and programming guide for November 23, 2026.\\n"
+                    + b"\\n".join(
+                        f"{hour}:00 AM - Confirmed Show {hour}".encode()
+                        for hour in range(1, 10)
+                    )
+                )
+
+        source = SourceWithLegacyPost()
+        from scripts.update_epg import clickthecity_schedule, LA
+        from datetime import datetime
+
+        with patch.dict(os.environ, {"EPG_ENABLE_CLICKTHECITY_LEGACY_POST": "0"}), \\
+             patch("scripts.update_epg._fetch_clickthecity_browser_text", return_value=""):
+            rows = clickthecity_schedule(
+                "https://www.clickthecity.com/tv/channels/gma",
+                minimum_rows=8,
+                source=source,
+                clock=lambda: datetime(2026, 11, 22, 10, 0, tzinfo=LA),
+            )
+        self.assertGreaterEqual(len(rows), 8)
+        self.assertEqual(source.post_calls, 0)
 
     def test_parser_uses_explicit_source_start_and_stop_times(self):
         html = '''
