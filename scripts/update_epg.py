@@ -774,19 +774,30 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
         new_rows.append(program)
     if not new_rows:
         raise RuntimeError(f"{channel_id}: source returned no programmes with confirmed stops")
-    # ClickTheCity is authoritative for its dated future schedule. Replace only
-    # overlapping future slices; preserve all elapsed entries and non-overlap fragments.
-    # The combined timeline must still pass the 3-hour real-programme coverage gate.
-    added, skipped, markers_replaced, programmes_replaced = (
-        merge_verified_future_programmes_with_coverage(
-            root, channel_id, new_rows, clock, hours=3
+    # ClickTheCity is an incremental gap-fill source only. Never replace an
+    # existing real programme, even when the source publishes a correction.
+    # Keep current/future rows; old completed rows are not backfilled.
+    now_utc = clock().astimezone(timezone.utc)
+    new_rows = [
+        row for row in new_rows
+        if (parse_dt(row.get("stop")) is not None
+            and parse_dt(row.get("stop")).astimezone(timezone.utc) > now_utc)
+    ]
+    if not new_rows:
+        print(
+            f"{channel_id}: no current/future verified ClickTheCity rows; "
+            "preserved existing schedule."
         )
+        return 0
+    added, skipped, markers_replaced = merge_missing_programmes(
+        root, channel_id, new_rows
     )
     print(
-        f"{channel_id}: inserted {added} verified ClickTheCity programmes; "
-        f"replaced {programmes_replaced} conflicting future programme(s), "
-        f"skipped {skipped} invalid/past rows, split {markers_replaced} gap marker(s), "
-        f"quarantined {dropped_tail} unconfirmed final row(s)."
+        f"{channel_id}: ClickTheCity gap-fill added {added} programme(s); "
+        f"skipped {skipped} overlapping/invalid row(s), "
+        f"split {markers_replaced} explicit gap marker(s), "
+        f"quarantined {dropped_tail} unconfirmed final row(s); "
+        "existing programmes were not replaced."
     )
     return added
 
