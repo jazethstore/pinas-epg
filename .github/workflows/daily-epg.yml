@@ -43,10 +43,10 @@ jobs:
             echo "EPG refresh attempt $attempt"
             git fetch origin "$GITHUB_REF_NAME"
             git reset --hard "origin/$GITHUB_REF_NAME"
-            EPG_SKIP_CLICKTHECITY=1 python scripts/update_epg.py
+            python scripts/update_epg.py
             python scripts/update_kapatid.py
             python scripts/fill_clickthecity_gaps.py
-            python scripts/validate_epg.py pinas_epg001.xml --require-coverage gma,gtv,kapamilya_channel --coverage-hours 8
+            python scripts/validate_epg.py pinas_epg001.xml --require-coverage gma,gtv,kapamilya_channel,pbo,solar_flix,viva_cinema --coverage-hours 8
             if git diff --quiet -- pinas_epg001.xml; then
               echo "No EPG changes to publish."
               exit 0
