@@ -4,7 +4,7 @@
 Only channels that can be positively matched by display name are replaced.
 Unmatched channels retain their existing entries; the job reports match coverage.
 """
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlsplit
