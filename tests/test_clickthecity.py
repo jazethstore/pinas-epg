@@ -181,37 +181,49 @@ Slam Dunk
         self.assertEqual(len(root.findall("programme[@channel='pbo']")), 9)
         self.assertEqual(root.find("programme[@channel='pbo']/title").text, "Last Known Good")
 
-    def test_clickthecity_fills_only_a_blank_slot_and_keeps_old_shows(self):
+    def test_clickthecity_replaces_conflicting_future_rows_but_preserves_past(self):
         now = datetime(2026, 11, 23, 10, 0, tzinfo=LA)
         root = ET.Element("tv")
-        # Existing schedule covers 10:00-11:00 and 12:00-18:00.
-        old_intervals = [(10, 11)] + [(hour, hour + 1) for hour in range(12, 18)]
-        for start_hour, stop_hour in old_intervals:
+        for start_hour, stop_hour, title in (
+            (8, 9, "Completed show"),
+            (9, 11, "Show already airing"),
+            (11, 13, "Outdated future listing"),
+        ):
             row = ET.SubElement(root, "programme", {
                 "channel": "pbo",
                 "start": fmt_dt(now.replace(hour=start_hour)),
                 "stop": fmt_dt(now.replace(hour=stop_hour)),
             })
-            ET.SubElement(row, "title").text = f"Keep existing {start_hour}:00"
+            ET.SubElement(row, "title").text = title
 
-        # Source includes the missing 11:00-12:00 programme plus rows that
-        # overlap existing entries. Only the missing interval may be inserted.
+        # Verified ClickTheCity starts provide exact stops for every row except
+        # the final tail. Conflicting future portions are replaced; elapsed
+        # programme history and the pre-update portion of the airing show remain.
         entries = [
-            (now + timedelta(hours=index), f"Source show {index}")
-            for index in range(9)
+            (now + timedelta(hours=index), f"Verified show {index}")
+            for index in range(5)
         ]
         with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
             added = replace_clickthecity_channel(
-                root, "pbo", "https://example.test/pbo", minimum_rows=8,
+                root, "pbo", "https://example.test/pbo", minimum_rows=4,
                 source=object(), clock=lambda: now,
             )
 
         rows = sorted(root.findall("programme[@channel='pbo']"), key=lambda p: p.get("start"))
-        self.assertEqual(added, 1)
-        self.assertEqual(len(rows), 8)
-        self.assertEqual(rows[0].findtext("title"), "Keep existing 10:00")
-        self.assertEqual(rows[1].findtext("title"), "Source show 1")
-        self.assertEqual(rows[2].findtext("title"), "Keep existing 12:00")
+        titles = [row.findtext("title") for row in rows]
+        self.assertEqual(added, 4)
+        self.assertIn("Completed show", titles)
+        self.assertIn("Show already airing", titles)
+        self.assertIn("Outdated future listing", titles)  # retained only after the verified replacement window
+        self.assertIn("Verified show 0", titles)
+        self.assertIn("Verified show 1", titles)
+        self.assertIn("Verified show 2", titles)
+        self.assertIn("Verified show 3", titles)
+        # The completed row is untouched; the airing show is trimmed at 10:00.
+        completed = next(row for row in rows if row.findtext("title") == "Completed show")
+        airing = next(row for row in rows if row.findtext("title") == "Show already airing")
+        self.assertEqual(completed.get("stop"), fmt_dt(now.replace(hour=9)))
+        self.assertEqual(airing.get("stop"), fmt_dt(now))
 
     def test_clickthecity_final_entry_is_quarantined_without_fake_stop(self):
         root = ET.Element("tv")
