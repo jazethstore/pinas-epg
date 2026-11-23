@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlsplit
+from time import sleep
 from zoneinfo import ZoneInfo
 from urllib.request import Request
 try:
@@ -239,7 +240,6 @@ class _ClickTheCityRows(HTMLParser):
             href = attrs.get("href", "")
             if self.in_program_cell and href:
                 self.href = href
-            elif href:
                 self.in_title_link = True
 
     def handle_data(self, data):
@@ -925,6 +925,8 @@ def main():
         )
         if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
             for channel_id, url, minimum_rows in clickthecity_sources:
+                # Six sequential form requests; keep at least one second between channels.
+                sleep(1)
                 try:
                     count = replace_clickthecity_channel(
                         current, channel_id, url, minimum_rows=minimum_rows,
