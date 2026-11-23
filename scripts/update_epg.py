@@ -641,6 +641,45 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
     return counts
 
 
+
+def refresh_kapatid_channel(root, *, source, clock):
+    """Refresh Kapatid TV5 International from its sole EPG.PW owner."""
+    now = clock()
+    horizon = now + timedelta(days=14)
+    feed = source.fetch_channel()
+    rows = []
+    for source_program in feed.findall("programme"):
+        start = parse_dt(source_program.get("start"))
+        stop = parse_dt(source_program.get("stop"))
+        title = " ".join((source_program.findtext("title") or "").split())
+        if len(title) < 2 or not start or not stop or stop <= start:
+            continue
+        if stop <= now.astimezone(start.tzinfo) or start >= horizon.astimezone(start.tzinfo):
+            continue
+        # Do not discard a real EPG.PW programme merely because it is long;
+        # source-confirmed stop times are authoritative.
+        program = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
+        program.set("channel", source.config.channel_id)
+        program.set("start", fmt_dt(start))
+        program.set("stop", fmt_dt(stop))
+        rows.append(program)
+    rows = normalize_channel_rows(rows)
+    if len(rows) < 8:
+        raise RuntimeError(f"EPG.PW {source.config.source_id} returned only {len(rows)} usable future programmes")
+    require_future_coverage(rows, now, hours=8, gap_minutes=5)
+    window_start = parse_dt(rows[0].get("start"))
+    window_stop = max(parse_dt(row.get("stop")) for row in rows)
+    removed, trimmed, count = replace_authoritative_window(
+        root, source.config.channel_id, rows, window_start, window_stop
+    )
+    print(
+        f"Kapatid TV5 International: refreshed {count} programmes from "
+        f"EPG.PW {source.config.source_id}; removed {removed} stale overlaps "
+        f"and preserved {trimmed} outside fragments."
+    )
+    return count
+
+
 def main():
     # Composition root: production adapters are selected here; tests inject fakes.
     store = FileEpgStore(TARGET)
@@ -702,6 +741,15 @@ def main():
         print(f"TFC: refreshed {count} programmes from EPG.PW 474984 only.")
     except Exception as exc:
         print(f"TFC source unavailable/incomplete; preserved last good schedule: {exc}")
+
+    # Kapatid TV5 International is refreshed in this same transaction; there is one XML writer.
+    try:
+        refresh_kapatid_channel(
+            current, source=sources["kapatid_tv5"], clock=clock
+        )
+        applied_targets.add("kapatid_tv5")
+    except Exception as exc:
+        print(f"Kapatid TV5 International source unavailable/incomplete; preserved last good schedule: {exc}")
 
     # ClickTheCity is the sole source owner for these six channels. Use the
     # user-provided /viva page for VIVA Cinema. The parser tries Reader/static
