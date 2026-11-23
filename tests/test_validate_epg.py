@@ -26,8 +26,11 @@ class CoveragePrecisionTests(unittest.TestCase):
             "start": rounded_now.strftime("%Y%m%d%H%M%S +0000"),
             "stop": (rounded_now + timedelta(hours=8)).strftime("%Y%m%d%H%M%S +0000"),
         })
-        ET.SubElement(row, "title").text = "Schedule information not published by ClickTheCity"
-        ET.SubElement(row, "desc").text = "Explicit gap marker: not a claimed programme."
+        ET.SubElement(row, "title").text = "Kapatid schedule information not published by EPG.PW"
+        ET.SubElement(row, "desc").text = (
+            "EPG.PW channel 464818 did not provide a verified programme. "
+            "This marker is not a claimed programme title."
+        )
         with self.assertRaises(SystemExit):
             validate_future_coverage(root, ["viva_cinema"], hours=8, now=now)
 
