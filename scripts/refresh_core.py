@@ -102,13 +102,11 @@ class FamilyFactory(Protocol):
 
 
 class PhilippineDomesticFactory:
-    """Creates EPG.PW and combined-PH source clients only."""
+    """Creates EPG.PW source clients only."""
     def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
-        if config.kind == "epgpw":
-            return EpgPwSource(config, http_get, clock)
-        if config.kind == "combined_ph":
-            return CombinedPhSource(config, http_get, clock)
-        raise ValueError(f"PhilippineDomesticFactory cannot create {config.kind!r}")
+        if config.kind != "epgpw":
+            raise ValueError(f"PhilippineDomesticFactory cannot create {config.kind!r}")
+        return EpgPwSource(config, http_get, clock)
 
 
 class CombinedPhFactory:
