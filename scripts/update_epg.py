@@ -157,46 +157,31 @@ def merge_missing_programmes(root, channel_id, rows):
     return added, skipped, markers_replaced
 
 
-def merge_new_programmes(root, channel_id, rows):
-    """Add only genuinely new time slots; preserve existing listings across source gaps.
+def merge_missing_programmes_with_coverage(root, channel_id, rows, clock, hours=8):
+    """Gap-fill a channel and require the combined real schedule to cover the horizon."""
+    previous_rows = [
+        ET.fromstring(ET.tostring(row, encoding="utf-8"))
+        for row in root.findall(f"programme[@channel='{channel_id}']")
+    ]
+    added, skipped, markers_replaced = merge_missing_programmes(root, channel_id, rows)
+    combined_real_rows = [
+        row for row in root.findall(f"programme[@channel='{channel_id}']")
+        if not is_explicit_gap_marker(row)
+    ]
+    try:
+        require_future_coverage(combined_real_rows, clock(), hours=hours, gap_minutes=5)
+    except Exception:
+        for row in list(root.findall(f"programme[@channel='{channel_id}']")):
+            root.remove(row)
+        root.extend(previous_rows)
+        raise
+    return added, skipped, markers_replaced
 
-    A fresh row with the same start time corrects that existing slot. A row that
-    overlaps a different existing slot is skipped rather than creating a
-    duplicate/overlap or deleting known schedule data.
-    """
-    existing = list(root.findall(f"programme[@channel='{channel_id}']"))
-    added = replaced = skipped = 0
-    for incoming in sorted(rows, key=lambda p: p.get("start", "")):
-        start = parse_dt(incoming.get("start"))
-        stop = parse_dt(incoming.get("stop"))
-        title = " ".join((incoming.findtext("title") or "").split())
-        if not start or not stop or stop <= start or not title:
-            skipped += 1
-            continue
-        same_start = None
-        overlap = False
-        for old in existing:
-            old_start, old_stop = parse_dt(old.get("start")), parse_dt(old.get("stop"))
-            if not old_start or not old_stop:
-                continue
-            if old_start == start:
-                same_start = old
-                break
-            if old_start < stop and old_stop > start:
-                overlap = True
-        if same_start is not None:
-            root.remove(same_start)
-            existing.remove(same_start)
-            root.append(incoming)
-            existing.append(incoming)
-            replaced += 1
-        elif overlap:
-            skipped += 1
-        else:
-            root.append(incoming)
-            existing.append(incoming)
-            added += 1
-    return added, replaced, skipped
+
+def merge_new_programmes(root, channel_id, rows):
+    """Backward-compatible wrapper: add only into gaps; never replace existing shows."""
+    added, skipped, _markers = merge_missing_programmes(root, channel_id, rows)
+    return added, 0, skipped
 
 
 def report_channel_gaps(root, channel_id, threshold_minutes=5):
@@ -610,22 +595,9 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
     # Merge only into real gaps. Existing programme rows are never replaced,
     # even when the source reports a different title for the same time slot.
     # Validate the combined old+new timeline, not the new source in isolation.
-    previous_rows = [
-        ET.fromstring(ET.tostring(row, encoding="utf-8"))
-        for row in root.findall(f"programme[@channel='{channel_id}']")
-    ]
-    added, skipped, markers_replaced = merge_missing_programmes(root, channel_id, new_rows)
-    combined_real_rows = [
-        row for row in root.findall(f"programme[@channel='{channel_id}']")
-        if not is_explicit_gap_marker(row)
-    ]
-    try:
-        require_future_coverage(combined_real_rows, clock(), hours=8, gap_minutes=5)
-    except Exception:
-        for row in list(root.findall(f"programme[@channel='{channel_id}']")):
-            root.remove(row)
-        root.extend(previous_rows)
-        raise
+    added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
+        root, channel_id, new_rows, clock, hours=8
+    )
     print(
         f"{channel_id}: gap-fill added {added} verified programmes; "
         f"kept all existing shows, skipped {skipped} conflicting/invalid rows, "
@@ -730,10 +702,8 @@ def refresh_epgpw_date_channel(
         raise RuntimeError(
             f"EPG.PW channel {source_channel_id} returned only {len(rows)} usable future programmes"
         )
-    window_start = parse_dt(rows[0].get("start"))
-    window_stop = max(parse_dt(row.get("stop")) for row in rows)
-    removed, trimmed, added = replace_authoritative_window(
-        root, target_channel_id, rows, window_start, window_stop
+    added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
+        root, target_channel_id, rows, clock, hours=8
     )
     if target_channel_id == "cinemaone" and str(source_channel_id) == "492842":
         purged = purge_competing_source_rows(
@@ -828,10 +798,8 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
             counts[target_id] = 0
             print(f"{target_id}: combined source returned too few usable rows; preserved previous guide.")
             continue
-        window_start = parse_dt(rows[0].get("start"))
-        window_stop = max(parse_dt(row.get("stop")) for row in rows)
-        removed, trimmed, added = replace_authoritative_window(
-            root, target_id, rows, window_start, window_stop
+        added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
+            root, target_id, rows, clock, hours=8
         )
         counts[target_id] = added
         print(
@@ -867,11 +835,8 @@ def refresh_kapatid_channel(root, *, source, clock):
     rows = normalize_channel_rows(rows)
     if len(rows) < 8:
         raise RuntimeError(f"EPG.PW {source.config.source_id} returned only {len(rows)} usable future programmes")
-    require_future_coverage(rows, now, hours=8, gap_minutes=5)
-    window_start = parse_dt(rows[0].get("start"))
-    window_stop = max(parse_dt(row.get("stop")) for row in rows)
-    removed, trimmed, count = replace_authoritative_window(
-        root, source.config.channel_id, rows, window_start, window_stop
+    count, skipped, markers_replaced = merge_missing_programmes_with_coverage(
+        root, source.config.channel_id, rows, clock, hours=8
     )
     print(
         f"Kapatid TV5 International: refreshed {count} programmes from "
@@ -1000,10 +965,8 @@ def main():
             rows = normalize_channel_rows(rows)
             if len(rows) < 10:
                 raise RuntimeError(f"only {len(rows)} valid future programmes")
-            window_start = parse_dt(rows[0].get("start"))
-            window_stop = max(parse_dt(row.get("stop")) for row in rows)
-            removed, trimmed, count = replace_authoritative_window(
-                current, "tfc", rows, window_start, window_stop
+            count, skipped, markers_replaced = merge_missing_programmes_with_coverage(
+                current, "tfc", rows, clock, hours=8
             )
             applied_targets.add("tfc")
             print(f"TFC: refreshed {count} programmes from EPG.PW 474984 only.")
