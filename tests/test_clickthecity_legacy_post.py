@@ -44,8 +44,8 @@ class ClickTheCityLegacyPostTests(unittest.TestCase):
 
             def get(self, url, timeout=45):
                 return (
-                    b"Complete TV schedule and programming guide for November 23, 2026.\\n"
-                    + b"\\n".join(
+                    b"Complete TV schedule and programming guide for November 23, 2026.\n"
+                    + b"\n".join(
                         f"{hour}:00 AM - Confirmed Show {hour}".encode()
                         for hour in range(1, 10)
                     )
