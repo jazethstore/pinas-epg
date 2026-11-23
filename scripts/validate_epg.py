@@ -35,6 +35,7 @@ def validate_structure(root):
         raise SystemExit("ERROR: duplicate channel IDs")
     defined = set(channel_ids)
     counts, seen, errors = Counter(), set(), []
+    timelines = {}
     for index, program in enumerate(root.findall("programme"), 1):
         channel, title = program.get("channel"), (program.findtext("title") or "").strip()
         start_raw, stop_raw = program.get("start"), program.get("stop")
@@ -49,16 +50,34 @@ def validate_structure(root):
             continue
         if stop <= start:
             errors.append(f"programme {index} ({channel}): stop is not after start")
+        else:
+            timelines.setdefault(channel, []).append((start, stop, title, index))
         if stop - start > timedelta(hours=24):
             errors.append(f"programme {index} ({channel}): duration exceeds 24 hours")
         key = (channel, start_raw, stop_raw, title.casefold())
         if key in seen:
             errors.append(f"programme {index} ({channel}): duplicate listing")
         seen.add(key)
+    # Detect conflicting slots on every channel, not just channels with
+    # strict near-term coverage requirements.
+    for channel, rows in timelines.items():
+        rows.sort(key=lambda item: item[0])
+        for previous, current in zip(rows, rows[1:]):
+            if current[0] < previous[1]:
+                errors.append(
+                    f"{channel}: overlapping programmes {previous[3]} and {current[3]} "
+                    f"({previous[2]!r} / {current[2]!r})"
+                )
+            elif current[0] - previous[1] >= timedelta(minutes=5):
+                gap = int((current[0] - previous[1]).total_seconds() // 60)
+                print(
+                    f"WARNING: {channel}: {gap}-minute blank interval between "
+                    f"{previous[2]!r} and {current[2]!r}"
+                )
     if errors:
         print("\n".join("ERROR: " + error for error in errors))
         raise SystemExit(1)
-    print(f"VALID XMLTV: {len(channel_ids)} channels, {sum(counts.values())} programmes, 0 structural errors.")
+    print(f"VALID XMLTV: {len(channel_ids)} channels, {sum(counts.values())} programmes, 0 structural errors or overlaps.")
 
 
 def validate_future_coverage(root, channel_ids, hours=8, gap_minutes=5):
