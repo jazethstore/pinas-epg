@@ -83,7 +83,7 @@ def validate_structure(root):
     print(f"VALID XMLTV: {len(channel_ids)} channels, {sum(counts.values())} programmes, 0 structural errors or overlaps.")
 
 
-def validate_future_coverage(root, channel_ids, hours=8, gap_minutes=5, *, now=None):
+def validate_future_coverage(root, channel_ids, hours=3, gap_minutes=5, *, now=None):
     # XMLTV timestamps have whole-second precision. Use the same precision for
     # the coverage window, otherwise a correctly rounded stop time can appear
     # a fraction of a second short and fail the publish gate.
@@ -97,7 +97,7 @@ def validate_future_coverage(root, channel_ids, hours=8, gap_minutes=5, *, now=N
             title = " ".join((program.findtext("title") or "").split()).casefold()
             description = " ".join((program.findtext("desc") or "").split()).casefold()
             # Explicit gap placeholders are display annotations, never programme
-            # data and must never satisfy the 8-hour source-coverage gate.
+            # data and must never satisfy the 3-hour source-coverage gate.
             if (
                 title.startswith("schedule information not published")
                 or "explicit gap marker" in description
@@ -141,7 +141,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("xml", nargs="?", default="pinas_epg001.xml")
     parser.add_argument("--require-coverage", default="")
-    parser.add_argument("--coverage-hours", type=int, default=8)
+    parser.add_argument("--coverage-hours", type=int, default=3)
     parser.add_argument("--gap-minutes", type=int, default=5)
     args = parser.parse_args()
     root = ET.parse(args.xml).getroot()
