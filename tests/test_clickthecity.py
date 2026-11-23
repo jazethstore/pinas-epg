@@ -155,6 +155,32 @@ Slam Dunk
             rows.append(row)
         require_future_coverage(rows, now, hours=8)
 
+
+    def test_incomplete_clickthecity_coverage_preserves_last_known_good(self):
+        now = datetime(2026, 11, 23, 10, 0, tzinfo=LA)
+        root = ET.Element("tv")
+        old = ET.SubElement(root, "programme", {
+            "channel": "pbo",
+            "start": fmt_dt(now - timedelta(hours=1)),
+            "stop": fmt_dt(now + timedelta(hours=8)),
+        })
+        ET.SubElement(old, "title").text = "Last Known Good"
+
+        # The source returns many rows, but its first listing begins three
+        # hours after now. Row count alone must not permit replacement.
+        entries = [
+            (now + timedelta(hours=3 + index), f"New Show {index}")
+            for index in range(9)
+        ]
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
+            with self.assertRaisesRegex(RuntimeError, "gap"):
+                replace_clickthecity_channel(
+                    root, "pbo", "https://example.test/pbo", minimum_rows=8,
+                    source=object(), clock=lambda: now,
+                )
+        self.assertEqual(len(root.findall("programme[@channel='pbo']")), 1)
+        self.assertEqual(root.find("programme[@channel='pbo']/title").text, "Last Known Good")
+
     def test_clickthecity_final_entry_is_quarantined_without_fake_stop(self):
         root = ET.Element("tv")
         entries = [
