@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validate the assembled XMLTV guide without inventing schedule data."""
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 import re
 import sys
@@ -35,6 +35,7 @@ def main():
     defined = set(channel_ids)
     counts = Counter()
     seen = set()
+    timelines = defaultdict(list)
     errors = []
     warnings = []
     for index, p in enumerate(root.findall("programme"), 1):
@@ -52,6 +53,8 @@ def main():
             continue
         if stop <= start:
             errors.append(f"programme {index} ({channel}): stop is not after start")
+        else:
+            timelines[channel].append((start, stop, title, index))
         if stop - start > timedelta(hours=24):
             errors.append(f"programme {index} ({channel}): duration exceeds 24 hours")
         key = (channel, start_raw, stop_raw, title.casefold())
@@ -61,6 +64,25 @@ def main():
         desc = (p.findtext("desc") or "").lower()
         if "stop inferred from the next listed programme start" in desc:
             warnings.append(f"{channel}: stop inferred from next listed programme start ({title})")
+    # A channel must never contain overlapping programme slots. A blank
+    # interval is reported separately because the validator cannot invent a
+    # real programme title to fill it.
+    for channel, rows in timelines.items():
+        rows.sort(key=lambda item: item[0])
+        for previous, current in zip(rows, rows[1:]):
+            if current[0] < previous[1]:
+                errors.append(
+                    f"{channel}: overlapping programmes at {previous[3]} and {current[3]} "
+                    f"({previous[2]!r} / {current[2]!r})"
+                )
+            elif current[0] > previous[1]:
+                minutes = int((current[0] - previous[1]).total_seconds() // 60)
+                if minutes >= 5:
+                    warnings.append(
+                        f"{channel}: blank interval of {minutes} minute(s) "
+                        f"between {previous[2]!r} and {current[2]!r}"
+                    )
+
     if errors:
         print("\n".join("ERROR: " + e for e in errors))
         raise SystemExit(1)
