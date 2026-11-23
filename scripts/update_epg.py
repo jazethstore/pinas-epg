@@ -546,12 +546,11 @@ def refresh_epgpw_date_channel(
     return added
 
 
-def refresh_freeepg_channels(root, target_map):
-    """Refresh selected Philippine channels from FreeEPG's public XMLTV feed."""
+def refresh_freeepg_channels(root, target_map, *, http_get, clock):
+    """Refresh selected Philippine channels from FreeEPG using injected dependencies."""
     url = "https://free-epg.de/api/epg/ph.xml.gz"
     req = Request(url, headers={"User-Agent": "pinas-epg-updater/1.0"})
-    with urlopen(req, timeout=90) as response:
-        payload = response.read()
+    payload = http_get(req, 90)
     try:
         payload = gzip.decompress(payload)
     except OSError:
@@ -597,7 +596,7 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
         for owner in DEFAULT_REGISTRY.values()
         if owner.kind == "combined_ph"
     }
-    now_local = datetime.now(timezone.utc).astimezone(LA)
+    now_local = clock().astimezone(LA)
     horizon_local = now_local + timedelta(days=14)
     counts = {}
 
