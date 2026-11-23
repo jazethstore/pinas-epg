@@ -168,12 +168,18 @@ class RefreshOrchestrator:
         self.clock = clock
         self.registry = dict(registry)
 
+    def load(self) -> ET.Element:
+        return self.store.load()
+
+    def save(self, root: ET.Element) -> None:
+        self.store.save(root)
+
     def run(self, refreshers: Mapping[str, Callable[[ET.Element, SourceClient], object]]) -> ET.Element:
-        root = self.store.load()
+        root = self.load()
         for channel_id, refresh in refreshers.items():
             source = self.registry.get(channel_id)
             if source is None:
                 raise ValueError(f"No registered source owner for {channel_id}")
             refresh(root, source)
-        self.store.save(root)
+        self.save(root)
         return root
