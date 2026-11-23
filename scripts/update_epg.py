@@ -92,6 +92,71 @@ def require_future_coverage(rows, now, hours=8, gap_minutes=5):
         "refusing to replace the working guide"
     )
 
+def is_explicit_gap_marker(program):
+    """Return True for display-only schedule-gap annotations, never real shows."""
+    title = " ".join((program.findtext("title") or "").split()).casefold()
+    description = " ".join((program.findtext("desc") or "").split()).casefold()
+    return (
+        title.startswith("schedule information not published")
+        or "explicit gap marker" in description
+        or "this marker is not a claimed programme title" in description
+    )
+
+
+def merge_missing_programmes(root, channel_id, rows):
+    """Fill only empty intervals; never replace or shorten an existing programme.
+
+    Explicit gap-marker rows may be removed or split around a newly verified
+    programme. Real existing programme rows are immutable in this operation.
+    """
+    existing = list(root.findall(f"programme[@channel='{channel_id}']"))
+    added = skipped = markers_replaced = 0
+    for incoming in sorted(rows, key=lambda p: p.get("start", "")):
+        start, stop = parse_dt(incoming.get("start")), parse_dt(incoming.get("stop"))
+        title = " ".join((incoming.findtext("title") or "").split())
+        if not start or not stop or stop <= start or not title or is_explicit_gap_marker(incoming):
+            skipped += 1
+            continue
+
+        conflicts = []
+        markers = []
+        for old in list(existing):
+            old_start, old_stop = parse_dt(old.get("start")), parse_dt(old.get("stop"))
+            if not old_start or not old_stop or old_stop <= start or old_start >= stop:
+                continue
+            if is_explicit_gap_marker(old):
+                markers.append((old, old_start, old_stop))
+            else:
+                conflicts.append(old)
+
+        # Even a same-start source correction must not overwrite an existing
+        # programme. Only a candidate wholly inside a genuine empty interval fits.
+        if conflicts:
+            skipped += 1
+            continue
+
+        for marker, marker_start, marker_stop in markers:
+            root.remove(marker)
+            if marker in existing:
+                existing.remove(marker)
+            if marker_start < start:
+                left = ET.fromstring(ET.tostring(marker, encoding="utf-8"))
+                left.set("stop", fmt_dt(start))
+                root.append(left)
+                existing.append(left)
+            if marker_stop > stop:
+                right = ET.fromstring(ET.tostring(marker, encoding="utf-8"))
+                right.set("start", fmt_dt(stop))
+                root.append(right)
+                existing.append(right)
+            markers_replaced += 1
+
+        root.append(incoming)
+        existing.append(incoming)
+        added += 1
+    return added, skipped, markers_replaced
+
+
 def merge_new_programmes(root, channel_id, rows):
     """Add only genuinely new time slots; preserve existing listings across source gaps.
 
@@ -542,21 +607,32 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
             f"{channel_id}: only {len(new_rows)} programmes with confirmed stops "
             f"(need {minimum_rows}); refused partial schedule."
         )
-    # Do not replace a working channel window with a source that has enough
-    # rows but leaves a large gap now or within the next eight hours.
-    # The caller catches this and retains the last-known-good XML schedule.
-    require_future_coverage(new_rows, clock(), hours=8, gap_minutes=5)
-    window_start = parse_dt(new_rows[0].get("start"))
-    window_stop = parse_dt(new_rows[-1].get("stop"))
-    removed, trimmed, added = replace_authoritative_window(
-        root, channel_id, new_rows, window_start, window_stop
-    )
+    # Merge only into real gaps. Existing programme rows are never replaced,
+    # even when the source reports a different title for the same time slot.
+    # Validate the combined old+new timeline, not the new source in isolation.
+    previous_rows = [
+        ET.fromstring(ET.tostring(row, encoding="utf-8"))
+        for row in root.findall(f"programme[@channel='{channel_id}']")
+    ]
+    added, skipped, markers_replaced = merge_missing_programmes(root, channel_id, new_rows)
+    combined_real_rows = [
+        row for row in root.findall(f"programme[@channel='{channel_id}']")
+        if not is_explicit_gap_marker(row)
+    ]
+    try:
+        require_future_coverage(combined_real_rows, clock(), hours=8, gap_minutes=5)
+    except Exception:
+        for row in list(root.findall(f"programme[@channel='{channel_id}']")):
+            root.remove(row)
+        root.extend(previous_rows)
+        raise
     print(
-        f"{channel_id}: ClickTheCity replaced {added} programmes in its verified window; "
-        f"removed {removed} stale overlaps, preserved {trimmed} out-of-window fragments, "
+        f"{channel_id}: gap-fill added {added} verified programmes; "
+        f"kept all existing shows, skipped {skipped} conflicting/invalid rows, "
+        f"replaced or split {markers_replaced} display-only gap marker(s), "
         f"quarantined {dropped_tail} unconfirmed final row(s)."
     )
-    return len(new_rows)
+    return added
 
 
 def purge_competing_source_rows(root, channel_id, forbidden_substrings):
