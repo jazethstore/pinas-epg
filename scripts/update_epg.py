@@ -15,6 +15,10 @@ import re
 import xml.etree.ElementTree as ET
 
 TARGET = "pinas_epg001.xml"
+try:
+    from deps import DEFAULT_REGISTRY
+except ImportError:
+    from scripts.deps import DEFAULT_REGISTRY
 LA = ZoneInfo("America/Los_Angeles")
 ALIASES = {
     "gmapinoytv_asia": ["GMA Pinoy TV", "GMA Pinoy"],
@@ -592,9 +596,9 @@ def refresh_allepgneedko_gma_channels(root):
         feed = ET.fromstring(response.read())
 
     source_map = {
-        "491164": "gma_news_tv_410428",
-        "491168": "gmapinoytv_asia",
-        "491154": "gma_life_tv_410427",
+        owner.source_id: owner.channel_id
+        for owner in DEFAULT_REGISTRY.values()
+        if owner.kind == "combined_ph"
     }
     now_local = datetime.now(timezone.utc).astimezone(LA)
     horizon_local = now_local + timedelta(days=14)
@@ -659,8 +663,9 @@ def main():
     # merged into a channel already assigned to another source.
     # Cinema One: EPG.PW 492842 ONLY.
     try:
+        cinemaone_owner = DEFAULT_REGISTRY["cinemaone"]
         count = refresh_epgpw_date_channel(
-            current, "cinemaone", "492842",
+            current, cinemaone_owner.channel_id, cinemaone_owner.source_id,
             source_timezone="America/Chicago", days=8,
         )
         applied_targets.add("cinemaone")
@@ -670,7 +675,8 @@ def main():
 
     # TFC: dedicated EPG.PW channel 474984 ONLY.
     try:
-        url = "https://epg.pw/api/epg.xml?channel_id=474984"
+        tfc_owner = DEFAULT_REGISTRY["tfc"]
+        url = f"https://epg.pw/api/epg.xml?channel_id={tfc_owner.source_id}"
         req = Request(url, headers={"User-Agent": "pinas-epg-updater/1.0"})
         with urlopen(req, timeout=60) as response:
             feed = ET.fromstring(response.read())
@@ -701,13 +707,10 @@ def main():
     # ClickTheCity is the sole source owner for these six channels. Use the
     # user-provided /viva page for VIVA Cinema. The parser tries Reader/static
     # HTML and then Chromium for JavaScript-rendered schedule rows.
-    clickthecity_sources = (
-        ("pbo", "https://www.clickthecity.com/tv/channels/pbo", 8),
-        ("kapamilya_channel", "https://www.clickthecity.com/tv/channels/kapamilya-channel", 8),
-        ("solar_flix", "https://www.clickthecity.com/tv/channels/solar-flix", 8),
-        ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva", 8),
-        ("gma", "https://www.clickthecity.com/tv/channels/gma", 8),
-        ("gtv", "https://www.clickthecity.com/tv/channels/gtv", 4),
+    clickthecity_sources = tuple(
+        (owner.channel_id, owner.url, owner.min_rows)
+        for owner in DEFAULT_REGISTRY.values()
+        if owner.kind == "clickthecity"
     )
     if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
         for channel_id, url, minimum_rows in clickthecity_sources:
