@@ -94,6 +94,15 @@ def validate_future_coverage(root, channel_ids, hours=8, gap_minutes=5, *, now=N
     for channel_id in channel_ids:
         intervals = []
         for program in root.findall(f"programme[@channel='{channel_id}']"):
+            title = " ".join((program.findtext("title") or "").split()).casefold()
+            description = " ".join((program.findtext("desc") or "").split()).casefold()
+            # Explicit gap placeholders are display annotations, never programme
+            # data and must never satisfy the 8-hour source-coverage gate.
+            if (
+                title == "schedule information not published by clickthecity"
+                or "explicit gap marker" in description
+            ):
+                continue
             start, stop = parse_stamp(program.get("start")), parse_stamp(program.get("stop"))
             if start and stop and stop > start:
                 intervals.append((start.astimezone(timezone.utc), stop.astimezone(timezone.utc)))
