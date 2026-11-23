@@ -264,6 +264,82 @@ def merge_missing_programmes(root, channel_id, rows):
     return added, skipped, markers_replaced
 
 
+def merge_verified_future_programmes(root, channel_id, rows, clock):
+    """Replace only conflicting future intervals with fully verified source rows.
+
+    Past entries are immutable. If an old entry crosses the current time, its
+    already elapsed portion is retained and only the overlapping future slice
+    is replaced. Any non-overlapping fragments of old entries are preserved.
+    """
+    now = clock().astimezone(timezone.utc)
+    existing = list(root.findall(f"programme[@channel='{channel_id}']"))
+    added = skipped = markers_replaced = programmes_replaced = 0
+
+    for incoming in sorted(rows, key=lambda row: row.get("start", "")):
+        start, stop = parse_dt(incoming.get("start")), parse_dt(incoming.get("stop"))
+        title = " ".join((incoming.findtext("title") or "").split())
+        if (
+            not start or not stop or stop <= start or start.astimezone(timezone.utc) < now
+            or not title or is_explicit_gap_marker(incoming)
+        ):
+            skipped += 1
+            continue
+
+        overlaps = []
+        for old in list(existing):
+            old_start, old_stop = parse_dt(old.get("start")), parse_dt(old.get("stop"))
+            if not old_start or not old_stop or old_stop <= start or old_start >= stop:
+                continue
+            overlaps.append((old, old_start, old_stop))
+
+        for old, old_start, old_stop in overlaps:
+            root.remove(old)
+            if old in existing:
+                existing.remove(old)
+            # Keep every part of the old entry outside the verified replacement.
+            if old_start < start:
+                left = ET.fromstring(ET.tostring(old, encoding="utf-8"))
+                left.set("stop", fmt_dt(start))
+                root.append(left)
+                existing.append(left)
+            if old_stop > stop:
+                right = ET.fromstring(ET.tostring(old, encoding="utf-8"))
+                right.set("start", fmt_dt(stop))
+                root.append(right)
+                existing.append(right)
+            if is_explicit_gap_marker(old):
+                markers_replaced += 1
+            else:
+                programmes_replaced += 1
+
+        root.append(incoming)
+        existing.append(incoming)
+        added += 1
+
+    return added, skipped, markers_replaced, programmes_replaced
+
+
+def merge_verified_future_programmes_with_coverage(root, channel_id, rows, clock, hours=3):
+    """Apply verified future replacements atomically and enforce the coverage horizon."""
+    previous_rows = [
+        ET.fromstring(ET.tostring(row, encoding="utf-8"))
+        for row in root.findall(f"programme[@channel='{channel_id}']")
+    ]
+    result = merge_verified_future_programmes(root, channel_id, rows, clock)
+    combined_real_rows = [
+        row for row in root.findall(f"programme[@channel='{channel_id}']")
+        if not is_explicit_gap_marker(row)
+    ]
+    try:
+        require_future_coverage(combined_real_rows, clock(), hours=hours, gap_minutes=5)
+    except Exception:
+        for row in list(root.findall(f"programme[@channel='{channel_id}']")):
+            root.remove(row)
+        root.extend(previous_rows)
+        raise
+    return result
+
+
 def merge_missing_programmes_with_coverage(root, channel_id, rows, clock, hours=3):
     """Gap-fill a channel and require the combined real schedule to cover the horizon."""
     previous_rows = [
@@ -698,16 +774,18 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
         new_rows.append(program)
     if not new_rows:
         raise RuntimeError(f"{channel_id}: source returned no programmes with confirmed stops")
-    # Merge only into real gaps. Existing programme rows are never replaced,
-    # even when the source reports a different title for the same time slot.
-    # Validate the combined old+new timeline, not the new source in isolation.
-    added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
-        root, channel_id, new_rows, clock, hours=3
+    # ClickTheCity is authoritative for its dated future schedule. Replace only
+    # overlapping future slices; preserve all elapsed entries and non-overlap fragments.
+    # The combined timeline must still pass the 3-hour real-programme coverage gate.
+    added, skipped, markers_replaced, programmes_replaced = (
+        merge_verified_future_programmes_with_coverage(
+            root, channel_id, new_rows, clock, hours=3
+        )
     )
     print(
-        f"{channel_id}: gap-fill added {added} verified programmes; "
-        f"kept all existing shows, skipped {skipped} conflicting/invalid rows, "
-        f"replaced or split {markers_replaced} display-only gap marker(s), "
+        f"{channel_id}: inserted {added} verified ClickTheCity programmes; "
+        f"replaced {programmes_replaced} conflicting future programme(s), "
+        f"skipped {skipped} invalid/past rows, split {markers_replaced} gap marker(s), "
         f"quarantined {dropped_tail} unconfirmed final row(s)."
     )
     return added
