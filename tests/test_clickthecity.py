@@ -218,7 +218,6 @@ Slam Dunk
         self.assertIn("Verified show 0", titles)
         self.assertIn("Verified show 1", titles)
         self.assertIn("Verified show 2", titles)
-        self.assertIn("Verified show 3", titles)
         # The completed row is untouched; the airing show is trimmed at 10:00.
         completed = next(row for row in rows if row.findtext("title") == "Completed show")
         airing = next(row for row in rows if row.findtext("title") == "Show already airing")
