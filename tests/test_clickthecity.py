@@ -1,10 +1,12 @@
 import unittest
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import datetime, timedelta
+from unittest.mock import patch
 from scripts.update_epg import (
     LA, fmt_dt, parse_clickthecity_text, replace_authoritative_window,
     normalize_channel_rows, normalize_all_channel_timelines,
-    require_future_coverage,
+    require_future_coverage, replace_clickthecity_channel,
+    scrub_excessive_durations, scrub_truncated_titles, sanitize_language_attributes,
 )
 
 
@@ -152,6 +154,41 @@ Slam Dunk
             ET.SubElement(row, "title").text = f"Show {index}"
             rows.append(row)
         require_future_coverage(rows, now, hours=8)
+
+    def test_clickthecity_final_entry_is_quarantined_without_fake_stop(self):
+        root = ET.Element("tv")
+        entries = [
+            (datetime(2026, 11, 23, 8, 0, tzinfo=LA), "Morning Show"),
+            (datetime(2026, 11, 23, 9, 0, tzinfo=LA), "Movie"),
+        ]
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
+            with self.assertRaisesRegex(RuntimeError, "confirmed stops"):
+                replace_clickthecity_channel(root, "pbo", "https://example.test", minimum_rows=2)
+        self.assertEqual(root.findall("programme"), [])
+
+    def test_scrubbers_remove_long_and_single_character_rows_and_fix_lang(self):
+        root = ET.Element("tv")
+        long_row = ET.SubElement(root, "programme", {
+            "channel": "anc_singapore", "start": "20261123000000 -0800",
+            "stop": "20261123100000 -0800",
+        })
+        ET.SubElement(long_row, "title").text = "G Diaries"
+        short_row = ET.SubElement(root, "programme", {
+            "channel": "gma_life_tv_410427", "start": "20261123000000 -0800",
+            "stop": "20261123010000 -0800",
+        })
+        ET.SubElement(short_row, "title").text = "I"
+        good = ET.SubElement(root, "programme", {
+            "channel": "cinemaone", "start": "20261123000000 -0800",
+            "stop": "20261123010000 -0800",
+        })
+        ET.SubElement(good, "title", {"lang": "zh"}).text = "Movie"
+        ET.SubElement(good, "desc", {"lang": "zh"}).text = "Description"
+        self.assertEqual(scrub_excessive_durations(root), 1)
+        self.assertEqual(scrub_truncated_titles(root), 1)
+        self.assertEqual(sanitize_language_attributes(root), 2)
+        self.assertEqual(len(root.findall("programme")), 1)
+        self.assertEqual(good.find("title").get("lang"), "en")
 
 
 if __name__ == "__main__":
