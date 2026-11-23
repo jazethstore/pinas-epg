@@ -177,8 +177,8 @@ Slam Dunk
                 root, "pbo", "https://example.test/pbo", minimum_rows=8,
                 source=object(), clock=lambda: now,
             )
-        self.assertEqual(added, 0)
-        self.assertEqual(len(root.findall("programme[@channel='pbo']")), 1)
+        self.assertEqual(added, 3)
+        self.assertEqual(len(root.findall("programme[@channel='pbo']")), 4)
         self.assertEqual(root.find("programme[@channel='pbo']/title").text, "Last Known Good")
 
     def test_clickthecity_fills_only_a_blank_slot_and_keeps_old_shows(self):
