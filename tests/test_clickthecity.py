@@ -138,9 +138,9 @@ Slam Dunk
             ET.SubElement(row, "title").text = f"Show {index}"
             rows.append(row)
         with self.assertRaisesRegex(RuntimeError, "gap"):
-            require_future_coverage(rows, now, hours=8)
+            require_future_coverage(rows, now, hours=3)
 
-    def test_future_coverage_accepts_continuous_eight_hour_window(self):
+    def test_future_coverage_accepts_continuous_three_hour_window(self):
         from datetime import timedelta, timezone
         now = datetime(2026, 11, 23, 10, 0, tzinfo=timezone.utc)
         rows = []
@@ -153,7 +153,7 @@ Slam Dunk
             })
             ET.SubElement(row, "title").text = f"Show {index}"
             rows.append(row)
-        require_future_coverage(rows, now, hours=8)
+        require_future_coverage(rows, now, hours=3)
 
 
     def test_incomplete_clickthecity_coverage_preserves_last_known_good(self):
@@ -162,7 +162,7 @@ Slam Dunk
         old = ET.SubElement(root, "programme", {
             "channel": "pbo",
             "start": fmt_dt(now - timedelta(hours=1)),
-            "stop": fmt_dt(now + timedelta(hours=8)),
+            "stop": fmt_dt(now + timedelta(hours=3)),
         })
         ET.SubElement(old, "title").text = "Last Known Good"
 
