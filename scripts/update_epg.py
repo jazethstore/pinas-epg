@@ -700,7 +700,6 @@ def refresh_epgpw_date_channel(
     added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
         root, target_channel_id, rows, clock, hours=3
     )
-    if target_channel_id == "cinemaone" and str(source_channel_id) == "492842":
     print(
         f"{target_channel_id}: EPG.PW {source_channel_id} gap-fill added {added}; "
         f"skipped {skipped} overlapping rows and preserved existing programmes."
