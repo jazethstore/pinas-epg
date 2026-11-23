@@ -271,7 +271,7 @@ Slam Dunk
             },
             "message": "Ok",
         }
-        rows = parse_clickthecity_json(payload, today=datetime(2026, 11, 23, tzinfo=LA).date())
+        rows = parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23, tzinfo=LA).date())
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0][0].isoformat(), "2026-11-24T05:30:00+08:00")
         self.assertEqual(rows[0][1].isoformat(), "2026-11-24T08:00:00+08:00")
@@ -281,6 +281,20 @@ Slam Dunk
     def test_json_parser_rejects_unsuccessful_payload(self):
         with self.assertRaisesRegex(ValueError, "status"):
             parse_clickthecity_json({"status": False, "data": {}})
+
+    def test_json_parser_rejects_wrong_network_id(self):
+        payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "155", "name": "VIVA Cinema"},
+                "sched": [{"date": "Tuesday, November 24", "sched": [
+                    {"time": "5:30 AM", "title": "Verified Movie"},
+                    {"time": "7:00 AM", "title": "Next Movie"},
+                ]}],
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "network_id mismatch"):
+            parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23).date())
 
 
 
