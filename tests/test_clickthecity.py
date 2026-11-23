@@ -304,18 +304,23 @@ Slam Dunk
             [],
         )
 
-    def test_json_parser_rejects_dates_outside_today_and_tomorrow(self):
+    def test_json_parser_accepts_schedules_four_days_ahead(self):
         payload = {
             "status": True,
             "data": {
                 "details": {"network_id": "2"},
                 "sched": [{"date": "Friday, November 27", "sched": [
                     {"time": "5:30 AM", "title": "Unang Hirit"},
+                    {"time": "8:00 AM", "title": "Slam Dunk"},
                 ]}],
             },
         }
-        with self.assertRaisesRegex(ValueError, "today or tomorrow"):
-            parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23).date())
+        rows = parse_clickthecity_json(
+            payload, expected_netid="2", today=datetime(2026, 11, 23).date()
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][0].date().isoformat(), "2026-11-27")
+        self.assertEqual(rows[0][2], "Unang Hirit")
 
     def test_json_parser_keeps_first_duplicate_start_and_quarantines_tail(self):
         payload = {
