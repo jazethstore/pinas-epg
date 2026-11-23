@@ -7,7 +7,7 @@ Unmatched channels retain their existing entries; the job reports match coverage
 from datetime import datetime, timedelta, timezone
 from html import unescape
 from zoneinfo import ZoneInfo
-from urllib.request import Request, urlopen
+from urllib.request import Request
 try:
     from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock
 except ImportError:
