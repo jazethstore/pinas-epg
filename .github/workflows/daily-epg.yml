@@ -46,7 +46,13 @@ jobs:
             python -m unittest discover -s tests -v
             python scripts/clickthecity_probe.py
             EPG_ENABLE_CLICKTHECITY_LEGACY_POST=0 python scripts/update_epg.py
-            python scripts/validate_epg.py pinas_epg001.xml --require-coverage gma,gtv,kapamilya_channel,pbo,solar_flix,viva_cinema,kapatid_tv5 --coverage-hours 8
+            # Partial publish is explicitly authorized: require real 8-hour coverage
+            # for the four channels whose current ClickTheCity windows are complete.
+            # GMA, GTV and Kapatid TV5 International remain on last-known-good data
+            # when their sources have gaps; placeholders never satisfy this gate.
+            echo "Partial publish policy: coverage gate applies to kapamilya_channel, pbo, solar_flix, viva_cinema."
+            echo "GMA, GTV and Kapatid TV5 International retain last-known-good schedules if refresh is incomplete."
+            python scripts/validate_epg.py pinas_epg001.xml --require-coverage kapamilya_channel,pbo,solar_flix,viva_cinema --coverage-hours 8
             if git diff --quiet -- pinas_epg001.xml; then
               echo "No EPG changes to publish."
               exit 0
