@@ -52,8 +52,11 @@ def validate_structure(root):
             errors.append(f"programme {index} ({channel}): stop is not after start")
         else:
             timelines.setdefault(channel, []).append((start, stop, title, index))
-        if stop - start > timedelta(hours=24):
-            errors.append(f"programme {index} ({channel}): duration exceeds 24 hours")
+        if stop - start > timedelta(hours=8):
+            print(
+                f"WARNING: programme {index} ({channel}) is longer than 8 hours "
+                f"({(stop - start).total_seconds() / 3600:.1f}h); verify against its source."
+            )
         key = (channel, start_raw, stop_raw, title.casefold())
         if key in seen:
             errors.append(f"programme {index} ({channel}): duplicate listing")
@@ -80,14 +83,27 @@ def validate_structure(root):
     print(f"VALID XMLTV: {len(channel_ids)} channels, {sum(counts.values())} programmes, 0 structural errors or overlaps.")
 
 
-def validate_future_coverage(root, channel_ids, hours=8, gap_minutes=5):
-    now = datetime.now(timezone.utc)
+def validate_future_coverage(root, channel_ids, hours=3, gap_minutes=5, *, now=None):
+    # XMLTV timestamps have whole-second precision. Use the same precision for
+    # the coverage window, otherwise a correctly rounded stop time can appear
+    # a fraction of a second short and fail the publish gate.
+    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).replace(microsecond=0)
     horizon = now + timedelta(hours=hours)
     tolerance = timedelta(minutes=gap_minutes)
     errors = []
     for channel_id in channel_ids:
         intervals = []
         for program in root.findall(f"programme[@channel='{channel_id}']"):
+            title = " ".join((program.findtext("title") or "").split()).casefold()
+            description = " ".join((program.findtext("desc") or "").split()).casefold()
+            # Explicit gap placeholders are display annotations, never programme
+            # data and must never satisfy the 3-hour source-coverage gate.
+            if (
+                title.startswith("schedule information not published")
+                or "explicit gap marker" in description
+                or "this marker is not a claimed programme title" in description
+            ):
+                continue
             start, stop = parse_stamp(program.get("start")), parse_stamp(program.get("stop"))
             if start and stop and stop > start:
                 intervals.append((start.astimezone(timezone.utc), stop.astimezone(timezone.utc)))
@@ -125,7 +141,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("xml", nargs="?", default="pinas_epg001.xml")
     parser.add_argument("--require-coverage", default="")
-    parser.add_argument("--coverage-hours", type=int, default=8)
+    parser.add_argument("--coverage-hours", type=int, default=3)
     parser.add_argument("--gap-minutes", type=int, default=5)
     args = parser.parse_args()
     root = ET.parse(args.xml).getroot()

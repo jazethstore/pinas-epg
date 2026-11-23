@@ -1,0 +1,43 @@
+"""Single source-of-truth registry for Philippine EPG channel ownership."""
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class ChannelOwner:
+    channel_id: str
+    kind: str
+    source_id: str
+    url: str = ""
+    min_rows: int = 8
+
+DEFAULT_REGISTRY = {
+    "cinemaone": ChannelOwner("cinemaone", "epgpw", "492842"),
+    "tfc": ChannelOwner("tfc", "epgpw", "474984"),
+    "kapatid_tv5": ChannelOwner("kapatid_tv5", "epgpw", "464818"),
+    "pbo": ChannelOwner("pbo", "clickthecity", "142", "https://www.clickthecity.com/tv/channels/pbo"),
+    "kapamilya_channel": ChannelOwner("kapamilya_channel", "clickthecity", "184", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
+    "solar_flix": ChannelOwner("solar_flix", "clickthecity", "137", "https://www.clickthecity.com/tv/channels/solar-flix"),
+    "viva_cinema": ChannelOwner("viva_cinema", "clickthecity", "155", "https://www.clickthecity.com/tv/channels/viva-cinema"),
+    "gma": ChannelOwner("gma", "clickthecity", "2", "https://www.clickthecity.com/tv/channels/gma"),
+    "gtv": ChannelOwner("gtv", "clickthecity", "143", "https://www.clickthecity.com/tv/channels/gtv", 4),
+    "gma_news_tv_410428": ChannelOwner("gma_news_tv_410428", "combined_ph", "491164"),
+    "gmapinoytv_asia": ChannelOwner("gmapinoytv_asia", "combined_ph", "491168"),
+    "gma_life_tv_410427": ChannelOwner("gma_life_tv_410427", "combined_ph", "491154"),
+}
+
+def validate_registry(registry):
+    seen = set()
+    for key, owner in registry.items():
+        if key != owner.channel_id:
+            raise ValueError(f"registry key {key!r} does not match channel {owner.channel_id!r}")
+        if owner.channel_id in seen:
+            raise ValueError(f"multiple source owners configured for {owner.channel_id}")
+        if owner.kind not in {"epgpw", "clickthecity", "combined_ph"}:
+            raise ValueError(f"unsupported source kind {owner.kind!r} for {owner.channel_id}")
+        if not owner.source_id:
+            raise ValueError(f"missing source id for {owner.channel_id}")
+        if owner.kind == "clickthecity" and not owner.url:
+            raise ValueError(f"missing ClickTheCity URL for {owner.channel_id}")
+        seen.add(owner.channel_id)
+    return registry
+
+validate_registry(DEFAULT_REGISTRY)

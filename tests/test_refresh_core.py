@@ -1,0 +1,100 @@
+import unittest
+from datetime import datetime, timezone
+from urllib.request import Request
+import xml.etree.ElementTree as ET
+
+from scripts.refresh_core import (
+    ClickTheCityFamilyFactory, EpgPwSource, FileEpgStore,
+    PhilippineDomesticFactory, RefreshOrchestrator, SourceConfig,
+    build_source_registry, make_family,
+)
+
+
+class FakeHttp:
+    def __init__(self, payload=b"<tv/>"):
+        self.payload = payload
+        self.calls = []
+
+    def __call__(self, request: Request, timeout: int) -> bytes:
+        self.calls.append((request.full_url, timeout))
+        return self.payload
+
+
+class MemoryStore:
+    def __init__(self):
+        self.root = ET.Element("tv")
+        self.loads = 0
+        self.saves = 0
+
+    def load(self):
+        self.loads += 1
+        return self.root
+
+    def save(self, root):
+        self.saves += 1
+        self.root = root
+
+
+class RefreshCoreTests(unittest.TestCase):
+    def test_factory_selects_only_compatible_family(self):
+        http = FakeHttp()
+        clock = lambda: datetime(2026, 1, 1, tzinfo=timezone.utc)
+        epg_factory = make_family("epgpw", http, clock)
+        source = epg_factory.create(SourceConfig("cinemaone", "epgpw", "492842"), http, clock)
+        self.assertIsInstance(source, EpgPwSource)
+        with self.assertRaises(ValueError):
+            ClickTheCityFamilyFactory().create(
+                SourceConfig("cinemaone", "epgpw", "492842"), http, clock
+            )
+        with self.assertRaises(ValueError):
+            make_family("unknown", http, clock)
+
+    def test_registry_builds_one_injected_client_per_owner(self):
+        http = FakeHttp()
+        clock = lambda: datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+        class Owner:
+            def __init__(self, channel_id, kind, source_id, url=""):
+                self.channel_id, self.kind, self.source_id, self.url = channel_id, kind, source_id, url
+                self.min_rows = 8
+
+        registry = build_source_registry({
+            "cinemaone": Owner("cinemaone", "epgpw", "492842"),
+            "pbo": Owner("pbo", "clickthecity", "pbo", "https://example.test/pbo"),
+        }, http, clock)
+        self.assertEqual(set(registry), {"cinemaone", "pbo"})
+        registry["cinemaone"].fetch_channel()
+        self.assertEqual(http.calls[0][0], "https://epg.pw/api/epg.xml?channel_id=492842")
+
+    def test_orchestrator_loads_and_saves_once(self):
+        store = MemoryStore()
+        http = FakeHttp()
+        clock = lambda: datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+        class Owner:
+            channel_id, kind, source_id, url, min_rows = "cinemaone", "epgpw", "492842", "", 8
+
+        registry = build_source_registry({"cinemaone": Owner()}, http, clock)
+        orchestrator = RefreshOrchestrator(store, http, clock, registry)
+        calls = []
+        result = orchestrator.run({
+            "cinemaone": lambda root, source: calls.append((root, source))
+        })
+        self.assertIs(result, store.root)
+        self.assertEqual((store.loads, store.saves, len(calls)), (1, 1, 1))
+
+    def test_file_store_round_trip(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "guide.xml"
+            store = FileEpgStore(path)
+            root = ET.Element("tv")
+            ET.SubElement(root, "channel", {"id": "test"})
+            store.save(root)
+            loaded = store.load()
+            self.assertEqual(loaded.find("channel").get("id"), "test")
+
+
+if __name__ == "__main__":
+    unittest.main()

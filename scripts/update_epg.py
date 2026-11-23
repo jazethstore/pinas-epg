@@ -4,10 +4,17 @@
 Only channels that can be positively matched by display name are replaced.
 Unmatched channels retain their existing entries; the job reports match coverage.
 """
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from html import unescape
+from html.parser import HTMLParser
+from urllib.parse import parse_qs, urlsplit
+from time import sleep
 from zoneinfo import ZoneInfo
-from urllib.request import Request, urlopen
+from urllib.request import Request
+try:
+    from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock
+except ImportError:
+    from scripts.refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock
 import base64
 import gzip
 import os
@@ -15,6 +22,10 @@ import re
 import xml.etree.ElementTree as ET
 
 TARGET = "pinas_epg001.xml"
+try:
+    from deps import DEFAULT_REGISTRY
+except ImportError:
+    from scripts.deps import DEFAULT_REGISTRY
 LA = ZoneInfo("America/Los_Angeles")
 ALIASES = {
     "gmapinoytv_asia": ["GMA Pinoy TV", "GMA Pinoy"],
@@ -53,46 +64,307 @@ def fmt_dt(dt):
     return dt.strftime("%Y%m%d%H%M%S %z")
 
 
-def merge_new_programmes(root, channel_id, rows):
-    """Add only genuinely new time slots; preserve existing listings across source gaps.
+def parse_clickthecity_json(payload, *, expected_netid=None, today=None):
+    """Parse ClickTheCity JSON into verified (start, stop, title) rows.
 
-    A fresh row with the same start time corrects that existing slot. A row that
-    overlaps a different existing slot is skipped rather than creating a
-    duplicate/overlap or deleting known schedule data.
+    Dates/times use Asia/Manila. Stops come only from the next listed start,
+    including the following day. An unbounded final entry is quarantined.
+    This pure parser performs no HTTP requests and does not authorize API use.
+    """
+    manila = ZoneInfo("Asia/Manila")
+    today = today or datetime.now(manila).date()
+    if isinstance(today, datetime):
+        today = today.astimezone(manila).date() if today.tzinfo else today.date()
+    if not isinstance(today, date):
+        raise ValueError("today must be a date or datetime")
+    if not isinstance(payload, dict) or payload.get("status") is not True:
+        raise ValueError("ClickTheCity JSON status is not true")
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        raise ValueError("ClickTheCity JSON is missing data")
+    details = data.get("details")
+    if not isinstance(details, dict):
+        raise ValueError("ClickTheCity JSON is missing channel details")
+    actual_netid = str(details.get("network_id", "")).strip()
+    if not actual_netid:
+        raise ValueError("ClickTheCity JSON is missing details.network_id")
+    if expected_netid is not None and actual_netid != str(expected_netid).strip():
+        raise ValueError(
+            f"ClickTheCity network_id mismatch: expected {expected_netid}, got {actual_netid}"
+        )
+    sched_days = data.get("sched")
+    if not isinstance(sched_days, list):
+        raise ValueError("ClickTheCity JSON sched must be a list")
+    if not sched_days:
+        return []
+
+    def parse_day(label, previous=None):
+        if not isinstance(label, str):
+            raise ValueError("ClickTheCity schedule day has no date label")
+        match = re.fullmatch(
+            r"(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*)?"
+            r"([A-Za-z]+)\s+(\d{1,2})",
+            label.strip(),
+            re.I,
+        )
+        if not match:
+            raise ValueError(f"Unrecognized ClickTheCity date: {label!r}")
+        month_day = f"{match.group(1)} {match.group(2)}"
+        candidates = []
+        for year in (today.year, today.year + 1):
+            try:
+                candidate = datetime.strptime(f"{month_day} {year}", "%B %d %Y").date()
+            except ValueError:
+                continue
+            if today <= candidate <= today + timedelta(days=1):
+                if previous is None or candidate >= previous:
+                    candidates.append(candidate)
+        if not candidates:
+            raise ValueError(
+                f"ClickTheCity date {label!r} is not today or tomorrow in Asia/Manila"
+            )
+        candidate = min(candidates)
+        weekday_match = re.match(r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),", label.strip(), re.I)
+        if weekday_match and candidate.strftime("%A").casefold() != weekday_match.group(1).casefold():
+            raise ValueError(f"ClickTheCity weekday does not match date {label!r}")
+        return candidate
+
+    all_rows = []
+    previous_day = None
+    for day_obj in sched_days:
+        if not isinstance(day_obj, dict):
+            raise ValueError("ClickTheCity schedule day must be an object")
+        day = parse_day(day_obj.get("date"), previous_day)
+        if previous_day is not None and day <= previous_day:
+            raise ValueError("ClickTheCity schedule days are not strictly chronological")
+        previous_day = day
+        items = day_obj.get("sched")
+        if not isinstance(items, list):
+            continue
+        day_rows = []
+        seen_starts = set()
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            title = " ".join(str(item.get("title") or "").split())
+            time_text = " ".join(str(item.get("time") or "").split())
+            if not title or len(title) < 2:
+                continue
+            try:
+                local_time = datetime.strptime(time_text.upper(), "%I:%M %p").time()
+            except ValueError:
+                continue
+            start = datetime.combine(day, local_time).replace(tzinfo=manila)
+            # Keep the first source row at a duplicated start; quarantine later
+            # rows at that same instant rather than creating zero-length shows.
+            if start in seen_starts:
+                continue
+            seen_starts.add(start)
+            day_rows.append((start, title))
+        day_rows.sort(key=lambda row: row[0])
+        all_rows.extend(day_rows)
+
+    result = []
+    for index, (start, title) in enumerate(all_rows):
+        if index + 1 >= len(all_rows):
+            continue
+        stop = all_rows[index + 1][0]
+        if stop > start:
+            result.append((start, stop, title))
+    return result
+def require_future_coverage(rows, now, hours=3, gap_minutes=5):
+    """Reject a source window that does not cover the full near-term horizon."""
+    cursor = now.astimezone(timezone.utc)
+    horizon = cursor + timedelta(hours=hours)
+    tolerance = timedelta(minutes=gap_minutes)
+    intervals = []
+    for row in rows:
+        start, stop = parse_dt(row.get("start")), parse_dt(row.get("stop"))
+        if start and stop and stop > start:
+            intervals.append((start.astimezone(timezone.utc), stop.astimezone(timezone.utc)))
+    intervals.sort()
+    for start, stop in intervals:
+        if stop <= cursor:
+            continue
+        if start > cursor + tolerance:
+            raise RuntimeError(
+                f"source has a {int((start - cursor).total_seconds() // 60)}-minute "
+                f"gap before the next listing; refusing to replace the working guide"
+            )
+        cursor = max(cursor, stop)
+        if cursor >= horizon:
+            return
+    raise RuntimeError(
+        f"source covers only until {cursor.isoformat()}, not the next {hours} hours; "
+        "refusing to replace the working guide"
+    )
+
+def is_explicit_gap_marker(program):
+    """Return True for display-only schedule-gap annotations, never real shows."""
+    title = " ".join((program.findtext("title") or "").split()).casefold()
+    description = " ".join((program.findtext("desc") or "").split()).casefold()
+    return (
+        title.startswith("schedule information not published")
+        or "explicit gap marker" in description
+        or "this marker is not a claimed programme title" in description
+    )
+
+
+def merge_missing_programmes(root, channel_id, rows):
+    """Fill only empty intervals; never replace or shorten an existing programme.
+
+    Explicit gap-marker rows may be removed or split around a newly verified
+    programme. Real existing programme rows are immutable in this operation.
     """
     existing = list(root.findall(f"programme[@channel='{channel_id}']"))
-    added = replaced = skipped = 0
+    added = skipped = markers_replaced = 0
     for incoming in sorted(rows, key=lambda p: p.get("start", "")):
-        start = parse_dt(incoming.get("start"))
-        stop = parse_dt(incoming.get("stop"))
+        start, stop = parse_dt(incoming.get("start")), parse_dt(incoming.get("stop"))
         title = " ".join((incoming.findtext("title") or "").split())
-        if not start or not stop or stop <= start or not title:
+        if not start or not stop or stop <= start or not title or is_explicit_gap_marker(incoming):
             skipped += 1
             continue
-        same_start = None
-        overlap = False
-        for old in existing:
+
+        conflicts = []
+        markers = []
+        for old in list(existing):
             old_start, old_stop = parse_dt(old.get("start")), parse_dt(old.get("stop"))
-            if not old_start or not old_stop:
+            if not old_start or not old_stop or old_stop <= start or old_start >= stop:
                 continue
-            if old_start == start:
-                same_start = old
-                break
-            if old_start < stop and old_stop > start:
-                overlap = True
-        if same_start is not None:
-            root.remove(same_start)
-            existing.remove(same_start)
-            root.append(incoming)
-            existing.append(incoming)
-            replaced += 1
-        elif overlap:
+            if is_explicit_gap_marker(old):
+                markers.append((old, old_start, old_stop))
+            else:
+                conflicts.append(old)
+
+        # Even a same-start source correction must not overwrite an existing
+        # programme. Only a candidate wholly inside a genuine empty interval fits.
+        if conflicts:
             skipped += 1
-        else:
-            root.append(incoming)
-            existing.append(incoming)
-            added += 1
-    return added, replaced, skipped
+            continue
+
+        for marker, marker_start, marker_stop in markers:
+            root.remove(marker)
+            if marker in existing:
+                existing.remove(marker)
+            if marker_start < start:
+                left = ET.fromstring(ET.tostring(marker, encoding="utf-8"))
+                left.set("stop", fmt_dt(start))
+                root.append(left)
+                existing.append(left)
+            if marker_stop > stop:
+                right = ET.fromstring(ET.tostring(marker, encoding="utf-8"))
+                right.set("start", fmt_dt(stop))
+                root.append(right)
+                existing.append(right)
+            markers_replaced += 1
+
+        root.append(incoming)
+        existing.append(incoming)
+        added += 1
+    return added, skipped, markers_replaced
+
+
+def merge_verified_future_programmes(root, channel_id, rows, clock):
+    """Replace only conflicting future intervals with fully verified source rows.
+
+    Past entries are immutable. If an old entry crosses the current time, its
+    already elapsed portion is retained and only the overlapping future slice
+    is replaced. Any non-overlapping fragments of old entries are preserved.
+    """
+    now = clock().astimezone(timezone.utc)
+    existing = list(root.findall(f"programme[@channel='{channel_id}']"))
+    added = skipped = markers_replaced = programmes_replaced = 0
+
+    for incoming in sorted(rows, key=lambda row: row.get("start", "")):
+        start, stop = parse_dt(incoming.get("start")), parse_dt(incoming.get("stop"))
+        title = " ".join((incoming.findtext("title") or "").split())
+        if (
+            not start or not stop or stop <= start or start.astimezone(timezone.utc) < now
+            or not title or is_explicit_gap_marker(incoming)
+        ):
+            skipped += 1
+            continue
+
+        overlaps = []
+        for old in list(existing):
+            old_start, old_stop = parse_dt(old.get("start")), parse_dt(old.get("stop"))
+            if not old_start or not old_stop or old_stop <= start or old_start >= stop:
+                continue
+            overlaps.append((old, old_start, old_stop))
+
+        for old, old_start, old_stop in overlaps:
+            root.remove(old)
+            if old in existing:
+                existing.remove(old)
+            # Keep every part of the old entry outside the verified replacement.
+            if old_start < start:
+                left = ET.fromstring(ET.tostring(old, encoding="utf-8"))
+                left.set("stop", fmt_dt(start))
+                root.append(left)
+                existing.append(left)
+            if old_stop > stop:
+                right = ET.fromstring(ET.tostring(old, encoding="utf-8"))
+                right.set("start", fmt_dt(stop))
+                root.append(right)
+                existing.append(right)
+            if is_explicit_gap_marker(old):
+                markers_replaced += 1
+            else:
+                programmes_replaced += 1
+
+        root.append(incoming)
+        existing.append(incoming)
+        added += 1
+
+    return added, skipped, markers_replaced, programmes_replaced
+
+
+def merge_verified_future_programmes_with_coverage(root, channel_id, rows, clock, hours=3):
+    """Apply verified future replacements atomically and enforce the coverage horizon."""
+    previous_rows = [
+        ET.fromstring(ET.tostring(row, encoding="utf-8"))
+        for row in root.findall(f"programme[@channel='{channel_id}']")
+    ]
+    result = merge_verified_future_programmes(root, channel_id, rows, clock)
+    combined_real_rows = [
+        row for row in root.findall(f"programme[@channel='{channel_id}']")
+        if not is_explicit_gap_marker(row)
+    ]
+    try:
+        require_future_coverage(combined_real_rows, clock(), hours=hours, gap_minutes=5)
+    except Exception:
+        for row in list(root.findall(f"programme[@channel='{channel_id}']")):
+            root.remove(row)
+        root.extend(previous_rows)
+        raise
+    return result
+
+
+def merge_missing_programmes_with_coverage(root, channel_id, rows, clock, hours=3):
+    """Gap-fill a channel and require the combined real schedule to cover the horizon."""
+    previous_rows = [
+        ET.fromstring(ET.tostring(row, encoding="utf-8"))
+        for row in root.findall(f"programme[@channel='{channel_id}']")
+    ]
+    added, skipped, markers_replaced = merge_missing_programmes(root, channel_id, rows)
+    combined_real_rows = [
+        row for row in root.findall(f"programme[@channel='{channel_id}']")
+        if not is_explicit_gap_marker(row)
+    ]
+    try:
+        require_future_coverage(combined_real_rows, clock(), hours=hours, gap_minutes=5)
+    except Exception:
+        for row in list(root.findall(f"programme[@channel='{channel_id}']")):
+            root.remove(row)
+        root.extend(previous_rows)
+        raise
+    return added, skipped, markers_replaced
+
+
+def merge_new_programmes(root, channel_id, rows):
+    """Backward-compatible wrapper: add only into gaps; never replace existing shows."""
+    added, skipped, _markers = merge_missing_programmes(root, channel_id, rows)
+    return added, 0, skipped
 
 
 def report_channel_gaps(root, channel_id, threshold_minutes=5):
@@ -179,6 +451,76 @@ def parse_clickthecity_text(raw):
     return schedule_date, list(by_time.values()), text
 
 
+class _ClickTheCityRows(HTMLParser):
+    """Extract legacy ClickTheCity table rows with source start/end times."""
+    def __init__(self):
+        super().__init__()
+        self.rows = []
+        self.in_row = False
+        self.in_program_cell = False
+        self.href = None
+        self.title_parts = []
+        self.in_title_link = False
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "tr":
+            self.in_row, self.href = True, None
+            self.title_parts = []
+        elif self.in_row and tag == "td" and "cPrg" in attrs.get("class", "").split():
+            self.in_program_cell = True
+        elif self.in_row and tag == "a":
+            href = attrs.get("href", "")
+            if self.in_program_cell and href:
+                self.href = href
+                self.in_title_link = True
+
+    def handle_data(self, data):
+        if self.in_row and self.in_title_link:
+            self.title_parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self.in_title_link = False
+        elif tag == "td":
+            self.in_program_cell = False
+        elif tag == "tr":
+            if self.href:
+                title = " ".join(" ".join(self.title_parts).split())
+                query = parse_qs(urlsplit(self.href).query)
+                starts, stops = query.get("starttime", []), query.get("endtime", [])
+                if title and starts and stops:
+                    self.rows.append((starts[0], stops[0], title))
+            self.in_row = self.in_program_cell = False
+
+
+def parse_clickthecity_legacy_html(raw, schedule_date):
+    """Parse exact programme start/end times supplied in the legacy response."""
+    parser = _ClickTheCityRows()
+    parser.feed(raw or "")
+    result = []
+    manila = ZoneInfo("Asia/Manila")
+    for start_text, stop_text, title in parser.rows:
+        try:
+            start = datetime.strptime(
+                f"{schedule_date.isoformat()} {start_text.replace('+', ' ')}",
+                "%Y-%m-%d %I:%M %p",
+            ).replace(tzinfo=manila)
+            stop = datetime.strptime(
+                f"{schedule_date.isoformat()} {stop_text.replace('+', ' ')}",
+                "%Y-%m-%d %I:%M %p",
+            ).replace(tzinfo=manila)
+        except ValueError:
+            continue
+        if stop <= start:
+            stop += timedelta(days=1)
+        result.append((start.astimezone(LA), title, stop.astimezone(LA)))
+    result.sort(key=lambda row: row[0])
+    if any(b[0] <= a[0] for a, b in zip(result, result[1:])):
+        raise RuntimeError("ClickTheCity legacy response has duplicate or non-increasing starts")
+    return result
+
+
 def _fetch_clickthecity_browser_text(url):
     """Render ClickTheCity with Chromium when static HTML/reader output is incomplete."""
     try:
@@ -200,15 +542,50 @@ def _fetch_clickthecity_browser_text(url):
                 page.wait_for_load_state("networkidle", timeout=12000)
             except Exception:
                 pass
-            page.wait_for_timeout(2500)
-            return page.locator("body").inner_text(timeout=15000)
+            # The SPA can finish its data request after DOMContentLoaded. Wait
+            # for actual listing rows (or an explicit site error), not just shell.
+            try:
+                page.wait_for_function(
+                    """() => {
+                        const text = document.body?.innerText || "";
+                        const rows = text.match(/\\b\\d{1,2}:\\d{2}\\s*[AP]M\\s*[–—-]\\s*\\S+/gi) || [];
+                        return rows.length >= 8 || /Could not load channel data/i.test(text);
+                    }""",
+                    timeout=15000,
+                )
+            except Exception:
+                pass
+            page.wait_for_timeout(1000)
+            rendered = page.locator("body").inner_text(timeout=15000)
+            if "Could not load channel data" in rendered:
+                print(f"ClickTheCity browser page reported data-load failure: {url}")
+            else:
+                print(f"ClickTheCity browser rendered {len(parse_clickthecity_text(rendered)[1])} schedule row(s): {url}")
+            return rendered
         finally:
             browser.close()
 
 
-def clickthecity_schedule(url, minimum_rows=8):
+def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
     """Fetch a dated, complete ClickTheCity schedule; use Chromium for JS-loaded rows."""
-    manila_today = datetime.now(ZoneInfo("Asia/Manila")).date()
+    manila_today = clock().astimezone(ZoneInfo("Asia/Manila")).date()
+    # The legacy POST is experimental: the live site may return only a SPA shell.
+    # The scheduled workflow probes all six netids separately and does not use
+    # this response as schedule data unless explicitly enabled for a controlled test.
+    fetch_errors = []
+    if os.environ.get("EPG_ENABLE_CLICKTHECITY_LEGACY_POST") == "1" and hasattr(source, "fetch_schedule"):
+        try:
+            legacy_html = source.fetch_schedule(manila_today)
+            legacy_rows = parse_clickthecity_legacy_html(legacy_html, manila_today)
+            if len(legacy_rows) >= minimum_rows:
+                return legacy_rows
+            fetch_errors.append(
+                f"experimental legacy POST contained only {len(legacy_rows)} parseable legacy-table rows"
+            )
+        except Exception as exc:
+            fetch_errors.append(f"experimental legacy POST failed: {exc}")
+    else:
+        fetch_errors.append("experimental legacy POST not used as schedule data")
     candidates = [
         "https://r.jina.ai/http://" + url.removeprefix("https://").removeprefix("http://"),
         url,
@@ -216,7 +593,6 @@ def clickthecity_schedule(url, minimum_rows=8):
     if "www.clickthecity.com" in url:
         candidates.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
     best = (None, [], "")
-    fetch_errors = []
     for candidate in candidates:
         try:
             req = Request(candidate, headers={
@@ -228,8 +604,7 @@ def clickthecity_schedule(url, minimum_rows=8):
                 "Accept-Language": "en-US,en;q=0.9",
                 "Referer": "https://www.google.com/",
             })
-            with urlopen(req, timeout=45) as response:
-                raw = response.read().decode("utf-8", errors="replace")
+            raw = source.get(candidate, 45).decode("utf-8", errors="replace")
             day, entries, text = parse_clickthecity_text(raw)
             if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
                 best = (day, entries, text)
@@ -238,13 +613,22 @@ def clickthecity_schedule(url, minimum_rows=8):
         except Exception as exc:
             fetch_errors.append(f"{candidate}: {exc}")
     if len(best[1]) < minimum_rows or best[0] != manila_today:
-        try:
-            rendered = _fetch_clickthecity_browser_text(url)
-            day, entries, text = parse_clickthecity_text(rendered)
-            if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
-                best = (day, entries, text)
-        except Exception as exc:
-            fetch_errors.append(f"browser render: {exc}")
+        # The production hostname can return a shell page saying channel data
+        # failed while the beta hostname serves the same schedule correctly.
+        # Try both in a real browser: the beta page may require client-side JS.
+        browser_candidates = [url]
+        if "www.clickthecity.com" in url:
+            browser_candidates.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
+        for browser_url in browser_candidates:
+            try:
+                rendered = _fetch_clickthecity_browser_text(browser_url)
+                day, entries, text = parse_clickthecity_text(rendered)
+                if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
+                    best = (day, entries, text)
+                if len(best[1]) >= minimum_rows and best[0] == manila_today:
+                    break
+            except Exception as exc:
+                fetch_errors.append(f"browser render {browser_url}: {exc}")
     schedule_date, entries, page_text = best
     if not entries or schedule_date is None:
         preview = re.sub(r"\s+", " ", page_text)[:240]
@@ -267,7 +651,7 @@ def clickthecity_schedule(url, minimum_rows=8):
     for time_text, title in entries:
         local_time = datetime.strptime(time_text.upper().replace(" ", ""), "%I:%M%p").time()
         manila = datetime.combine(schedule_date, local_time).replace(tzinfo=ZoneInfo("Asia/Manila"))
-        la_entries.append((manila.astimezone(LA), title))
+        la_entries.append((manila.astimezone(LA), title, None))
     la_entries.sort(key=lambda item: item[0])
     if any(b[0] <= a[0] for a, b in zip(la_entries, la_entries[1:])):
         raise RuntimeError("ClickTheCity returned duplicate or non-increasing programme times.")
@@ -342,38 +726,126 @@ def replace_authoritative_window(root, channel_id, new_rows, window_start, windo
     return removed, trimmed, len(new_rows)
 
 
-def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8):
-    """Replace stale overlapping listings only after a complete dated source is parsed."""
-    entries = clickthecity_schedule(url, minimum_rows=minimum_rows)
+def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, source, clock):
+    """Replace stale rows using only ClickTheCity entries with a confirmed next-start stop.
+
+    The final listed programme has no source-confirmed stop and is therefore
+    quarantined rather than assigned an invented duration.
+    """
+    # A single verified listing can fill a real gap; coverage is judged after
+    # merging it with the existing schedule, not by source row count alone.
+    entries = clickthecity_schedule(url, minimum_rows=1, source=source, clock=clock)
     new_rows = []
-    for index, (start, title) in enumerate(entries):
-        stop = entries[index + 1][0] if index + 1 < len(entries) else start + timedelta(hours=2)
+    dropped_tail = 0
+    for index, entry in enumerate(entries):
+        start, title = entry[0], entry[1]
+        title = " ".join((title or "").split())
+        if len(title) < 2:
+            continue
+        source_stop = entry[2] if len(entry) > 2 else None
+        if source_stop is not None:
+            stop = source_stop
+        elif index + 1 < len(entries):
+            stop = entries[index + 1][0]
+        else:
+            dropped_tail += 1
+            print(
+                f"{channel_id}: quarantined final ClickTheCity row without stop: "
+                f"{title!r} at {fmt_dt(start)}"
+            )
+            continue
         if stop <= start:
             raise RuntimeError(f"{channel_id}: invalid inferred stop for {title!r}")
+        if stop - start > timedelta(hours=8):
+            print(
+                f"{channel_id}: quarantined {title!r}; interval to next listed start "
+                f"exceeds 8 hours without an intermediate source time."
+            )
+            continue
         program = ET.Element("programme", {
             "channel": channel_id, "start": fmt_dt(start), "stop": fmt_dt(stop)
         })
         ET.SubElement(program, "title", {"lang": "en"}).text = title
-        ET.SubElement(program, "desc").text = (
+        stop_basis = "source-provided start/end times" if source_stop is not None else "next listed programme start"
+        ET.SubElement(program, "desc", {"lang": "en"}).text = (
             "ClickTheCity schedule; Philippine time converted to America/Los_Angeles; "
-            "stop time inferred from the next listed programme start."
+            f"stop time taken from {stop_basis}."
         )
         new_rows.append(program)
-    window_start = parse_dt(new_rows[0].get("start"))
-    window_stop = parse_dt(new_rows[-1].get("stop"))
-    removed, trimmed, added = replace_authoritative_window(
-        root, channel_id, new_rows, window_start, window_stop
+    if not new_rows:
+        raise RuntimeError(f"{channel_id}: source returned no programmes with confirmed stops")
+    # ClickTheCity is authoritative for its dated future schedule. Replace only
+    # overlapping future slices; preserve all elapsed entries and non-overlap fragments.
+    # The combined timeline must still pass the 3-hour real-programme coverage gate.
+    added, skipped, markers_replaced, programmes_replaced = (
+        merge_verified_future_programmes_with_coverage(
+            root, channel_id, new_rows, clock, hours=3
+        )
     )
     print(
-        f"{channel_id}: ClickTheCity replaced {added} programmes in its verified window; "
-        f"removed {removed} stale overlaps and preserved {trimmed} out-of-window fragments."
+        f"{channel_id}: inserted {added} verified ClickTheCity programmes; "
+        f"replaced {programmes_replaced} conflicting future programme(s), "
+        f"skipped {skipped} invalid/past rows, split {markers_replaced} gap marker(s), "
+        f"quarantined {dropped_tail} unconfirmed final row(s)."
     )
-    return len(entries)
+    return added
+
+
+def purge_competing_source_rows(root, channel_id, forbidden_substrings):
+    """Remove programmes whose descriptions identify a competing source."""
+    removed = 0
+    for program in list(root.findall(f"programme[@channel='{channel_id}']")):
+        desc = (program.findtext("desc") or "")
+        if any(token.casefold() in desc.casefold() for token in forbidden_substrings):
+            root.remove(program)
+            removed += 1
+    return removed
+
+
+def scrub_excessive_durations(root, max_hours=8):
+    """Quarantine implausibly long legacy slots instead of trusting stale stop times."""
+    limit = timedelta(hours=max_hours)
+    removed = 0
+    for program in list(root.findall("programme")):
+        start, stop = parse_dt(program.get("start")), parse_dt(program.get("stop"))
+        if not start or not stop or stop <= start or stop - start > limit:
+            channel = program.get("channel", "")
+            title = " ".join((program.findtext("title") or "").split())
+            print(
+                f"WARNING: quarantined invalid/excessive-duration row on {channel}: "
+                f"{title!r} ({program.get('start')}–{program.get('stop')})"
+            )
+            root.remove(program)
+            removed += 1
+    return removed
+
+
+def scrub_truncated_titles(root, min_length=2):
+    """Drop rows whose title is empty or truncated to a single character."""
+    removed = 0
+    for program in list(root.findall("programme")):
+        title = " ".join((program.findtext("title") or "").split())
+        if len(title) < min_length:
+            root.remove(program)
+            removed += 1
+    return removed
+
+
+def sanitize_language_attributes(root):
+    """Correct EPG.PW's mislabelled zh attributes on English/Filipino guide text."""
+    fixed = 0
+    for program in root.findall("programme"):
+        for tag in ("title", "desc"):
+            element = program.find(tag)
+            if element is not None and element.get("lang") == "zh":
+                element.set("lang", "en")
+                fixed += 1
+    return fixed
 
 
 def refresh_epgpw_date_channel(
     root, target_channel_id, source_channel_id,
-    source_timezone="Asia/Manila", days=2,
+    source_timezone="Asia/Manila", days=2, *, source, clock,
 ):
     """Refresh a channel from EPG.PW's normal rolling XML feed.
 
@@ -381,13 +853,10 @@ def refresh_epgpw_date_channel(
     runs. The channel endpoint already returns a rolling schedule and carries
     explicit XMLTV timezone offsets, so parse those timestamps directly.
     """
-    url = f"https://www.epg.pw/api/epg.xml?channel_id={source_channel_id}"
-    req = Request(url, headers={"User-Agent": "pinas-epg-updater/1.0"})
-    with urlopen(req, timeout=90) as response:
-        feed = ET.fromstring(response.read())
+    feed = source.fetch_channel()
 
     rows = []
-    now_local = datetime.now(timezone.utc).astimezone(LA)
+    now_local = clock().astimezone(LA)
     horizon_local = now_local + timedelta(days=max(days, 2))
     for program in feed.findall("programme"):
         start = parse_dt(program.get("start"))
@@ -407,34 +876,27 @@ def refresh_epgpw_date_channel(
         title = " ".join((program.findtext("title") or "").split())
         unique[(program.get("start"), program.get("stop"), title.casefold())] = program
     rows = sorted(unique.values(), key=lambda p: p.get("start", ""))
-    if len(rows) < 8:
-        raise RuntimeError(
-            f"EPG.PW channel {source_channel_id} returned only {len(rows)} future programmes"
-        )
+    if not rows:
+        raise RuntimeError(f"EPG.PW channel {source_channel_id} returned no valid future programmes")
 
     rows = normalize_channel_rows(rows)
-    if len(rows) < 8:
-        raise RuntimeError(
-            f"EPG.PW channel {source_channel_id} returned only {len(rows)} usable future programmes"
-        )
-    window_start = parse_dt(rows[0].get("start"))
-    window_stop = max(parse_dt(row.get("stop")) for row in rows)
-    removed, trimmed, added = replace_authoritative_window(
-        root, target_channel_id, rows, window_start, window_stop
+    if not rows:
+        raise RuntimeError(f"EPG.PW channel {source_channel_id} returned no usable future programmes")
+    added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
+        root, target_channel_id, rows, clock, hours=3
     )
     print(
-        f"{target_channel_id}: EPG.PW {source_channel_id} replaced {added} programmes; "
-        f"removed {removed} stale overlaps and preserved {trimmed} outside fragments."
+        f"{target_channel_id}: EPG.PW {source_channel_id} gap-fill added {added}; "
+        f"skipped {skipped} overlapping rows and preserved existing programmes."
     )
     return added
 
 
-def refresh_freeepg_channels(root, target_map):
-    """Refresh selected Philippine channels from FreeEPG's public XMLTV feed."""
+def refresh_freeepg_channels(root, target_map, *, http_get, clock):
+    """Refresh selected Philippine channels from FreeEPG using injected dependencies."""
     url = "https://free-epg.de/api/epg/ph.xml.gz"
     req = Request(url, headers={"User-Agent": "pinas-epg-updater/1.0"})
-    with urlopen(req, timeout=90) as response:
-        payload = response.read()
+    payload = http_get(req, 90)
     try:
         payload = gzip.decompress(payload)
     except OSError:
@@ -443,7 +905,7 @@ def refresh_freeepg_channels(root, target_map):
     feed = ET.fromstring(payload)
 
     counts = {}
-    now_local = datetime.now(timezone.utc).astimezone(LA)
+    now_local = clock().astimezone(LA)
     horizon_local = now_local + timedelta(days=14)
     for source_id, target_id in target_map.items():
         rows = []
@@ -459,9 +921,9 @@ def refresh_freeepg_channels(root, target_map):
             program.set("stop", fmt_dt(stop))
             rows.append(program)
 
-        # Require a meaningful schedule before replacing existing listings.
-        if len(rows) < 8:
-            print(f"{target_id}: FreeEPG {source_id} supplied only {len(rows)} future programmes; keeping existing schedule.")
+        # One confirmed programme can fill a gap; existing entries are never replaced.
+        if not rows:
+            print(f"{target_id}: FreeEPG {source_id} supplied no valid future programmes; keeping existing schedule.")
             counts[target_id] = 0
             continue
 
@@ -471,19 +933,16 @@ def refresh_freeepg_channels(root, target_map):
     return counts
 
 
-def refresh_allepgneedko_gma_channels(root):
+def refresh_allepgneedko_gma_channels(root, *, source, clock):
     """Use the combined PH EPG as a secondary source for the three GMA feeds."""
-    url = "https://raw.githubusercontent.com/kupsbabaero-ux/allepgneedko-mo/main/epg/epg.xml"
-    req = Request(url, headers={"User-Agent": "pinas-epg-updater/1.0"})
-    with urlopen(req, timeout=120) as response:
-        feed = ET.fromstring(response.read())
+    feed = source.fetch_feed()
 
     source_map = {
-        "491164": "gma_news_tv_410428",
-        "491168": "gmapinoytv_asia",
-        "491154": "gma_life_tv_410427",
+        owner.source_id: owner.channel_id
+        for owner in DEFAULT_REGISTRY.values()
+        if owner.kind == "combined_ph"
     }
-    now_local = datetime.now(timezone.utc).astimezone(LA)
+    now_local = clock().astimezone(LA)
     horizon_local = now_local + timedelta(days=14)
     counts = {}
 
@@ -502,136 +961,254 @@ def refresh_allepgneedko_gma_channels(root):
             program.set("stop", fmt_dt(stop))
             rows.append(program)
 
-        # Never replace a working schedule with a sparse or empty source.
-        if len(rows) < 8:
-            print(f"{target_id}: combined PH EPG supplied only {len(rows)} future programmes; keeping current schedule.")
+        # A small source result may still fill a missing slot. The combined
+        # existing + new timeline must pass the 8-hour gate below.
+        if not rows:
+            print(f"{target_id}: combined PH EPG supplied no valid future programmes; keeping current schedule.")
             counts[target_id] = 0
             continue
 
         rows = normalize_channel_rows(rows)
-        if len(rows) < 8:
+        if not rows:
             counts[target_id] = 0
-            print(f"{target_id}: combined source returned too few usable rows; preserved previous guide.")
+            print(f"{target_id}: combined source returned no usable rows; preserved previous guide.")
             continue
-        window_start = parse_dt(rows[0].get("start"))
-        window_stop = max(parse_dt(row.get("stop")) for row in rows)
-        removed, trimmed, added = replace_authoritative_window(
-            root, target_id, rows, window_start, window_stop
+        added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
+            root, target_id, rows, clock, hours=3
         )
         counts[target_id] = added
         print(
-            f"{target_id}: combined source replaced {added} programmes; "
-            f"removed {removed} stale overlaps and preserved {trimmed} outside fragments."
+            f"{target_id}: combined source gap-filled {added} programmes; "
+            f"skipped {skipped} overlapping/invalid rows and replaced "
+            f"{markers_replaced} explicit gap markers."
         )
 
     return counts
 
 
-def main():
-    with open(TARGET, "rb") as f:
-        current = ET.fromstring(f.read())
 
-    # Normalize malformed timestamps left by earlier manual imports.
-    for program in current.findall("programme"):
-        for attr in ("start", "stop"):
-            value = program.get(attr, "")
-            if re.fullmatch(r"\d{16}\s*[+-]\d{4}", value):
-                program.set(attr, value[:14] + " " + value[-5:])
-
-    now = datetime.now(timezone.utc).astimezone(LA)
+def refresh_kapatid_channel(root, *, source, clock):
+    """Refresh Kapatid TV5 International from its sole EPG.PW owner."""
+    now = clock()
     horizon = now + timedelta(days=14)
-    applied_targets = set()
+    feed = source.fetch_channel()
+    rows = []
+    for source_program in feed.findall("programme"):
+        start = parse_dt(source_program.get("start"))
+        stop = parse_dt(source_program.get("stop"))
+        title = " ".join((source_program.findtext("title") or "").split())
+        if len(title) < 2 or not start or not stop or stop <= start:
+            continue
+        if stop <= now.astimezone(start.tzinfo) or start >= horizon.astimezone(start.tzinfo):
+            continue
+        # Do not discard a real EPG.PW programme merely because it is long;
+        # source-confirmed stop times are authoritative.
+        program = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
+        program.set("channel", source.config.channel_id)
+        program.set("start", fmt_dt(start))
+        program.set("stop", fmt_dt(stop))
+        rows.append(program)
+    rows = normalize_channel_rows(rows)
+    if not rows:
+        raise RuntimeError(f"EPG.PW {source.config.source_id} returned no usable future programmes")
+    count, skipped, markers_replaced = merge_missing_programmes_with_coverage(
+        root, source.config.channel_id, rows, clock, hours=3
+    )
+    print(
+        f"Kapatid TV5 International: gap-filled {count} programmes from "
+        f"EPG.PW {source.config.source_id}; skipped {skipped} overlapping/invalid "
+        f"rows and replaced {markers_replaced} explicit gap markers."
+    )
+    return count
 
-    # Each channel has exactly one authoritative owner. No secondary feed is
-    # merged into a channel already assigned to another source.
-    # Cinema One: EPG.PW 492842 ONLY.
-    try:
-        count = refresh_epgpw_date_channel(
-            current, "cinemaone", "492842",
-            source_timezone="America/Chicago", days=8,
+
+
+def mark_near_term_gaps(root, clock, hours=3):
+    """Add honest unpublished-schedule markers inside the same XML transaction."""
+    channels = ("gma", "gtv", "kapamilya_channel", "pbo", "solar_flix", "viva_cinema", "kapatid_tv5")
+    now = clock().astimezone(timezone.utc)
+    horizon = now + timedelta(hours=hours)
+    missing = [channel for channel in channels
+               if root.find(f"channel[@id='{channel}']") is None]
+    if missing:
+        raise RuntimeError("Missing XMLTV channel definitions: " + ", ".join(missing))
+    labels = {
+        "kapatid_tv5": (
+            "Kapatid schedule information not published by EPG.PW",
+            "EPG.PW channel 464818 did not provide a verified programme for this interval. "
+            "This marker is not a claimed programme title.",
         )
-        applied_targets.add("cinemaone")
-        print(f"Cinema One: refreshed {count} programmes from EPG.PW 492842 only.")
-    except Exception as exc:
-        print(f"Cinema One source unavailable/incomplete; preserved last good schedule: {exc}")
-
-    # TFC: dedicated EPG.PW channel 474984 ONLY.
-    try:
-        url = "https://epg.pw/api/epg.xml?channel_id=474984"
-        req = Request(url, headers={"User-Agent": "pinas-epg-updater/1.0"})
-        with urlopen(req, timeout=60) as response:
-            feed = ET.fromstring(response.read())
-        rows = []
-        for source_program in feed.findall("programme"):
-            start, stop = parse_dt(source_program.get("start")), parse_dt(source_program.get("stop"))
-            title = " ".join((source_program.findtext("title") or "").split())
-            if not title or not start or not stop or stop <= now or start >= horizon or stop <= start:
+    }
+    total = 0
+    for channel_id in channels:
+        intervals = []
+        for program in root.findall(f"programme[@channel='{channel_id}']"):
+            start, stop = parse_dt(program.get("start")), parse_dt(program.get("stop"))
+            title = (program.findtext("title") or "").strip()
+            if not start or not stop or stop <= start or not title:
                 continue
-            row = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
-            row.set("channel", "tfc")
-            row.set("start", fmt_dt(start))
-            row.set("stop", fmt_dt(stop))
-            rows.append(row)
-        rows = normalize_channel_rows(rows)
-        if len(rows) < 10:
-            raise RuntimeError(f"only {len(rows)} valid future programmes")
-        window_start = parse_dt(rows[0].get("start"))
-        window_stop = max(parse_dt(row.get("stop")) for row in rows)
-        removed, trimmed, count = replace_authoritative_window(
-            current, "tfc", rows, window_start, window_stop
+            start, stop = start.astimezone(timezone.utc), stop.astimezone(timezone.utc)
+            if stop <= now or start >= horizon:
+                continue
+            intervals.append((max(start, now), min(stop, horizon)))
+        intervals.sort()
+        merged = []
+        for start, stop in intervals:
+            if not merged or start > merged[-1][1]:
+                merged.append([start, stop])
+            elif stop > merged[-1][1]:
+                merged[-1][1] = stop
+        gaps, cursor = [], now
+        for start, stop in merged:
+            if start - cursor >= timedelta(minutes=1):
+                gaps.append((cursor, start))
+            cursor = max(cursor, stop)
+        if horizon - cursor >= timedelta(minutes=1):
+            gaps.append((cursor, horizon))
+        for start, stop in gaps:
+            local_start, local_stop = start.astimezone(LA), stop.astimezone(LA)
+            row = ET.Element("programme", {
+                "channel": channel_id, "start": fmt_dt(local_start), "stop": fmt_dt(local_stop)
+            })
+            title, description = labels.get(channel_id, (
+                "Schedule information not published by ClickTheCity",
+                "Explicit gap marker: ClickTheCity did not publish a programme "
+                "for this interval. This is not a claimed programme title.",
+            ))
+            ET.SubElement(row, "title", {"lang": "en"}).text = title
+            ET.SubElement(row, "desc", {"lang": "en"}).text = description
+            root.append(row)
+            total += 1
+            print(f"{channel_id}: marked unpublished interval {local_start.isoformat()} – {local_stop.isoformat()}.")
+        if not gaps:
+            print(f"{channel_id}: no empty intervals in the next {hours} hours.")
+    print(f"Added {total} explicit gap marker(s); no programme names were fabricated.")
+    return total
+
+
+def main():
+    # Composition root: production adapters are selected here; tests inject fakes.
+    store = FileEpgStore(TARGET)
+    http_get = urllib_http_get
+    clock = utc_clock
+    sources = build_source_registry(DEFAULT_REGISTRY, http_get, clock)
+    orchestrator = RefreshOrchestrator(store, http_get, clock, sources)
+    refresh_result = {}
+
+    def refresh_all(current, sources, clock):
+
+        # Normalize malformed timestamps left by earlier manual imports.
+        for program in current.findall("programme"):
+            for attr in ("start", "stop"):
+                value = program.get(attr, "")
+                if re.fullmatch(r"\d{16}\s*[+-]\d{4}", value):
+                    program.set(attr, value[:14] + " " + value[-5:])
+
+        now = clock().astimezone(LA)
+        horizon = now + timedelta(days=14)
+        applied_targets = set()
+
+        # Each channel has exactly one authoritative owner. No secondary feed is
+        # merged into a channel already assigned to another source.
+        # Cinema One: EPG.PW 492842 ONLY.
+        try:
+            cinemaone_owner = DEFAULT_REGISTRY["cinemaone"]
+            count = refresh_epgpw_date_channel(
+                current, cinemaone_owner.channel_id, cinemaone_owner.source_id,
+                source_timezone="America/Chicago", days=8,
+                source=sources["cinemaone"], clock=clock,
+            )
+            applied_targets.add("cinemaone")
+            print(f"Cinema One: refreshed {count} programmes from EPG.PW 492842 only.")
+        except Exception as exc:
+            print(f"Cinema One source unavailable/incomplete; preserved last good schedule: {exc}")
+
+        # TFC: dedicated EPG.PW channel 474984 ONLY.
+        try:
+            tfc_owner = DEFAULT_REGISTRY["tfc"]
+            feed = sources["tfc"].fetch_channel()
+            rows = []
+            for source_program in feed.findall("programme"):
+                start, stop = parse_dt(source_program.get("start")), parse_dt(source_program.get("stop"))
+                title = " ".join((source_program.findtext("title") or "").split())
+                if not title or not start or not stop or stop <= now or start >= horizon or stop <= start:
+                    continue
+                row = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
+                row.set("channel", "tfc")
+                row.set("start", fmt_dt(start))
+                row.set("stop", fmt_dt(stop))
+                rows.append(row)
+            rows = normalize_channel_rows(rows)
+            if not rows:
+                raise RuntimeError("no valid future programmes")
+            count, skipped, markers_replaced = merge_missing_programmes_with_coverage(
+                current, "tfc", rows, clock, hours=3
+            )
+            applied_targets.add("tfc")
+            print(f"TFC: refreshed {count} programmes from EPG.PW 474984 only.")
+        except Exception as exc:
+            print(f"TFC source unavailable/incomplete; preserved last good schedule: {exc}")
+
+        # Kapatid TV5 International is refreshed in this same transaction; there is one XML writer.
+        try:
+            refresh_kapatid_channel(
+                current, source=sources["kapatid_tv5"], clock=clock
+            )
+            applied_targets.add("kapatid_tv5")
+        except Exception as exc:
+            print(f"Kapatid TV5 International source unavailable/incomplete; preserved last good schedule: {exc}")
+
+        # ClickTheCity is the sole source owner for these six channels. Use the
+        # user-provided /viva page for VIVA Cinema. The parser tries Reader/static
+        # HTML and then Chromium for JavaScript-rendered schedule rows.
+        clickthecity_sources = tuple(
+            (owner.channel_id, owner.url, owner.min_rows)
+            for owner in DEFAULT_REGISTRY.values()
+            if owner.kind == "clickthecity"
         )
-        applied_targets.add("tfc")
-        print(f"TFC: refreshed {count} programmes from EPG.PW 474984 only.")
-    except Exception as exc:
-        print(f"TFC source unavailable/incomplete; preserved last good schedule: {exc}")
+        if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
+            for channel_id, url, minimum_rows in clickthecity_sources:
+                # Six sequential form requests; keep at least one second between channels.
+                sleep(1)
+                try:
+                    count = replace_clickthecity_channel(
+                        current, channel_id, url, minimum_rows=minimum_rows,
+                        source=sources[channel_id], clock=clock,
+                    )
+                    applied_targets.add(channel_id)
+                    print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
+                except Exception as exc:
+                    print(f"{channel_id}: ClickTheCity unavailable/stale/incomplete; preserved last good schedule: {exc}")
 
-    # ClickTheCity is the sole source owner for these six channels. Use the
-    # user-provided /viva page for VIVA Cinema. The parser tries Reader/static
-    # HTML and then Chromium for JavaScript-rendered schedule rows.
-    clickthecity_sources = (
-        ("pbo", "https://www.clickthecity.com/tv/channels/pbo", 8),
-        ("kapamilya_channel", "https://www.clickthecity.com/tv/channels/kapamilya-channel", 8),
-        ("solar_flix", "https://www.clickthecity.com/tv/channels/solar-flix", 8),
-        ("viva_cinema", "https://www.clickthecity.com/tv/channels/viva", 8),
-        ("gma", "https://www.clickthecity.com/tv/channels/gma", 8),
-        ("gtv", "https://www.clickthecity.com/tv/channels/gtv", 4),
-    )
-    if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
-        for channel_id, url, minimum_rows in clickthecity_sources:
-            try:
-                count = replace_clickthecity_channel(
-                    current, channel_id, url, minimum_rows=minimum_rows
-                )
-                applied_targets.add(channel_id)
-                print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
-            except Exception as exc:
-                print(f"{channel_id}: ClickTheCity unavailable/stale/incomplete; preserved last good schedule: {exc}")
+        # GMA Pinoy TV, GMA News TV, and GMA Life TV each use their mapped
+        # channel in the combined PH EPG feed; no EPG.PW/FreeEPG competitor.
+        try:
+            combined_source = sources["gma_news_tv_410428"]
+            counts = refresh_allepgneedko_gma_channels(current, source=combined_source, clock=clock)
+            applied_targets.update(target for target, count in counts.items() if count >= 8)
+        except Exception as exc:
+            print(f"Combined PH EPG unavailable/incomplete; preserved existing GMA schedules: {exc}")
 
-    # GMA Pinoy TV, GMA News TV, and GMA Life TV each use their mapped
-    # channel in the combined PH EPG feed; no EPG.PW/FreeEPG competitor.
-    try:
-        counts = refresh_allepgneedko_gma_channels(current)
-        applied_targets.update(target for target, count in counts.items() if count >= 8)
-    except Exception as exc:
-        print(f"Combined PH EPG unavailable/incomplete; preserved existing GMA schedules: {exc}")
+        # Honest gap markers are generated before the one final XML write.
+        mark_near_term_gaps(current, clock, hours=3)
 
-    # Retire legacy duplicate-start and overlap records created by older
-    # multi-source workflows, then sort the XMLTV programme section.
-    normalize_all_channel_timelines(current)
-    programme_rows = list(current.findall("programme"))
-    for program in programme_rows:
-        current.remove(program)
-    programme_rows.sort(key=lambda program: program.get("start", ""))
-    current.extend(programme_rows)
+        # Existing programme rows are immutable during refresh. New rows are
+        # already checked against existing intervals, so do not run cleanup
+        # that could delete, shorten, or rewrite old programme entries.
+        programme_rows = list(current.findall("programme"))
+        for program in programme_rows:
+            current.remove(program)
+        programme_rows.sort(key=lambda program: program.get("start", ""))
+        current.extend(programme_rows)
 
-    current.set(
-        "generator-info-name",
-        "Pinas EPG - one authoritative source per channel; refreshed every 8 hours; America/Los_Angeles",
-    )
-    ET.indent(current, space="  ")
-    output = ET.tostring(current, encoding="utf-8", xml_declaration=True)
-    with open(TARGET, "wb") as f:
-        f.write(output)
+        current.set(
+            "generator-info-name",
+            "Pinas EPG - one authoritative source per channel; refreshed every 8 hours; America/Los_Angeles",
+        )
+        refresh_result["applied_targets"] = applied_targets
+
+    current = orchestrator.run_pipeline(refresh_all)
+    applied_targets = refresh_result["applied_targets"]
 
     print(f"Successfully refreshed {len(applied_targets)} channel(s): {', '.join(sorted(applied_targets))}")
     for channel in current.findall("channel"):

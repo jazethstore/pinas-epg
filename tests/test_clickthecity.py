@@ -1,9 +1,12 @@
 import unittest
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import datetime, timedelta
+from unittest.mock import patch
 from scripts.update_epg import (
-    LA, fmt_dt, parse_clickthecity_text, replace_authoritative_window,
+    LA, fmt_dt, parse_clickthecity_text, parse_clickthecity_json, replace_authoritative_window,
     normalize_channel_rows, normalize_all_channel_timelines,
+    require_future_coverage, replace_clickthecity_channel, merge_missing_programmes,
+    scrub_excessive_durations, scrub_truncated_titles, sanitize_language_attributes,
 )
 
 
@@ -120,6 +123,238 @@ Slam Dunk
         actual = sorted(root.findall("programme"), key=lambda row: row.get("start"))
         self.assertEqual([row.findtext("title") for row in actual], ["Correct slot", "Next slot"])
         self.assertEqual(actual[0].get("stop"), "20261123113000 -0800")
+
+    def test_future_coverage_rejects_sparse_source_even_with_many_rows(self):
+        from datetime import timedelta, timezone
+        now = datetime(2026, 11, 23, 10, 0, tzinfo=timezone.utc)
+        rows = []
+        for index in range(10):
+            start = now + timedelta(minutes=index * 20)
+            stop = start + timedelta(minutes=10)
+            row = ET.Element("programme", {
+                "start": fmt_dt(start.astimezone(LA)),
+                "stop": fmt_dt(stop.astimezone(LA)),
+            })
+            ET.SubElement(row, "title").text = f"Show {index}"
+            rows.append(row)
+        with self.assertRaisesRegex(RuntimeError, "gap"):
+            require_future_coverage(rows, now, hours=3)
+
+    def test_future_coverage_accepts_continuous_three_hour_window(self):
+        from datetime import timedelta, timezone
+        now = datetime(2026, 11, 23, 10, 0, tzinfo=timezone.utc)
+        rows = []
+        for index in range(8):
+            start = now + timedelta(hours=index)
+            stop = start + timedelta(hours=1)
+            row = ET.Element("programme", {
+                "start": fmt_dt(start.astimezone(LA)),
+                "stop": fmt_dt(stop.astimezone(LA)),
+            })
+            ET.SubElement(row, "title").text = f"Show {index}"
+            rows.append(row)
+        require_future_coverage(rows, now, hours=3)
+
+
+    def test_incomplete_clickthecity_coverage_preserves_last_known_good(self):
+        now = datetime(2026, 11, 23, 10, 0, tzinfo=LA)
+        root = ET.Element("tv")
+        old = ET.SubElement(root, "programme", {
+            "channel": "pbo",
+            "start": fmt_dt(now - timedelta(hours=1)),
+            "stop": fmt_dt(now + timedelta(hours=3)),
+        })
+        ET.SubElement(old, "title").text = "Last Known Good"
+
+        # The source returns many rows, but its first listing begins three
+        # hours after now. Row count alone must not permit replacement.
+        entries = [
+            (now + timedelta(hours=3 + index), f"New Show {index}")
+            for index in range(9)
+        ]
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
+            added = replace_clickthecity_channel(
+                root, "pbo", "https://example.test/pbo", minimum_rows=8,
+                source=object(), clock=lambda: now,
+            )
+        self.assertEqual(added, 8)
+        self.assertEqual(len(root.findall("programme[@channel='pbo']")), 9)
+        self.assertEqual(root.find("programme[@channel='pbo']/title").text, "Last Known Good")
+
+    def test_clickthecity_replaces_conflicting_future_rows_but_preserves_past(self):
+        now = datetime(2026, 11, 23, 10, 0, tzinfo=LA)
+        root = ET.Element("tv")
+        for start_hour, stop_hour, title in (
+            (8, 9, "Completed show"),
+            (9, 11, "Show already airing"),
+            (11, 15, "Outdated future listing"),
+        ):
+            row = ET.SubElement(root, "programme", {
+                "channel": "pbo",
+                "start": fmt_dt(now.replace(hour=start_hour)),
+                "stop": fmt_dt(now.replace(hour=stop_hour)),
+            })
+            ET.SubElement(row, "title").text = title
+
+        # Verified ClickTheCity starts provide exact stops for every row except
+        # the final tail. Conflicting future portions are replaced; elapsed
+        # programme history and the pre-update portion of the airing show remain.
+        entries = [
+            (now + timedelta(hours=index), f"Verified show {index}")
+            for index in range(4)
+        ]
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
+            added = replace_clickthecity_channel(
+                root, "pbo", "https://example.test/pbo", minimum_rows=3,
+                source=object(), clock=lambda: now,
+            )
+
+        rows = sorted(root.findall("programme[@channel='pbo']"), key=lambda p: p.get("start"))
+        titles = [row.findtext("title") for row in rows]
+        self.assertEqual(added, 3)
+        self.assertIn("Completed show", titles)
+        self.assertIn("Show already airing", titles)
+        self.assertIn("Outdated future listing", titles)  # retained only after the verified replacement window
+        self.assertIn("Verified show 0", titles)
+        self.assertIn("Verified show 1", titles)
+        self.assertIn("Verified show 2", titles)
+        # The completed row is untouched; the airing show is trimmed at 10:00.
+        completed = next(row for row in rows if row.findtext("title") == "Completed show")
+        airing = next(row for row in rows if row.findtext("title") == "Show already airing")
+        self.assertEqual(completed.get("stop"), fmt_dt(now.replace(hour=9)))
+        self.assertEqual(airing.get("stop"), fmt_dt(now))
+
+    def test_clickthecity_final_entry_is_quarantined_without_fake_stop(self):
+        root = ET.Element("tv")
+        entries = [
+            (datetime(2026, 11, 23, 8, 0, tzinfo=LA), "Morning Show"),
+            (datetime(2026, 11, 23, 9, 0, tzinfo=LA), "Movie"),
+        ]
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
+            with self.assertRaisesRegex(RuntimeError, "covers only|coverage"):
+                replace_clickthecity_channel(
+                    root, "pbo", "https://example.test", minimum_rows=2,
+                    source=object(),
+                    clock=lambda: datetime(2026, 11, 23, 10, 0, tzinfo=LA),
+                )
+        self.assertEqual(root.findall("programme"), [])
+
+    def test_scrubbers_remove_long_and_single_character_rows_and_fix_lang(self):
+        root = ET.Element("tv")
+        long_row = ET.SubElement(root, "programme", {
+            "channel": "anc_singapore", "start": "20261123000000 -0800",
+            "stop": "20261123100000 -0800",
+        })
+        ET.SubElement(long_row, "title").text = "G Diaries"
+        short_row = ET.SubElement(root, "programme", {
+            "channel": "gma_life_tv_410427", "start": "20261123000000 -0800",
+            "stop": "20261123010000 -0800",
+        })
+        ET.SubElement(short_row, "title").text = "I"
+        good = ET.SubElement(root, "programme", {
+            "channel": "cinemaone", "start": "20261123000000 -0800",
+            "stop": "20261123010000 -0800",
+        })
+        ET.SubElement(good, "title", {"lang": "zh"}).text = "Movie"
+        ET.SubElement(good, "desc", {"lang": "zh"}).text = "Description"
+        self.assertEqual(scrub_excessive_durations(root), 1)
+        self.assertEqual(scrub_truncated_titles(root), 1)
+        self.assertEqual(sanitize_language_attributes(root), 2)
+        self.assertEqual(len(root.findall("programme")), 1)
+        self.assertEqual(good.find("title").get("lang"), "en")
+
+
+    def test_json_parser_uses_manila_dates_and_next_start_stops(self):
+        payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "2", "name": "GMA 7"},
+                "cables": [],
+                "sched": [
+                    {"date": "Tuesday, November 24", "sched": [
+                        {"time": "5:30 AM", "show_id": "231", "title": "Unang Hirit"},
+                        {"time": "8:00 AM", "show_id": "45281", "title": "Slam Dunk"},
+                    ]},
+                    {"date": "Wednesday, November 25", "sched": [
+                        {"time": "12:30 AM", "show_id": "9", "title": "Late Movie"},
+                    ]},
+                ],
+            },
+            "message": "Ok",
+        }
+        rows = parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 24).date())
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0][0].isoformat(), "2026-11-24T05:30:00+08:00")
+        self.assertEqual(rows[0][1].isoformat(), "2026-11-24T08:00:00+08:00")
+        self.assertEqual(rows[1][1].isoformat(), "2026-11-25T00:30:00+08:00")
+        self.assertEqual(rows[1][2], "Slam Dunk")
+
+    def test_json_parser_rejects_unsuccessful_payload(self):
+        with self.assertRaisesRegex(ValueError, "status"):
+            parse_clickthecity_json({"status": False, "data": {}})
+
+
+    def test_json_parser_accepts_empty_schedule_without_programmes(self):
+        payload = {
+            "status": True,
+            "data": {"details": {"network_id": "2"}, "sched": []},
+        }
+        self.assertEqual(
+            parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23).date()),
+            [],
+        )
+
+    def test_json_parser_rejects_dates_outside_today_and_tomorrow(self):
+        payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "2"},
+                "sched": [{"date": "Friday, November 27", "sched": [
+                    {"time": "5:30 AM", "title": "Unang Hirit"},
+                ]}],
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "today or tomorrow"):
+            parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23).date())
+
+    def test_json_parser_keeps_first_duplicate_start_and_quarantines_tail(self):
+        payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "2"},
+                "sched": [{"date": "Tuesday, November 24", "sched": [
+                    {"time": "5:30 AM", "title": "First Listing"},
+                    {"time": "5:30 AM", "title": "Duplicate Listing"},
+                ]}],
+            },
+        }
+        rows = parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23).date())
+        self.assertEqual(rows, [])
+
+    def test_unbounded_json_tail_cannot_be_gap_filled(self):
+        root = ET.Element("tv")
+        incoming = ET.Element("programme", {
+            "channel": "gma", "start": "20261124053000 +0800",
+        })
+        ET.SubElement(incoming, "title").text = "Unbounded tail"
+        added, skipped, markers = merge_missing_programmes(root, "gma", [incoming])
+        self.assertEqual((added, skipped, markers), (0, 1, 0))
+        self.assertEqual(root.findall("programme"), [])
+
+    def test_json_parser_rejects_wrong_network_id(self):
+        payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "155", "name": "VIVA Cinema"},
+                "sched": [{"date": "Tuesday, November 24", "sched": [
+                    {"time": "5:30 AM", "title": "Verified Movie"},
+                    {"time": "7:00 AM", "title": "Next Movie"},
+                ]}],
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "network_id mismatch"):
+            parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23).date())
+
 
 
 if __name__ == "__main__":
