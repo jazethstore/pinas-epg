@@ -9,9 +9,9 @@ from html import unescape
 from zoneinfo import ZoneInfo
 from urllib.request import Request, urlopen
 try:
-    from refresh_core import FileEpgStore, build_source_registry, urllib_http_get, utc_clock
+    from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock
 except ImportError:
-    from scripts.refresh_core import FileEpgStore, build_source_registry, urllib_http_get, utc_clock
+    from scripts.refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock
 import base64
 import gzip
 import os
@@ -686,7 +686,8 @@ def main():
     http_get = urllib_http_get
     clock = utc_clock
     sources = build_source_registry(DEFAULT_REGISTRY, http_get, clock)
-    current = store.load()
+    orchestrator = RefreshOrchestrator(store, http_get, clock, sources)
+    current = orchestrator.load()
 
     # Normalize malformed timestamps left by earlier manual imports.
     for program in current.findall("programme"):
@@ -800,7 +801,7 @@ def main():
         "generator-info-name",
         "Pinas EPG - one authoritative source per channel; refreshed every 8 hours; America/Los_Angeles",
     )
-    store.save(current)
+    orchestrator.save(current)
 
     print(f"Successfully refreshed {len(applied_targets)} channel(s): {', '.join(sorted(applied_targets))}")
     for channel in current.findall("channel"):
