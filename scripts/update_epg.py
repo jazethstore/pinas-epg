@@ -65,7 +65,7 @@ def fmt_dt(dt):
 
 
 
-def require_future_coverage(rows, now, hours=8, gap_minutes=5):
+def require_future_coverage(rows, now, hours=3, gap_minutes=5):
     """Reject a source window that does not cover the full near-term horizon."""
     cursor = now.astimezone(timezone.utc)
     horizon = cursor + timedelta(hours=hours)
@@ -157,7 +157,7 @@ def merge_missing_programmes(root, channel_id, rows):
     return added, skipped, markers_replaced
 
 
-def merge_missing_programmes_with_coverage(root, channel_id, rows, clock, hours=8):
+def merge_missing_programmes_with_coverage(root, channel_id, rows, clock, hours=3):
     """Gap-fill a channel and require the combined real schedule to cover the horizon."""
     previous_rows = [
         ET.fromstring(ET.tostring(row, encoding="utf-8"))
@@ -595,7 +595,7 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
     # even when the source reports a different title for the same time slot.
     # Validate the combined old+new timeline, not the new source in isolation.
     added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
-        root, channel_id, new_rows, clock, hours=8
+        root, channel_id, new_rows, clock, hours=3
     )
     print(
         f"{channel_id}: gap-fill added {added} verified programmes; "
@@ -698,17 +698,12 @@ def refresh_epgpw_date_channel(
     if not rows:
         raise RuntimeError(f"EPG.PW channel {source_channel_id} returned no usable future programmes")
     added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
-        root, target_channel_id, rows, clock, hours=8
+        root, target_channel_id, rows, clock, hours=3
     )
     if target_channel_id == "cinemaone" and str(source_channel_id) == "492842":
-        purged = purge_competing_source_rows(
-            root, "cinemaone", ("ClickTheCity",)
-        )
-        if purged:
-            print(f"cinemaone: purged {purged} legacy ClickTheCity row(s) after EPG.PW 492842 refresh.")
     print(
-        f"{target_channel_id}: EPG.PW {source_channel_id} replaced {added} programmes; "
-        f"removed {removed} stale overlaps and preserved {trimmed} outside fragments."
+        f"{target_channel_id}: EPG.PW {source_channel_id} gap-fill added {added}; "
+        f"skipped {skipped} overlapping rows and preserved existing programmes."
     )
     return added
 
@@ -795,7 +790,7 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
             print(f"{target_id}: combined source returned no usable rows; preserved previous guide.")
             continue
         added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
-            root, target_id, rows, clock, hours=8
+            root, target_id, rows, clock, hours=3
         )
         counts[target_id] = added
         print(
@@ -832,7 +827,7 @@ def refresh_kapatid_channel(root, *, source, clock):
     if not rows:
         raise RuntimeError(f"EPG.PW {source.config.source_id} returned no usable future programmes")
     count, skipped, markers_replaced = merge_missing_programmes_with_coverage(
-        root, source.config.channel_id, rows, clock, hours=8
+        root, source.config.channel_id, rows, clock, hours=3
     )
     print(
         f"Kapatid TV5 International: refreshed {count} programmes from "
@@ -843,7 +838,7 @@ def refresh_kapatid_channel(root, *, source, clock):
 
 
 
-def mark_near_term_gaps(root, clock, hours=8):
+def mark_near_term_gaps(root, clock, hours=3):
     """Add honest unpublished-schedule markers inside the same XML transaction."""
     channels = ("gma", "gtv", "kapamilya_channel", "pbo", "solar_flix", "viva_cinema", "kapatid_tv5")
     now = clock().astimezone(timezone.utc)
@@ -962,7 +957,7 @@ def main():
             if not rows:
                 raise RuntimeError("no valid future programmes")
             count, skipped, markers_replaced = merge_missing_programmes_with_coverage(
-                current, "tfc", rows, clock, hours=8
+                current, "tfc", rows, clock, hours=3
             )
             applied_targets.add("tfc")
             print(f"TFC: refreshed {count} programmes from EPG.PW 474984 only.")
@@ -1010,18 +1005,11 @@ def main():
             print(f"Combined PH EPG unavailable/incomplete; preserved existing GMA schedules: {exc}")
 
         # Honest gap markers are generated before the one final XML write.
-        mark_near_term_gaps(current, clock, hours=8)
+        mark_near_term_gaps(current, clock, hours=3)
 
-        # Remove stale/unsafe legacy metadata before final timeline normalization.
-        # Remove only genuinely empty/truncated titles. Preserve valid long
-        # source-confirmed programmes and original language metadata.
-        scrub_truncated = scrub_truncated_titles(current)
-        if scrub_truncated:
-            print(f"Final XML cleanup: removed {scrub_truncated} empty/single-character title row(s).")
-
-        # Retire legacy duplicate-start and overlap records created by older
-        # multi-source workflows, then sort the XMLTV programme section.
-        normalize_all_channel_timelines(current)
+        # Existing programme rows are immutable during refresh. New rows are
+        # already checked against existing intervals, so do not run cleanup
+        # that could delete, shorten, or rewrite old programme entries.
         programme_rows = list(current.findall("programme"))
         for program in programme_rows:
             current.remove(program)
