@@ -4403,6 +4403,14 @@
     <desc>A resilient fighter uses his fists and heart to defend his community.</desc>
     <date>2026-11-24</date>
   </programme>
+  <programme channel="gma" start="20261124112343 -0800" stop="20261124112715 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
+  <programme channel="gtv" start="20261124112343 -0800" stop="20261124112715 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261124113000 -0800" stop="20261124120000 -0800">
     <title lang="zh">One North Central Luzon</title>
     <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
