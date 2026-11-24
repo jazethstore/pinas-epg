@@ -3466,11 +3466,7 @@
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-11-24</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261123173000 -0800" stop="20261123200000 -0800">
-    <title lang="zh">Unang Hirit</title>
-    <desc>A news magazine show that offers humor and information from hard news to special interests segments on travel, health, housekeeping and entertainment.</desc>
-    <date>2026-11-24</date>
-  </programme>
+  
   <programme channel="pbo" start="20261123173000 -0800" stop="20261123193000 -0800">
     <title lang="en">Your Place Or Mine?</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
