@@ -3443,6 +3443,11 @@
       <stereo>stereo</stereo>
     </audio>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261123173000 -0800" stop="20261123200000 -0800">
+    <title lang="zh">Unang Hirit</title>
+    <desc>A news magazine show that offers humor and information from hard news to special interests segments on travel, health, housekeeping and entertainment.</desc>
+    <date>2026-11-24</date>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261123170000 -0800" stop="20261123173000 -0800">
     <title lang="zh">Born to Shine</title>
     <desc>The series revolves around music and chasing dreams.</desc>
