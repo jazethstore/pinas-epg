@@ -1039,7 +1039,7 @@ def refresh_kapatid_channel(root, *, source, clock):
 
 def mark_near_term_gaps(root, clock, hours=3):
     """Add honest unpublished-schedule markers inside the same XML transaction."""
-    channels = ("gma", "gtv", "kapamilya_channel", "pbo", "solar_flix", "viva_cinema", "kapatid_tv5")
+    channels = ("gma", "gtv", "kapamilya_channel", "pbo", "solar_flix", "viva_cinema", "kapatid_tv5", "tv5", "jeepney_tv")
     now = clock().astimezone(timezone.utc)
     horizon = now + timedelta(hours=hours)
     missing = [channel for channel in channels
