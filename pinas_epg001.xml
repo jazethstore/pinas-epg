@@ -5379,6 +5379,10 @@
     <desc>Newscast anchored by journalists Luchi Cruz-Valdes, Raffy Tulfo, Ed Lingao, Cheryl Cosim and Lourd De Veyra.</desc>
     <date>2026-11-25</date>
   </programme>
+  <programme channel="solar_flix" start="20261125060000 -0800" stop="20261125061911 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261125061000 -0800" stop="20261125064000 -0800">
     <title lang="zh">Born to Shine</title>
     <desc>The series revolves around music and chasing dreams.</desc>
@@ -5397,6 +5401,10 @@
     <title lang="zh">Usap</title>
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-11-25</date>
+  </programme>
+  <programme channel="viva_cinema" start="20261125061500 -0800" stop="20261125061911 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
   </programme>
   <programme channel="gma" start="20261125062000 -0800" stop="20261125070000 -0800">
     <title lang="en">Saksi</title>
