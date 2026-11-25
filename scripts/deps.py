@@ -19,6 +19,8 @@ DEFAULT_REGISTRY = {
     "viva_cinema": ChannelOwner("viva_cinema", "clickthecity", "155", "https://www.clickthecity.com/tv/channels/viva-cinema"),
     "gma": ChannelOwner("gma", "clickthecity", "2", "https://www.clickthecity.com/tv/channels/gma"),
     "gtv": ChannelOwner("gtv", "clickthecity", "143", "https://www.clickthecity.com/tv/channels/gtv", 4),
+    "tv5": ChannelOwner("tv5", "clickthecity", "0", "https://www.clickthecity.com/tv/channels/tv5", 4),
+    "jeepney_tv": ChannelOwner("jeepney_tv", "clickthecity", "0", "https://www.clickthecity.com/tv/channels/jeepney-tv", 4),
     "gma_news_tv_410428": ChannelOwner("gma_news_tv_410428", "combined_ph", "491164"),
     "gmapinoytv_asia": ChannelOwner("gmapinoytv_asia", "combined_ph", "491168"),
     "gma_life_tv_410427": ChannelOwner("gma_life_tv_410427", "combined_ph", "491154"),
