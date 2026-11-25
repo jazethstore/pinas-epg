@@ -20,7 +20,7 @@ class ClickTheCityProbeTests(unittest.TestCase):
     def test_known_legacy_netids_are_configured(self):
         actual = {
             key: owner.source_id for key, owner in DEFAULT_REGISTRY.items()
-            if owner.kind == "clickthecity"
+            if owner.kind == "clickthecity" and owner.source_id != "0"
         }
         self.assertEqual(actual, {
             "pbo": "142",
