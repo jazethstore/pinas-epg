@@ -17,7 +17,7 @@ class ClickTheCityProbeTests(unittest.TestCase):
         body = b'<table id="tvlistings"><tr><td class="cPrg">Show</td></tr></table>'
         self.assertEqual(classify_response(body), ("legacy_table_present", 1))
 
-    def test_all_six_netids_are_configured(self):
+    def test_known_legacy_netids_are_configured(self):
         actual = {
             key: owner.source_id for key, owner in DEFAULT_REGISTRY.items()
             if owner.kind == "clickthecity"
@@ -30,6 +30,14 @@ class ClickTheCityProbeTests(unittest.TestCase):
             "gma": "2",
             "gtv": "143",
         })
+
+    def test_new_channel_pages_are_registered_without_fake_legacy_ids(self):
+        for key, slug in (("tv5", "tv5"), ("jeepney_tv", "jeepney-tv"), ("anc_singapore", "anc")):
+            owner = DEFAULT_REGISTRY[key]
+            self.assertEqual(owner.url, f"https://www.clickthecity.com/tv/channels/{slug}")
+            # These channels use the modern page scraper; "0" is a sentinel,
+            # not a real network ID and must never be used for legacy POST data.
+            self.assertEqual(owner.source_id, "0")
 
 
 if __name__ == "__main__":
