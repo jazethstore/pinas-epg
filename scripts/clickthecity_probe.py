@@ -137,6 +137,9 @@ def main():
     print("Read-only: this probe never edits pinas_epg001.xml.")
     results = []
     for index, owner in enumerate(owners):
+        if owner.source_id == "0":
+            print(f"{owner.channel_id}: skipped legacy POST probe; modern page scraper uses its URL and has no verified legacy netid.")
+            continue
         if index:
             sleep(1)
         result = probe_one(owner.channel_id, owner.source_id, schedule_date)
