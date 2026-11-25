@@ -7414,4 +7414,100 @@
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-29</date>
   </programme>
+  <channel id="jeepney_tv">
+    <display-name lang="en">Jeepney TV</display-name>
+    <url>https://www.clickthecity.com/tv/channels/jeepney-tv</url>
+  </channel>
+  <channel id="tv5">
+    <display-name lang="en">TV5</display-name>
+    <url>https://www.clickthecity.com/tv/channels/tv5</url>
+  </channel>
+  <programme start="20261125104500 -0800" stop="20261125113000 -0800" channel="jeepney_tv">
+    <title lang="en">Dream Dad</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125113000 -0800" stop="20261125124500 -0800" channel="jeepney_tv">
+    <title lang="en">Vietnam Rose</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125124500 -0800" stop="20261125132500 -0800" channel="jeepney_tv">
+    <title lang="en">Since I Found You</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125132500 -0800" stop="20261125144500 -0800" channel="jeepney_tv">
+    <title lang="en">Los Bastardos</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125144500 -0800" stop="20261125153000 -0800" channel="jeepney_tv">
+    <title lang="en">The Good Son</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125153000 -0800" stop="20261125160000 -0800" channel="jeepney_tv">
+    <title lang="en">Kapamilya Daily Mass</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125160000 -0800" stop="20261125170000 -0800" channel="jeepney_tv">
+    <title lang="en">Starla</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125170000 -0800" stop="20261125180000 -0800" channel="jeepney_tv">
+    <title lang="en">Magandang Buhay</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125180000 -0800" stop="20261125190000 -0800" channel="jeepney_tv">
+    <title lang="en">May Isang Pangarap</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125190000 -0800" stop="20261125200000 -0800" channel="jeepney_tv">
+    <title lang="en">Aryana</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125200000 -0800" stop="20261125210000 -0800" channel="jeepney_tv">
+    <title lang="en">Mirabella</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125210000 -0800" stop="20261125220000 -0800" channel="jeepney_tv">
+    <title lang="en">Be My Lady</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125220000 -0800" stop="20261125223000 -0800" channel="jeepney_tv">
+    <title lang="en">May Minamahal</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125223000 -0800" stop="20261125230000 -0800" channel="jeepney_tv">
+    <title lang="en">Bagito</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125230000 -0800" stop="20261125234500 -0800" channel="jeepney_tv">
+    <title lang="en">Darating Ang Umaga</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261125234500 -0800" stop="20261126010000 -0800" channel="jeepney_tv">
+    <title lang="en">Vietnam Rose</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261126010000 -0800" stop="20261126014500 -0800" channel="jeepney_tv">
+    <title lang="en">Huwag Kang Mangamba</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261126014500 -0800" stop="20261126023000 -0800" channel="jeepney_tv">
+    <title lang="en">The Better Half</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261126023000 -0800" stop="20261126033000 -0800" channel="jeepney_tv">
+    <title lang="en">Los Bastardos</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261126033000 -0800" stop="20261126040000 -0800" channel="jeepney_tv">
+    <title lang="en">Since I Found You</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261126040000 -0800" stop="20261126044500 -0800" channel="jeepney_tv">
+    <title lang="en">Dream Dad</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
+  <programme start="20261126044500 -0800" stop="20261126053000 -0800" channel="jeepney_tv">
+    <title lang="en">Imortal</title>
+    <desc lang="en">ClickTheCity Jeepney TV listing, converted from Philippine time to Los Angeles time.</desc>
+  </programme>
 </tv>
