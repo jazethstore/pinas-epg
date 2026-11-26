@@ -7094,19 +7094,19 @@
     <title lang="en">Schedule information not published by ClickTheCity</title>
     <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
   </programme>
-  <programme channel="solar_flix" start="20261126073630 -0800" stop="20261126092224 -0800">
+  <programme channel="solar_flix" start="20261126073630 -0800" stop="20261126090000 -0800">
     <title lang="en">Schedule information not published by ClickTheCity</title>
     <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
   </programme>
-  <programme channel="viva_cinema" start="20261126073630 -0800" stop="20261126092224 -0800">
+  <programme channel="viva_cinema" start="20261126073630 -0800" stop="20261126080000 -0800">
     <title lang="en">Schedule information not published by ClickTheCity</title>
     <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
   </programme>
-  <programme channel="tv5" start="20261126073630 -0800" stop="20261126092224 -0800">
+  <programme channel="tv5" start="20261126073630 -0800" stop="20261126080000 -0800">
     <title lang="en">Schedule information not published by ClickTheCity</title>
     <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
   </programme>
-  <programme channel="jeepney_tv" start="20261126073630 -0800" stop="20261126092224 -0800">
+  <programme channel="jeepney_tv" start="20261126073630 -0800" stop="20261126084500 -0800">
     <title lang="en">Schedule information not published by ClickTheCity</title>
     <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
   </programme>
@@ -7130,6 +7130,14 @@
     <desc>Klay, a Gen Z nursing student, is transported into Jose Rizal's novels after reading Noli Me Tangere. There, she meets Maria Clara, Crisostomo Ibarra, and other characters.</desc>
     <date>2026-11-26</date>
   </programme>
+  <programme channel="viva_cinema" start="20261126080000 -0800" stop="20261126100000 -0800">
+    <title lang="en">Estudyante Blues</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261126080000 -0800" stop="20261126123000 -0800">
+    <title lang="en">Oras Ng Himala</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261126083500 -0800" stop="20261126091000 -0800">
     <title lang="zh">Delivery Boi</title>
     <desc>After a heroic act goes viral, delivery rider “Boi” (Will Ashley) earns a job at a delivery service provider, where he gradually earns confidence thru co-worker Sheryl (Mika Salamanca). Through his kindness and leadership, he unites the riders, encouraging them to fight for their rights and dignity.</desc>
@@ -7145,10 +7153,22 @@
     <desc>The flagship nightly news program that delivers the latest news and happenings around the country.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="jeepney_tv" start="20261126084500 -0800" stop="20261126092000 -0800">
+    <title lang="en">Huwag Kang Mangamba</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="tfc" start="20261126090000 -0800" stop="20261126094000 -0800">
     <title lang="zh">The Iron Heart</title>
     <desc>An undercover agent, Apollo, seeks to dismantle Tatsulok, the syndicate that killed his love Cassandra; the story explores standing up for justice and love's redemptive power.</desc>
     <date>2026-11-26</date>
+  </programme>
+  <programme channel="solar_flix" start="20261126090000 -0800" stop="20261126100000 -0800">
+    <title lang="en">A Kiss in The Rain</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126090000 -0800" stop="20261126100000 -0800">
+    <title lang="en">Headstart with Karen Davila</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261126091000 -0800" stop="20261126095000 -0800">
     <title lang="zh">The Master Cutter</title>
@@ -7160,6 +7180,10 @@
     <desc>A documentary program that provides in-depth analysis on current national issues.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="jeepney_tv" start="20261126092000 -0800" stop="20261126094500 -0800">
+    <title lang="en">Darating Ang Umaga</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma" start="20261126092224 -0800" stop="20261126103416 -0800">
     <title lang="en">Schedule information not published by ClickTheCity</title>
     <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
@@ -7168,29 +7192,17 @@
     <title lang="en">Schedule information not published by ClickTheCity</title>
     <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
   </programme>
-  <programme channel="kapamilya_channel" start="20261126092224 -0800" stop="20261126103416 -0800">
+  <programme channel="pbo" start="20261126092224 -0800" stop="20261126093000 -0800">
     <title lang="en">Schedule information not published by ClickTheCity</title>
     <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
   </programme>
-  <programme channel="pbo" start="20261126092224 -0800" stop="20261126103416 -0800">
+  <programme channel="kapamilya_channel" start="20261126092224 -0800" stop="20261126100000 -0800">
     <title lang="en">Schedule information not published by ClickTheCity</title>
     <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
   </programme>
-  <programme channel="solar_flix" start="20261126092224 -0800" stop="20261126103416 -0800">
-    <title lang="en">Schedule information not published by ClickTheCity</title>
-    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
-  </programme>
-  <programme channel="viva_cinema" start="20261126092224 -0800" stop="20261126103416 -0800">
-    <title lang="en">Schedule information not published by ClickTheCity</title>
-    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
-  </programme>
-  <programme channel="tv5" start="20261126092224 -0800" stop="20261126103416 -0800">
-    <title lang="en">Schedule information not published by ClickTheCity</title>
-    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
-  </programme>
-  <programme channel="jeepney_tv" start="20261126092224 -0800" stop="20261126103416 -0800">
-    <title lang="en">Schedule information not published by ClickTheCity</title>
-    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  <programme channel="pbo" start="20261126093000 -0800" stop="20261126113000 -0800">
+    <title lang="en">Tukso Si Charito 2</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="tfc" start="20261126094000 -0800" stop="20261126102000 -0800">
     <title lang="zh">The General's Daughter</title>
@@ -7201,6 +7213,10 @@
     <title lang="zh">Idol sa Kusina</title>
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126094500 -0800" stop="20261126100000 -0800">
+    <title lang="en">Oki Doki Doc</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261126095000 -0800" stop="20261126103000 -0800">
     <title lang="zh">Task Force Firewall</title>
@@ -7222,14 +7238,29 @@
     <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="kapamilya_channel" start="20261126100000 -0800" stop="20261126114500 -0800">
+    <title lang="en">Movie Central Presents</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="solar_flix" start="20261126100000 -0800" stop="20261126120000 -0800">
+    <title lang="en">Pula Ang Kulay Ng Gabi</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="viva_cinema" start="20261126100000 -0800" stop="20261126120000 -0800">
+    <title lang="en">Alipin Ng Aliw</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126100000 -0800" stop="20261126103000 -0800">
+    <title lang="en">Imortal</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126100000 -0800" stop="20261126103000 -0800">
+    <title lang="en">Local Legends</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="tfc" start="20261126102000 -0800" stop="20261126110000 -0800">
     <title lang="zh">Got to Believe</title>
     <desc />
-    <date>2026-11-26</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261126103000 -0800" stop="20261126123000 -0800">
-    <title lang="zh">It's Showtime</title>
-    <desc>'It's Showtime' is a hit variety program that thrives on spontaneity and animated conversations.</desc>
     <date>2026-11-26</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261126103000 -0800" stop="20261126110000 -0800">
@@ -7237,10 +7268,35 @@
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="jeepney_tv" start="20261126103000 -0800" stop="20261126104500 -0800">
+    <title lang="en">Los Bastardos</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126103000 -0800" stop="20261126110000 -0800">
+    <title lang="en">My Italy with Margarita</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261126103000 -0800" stop="20261126123000 -0800">
+    <title lang="zh">It's Showtime</title>
+    <desc>'It's Showtime' is a hit variety program that thrives on spontaneity and animated conversations.</desc>
+    <date>2026-11-26</date>
+  </programme>
+  <programme channel="gma" start="20261126103416 -0800" stop="20261126120805 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
+  <programme channel="gtv" start="20261126103416 -0800" stop="20261126120805 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261126104500 -0800" stop="20261126123000 -0800">
     <title lang="zh">REEL LIFE</title>
     <desc>MOVIE.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126104500 -0800" stop="20261126113000 -0800">
+    <title lang="en">Dream Dad</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="tfc" start="20261126110000 -0800" stop="20261126113000 -0800">
     <title lang="zh">TFC Kids' Zone</title>
@@ -7257,6 +7313,10 @@
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="anc_singapore" start="20261126110000 -0800" stop="20261126113000 -0800">
+    <title lang="en">EIC on The Move</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="tfc" start="20261126113000 -0800" stop="20261126120000 -0800">
     <title lang="zh">Oh MY Gan!</title>
     <desc>Journalist Ganiel Krishnan speaks with celebrities and public figures about learnings from their professional and personal life.</desc>
@@ -7271,6 +7331,22 @@
     <title lang="zh">One North Central Luzon</title>
     <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="pbo" start="20261126113000 -0800" stop="20261126131500 -0800">
+    <title lang="en">Room Service</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126113000 -0800" stop="20261126124500 -0800">
+    <title lang="en">Vietnam Rose</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126113000 -0800" stop="20261126120000 -0800">
+    <title lang="en">At The Moment</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261126114500 -0800" stop="20261126133000 -0800">
+    <title lang="en">Movie Central Presents</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="cinemaone" start="20261126120000 -0800" stop="20261126140000 -0800">
     <title lang="zh">Hide And Seek</title>
@@ -7292,10 +7368,30 @@
     <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="solar_flix" start="20261126120000 -0800" stop="20261126140000 -0800">
+    <title lang="en">Chickboys</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="viva_cinema" start="20261126120000 -0800" stop="20261126140000 -0800">
+    <title lang="en">Tumakas Ka Sa Mundong Makasalanan</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126120000 -0800" stop="20261126123000 -0800">
+    <title lang="en">Dwellings</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261126123000 -0800" stop="20261126131500 -0800">
     <title lang="zh">My Father's Wife</title>
     <desc>A drama about childhood best friends Gina and Betsy whose friendship turns into a bitter rivalry when Gina falls in love with Betsy's boyfriend and Betsy retaliates by marrying Gina's father.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="tv5" start="20261126123000 -0800" stop="20261126133000 -0800">
+    <title lang="en">Mga Kwentong MX3</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126123000 -0800" stop="20261126130000 -0800">
+    <title lang="en">Arts.21</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261126123000 -0800" stop="20261126130000 -0800">
     <title lang="zh">Usap</title>
@@ -7307,6 +7403,14 @@
     <desc>Brings in-depth and comprehensive news from across Western Visayan region, delivered in Hiligaynon language.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="jeepney_tv" start="20261126124500 -0800" stop="20261126132500 -0800">
+    <title lang="en">Since I Found You</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126130000 -0800" stop="20261126133000 -0800">
+    <title lang="en">EIC on The Move</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261126130000 -0800" stop="20261126134500 -0800">
     <title lang="zh">Saksi</title>
     <desc>Brings up-to-the-minute news, relentlessly delivering breaking stories and covering live reports.</desc>
@@ -7317,10 +7421,38 @@
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="pbo" start="20261126131500 -0800" stop="20261126151500 -0800">
+    <title lang="en">When The Love Is Gone</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126132500 -0800" stop="20261126144500 -0800">
+    <title lang="en">Los Bastardos</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261126133000 -0800" stop="20261126141500 -0800">
     <title lang="zh">State of the Nation</title>
     <desc>The flagship nightly news program that delivers the latest news and happenings around the country.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261126133000 -0800" stop="20261126140000 -0800">
+    <title lang="en">Kapamilya Daily Mass</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261126133000 -0800" stop="20261126160000 -0800">
+    <title lang="en">Unang Hirit</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261126133000 -0800" stop="20261126170000 -0800">
+    <title lang="en">Dobol B TV</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261126133000 -0800" stop="20261126160000 -0800">
+    <title lang="en">Frontline Sa Umaga</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126133000 -0800" stop="20261126140000 -0800">
+    <title lang="en">Ride: Fei Originals</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261126134500 -0800" stop="20261126141500 -0800">
     <title lang="zh">The 700 Club Asia</title>
@@ -7337,20 +7469,36 @@
     <desc>A sketch comedy featuring a roster of child actors and actresses portraying adult roles in various comedic situations.</desc>
     <date>2026-11-26</date>
   </programme>
+  <programme channel="kapamilya_channel" start="20261126140000 -0800" stop="20261126153000 -0800">
+    <title lang="en">School Anywhere sa Kapamilya Channel</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="solar_flix" start="20261126140000 -0800" stop="20261126160000 -0800">
+    <title lang="en">Agimat Ni Pepe</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="viva_cinema" start="20261126140000 -0800" stop="20261126160000 -0800">
+    <title lang="en">Tinik Sa Dibdib</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126140000 -0800" stop="20261126150000 -0800">
+    <title lang="en">Business Roadshow</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261126141500 -0800" stop="20261126150000 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
+    <date>2026-11-27</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261126141500 -0800" stop="20261126144500 -0800">
+    <title lang="zh">Saksi</title>
+    <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
     <date>2026-11-27</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261126141500 -0800" stop="20261126144500 -0800">
     <title lang="zh">Reporter's Notebook</title>
     <desc>Features stories culled from the reporters' own files, news that people did not see on the news programs. The show is written and hosted by the network's aggressive young reporters and hosted by the network.</desc>
     <date>2026-11-26</date>
-  </programme>
-  <programme channel="gma_news_tv_410428" start="20261126141500 -0800" stop="20261126144500 -0800">
-    <title lang="zh">Saksi</title>
-    <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
-    <date>2026-11-27</date>
   </programme>
   <programme channel="kapatid_tv5" start="20261126143000 -0800" stop="20261126160000 -0800">
     <title lang="zh">PBA Games</title>
@@ -7362,35 +7510,59 @@
     <desc />
     <date>2026-11-26</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261126144500 -0800" stop="20261126153000 -0800">
-    <title lang="zh">Barangay Love Stories</title>
-    <desc>A TV adaptation of the widely popular radio drama program of the same title. The program will feature stories that are relatable and emotionally engaging, reflecting the everyday struggles and joys of Filipino relationships.</desc>
-    <date>2026-11-26</date>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261126144500 -0800" stop="20261126153000 -0800">
     <title lang="zh">Brigada</title>
     <desc>An award-winning investigative documentary program hosted by multi-awarded broadcast journalist Kara David.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126144500 -0800" stop="20261126153000 -0800">
+    <title lang="en">The Good Son</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261126144500 -0800" stop="20261126153000 -0800">
+    <title lang="zh">Barangay Love Stories</title>
+    <desc>A TV adaptation of the widely popular radio drama program of the same title. The program will feature stories that are relatable and emotionally engaging, reflecting the everyday struggles and joys of Filipino relationships.</desc>
+    <date>2026-11-26</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261126150000 -0800" stop="20261126154500 -0800">
     <title lang="zh">Farm To Table</title>
     <desc>Chef JR gives our viewers a peek into the fascinating process of food preparation -- from picking and harvesting fresh ingredients to cooking and plating a delicious dish.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="anc_singapore" start="20261126150000 -0800" stop="20261126153000 -0800">
+    <title lang="en">ANC Rundown</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="tfc" start="20261126151500 -0800" stop="20261126155000 -0800">
     <title lang="zh">Got to Believe</title>
     <desc />
     <date>2026-11-26</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261126153000 -0800" stop="20261126160000 -0800">
-    <title lang="zh">Resibo: Walang Lusot Ang May Atraso</title>
-    <desc>A public service program aimed at giving a voice to the public's grievances and complaints, exposing wrongdoing, and providing concrete resolutions.</desc>
-    <date>2026-11-26</date>
+  <programme channel="pbo" start="20261126151500 -0800" stop="20261126173000 -0800">
+    <title lang="en">The Breakup Playlist</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261126153000 -0800" stop="20261126184500 -0800">
     <title lang="zh">DOBOL B TV</title>
     <desc>Various newscasts and programs of Super Radyo DZBB delivers the much-needed news and information to its viewers.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261126153000 -0800" stop="20261126160000 -0800">
+    <title lang="en">The Flying House</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126153000 -0800" stop="20261126160000 -0800">
+    <title lang="en">Kapamilya Daily Mass</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126153000 -0800" stop="20261126160000 -0800">
+    <title lang="en">Business Outlook</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261126153000 -0800" stop="20261126160000 -0800">
+    <title lang="zh">Resibo: Walang Lusot Ang May Atraso</title>
+    <desc>A public service program aimed at giving a voice to the public's grievances and complaints, exposing wrongdoing, and providing concrete resolutions.</desc>
+    <date>2026-11-26</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261126154500 -0800" stop="20261126161500 -0800">
     <title lang="zh">Idol sa Kusina</title>
@@ -7407,6 +7579,34 @@
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="kapamilya_channel" start="20261126160000 -0800" stop="20261126163000 -0800">
+    <title lang="en">Superbook S5</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="solar_flix" start="20261126160000 -0800" stop="20261126180000 -0800">
+    <title lang="en">Si Ako at ang Tres Muskiteros</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="viva_cinema" start="20261126160000 -0800" stop="20261126180000 -0800">
+    <title lang="en">Gaano Kadalas Ang Minsan</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261126160000 -0800" stop="20261126162500 -0800">
+    <title lang="en">Slam Dunk</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261126160000 -0800" stop="20261126163000 -0800">
+    <title lang="en">Chibi Maruko Chan</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126160000 -0800" stop="20261126170000 -0800">
+    <title lang="en">Starla</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126160000 -0800" stop="20261126170000 -0800">
+    <title lang="en">Headstart with Karen Davila</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261126160000 -0800" stop="20261126163000 -0800">
     <title lang="zh">Maria Clara At Ibarra</title>
     <desc>Klay, a Gen Z nursing student, is transported into Jose Rizal's novels after reading Noli Me Tangere. There, she meets Maria Clara, Crisostomo Ibarra, and other characters.</desc>
@@ -7421,6 +7621,18 @@
     <title lang="zh">Someone, Someday</title>
     <desc>A dating app CEO unknowingly befriends someone out for revenge, jeopardizing her company, her family and her dream of finding romance.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="gma" start="20261126162500 -0800" stop="20261126170000 -0800">
+    <title lang="en">Kamen Rider Revice</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261126163000 -0800" stop="20261126183000 -0800">
+    <title lang="en">Blockbuster Sa Umaga</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261126163000 -0800" stop="20261126183000 -0800">
+    <title lang="en">Blockbuster Sa Umaga</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261126163000 -0800" stop="20261126170000 -0800">
     <title lang="zh">Delivery Boi</title>
@@ -7437,6 +7649,22 @@
     <desc>A seemingly perfect couple's marriage unravels when the wife hires loyalty testers to uncover her husband's hidden secrets and deceptions.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="gma" start="20261126170000 -0800" stop="20261126173000 -0800">
+    <title lang="en">My Sassy Girl</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261126170000 -0800" stop="20261126190000 -0800">
+    <title lang="en">Cinema G!</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126170000 -0800" stop="20261126180000 -0800">
+    <title lang="en">Magandang Buhay</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126170000 -0800" stop="20261126180000 -0800">
+    <title lang="en">Market Edge</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261126170000 -0800" stop="20261126173000 -0800">
     <title lang="zh">Born To Shine</title>
     <desc>The series revolves around music and chasing dreams.</desc>
@@ -7446,6 +7674,14 @@
     <title lang="zh">Balitanghali</title>
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="pbo" start="20261126173000 -0800" stop="20261126193000 -0800">
+    <title lang="en">Talk Back and You're Dead</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261126173000 -0800" stop="20261126190000 -0800">
+    <title lang="en">Kapuso Movie Festival</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261126173000 -0800" stop="20261126200000 -0800">
     <title lang="zh">Unang Hirit</title>
@@ -7472,6 +7708,22 @@
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="solar_flix" start="20261126180000 -0800" stop="20261126190000 -0800">
+    <title lang="en">A Kiss in The Rain</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="viva_cinema" start="20261126180000 -0800" stop="20261126200000 -0800">
+    <title lang="en">Baby Paterno</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126180000 -0800" stop="20261126190000 -0800">
+    <title lang="en">May Isang Pangarap</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126180000 -0800" stop="20261126183000 -0800">
+    <title lang="en">Local Legends</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261126181500 -0800" stop="20261126190000 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
@@ -7481,6 +7733,18 @@
     <title lang="zh">TV Patrol Global Edition</title>
     <desc>The host presents a detailed report of news stories about political, economic, social and cultural topics from all around the region.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261126183000 -0800" stop="20261126190000 -0800">
+    <title lang="en">Oh My Gan!</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261126183000 -0800" stop="20261126190000 -0800">
+    <title lang="en">Frontline Express Live</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126183000 -0800" stop="20261126190000 -0800">
+    <title lang="en">Hot Copy on Headstart with Karen Davila</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261126184500 -0800" stop="20261126193000 -0800">
     <title lang="zh">Dokumentaryo</title>
@@ -7492,10 +7756,46 @@
     <desc>A drama about childhood best friends Gina and Betsy whose friendship turns into a bitter rivalry when Gina falls in love with Betsy's boyfriend and Betsy retaliates by marrying Gina's father.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="kapamilya_channel" start="20261126190000 -0800" stop="20261126200000 -0800">
+    <title lang="en">Gandang Mornings with Ate Koring</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="solar_flix" start="20261126190000 -0800" stop="20261126200000 -0800">
+    <title lang="en">Endless Love</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261126190000 -0800" stop="20261126200000 -0800">
+    <title lang="en">Tiktoclock</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261126190000 -0800" stop="20261126200000 -0800">
+    <title lang="en">Balitanghali</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261126190000 -0800" stop="20261126200000 -0800">
+    <title lang="en">Gandang Mornings with Ate Koring</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126190000 -0800" stop="20261126200000 -0800">
+    <title lang="en">Aryana</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126190000 -0800" stop="20261126193000 -0800">
+    <title lang="en">Global Us</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261126193000 -0800" stop="20261126200000 -0800">
     <title lang="zh">Usap-usapan: What We Know So Far</title>
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="pbo" start="20261126193000 -0800" stop="20261126213000 -0800">
+    <title lang="en">Reyna</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126193000 -0800" stop="20261126200000 -0800">
+    <title lang="en">Rev</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261126194500 -0800" stop="20261126203000 -0800">
     <title lang="zh">Idol sa Kusina</title>
@@ -7517,14 +7817,46 @@
     <desc>Maine Mendoza goes on adventures all over the Philippines and experiences local cultures as she ticks off goals from her bucket list.</desc>
     <date>2026-11-27</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261126200000 -0800" stop="20261126223000 -0800">
-    <title lang="zh">It's Showtime</title>
-    <desc>'It's Showtime' is a hit variety program that thrives on spontaneity and animated conversations.</desc>
-    <date>2026-11-27</date>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261126200000 -0800" stop="20261126210000 -0800">
     <title lang="zh">Pickle Yard Conference League Season 2</title>
     <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
+    <date>2026-11-27</date>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261126200000 -0800" stop="20261126223000 -0800">
+    <title lang="en">It's Showtime</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="solar_flix" start="20261126200000 -0800" stop="20261126210000 -0800">
+    <title lang="en">Rebelde</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="viva_cinema" start="20261126200000 -0800" stop="20261126220000 -0800">
+    <title lang="en">Anak ni Baby Ama</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261126200000 -0800" stop="20261126223000 -0800">
+    <title lang="en">It's Showtime</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261126200000 -0800" stop="20261126223000 -0800">
+    <title lang="en">Noontime Movie Hits</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261126200000 -0800" stop="20261126223000 -0800">
+    <title lang="en">Eat Bulaga</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126200000 -0800" stop="20261126210000 -0800">
+    <title lang="en">Mirabella</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126200000 -0800" stop="20261126210000 -0800">
+    <title lang="en">Dateline Philippines</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261126200000 -0800" stop="20261126223000 -0800">
+    <title lang="zh">It's Showtime</title>
+    <desc>'It's Showtime' is a hit variety program that thrives on spontaneity and animated conversations.</desc>
     <date>2026-11-27</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261126203000 -0800" stop="20261126211500 -0800">
@@ -7547,6 +7879,18 @@
     <desc>Offers practical tips on handling household finances and earning additional income.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="solar_flix" start="20261126210000 -0800" stop="20261126213000 -0800">
+    <title lang="en">Peymus</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126210000 -0800" stop="20261126220000 -0800">
+    <title lang="en">Be My Lady</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126210000 -0800" stop="20261126220000 -0800">
+    <title lang="en">24x24</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261126211500 -0800" stop="20261126221500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
     <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
@@ -7556,6 +7900,14 @@
     <title lang="zh">The Loyalty Game</title>
     <desc>A seemingly perfect couple's marriage unravels when the wife hires loyalty testers to uncover her husband's hidden secrets and deceptions.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="pbo" start="20261126213000 -0800" stop="20261126233000 -0800">
+    <title lang="en">Men Are From QC, Women Are From Alabang</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="solar_flix" start="20261126213000 -0800" stop="20261126220000 -0800">
+    <title lang="en">E Novation TV</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="cinemaone" start="20261126220000 -0800" stop="20261127000000 -0800">
     <title lang="zh">My Ex And Whys</title>
@@ -7572,10 +7924,50 @@
     <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="solar_flix" start="20261126220000 -0800" stop="20261127000000 -0800">
+    <title lang="en">Tenyente Pugot</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="viva_cinema" start="20261126220000 -0800" stop="20261127000000 -0800">
+    <title lang="en">Ang Pagbabalik Ni Pedro Penduko</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126220000 -0800" stop="20261126223000 -0800">
+    <title lang="en">May Minamahal</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126220000 -0800" stop="20261126223000 -0800">
+    <title lang="en">In Good Shape</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261126221500 -0800" stop="20261126231500 -0800">
     <title lang="zh">Balitanghali</title>
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261126223000 -0800" stop="20261126231500 -0800">
+    <title lang="en">Mommy Guard</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261126223000 -0800" stop="20261126232000 -0800">
+    <title lang="en">Born To Shine</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261126223000 -0800" stop="20261127003000 -0800">
+    <title lang="en">Afternoon Movie Break</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261126223000 -0800" stop="20261126231500 -0800">
+    <title lang="en">Mommy Guard</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126223000 -0800" stop="20261126230000 -0800">
+    <title lang="en">Bagito</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126223000 -0800" stop="20261126230000 -0800">
+    <title lang="en">Dayaw</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261126223000 -0800" stop="20261126232000 -0800">
     <title lang="zh">Tiktoclock: Happy Hour Na</title>
@@ -7592,10 +7984,30 @@
     <desc>Features a different full-length, cinéma vérité style documentary that often tackles social issues such as poverty and corruption.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="jeepney_tv" start="20261126230000 -0800" stop="20261126234500 -0800">
+    <title lang="en">Darating Ang Umaga</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261126230000 -0800" stop="20261127000000 -0800">
+    <title lang="en">Business Roadshow</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261126231500 -0800" stop="20261127000000 -0800">
     <title lang="zh">Tunay na Buhay</title>
     <desc>Pia Arcanghel takes you on a journey of hope, courage, and determination; real people, real stories providing you with real inspiration.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261126231500 -0800" stop="20261127000000 -0800">
+    <title lang="en">What Lies Beneath</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261126231500 -0800" stop="20261127000000 -0800">
+    <title lang="en">Frontline Express PM</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261126232000 -0800" stop="20261127000500 -0800">
+    <title lang="en">Delivery Boi</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261126232000 -0800" stop="20261126235000 -0800">
     <title lang="zh">Maria Clara At Ibarra</title>
@@ -7607,10 +8019,18 @@
     <desc>Infotainment radio program hosted by Ted Failon and Czarina Guevarra a.k.a. DJ Chacha.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="pbo" start="20261126233000 -0800" stop="20261127013000 -0800">
+    <title lang="en">Hari Ng Selda</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261126234500 -0800" stop="20261127001500 -0800">
     <title lang="zh">Usap-usapan: What We Know So Far</title>
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="jeepney_tv" start="20261126234500 -0800" stop="20261127010000 -0800">
+    <title lang="en">Vietnam Rose</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261126235000 -0800" stop="20261127002000 -0800">
     <title lang="zh">Born To Shine</title>
@@ -7632,6 +8052,30 @@
     <desc />
     <date>2026-11-27</date>
   </programme>
+  <programme channel="kapamilya_channel" start="20261127000000 -0800" stop="20261127013000 -0800">
+    <title lang="en">Kapamilya Gold Hits</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="solar_flix" start="20261127000000 -0800" stop="20261127010000 -0800">
+    <title lang="en">A Kiss in The Rain</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="viva_cinema" start="20261127000000 -0800" stop="20261127020000 -0800">
+    <title lang="en">Sa Hirap At Ginhawa</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261127000000 -0800" stop="20261127004500 -0800">
+    <title lang="en">Suntok Sa Buwan</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261127000000 -0800" stop="20261127003000 -0800">
+    <title lang="en">Beyond The Exchange</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261127000500 -0800" stop="20261127003000 -0800">
+    <title lang="en">Fast Talk with Boy Abunda</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261127001500 -0800" stop="20261127010000 -0800">
     <title lang="zh">Dokumentaryo</title>
     <desc>A compilation of the award-winning I-Witness documentaries.</desc>
@@ -7642,14 +8086,25 @@
     <desc>After a heroic act goes viral, delivery rider “Boi” (Will Ashley) earns a job at a delivery service provider, where he gradually earns confidence thru co-worker Sheryl (Mika Salamanca). Through his kindness and leadership, he unites the riders, encouraging them to fight for their rights and dignity.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="gma" start="20261127003000 -0800" stop="20261127011000 -0800">
+    <title lang="en">Maria Clara At Ibarra</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261127003000 -0800" stop="20261127011500 -0800">
+    <title lang="en">Lilet Matias (Attorney-at-Law)</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261127003000 -0800" stop="20261127010000 -0800">
+    <title lang="en">Tomorrow Today</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261127004500 -0800" stop="20261127013000 -0800">
+    <title lang="en">Knight Rider</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="kapatid_tv5" start="20261127010000 -0800" stop="20261127050000 -0800">
     <title lang="zh">PBA Games</title>
     <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
-    <date>2026-11-27</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261127010000 -0800" stop="20261127014000 -0800">
-    <title lang="zh">Task Force Firewall</title>
-    <desc>It centers on a specialized team against cybercrime.</desc>
     <date>2026-11-27</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261127010000 -0800" stop="20261127020000 -0800">
@@ -7657,15 +8112,64 @@
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="solar_flix" start="20261127010000 -0800" stop="20261127020000 -0800">
+    <title lang="en">Endless Love</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261127010000 -0800" stop="20261127014500 -0800">
+    <title lang="en">Huwag Kang Mangamba</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261127010000 -0800" stop="20261127020000 -0800">
+    <title lang="en">Top Story</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261127010000 -0800" stop="20261127014000 -0800">
+    <title lang="zh">Task Force Firewall</title>
+    <desc>It centers on a specialized team against cybercrime.</desc>
+    <date>2026-11-27</date>
+  </programme>
+  <programme channel="gma" start="20261127011000 -0800" stop="20261127014000 -0800">
+    <title lang="en">Arthdal Chronicles</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261127011500 -0800" stop="20261127020000 -0800">
+    <title lang="en">Chika Cart</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="tfc" start="20261127013000 -0800" stop="20261127033000 -0800">
     <title lang="zh">Maria, Leonora, Teresa</title>
     <desc>Faith, Julio, and Stella are given life-sized dolls to cope with a tragedy, but the toys are controlled by a sinister master.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="pbo" start="20261127013000 -0800" stop="20261127033000 -0800">
+    <title lang="en">Pusoy Dos</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261127013000 -0800" stop="20261127014500 -0800">
+    <title lang="en">TV Patrol Express</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261127013000 -0800" stop="20261127020000 -0800">
+    <title lang="en">Felina: Prinsesa Ng Mga Pusa</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261127014000 -0800" stop="20261127023000 -0800">
+    <title lang="en">Family Feud</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261127014000 -0800" stop="20261127021500 -0800">
     <title lang="zh">The Master Cutter</title>
     <desc>Follows a former scout ranger-turned-tailor who discovers his biological daughter is tied to a criminal syndicate.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261127014500 -0800" stop="20261127023000 -0800">
+    <title lang="en">Minute To Win It</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261127014500 -0800" stop="20261127023000 -0800">
+    <title lang="en">The Better Half</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="cinemaone" start="20261127020000 -0800" stop="20261127040000 -0800">
     <title lang="zh">Batas Ang Katapat Mo</title>
@@ -7682,10 +8186,54 @@
     <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="solar_flix" start="20261127020000 -0800" stop="20261127040000 -0800">
+    <title lang="en">Doble Kara</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="viva_cinema" start="20261127020000 -0800" stop="20261127040000 -0800">
+    <title lang="en">Darna</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261127020000 -0800" stop="20261127023000 -0800">
+    <title lang="en">Usap-usapan: What We Know So Far</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261127020000 -0800" stop="20261127023000 -0800">
+    <title lang="en">Frontline Pilipinas: Una Sa Lahat</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261127020000 -0800" stop="20261127023000 -0800">
+    <title lang="en">LSS: The Martin Nievera Show</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261127021500 -0800" stop="20261127024500 -0800">
     <title lang="zh">Family Feud</title>
     <desc>It features two families who compete to name the most popular answers to survey questions in order to win cash and prizes</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261127023000 -0800" stop="20261127040000 -0800">
+    <title lang="en">TV Patrol</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261127023000 -0800" stop="20261127040000 -0800">
+    <title lang="en">24 Oras</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261127023000 -0800" stop="20261127040000 -0800">
+    <title lang="en">24 Oras</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261127023000 -0800" stop="20261127040000 -0800">
+    <title lang="en">Frontline Pilipinas</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261127023000 -0800" stop="20261127033000 -0800">
+    <title lang="en">Los Bastardos</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261127023000 -0800" stop="20261127040000 -0800">
+    <title lang="en">TV Patrol</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261127024500 -0800" stop="20261127034500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
@@ -7712,6 +8260,14 @@
     <desc />
     <date>2026-11-27</date>
   </programme>
+  <programme channel="pbo" start="20261127033000 -0800" stop="20261127053000 -0800">
+    <title lang="en">Luck at First Sight</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261127033000 -0800" stop="20261127040000 -0800">
+    <title lang="en">Since I Found You</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261127034500 -0800" stop="20261127043000 -0800">
     <title lang="zh">Idol sa Kusina</title>
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
@@ -7726,6 +8282,38 @@
     <title lang="zh">Bulaklak Sa City Jail</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261127040000 -0800" stop="20261127044500 -0800">
+    <title lang="en">Sigabo</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="solar_flix" start="20261127040000 -0800" stop="20261127050000 -0800">
+    <title lang="en">Rebelde</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="viva_cinema" start="20261127040000 -0800" stop="20261127060000 -0800">
+    <title lang="en">Takot Ka Ba Sa Dilim?</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261127040000 -0800" stop="20261127045000 -0800">
+    <title lang="en">The Master Cutter</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261127040000 -0800" stop="20261127045000 -0800">
+    <title lang="en">The Master Cutter</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261127040000 -0800" stop="20261127044500 -0800">
+    <title lang="en">Sigabo</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261127040000 -0800" stop="20261127044500 -0800">
+    <title lang="en">Dream Dad</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261127040000 -0800" stop="20261127043000 -0800">
+    <title lang="en">Business Outlook</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="tfc" start="20261127041500 -0800" stop="20261127050000 -0800">
     <title lang="zh">The General's Daughter</title>
@@ -7742,6 +8330,30 @@
     <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="anc_singapore" start="20261127043000 -0800" stop="20261127050000 -0800">
+    <title lang="en">At The Moment</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261127044500 -0800" stop="20261127053000 -0800">
+    <title lang="en">Someone, Someday</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261127044500 -0800" stop="20261127053000 -0800">
+    <title lang="en">Someone, Someday</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261127044500 -0800" stop="20261127053000 -0800">
+    <title lang="en">Imortal</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261127045000 -0800" stop="20261127053500 -0800">
+    <title lang="en">Task Force Firewall</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261127045000 -0800" stop="20261127063000 -0800">
+    <title lang="en">FPJ Sa G! Flicks</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261127045000 -0800" stop="20261127053000 -0800">
     <title lang="zh">The Master Cutter</title>
     <desc>Follows a former scout ranger-turned-tailor who discovers his biological daughter is tied to a criminal syndicate.</desc>
@@ -7757,6 +8369,14 @@
     <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="solar_flix" start="20261127050000 -0800" stop="20261127060000 -0800">
+    <title lang="en">Endless Love</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261127050000 -0800" stop="20261127053000 -0800">
+    <title lang="en">The World Tonight</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261127051500 -0800" stop="20261127061500 -0800">
     <title lang="zh">Pinoy M.D.</title>
     <desc>A health and beauty show that aims to help viewers understand various factors concerning  overall wellness.</desc>
@@ -7767,10 +8387,34 @@
     <desc>Brings in-depth and comprehensive news from across Western Visayan region, delivered in Hiligaynon language.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="pbo" start="20261127053000 -0800" stop="20261127073000 -0800">
+    <title lang="en">Expensive Candy</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapamilya_channel" start="20261127053000 -0800" stop="20261127061500 -0800">
+    <title lang="en">The Loyalty Game: Level Up</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261127053000 -0800" stop="20261127061500 -0800">
+    <title lang="en">The Loyalty Game: Level Up</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="jeepney_tv" start="20261127053000 -0800" stop="20261127060000 -0800">
+    <title lang="en">The Good Son</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261127053000 -0800" stop="20261127060000 -0800">
+    <title lang="en">LSS: The Martin Nievera Show</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261127053000 -0800" stop="20261127061000 -0800">
     <title lang="zh">Task Force Firewall</title>
     <desc>It centers on a specialized team against cybercrime.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="gma" start="20261127053500 -0800" stop="20261127062000 -0800">
+    <title lang="en">Pinoy Big Brother Collab Edition 3.0</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261127054500 -0800" stop="20261127061500 -0800">
     <title lang="zh">Agripreneur</title>
@@ -7792,6 +8436,14 @@
     <desc>Newscast anchored by journalists Luchi Cruz-Valdes, Raffy Tulfo, Ed Lingao, Cheryl Cosim and Lourd De Veyra.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="jeepney_tv" start="20261127060000 -0800" stop="20261127071500 -0800">
+    <title lang="en">Vietnam Rose</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261127060000 -0800" stop="20261127063000 -0800">
+    <title lang="en">Made in Germany</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261127061000 -0800" stop="20261127064000 -0800">
     <title lang="zh">Born To Shine</title>
     <desc>The series revolves around music and chasing dreams.</desc>
@@ -7807,6 +8459,26 @@
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="kapamilya_channel" start="20261127061500 -0800" stop="20261127064500 -0800">
+    <title lang="en">Breeze By The Sea</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tv5" start="20261127061500 -0800" stop="20261127064500 -0800">
+    <title lang="en">Frontline Tonight</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma" start="20261127062000 -0800" stop="20261127070000 -0800">
+    <title lang="en">Saksi</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261127063000 -0800" stop="20261127070500 -0800">
+    <title lang="en">Task Force Firewall</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="anc_singapore" start="20261127063000 -0800" stop="20261127070000 -0800">
+    <title lang="en">Rev</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261127064000 -0800" stop="20261127072000 -0800">
     <title lang="zh">Family Feud</title>
     <desc>It features two families who compete to name the most popular answers to survey questions in order to win cash and prizes</desc>
@@ -7817,6 +8489,10 @@
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="kapamilya_channel" start="20261127064500 -0800" stop="20261127071500 -0800">
+    <title lang="en">The World Tonight</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="tfc" start="20261127070000 -0800" stop="20261127073000 -0800">
     <title lang="zh">Kapamilya Daily Mass</title>
     <desc>The priest delivers messages from the Bible as he celebrates the Holy Eucharist with devoted Catholics from across the country.</desc>
@@ -7826,6 +8502,14 @@
     <title lang="zh">Kusina ni Mamang</title>
     <desc>Pokwang and DJ JhaiHo showcase popular dishes from all over the Philippines and demonstrate how each one is intricately prepared.</desc>
     <date>2026-11-27</date>
+  </programme>
+  <programme channel="gma" start="20261127070000 -0800" stop="20261127073000 -0800">
+    <title lang="en">The Kinnaree Conspiracy</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gtv" start="20261127070500 -0800" stop="20261127072500 -0800">
+    <title lang="en">State Of The Nation</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261127072000 -0800" stop="20261127080000 -0800">
     <title lang="zh">Fast Talk With Boy Abunda</title>
@@ -7922,15 +8606,15 @@
     <desc />
     <date>2026-11-27</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261127103000 -0800" stop="20261127123000 -0800">
-    <title lang="zh">It's Showtime</title>
-    <desc>'It's Showtime' is a hit variety program that thrives on spontaneity and animated conversations.</desc>
-    <date>2026-11-27</date>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261127103000 -0800" stop="20261127110000 -0800">
     <title lang="zh">Usap-usapan: What We Know So Far</title>
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261127103000 -0800" stop="20261127123000 -0800">
+    <title lang="zh">It's Showtime</title>
+    <desc>'It's Showtime' is a hit variety program that thrives on spontaneity and animated conversations.</desc>
+    <date>2026-11-27</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261127104500 -0800" stop="20261127123000 -0800">
     <title lang="zh">REEL LIFE</title>
@@ -8037,15 +8721,15 @@
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
     <date>2026-11-28</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261127141500 -0800" stop="20261127160000 -0800">
-    <title lang="zh">Task Force Firewall Marathon</title>
-    <desc>It centers on a specialized team against cybercrime.</desc>
-    <date>2026-11-27</date>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261127141500 -0800" stop="20261127144500 -0800">
     <title lang="zh">Saksi</title>
     <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
     <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261127141500 -0800" stop="20261127160000 -0800">
+    <title lang="zh">Task Force Firewall Marathon</title>
+    <desc>It centers on a specialized team against cybercrime.</desc>
+    <date>2026-11-27</date>
   </programme>
   <programme channel="kapatid_tv5" start="20261127143000 -0800" stop="20261127160000 -0800">
     <title lang="zh">PBA Games</title>
