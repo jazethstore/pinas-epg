@@ -1088,7 +1088,7 @@ def mark_near_term_gaps(root, clock, hours=3):
     labels = {
         "kapatid_tv5": (
             "Kapatid schedule information not published by EPG.PW",
-            "EPG.PW channel 464818 did not provide a verified programme for this interval. "
+            "EPG.PW channel 579509 did not provide a verified programme for this interval. "
             "This marker is not a claimed programme title.",
         )
     }
