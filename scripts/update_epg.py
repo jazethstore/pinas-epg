@@ -906,6 +906,45 @@ def refresh_epgpw_date_channel(
     return added
 
 
+def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, days=14):
+    """Replace the current/future GMA Pinoy TV guide with the selected EPG.PW feed."""
+    feed = source.fetch_channel()
+    now_utc = clock().astimezone(timezone.utc)
+    now_local = clock().astimezone(LA)
+    horizon = now_local + timedelta(days=days)
+    rows = []
+    for source_program in feed.findall("programme"):
+        start = parse_dt(source_program.get("start"))
+        stop = parse_dt(source_program.get("stop"))
+        title = " ".join((source_program.findtext("title") or "").split())
+        if not title or not start or not stop or stop <= start:
+            continue
+        if stop.astimezone(timezone.utc) <= now_utc or start >= horizon:
+            continue
+        row = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
+        row.set("channel", target_channel_id)
+        row.set("start", fmt_dt(start))
+        row.set("stop", fmt_dt(stop))
+        rows.append(row)
+    rows = normalize_channel_rows(rows)
+    if len(rows) < 8:
+        raise RuntimeError(
+            f"EPG.PW 410426 returned only {len(rows)} valid current/future programmes; "
+            "kept the previous GMA Pinoy TV guide."
+        )
+    # Keep completed history, replace all current/future entries with the selected feed.
+    for old in list(root.findall(f"programme[@channel='{target_channel_id}']")):
+        old_stop = parse_dt(old.get("stop"))
+        if old_stop and old_stop.astimezone(timezone.utc) > now_utc:
+            root.remove(old)
+    root.extend(rows)
+    print(
+        f"{target_channel_id}: replaced current/future schedule with EPG.PW channel 410426 "
+        f"({len(rows)} programmes); completed history preserved."
+    )
+    return len(rows)
+
+
 def refresh_freeepg_channels(root, target_map, *, http_get, clock):
     """Refresh selected Philippine channels from FreeEPG using injected dependencies."""
     url = "https://free-epg.de/api/epg/ph.xml.gz"
@@ -1193,6 +1232,16 @@ def main():
                     print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
                 except Exception as exc:
                     print(f"{channel_id}: ClickTheCity unavailable/stale/incomplete; preserved last good schedule: {exc}")
+
+        # GMA Pinoy TV: user-selected Hongkong-labelled EPG.PW channel 410426.
+        # This is the sole source for GMA Pinoy TV; replace its current/future guide.
+        try:
+            count = refresh_epgpw_replace_channel(
+                current, "gmapinoytv_asia", source=sources["gmapinoytv_asia"], clock=clock
+            )
+            applied_targets.add("gmapinoytv_asia")
+        except Exception as exc:
+            print(f"GMA Pinoy TV EPG.PW 410426 unavailable/incomplete; preserved previous schedule: {exc}")
 
         # GMA Pinoy TV, GMA News TV, and GMA Life TV each use their mapped
         # channel in the combined PH EPG feed; no EPG.PW/FreeEPG competitor.
