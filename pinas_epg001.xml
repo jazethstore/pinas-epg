@@ -7623,14 +7623,14 @@
     <title lang="en">Headstart with Karen Davila</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261126160000 -0800" stop="20261126164500 -0800">
+    <title lang="en">Kapatid schedule information not published by EPG.PW</title>
+    <desc lang="en">EPG.PW channel 579509 did not provide a verified programme for this interval. This marker is not a claimed programme title.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261126160000 -0800" stop="20261126163000 -0800">
     <title lang="zh">Maria Clara At Ibarra</title>
     <desc>Klay, a Gen Z nursing student, is transported into Jose Rizal's novels after reading Noli Me Tangere. There, she meets Maria Clara, Crisostomo Ibarra, and other characters.</desc>
     <date>2026-11-27</date>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261126160000 -0800" stop="20261126164500 -0800">
-    <title lang="en">Kapatid schedule information not published by EPG.PW</title>
-    <desc lang="en">EPG.PW channel 579509 did not provide a verified programme for this interval. This marker is not a claimed programme title.</desc>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261126161500 -0800" stop="20261126171500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
