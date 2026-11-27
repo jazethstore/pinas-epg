@@ -8931,6 +8931,14 @@
     <desc>Brings up-to-the-minute news, relentlessly delivering breaking stories and covering live reports.</desc>
     <date>2026-11-27</date>
   </programme>
+  <programme channel="gma" start="20261127130140 -0800" stop="20261127133000 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
+  <programme channel="gtv" start="20261127130140 -0800" stop="20261127133000 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261127131500 -0800" stop="20261127141500 -0800">
     <title lang="zh">Balitanghali</title>
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
