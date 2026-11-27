@@ -8801,9 +8801,44 @@
     <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
     <date>2026-11-28</date>
   </programme>
+  <programme channel="tfc" start="20261127162500 -0800" stop="20261127170000 -0800">
+    <title lang="zh">Someone, Someday</title>
+    <desc>A dating app CEO unknowingly befriends someone out for revenge, jeopardizing her company, her family and her dream of finding romance.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261127163000 -0800" stop="20261127183000 -0800">
+    <title lang="zh">Nina Nino Marathon</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261127170000 -0800" stop="20261127173500 -0800">
+    <title lang="zh">The Loyalty Game</title>
+    <desc>A seemingly perfect couple's marriage unravels when the wife hires loyalty testers to uncover her husband's hidden secrets and deceptions.</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261127171500 -0800" stop="20261127181500 -0800">
     <title lang="zh">Balitanghali</title>
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261127171500 -0800" stop="20261127174500 -0800">
+    <title lang="zh">Born To Shine</title>
+    <desc>The series revolves around music and chasing dreams.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261127173500 -0800" stop="20261127175500 -0800">
+    <title lang="zh">TV Patrol Express</title>
+    <desc>The anchors deliver the latest news and updates happening across the Philippines.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261127174500 -0800" stop="20261127181500 -0800">
+    <title lang="zh">Reporter's Notebook</title>
+    <desc>Features stories culled from the reporters' own files, news that people did not see on the news programs. The show is written and hosted by the network's aggressive young reporters and hosted by the network.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261127175500 -0800" stop="20261127183000 -0800">
+    <title lang="zh">Astig Vegan</title>
+    <desc>A renowned chef reimagines Filipino cuisine with plant-based flavors, honoring its cultural heritage.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="cinemaone" start="20261127180000 -0800" stop="20261127200000 -0800">
@@ -8814,6 +8849,21 @@
   <programme channel="gma_life_tv_410427" start="20261127181500 -0800" stop="20261127190000 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261127181500 -0800" stop="20261127200000 -0800">
+    <title lang="zh">Kapuso Mo Jessica Soho</title>
+    <desc>Features the lighter side of veteran journalist, Jessica Soho, and highlights insightful stories of a wide range of topics</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261127183000 -0800" stop="20261127200000 -0800">
+    <title lang="zh">TV Patrol Global Edition</title>
+    <desc>The host presents a detailed report of news stories about political, economic, social and cultural topics from all around the region.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261127183000 -0800" stop="20261127193000 -0800">
+    <title lang="zh">John En Ellen</title>
+    <desc />
     <date>2026-11-28</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261127184500 -0800" stop="20261127193000 -0800">
@@ -8831,6 +8881,11 @@
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-11-28</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261127193000 -0800" stop="20261127223000 -0800">
+    <title lang="zh">LIVE Eat Bulaga</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261127194500 -0800" stop="20261127203000 -0800">
     <title lang="zh">Idol sa Kusina</title>
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
@@ -8846,9 +8901,24 @@
     <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
     <date>2026-11-28</date>
   </programme>
+  <programme channel="tfc" start="20261127200000 -0800" stop="20261127204000 -0800">
+    <title lang="zh">Sigabo</title>
+    <desc>After serving eight years in prison, a spunky man is granted parole; but his long-awaited freedom comes at a price he is forced into a covert government program that recruits convicts for dangerous, high-stakes missions.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261127200000 -0800" stop="20261127223000 -0800">
+    <title lang="zh">It's Showtime</title>
+    <desc>'It's Showtime' is a hit variety program that thrives on spontaneity and animated conversations.</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261127203000 -0800" stop="20261127211500 -0800">
     <title lang="zh">i-Listen</title>
     <desc>Features raw, heartfelt, and intimate conversations highlighting extraordinary Filipino stories.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261127204000 -0800" stop="20261127212000 -0800">
+    <title lang="zh">Someone, Someday</title>
+    <desc>A dating app CEO unknowingly befriends someone out for revenge, jeopardizing her company, her family and her dream of finding romance.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261127210000 -0800" stop="20261127213000 -0800">
@@ -8859,6 +8929,11 @@
   <programme channel="gma_life_tv_410427" start="20261127211500 -0800" stop="20261127221500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
     <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261127212000 -0800" stop="20261128000000 -0800">
+    <title lang="zh">The Loyalty Game</title>
+    <desc>A seemingly perfect couple's marriage unravels when the wife hires loyalty testers to uncover her husband's hidden secrets and deceptions.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261127213000 -0800" stop="20261127220000 -0800">
@@ -8886,9 +8961,24 @@
     <desc>The show tackled real-life crimes such as murder, trafficking, and abductions through interviews and dramatizations, offering insight into investigations.</desc>
     <date>2026-11-28</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261127223000 -0800" stop="20261127230000 -0800">
+    <title lang="zh">Kwentong Gilas</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261127223000 -0800" stop="20261128001500 -0800">
+    <title lang="zh">From Vlog To Love</title>
+    <desc>Angge is a hardworking college student who is interning at a resort. There, she meets Bullet, a bossy and aloof Filipino-American who is sent back to the Philippines after becoming involved in a scandal. Angge gradually develops feelings for Bullet, but what happens when she discovers that there is another reason behind his attempts to charm her and win her over?</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261127230000 -0800" stop="20261127234500 -0800">
     <title lang="zh">Investigative Documentaries</title>
     <desc>A documentary program that provides in-depth analysis on current national issues.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261127230000 -0800" stop="20261128000000 -0800">
+    <title lang="zh">Ate Ng Ate Ko</title>
+    <desc />
     <date>2026-11-28</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261127231500 -0800" stop="20261127234500 -0800">
@@ -8911,6 +9001,16 @@
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-28</date>
   </programme>
+  <programme channel="tfc" start="20261128000000 -0800" stop="20261128013000 -0800">
+    <title lang="zh">Direct Response</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128000000 -0800" stop="20261128010000 -0800">
+    <title lang="zh">Kapatid Mo, Raffy Tulfo</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261128001500 -0800" stop="20261128010000 -0800">
     <title lang="zh">Born To Be Wild</title>
     <desc>A travel and wildlife documentary series that brings viewers up close with nature, wildlife, and environmental conservation issues across the Philippines and beyond.</desc>
@@ -8921,9 +9021,24 @@
     <desc>An award-winning investigative documentary program hosted by multi-awarded broadcast journalist Kara David.</desc>
     <date>2026-11-28</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261128001500 -0800" stop="20261128004500 -0800">
+    <title lang="zh">Born To Shine</title>
+    <desc>The series revolves around music and chasing dreams.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128004500 -0800" stop="20261128014500 -0800">
+    <title lang="zh">Magpakailanman</title>
+    <desc>A drama anthology featuring real-life inspired stories.</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261128010000 -0800" stop="20261128014500 -0800">
     <title lang="zh">Wish Ko Lang</title>
     <desc>A public-service program hosted by Vicky Morales that shares real-life stories of Filipinos' struggles and hopes, aiming to inspire and help make meaningful wishes come true.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128010000 -0800" stop="20261128020000 -0800">
+    <title lang="zh">LIVE Frontline Weekend</title>
+    <desc />
     <date>2026-11-28</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261128011500 -0800" stop="20261128020000 -0800">
@@ -8931,9 +9046,19 @@
     <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
     <date>2026-11-28</date>
   </programme>
+  <programme channel="tfc" start="20261128013000 -0800" stop="20261128020000 -0800">
+    <title lang="zh">Philippines' Most Shocking Stories</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261128014500 -0800" stop="20261128034500 -0800">
     <title lang="zh">Reel Life Weekend "Mary Cherry Chua"</title>
     <desc>A highschool student investigates the mysterious death of a popular school girl and uncovers a terrifying urban legend.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128014500 -0800" stop="20261128021500 -0800">
+    <title lang="zh">Regal Studio Presents</title>
+    <desc>A collection of weekly specials which feature timely, feel-good stories.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="cinemaone" start="20261128020000 -0800" stop="20261128040000 -0800">
@@ -8946,9 +9071,49 @@
     <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
     <date>2026-11-28</date>
   </programme>
+  <programme channel="tfc" start="20261128020000 -0800" stop="20261128030000 -0800">
+    <title lang="zh">Maalaala Mo Kaya</title>
+    <desc>Charo Santos-Concio brings to light the extraordinary real-life stories and anecdotes of ordinary people as well as celebrities.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128020000 -0800" stop="20261128033000 -0800">
+    <title lang="zh">LIVE Vibe!</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128021500 -0800" stop="20261128024500 -0800">
+    <title lang="zh">Resibo: Walang Lusot Ang May Atraso</title>
+    <desc>A public service program aimed at giving a voice to the public's grievances and complaints, exposing wrongdoing, and providing concrete resolutions.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128024500 -0800" stop="20261128031500 -0800">
+    <title lang="zh">Finding Mahal: Global Pinoy Love Stories</title>
+    <desc>A GMA Pinoy TV's original series shares heartfelt stories of Global Pinoys who have found love beyond borders and built meaningful relationships despite differences in culture, distance, and tradition.</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261128030000 -0800" stop="20261128034500 -0800">
     <title lang="zh">Balitang Bisdak</title>
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261128030000 -0800" stop="20261128033000 -0800">
+    <title lang="zh">Chef RV's Kitchen</title>
+    <desc>Professional chef RV Manabat shares some of his signature recipes as he prepares them in the kitchen while sharing useful tips.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128031500 -0800" stop="20261128040000 -0800">
+    <title lang="zh">24 Oras Weekend</title>
+    <desc>A weekend report on the latest happenings in the Philippines and around the world.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261128033000 -0800" stop="20261128040000 -0800">
+    <title lang="zh">The Loida Lewis Podcast</title>
+    <desc>Host Loida Nicolas Lewis sits down with diverse guests to share inspiring stories of resilience and success, discussing life, love and personal growth.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128033000 -0800" stop="20261128040000 -0800">
+    <title lang="zh">Create</title>
+    <desc />
     <date>2026-11-28</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261128034500 -0800" stop="20261128043000 -0800">
@@ -8966,6 +9131,21 @@
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-28</date>
   </programme>
+  <programme channel="tfc" start="20261128040000 -0800" stop="20261128045000 -0800">
+    <title lang="zh">The B Side</title>
+    <desc>The host leads conversations exploring current trends in sports, fashion and entertainment; she delves into diverse aspects of popular culture with leading personalities.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128040000 -0800" stop="20261128043000 -0800">
+    <title lang="zh">Mga Kwentong Epik</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128040000 -0800" stop="20261128050000 -0800">
+    <title lang="zh">Pepito Manaloto, Tuloy Ang Kuwento</title>
+    <desc>The continuing comedic chronicle of the life of Pepito Manaloto, a lucky multimillion lotto winner, his family, and the merry mix of neighbors and colleagues.</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261128043000 -0800" stop="20261128051500 -0800">
     <title lang="zh">Wish Ko Lang</title>
     <desc>A public-service program hosted by Vicky Morales that shares real-life stories of Filipinos' struggles and hopes, aiming to inspire and help make meaningful wishes come true.</desc>
@@ -8976,6 +9156,21 @@
     <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
     <date>2026-11-28</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261128043000 -0800" stop="20261128063000 -0800">
+    <title lang="zh">Sakaling Hindi Makarating</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261128045000 -0800" stop="20261128052000 -0800">
+    <title lang="zh">Wow</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128050000 -0800" stop="20261128054000 -0800">
+    <title lang="zh">Bblgang</title>
+    <desc>A refreshing, exciting and funny show with an assortment of gags, spoofs, and comic performances.</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261128051500 -0800" stop="20261128060000 -0800">
     <title lang="zh">Biyahe ni Drew</title>
     <desc>Let Drew Arellano be your personal tour guide every week on GMA Life TV's top travel show. Travel hacks, bucket list ideas, and tipid tips for local and international? Biyahero Drew has got you covered!</desc>
@@ -8984,6 +9179,16 @@
   <programme channel="gma_news_tv_410428" start="20261128051500 -0800" stop="20261128054500 -0800">
     <title lang="zh">Ratsada Balita</title>
     <desc>Brings in-depth and comprehensive news from across Western Visayan region, delivered in Hiligaynon language.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261128052000 -0800" stop="20261128062000 -0800">
+    <title lang="zh">Jesus Is Lord Church Worldwide 48th Anniversary</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128054000 -0800" stop="20261128061000 -0800">
+    <title lang="zh">Regal Studio Presents</title>
+    <desc>A collection of weekly specials which feature timely, feel-good stories.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261128054500 -0800" stop="20261128064500 -0800">
@@ -9001,6 +9206,26 @@
     <desc>A magazine program that delves deep into different aspects of Filipino culture to gain better understanding of traditions, folklore, cuisine, and also demystifying old beliefs and mysteries.</desc>
     <date>2026-11-28</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261128061000 -0800" stop="20261128064000 -0800">
+    <title lang="zh">Born To Shine</title>
+    <desc>The series revolves around music and chasing dreams.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261128062000 -0800" stop="20261128070000 -0800">
+    <title lang="zh">Pamilya Talk With Tita Jing</title>
+    <desc>Jing Castañeda invites renowned personalities from different fields and discusses various topics related to family and business.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128063000 -0800" stop="20261128073000 -0800">
+    <title lang="zh">Basketball Almanac</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128064000 -0800" stop="20261128072000 -0800">
+    <title lang="zh">Tbats On The Go</title>
+    <desc>is a comedy program that features a variety of entertaining skits, pranks, MOS interviews, street performances, live musical numbers and other hilarious segments. Hosted by the dynamic and hilarious duo Boobay and Tekla, delivers a full entertainment experience that's guaranteed to liven up your weekends.</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261128064500 -0800" stop="20261128080000 -0800">
     <title lang="zh">Tunay na Buhay</title>
     <desc>Pia Arcanghel takes you on a journey of hope, courage, and determination; real people, real stories providing you with real inspiration.</desc>
@@ -9009,6 +9234,26 @@
   <programme channel="gma_news_tv_410428" start="20261128064500 -0800" stop="20261128080000 -0800">
     <title lang="zh">Pinoy Crime Stories</title>
     <desc>The show tackled real-life crimes such as murder, trafficking, and abductions through interviews and dramatizations, offering insight into investigations.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261128070000 -0800" stop="20261128073000 -0800">
+    <title lang="zh">Kapamilya Daily Mass</title>
+    <desc>The priest delivers messages from the Bible as he celebrates the Holy Eucharist with devoted Catholics from across the country.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128072000 -0800" stop="20261128080000 -0800">
+    <title lang="zh">I</title>
+    <desc>A documentary on the different issues in society hosted by a set of trusted broadcast journalists in the country</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261128073000 -0800" stop="20261128083000 -0800">
+    <title lang="zh">TV Patrol Sabado</title>
+    <desc>The host provides news reports and updates on politics and socioeconomic developments.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128073000 -0800" stop="20261128080000 -0800">
+    <title lang="zh">Kwentong Gilas</title>
+    <desc />
     <date>2026-11-28</date>
   </programme>
   <programme channel="cinemaone" start="20261128080000 -0800" stop="20261128100000 -0800">
@@ -9026,15 +9271,50 @@
     <desc>A highschool student investigates the mysterious death of a popular school girl and uncovers a terrifying urban legend.</desc>
     <date>2026-11-29</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261128080000 -0800" stop="20261128090000 -0800">
+    <title lang="zh">John En Ellen</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128080000 -0800" stop="20261128084500 -0800">
+    <title lang="zh">24 Oras Weekend</title>
+    <desc>A weekend report on the latest happenings in the Philippines and around the world.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261128083000 -0800" stop="20261128090000 -0800">
+    <title lang="zh">MY Puhunan: Kaya Mo!</title>
+    <desc>Karen Davila, an award-winning broadcast journalist, talks about different arenas of businesses and the people associated with them.</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261128084500 -0800" stop="20261128093000 -0800">
     <title lang="zh">Brigada</title>
     <desc>An award-winning investigative documentary program hosted by multi-awarded broadcast journalist Kara David.</desc>
     <date>2026-11-29</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261128084500 -0800" stop="20261128093000 -0800">
+    <title lang="zh">Bblgang</title>
+    <desc>A refreshing, exciting and funny show with an assortment of gags, spoofs, and comic performances.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261128090000 -0800" stop="20261128100000 -0800">
+    <title lang="zh">Tabing Ilog</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128090000 -0800" stop="20261128100000 -0800">
+    <title lang="zh">Kapatid Mo, Raffy Tulfo</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261128093000 -0800" stop="20261128094500 -0800">
     <title lang="zh">Pinoy Klasiks</title>
     <desc>Explores nostalgic stories, urban legends, and iconic pop culture moments that have left a lasting impact on Philippine history.</desc>
     <date>2026-11-29</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128093000 -0800" stop="20261128103000 -0800">
+    <title lang="zh">Pepito Manaloto, Tuloy Ang Kuwento</title>
+    <desc>The continuing comedic chronicle of the life of Pepito Manaloto, a lucky multimillion lotto winner, his family, and the merry mix of neighbors and colleagues.</desc>
+    <date>2026-11-28</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261128094500 -0800" stop="20261128103000 -0800">
     <title lang="zh">Pera Paraan</title>
@@ -9051,10 +9331,40 @@
     <desc>A drama about childhood best friends Gina and Betsy whose friendship turns into a bitter rivalry when Gina falls in love with Betsy's boyfriend and Betsy retaliates by marrying Gina's father.</desc>
     <date>2026-11-29</date>
   </programme>
+  <programme channel="tfc" start="20261128100000 -0800" stop="20261128110000 -0800">
+    <title lang="zh">Viral Scandal</title>
+    <desc>A young woman's quiet life is disrupted when she unwillingly becomes the subject of a viral internet scandal.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128100000 -0800" stop="20261128110000 -0800">
+    <title lang="zh">Go Local</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261128103000 -0800" stop="20261128113000 -0800">
     <title lang="zh">Investigative Documentaries</title>
     <desc>A documentary program that provides in-depth analysis on current national issues.</desc>
     <date>2026-11-29</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128103000 -0800" stop="20261128111500 -0800">
+    <title lang="zh">Tbats On The Go</title>
+    <desc>is a comedy program that features a variety of entertaining skits, pranks, MOS interviews, street performances, live musical numbers and other hilarious segments. Hosted by the dynamic and hilarious duo Boobay and Tekla, delivers a full entertainment experience that's guaranteed to liven up your weekends.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="tfc" start="20261128110000 -0800" stop="20261128120000 -0800">
+    <title lang="zh">Tulong Ko Pasa Mo</title>
+    <desc>An advocacy radio program providing help, helping others and paying it forward; hosted by bestselling authors and motivational speakers, Vic and Avelynn Garcia.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128110000 -0800" stop="20261128130000 -0800">
+    <title lang="zh">Sakaling Hindi Makarating</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128111500 -0800" stop="20261128131500 -0800">
+    <title lang="zh">It's Showtime</title>
+    <desc>'It's Showtime' is a hit variety program that thrives on spontaneity and animated conversations.</desc>
+    <date>2026-11-28</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261128113000 -0800" stop="20261128120000 -0800">
     <title lang="zh">Agripreneur</title>
@@ -9071,6 +9381,11 @@
     <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
     <date>2026-11-29</date>
   </programme>
+  <programme channel="tfc" start="20261128120000 -0800" stop="20261128140000 -0800">
+    <title lang="zh">It's Showtime</title>
+    <desc>Pinoys strut and display their unique talents for the world.</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261128124500 -0800" stop="20261128131500 -0800">
     <title lang="zh">I Bilib</title>
     <desc>The show features scientific experiments and explores different scientific facts and theories surrounding everyday events presented in magical manner. The show also features some cosplay pictures by different cosplayers.</desc>
@@ -9081,10 +9396,20 @@
     <desc>An award-winning investigative documentary program hosted by multi-awarded broadcast journalist Kara David.</desc>
     <date>2026-11-29</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261128130000 -0800" stop="20261128140000 -0800">
+    <title lang="zh">Ate Ng Ate Ko</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261128131500 -0800" stop="20261128134500 -0800">
     <title lang="zh">Dami Mong Alam, Kuya Kim!</title>
     <desc>A family-friendly magazine show that showcases viral videos from social media, offering deeper insights and added value by exploring the stories behind the videos and providing a fresh perspective on the lessons viewers can learn from them.</desc>
     <date>2026-11-29</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128131500 -0800" stop="20261128141500 -0800">
+    <title lang="zh">Magpakailanman</title>
+    <desc>A drama anthology featuring real-life inspired stories.</desc>
+    <date>2026-11-28</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261128134500 -0800" stop="20261128141500 -0800">
     <title lang="zh">Born To Be Wild</title>
@@ -9101,15 +9426,35 @@
     <desc>A gripping reality-documentary that captures real-time rescue operations and crises, showcasing modern-day heroism in the face of danger.</desc>
     <date>2026-11-29</date>
   </programme>
+  <programme channel="tfc" start="20261128140000 -0800" stop="20261128150000 -0800">
+    <title lang="zh">Kapamilya Deal or No Deal</title>
+    <desc>The contestants receive a set of briefcases with randomly assigned amounts of prize money and rely on their luck and wits to win the biggest prize.</desc>
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128140000 -0800" stop="20261128150000 -0800">
+    <title lang="zh">Gus Abelgas Forensics</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261128141500 -0800" stop="20261128150000 -0800">
     <title lang="zh">Daig Kayo ng Lola Ko</title>
     <desc>A fantasy-anthology series where Lola Goreng and her grandchildren share magical stories that teach values and life lessons to children and families.</desc>
     <date>2026-11-29</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261128141500 -0800" stop="20261128144500 -0800">
+    <title lang="zh">Barangay Love Stories</title>
+    <desc>A TV adaptation of the widely popular radio drama program of the same title. The program will feature stories that are relatable and emotionally engaging, reflecting the everyday struggles and joys of Filipino relationships.</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261128143000 -0800" stop="20261128151500 -0800">
     <title lang="zh">Front Row</title>
     <desc>Features a different full-length, cinéma vérité style documentary that often tackles social issues such as poverty and corruption.</desc>
     <date>2026-11-29</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128144500 -0800" stop="20261128150000 -0800">
+    <title lang="zh">Amazing Earth</title>
+    <desc>An infotainment show exploring the Philippines, featuring its natural formations, diverse terrains, and fascinating flora and fauna.</desc>
+    <date>2026-11-28</date>
   </programme>
   <programme channel="cinemaone" start="20261128150000 -0800" stop="20261128160000 -0800">
     <title lang="zh">Hello, Love, Goodbye</title>
@@ -9121,6 +9466,21 @@
     <desc>Sixteen ambitious startup founders compete head-to-head in Dubai to secure multi-million dollar investments, mentorship, and strategic partnerships from the Middle East's top venture capitalists and business tycoons.</desc>
     <date>2026-11-29</date>
   </programme>
+  <programme channel="tfc" start="20261128150000 -0800" stop="20261128155000 -0800">
+    <title lang="zh">Matteo G Primetime</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128150000 -0800" stop="20261128160000 -0800">
+    <title lang="zh">Woman In Action</title>
+    <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128150000 -0800" stop="20261128160000 -0800">
+    <title lang="zh">The Master Cutter Marathon</title>
+    <desc>Follows a former scout ranger-turned-tailor who discovers his biological daughter is tied to a criminal syndicate.</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261128151500 -0800" stop="20261128160000 -0800">
     <title lang="zh">Imbestigador</title>
     <desc>An investigative show highlighting societal issues like corruption, local government problems, illegal activities, poverty, disloyalty, cleanliness, education, wasted public funds, youth, and public health and safety.</desc>
@@ -9131,9 +9491,19 @@
     <desc>A reality-lifestyle series that follows Heart Evangelista as she opens up about her personal life, relationships, family, fashion career, and experiences around the world.</desc>
     <date>2026-11-29</date>
   </programme>
+  <programme channel="tfc" start="20261128155000 -0800" stop="20261128160000 -0800">
+    <title lang="zh">Juan Conversations With Rose Eclarinal</title>
+    <desc>Not just any ordinary conversation; every episode promises to shine a light on every "Juan" in Europe and around the world.</desc>
+    <date>2026-11-28</date>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261128160000 -0800" stop="20261128164500 -0800">
     <title lang="zh">Agripreneur</title>
     <desc>Features the local agriculture industry from practical tips on animal raising and planting to stories of entrepreneurs behind the country's most profitable farms and agricultural spaces.</desc>
+    <date>2026-11-29</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261128160000 -0800" stop="20261129160000 -0800">
+    <title lang="zh">Go Local</title>
+    <desc />
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261128161500 -0800" stop="20261128170000 -0800">
