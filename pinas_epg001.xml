@@ -10383,6 +10383,14 @@
     <title lang="en">Bukas Na Lang Kita Mamahalin</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gma" start="20261128124541 -0800" stop="20261128133000 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
+  <programme channel="gtv" start="20261128124541 -0800" stop="20261128134716 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261128130000 -0800" stop="20261128140000 -0800">
     <title lang="zh">Brigada</title>
     <desc>An award-winning investigative documentary program hosted by multi-awarded broadcast journalist Kara David.</desc>
