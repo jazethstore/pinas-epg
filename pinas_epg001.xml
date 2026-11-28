@@ -9865,6 +9865,10 @@
     <desc />
     <date>2026-11-28</date>
   </programme>
+  <programme channel="jeepney_tv" start="20261128043000 -0800" stop="20261128052713 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
   <programme channel="tfc" start="20261128045000 -0800" stop="20261128052000 -0800">
     <title lang="zh">Wow</title>
     <desc />
