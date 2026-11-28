@@ -10436,6 +10436,10 @@
     <desc>A travel and wildlife documentary series that brings viewers up close with nature, wildlife, and environmental conservation issues across the Philippines and beyond.</desc>
     <date>2026-11-29</date>
   </programme>
+  <programme channel="gtv" start="20261128134716 -0800" stop="20261128140000 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261128140000 -0800" stop="20261128150000 -0800">
     <title lang="zh">The B Side</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
