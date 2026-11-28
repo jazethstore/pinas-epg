@@ -9902,6 +9902,10 @@
     <desc />
     <date>2026-11-28</date>
   </programme>
+  <programme channel="jeepney_tv" start="20261128052713 -0800" stop="20261128062419 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
   <programme channel="pbo" start="20261128053000 -0800" stop="20261128073000 -0800">
     <title lang="en">Nanay, Tatay</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -9949,6 +9953,14 @@
   <programme channel="anc_singapore" start="20261128060000 -0800" stop="20261128070000 -0800">
     <title lang="en">Asian Le Mans Series</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="solar_flix" start="20261128060000 -0800" stop="20261128062419 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
+  <programme channel="viva_cinema" start="20261128060000 -0800" stop="20261128062419 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261128061000 -0800" stop="20261128064000 -0800">
     <title lang="zh">Born To Shine</title>
