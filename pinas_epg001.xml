@@ -10652,15 +10652,15 @@
     <desc />
     <date>2026-11-29</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261129084500 -0800" stop="20261129101500 -0800">
-    <title lang="zh">All</title>
-    <desc>GMA's weekend musical comedy variety show that showcases a fun musical experience.</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261129084500 -0800" stop="20261129091500 -0800">
     <title lang="zh">The Final Pitch Dubai</title>
     <desc>Sixteen ambitious startup founders compete head-to-head in Dubai to secure multi-million dollar investments, mentorship, and strategic partnerships from the Middle East's top venture capitalists and business tycoons.</desc>
     <date>2026-11-30</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261129084500 -0800" stop="20261129101500 -0800">
+    <title lang="zh">All</title>
+    <desc>GMA's weekend musical comedy variety show that showcases a fun musical experience.</desc>
+    <date>2026-11-29</date>
   </programme>
   <programme channel="tfc" start="20261129090000 -0800" stop="20261129093000 -0800">
     <title lang="zh">Love at First Stream</title>
@@ -10767,11 +10767,6 @@
     <desc>The contestants receive a set of briefcases with randomly assigned amounts of prize money and rely on their luck and wits to win the biggest prize.</desc>
     <date>2026-11-29</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261129141500 -0800" stop="20261129150000 -0800">
-    <title lang="zh">Tbats On The Go</title>
-    <desc>is a comedy program that features a variety of entertaining skits, pranks, MOS interviews, street performances, live musical numbers and other hilarious segments. Hosted by the dynamic and hilarious duo Boobay and Tekla, delivers a full entertainment experience that's guaranteed to liven up your weekends.</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261129141500 -0800" stop="20261129144500 -0800">
     <title lang="zh">Agripreneur</title>
     <desc>Features the local agriculture industry from practical tips on animal raising and planting to stories of entrepreneurs behind the country's most profitable farms and agricultural spaces.</desc>
@@ -10781,6 +10776,11 @@
     <title lang="zh">I Juander</title>
     <desc>A magazine program that delves deep into different aspects of Filipino culture to gain better understanding of traditions, folklore, cuisine, and also demystifying old beliefs and mysteries.</desc>
     <date>2026-11-30</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261129141500 -0800" stop="20261129150000 -0800">
+    <title lang="zh">Tbats On The Go</title>
+    <desc>is a comedy program that features a variety of entertaining skits, pranks, MOS interviews, street performances, live musical numbers and other hilarious segments. Hosted by the dynamic and hilarious duo Boobay and Tekla, delivers a full entertainment experience that's guaranteed to liven up your weekends.</desc>
+    <date>2026-11-29</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261129144500 -0800" stop="20261129153000 -0800">
     <title lang="zh">Good News</title>
@@ -10797,15 +10797,15 @@
     <desc>The host leads conversations exploring current trends in sports, fashion and entertainment; she delves into diverse aspects of popular culture with leading personalities.</desc>
     <date>2026-11-29</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261129150000 -0800" stop="20261129160000 -0800">
-    <title lang="zh">The Voice Kids</title>
-    <desc>A spin-off of the biggest singing competition, “The Voice”. The series features coaches searching for a batch of talented new kids, who could become the Philippines' new child singing superstar.</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261129150000 -0800" stop="20261129153000 -0800">
     <title lang="zh">I Bilib</title>
     <desc>The show features scientific experiments and explores different scientific facts and theories surrounding everyday events presented in magical manner. The show also features some cosplay pictures by different cosplayers.</desc>
     <date>2026-11-30</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261129150000 -0800" stop="20261129160000 -0800">
+    <title lang="zh">The Voice Kids</title>
+    <desc>A spin-off of the biggest singing competition, “The Voice”. The series features coaches searching for a batch of talented new kids, who could become the Philippines' new child singing superstar.</desc>
+    <date>2026-11-29</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261129153000 -0800" stop="20261129184500 -0800">
     <title lang="zh">DOBOL B TV</title>
@@ -10822,14 +10822,14 @@
     <desc>Filipinos settled abroad share their stories and explore cultural exchanges of the community while being away from home.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261129160000 -0800" stop="20261130160000 -0800">
-    <title lang="zh">Maria Clara At Ibarra</title>
-    <desc>Klay, a Gen Z nursing student, is transported into Jose Rizal's novels after reading Noli Me Tangere. There, she meets Maria Clara, Crisostomo Ibarra, and other characters.</desc>
-    <date>2026-11-30</date>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261129160000 -0800" stop="20261129164500 -0800">
     <title lang="zh">Farm To Table</title>
     <desc>Chef JR gives our viewers a peek into the fascinating process of food preparation -- from picking and harvesting fresh ingredients to cooking and plating a delicious dish.</desc>
+    <date>2026-11-30</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261129160000 -0800" stop="20261130160000 -0800">
+    <title lang="zh">Maria Clara At Ibarra</title>
+    <desc>Klay, a Gen Z nursing student, is transported into Jose Rizal's novels after reading Noli Me Tangere. There, she meets Maria Clara, Crisostomo Ibarra, and other characters.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261129164500 -0800" stop="20261129173000 -0800">
