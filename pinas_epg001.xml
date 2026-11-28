@@ -10558,11 +10558,6 @@
     <title lang="en">Metabeats</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261128150000 -0800" stop="20261128160000 -0800">
-    <title lang="zh">The Master Cutter Marathon</title>
-    <desc>Follows a former scout ranger-turned-tailor who discovers his biological daughter is tied to a criminal syndicate.</desc>
-    <date>2026-11-28</date>
-  </programme>
   <programme channel="cinemaone" start="20261128150000 -0800" stop="20261128160000 -0800">
     <title lang="zh">Hello, Love, Goodbye</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -10571,6 +10566,11 @@
   <programme channel="tfc" start="20261128150000 -0800" stop="20261128155000 -0800">
     <title lang="zh">Matteo G Primetime</title>
     <desc />
+    <date>2026-11-28</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128150000 -0800" stop="20261128160000 -0800">
+    <title lang="zh">The Master Cutter Marathon</title>
+    <desc>Follows a former scout ranger-turned-tailor who discovers his biological daughter is tied to a criminal syndicate.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261128151500 -0800" stop="20261128160000 -0800">
@@ -10829,11 +10829,6 @@
     <title lang="en">Foodprints with Chef Sandy Daza</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261128190000 -0800" stop="20261128210000 -0800">
-    <title lang="zh">GMA Pinoy Blockbuster: 'Gumising Ka Maruja'</title>
-    <desc>A bride commits suicide on her wedding night. Years later, she is reincarnated as an actress-producer and tries to reveal her true story to the world.</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="cinemaone" start="20261128190000 -0800" stop="20261128210000 -0800">
     <title lang="zh">Haba-Baba-Doo! Puti-Puti-Poo!</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -10842,6 +10837,11 @@
   <programme channel="tfc" start="20261128190000 -0800" stop="20261128200000 -0800">
     <title lang="zh">Kapamilya Deal or No Deal</title>
     <desc>The contestants receive a set of briefcases with randomly assigned amounts of prize money and rely on their luck and wits to win the biggest prize.</desc>
+    <date>2026-11-29</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128190000 -0800" stop="20261128210000 -0800">
+    <title lang="zh">GMA Pinoy Blockbuster: 'Gumising Ka Maruja'</title>
+    <desc>A bride commits suicide on her wedding night. Years later, she is reincarnated as an actress-producer and tries to reveal her true story to the world.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261128191500 -0800" stop="20261128200000 -0800">
@@ -10925,11 +10925,6 @@
     <title lang="en">At The Moment</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261128210000 -0800" stop="20261128230000 -0800">
-    <title lang="zh">All</title>
-    <desc>GMA's weekend musical comedy variety show that showcases a fun musical experience.</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="cinemaone" start="20261128210000 -0800" stop="20261128230000 -0800">
     <title lang="zh">Haplos</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -10938,6 +10933,11 @@
   <programme channel="tfc" start="20261128210000 -0800" stop="20261129000000 -0800">
     <title lang="zh">Ibang Level 'To</title>
     <desc>Sharing stories on Pinoy subcultures, inspiring experiences, groundbreaking innovations, and trending social media moments that go beyond the ordinary.</desc>
+    <date>2026-11-29</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128210000 -0800" stop="20261128230000 -0800">
+    <title lang="zh">All</title>
+    <desc>GMA's weekend musical comedy variety show that showcases a fun musical experience.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="anc_singapore" start="20261128213000 -0800" stop="20261128220000 -0800">
@@ -11007,14 +11007,14 @@
     <title lang="en">ANC Conversations</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261128230000 -0800" stop="20261128234500 -0800">
-    <title lang="zh">Bblgang</title>
-    <desc>A refreshing, exciting and funny show with an assortment of gags, spoofs, and comic performances.</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="cinemaone" start="20261128230000 -0800" stop="20261129010000 -0800">
     <title lang="zh">#Walangforever</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-29</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261128230000 -0800" stop="20261128234500 -0800">
+    <title lang="zh">Bblgang</title>
+    <desc>A refreshing, exciting and funny show with an assortment of gags, spoofs, and comic performances.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261128231500 -0800" stop="20261129000000 -0800">
@@ -11113,14 +11113,14 @@
     <title lang="en">Mobil 1 The Grid</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261129010000 -0800" stop="20261129013000 -0800">
-    <title lang="zh">I</title>
-    <desc>A documentary on the different issues in society hosted by a set of trusted broadcast journalists in the country</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="cinemaone" start="20261129010000 -0800" stop="20261129020000 -0800">
     <title lang="zh">The B Side</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-29</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261129010000 -0800" stop="20261129013000 -0800">
+    <title lang="zh">I</title>
+    <desc>A documentary on the different issues in society hosted by a set of trusted broadcast journalists in the country</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261129011500 -0800" stop="20261129021500 -0800">
@@ -11140,14 +11140,14 @@
     <title lang="en">TV Patrol Weekend</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261129013000 -0800" stop="20261129031500 -0800">
-    <title lang="zh">Kapuso Mo Jessica Soho</title>
-    <desc>Features the lighter side of veteran journalist, Jessica Soho, and highlights insightful stories of a wide range of topics</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="tfc" start="20261129013000 -0800" stop="20261129020000 -0800">
     <title lang="zh">Soco: Limited Crime Docu Drama</title>
     <desc />
+    <date>2026-11-29</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261129013000 -0800" stop="20261129031500 -0800">
+    <title lang="zh">Kapuso Mo Jessica Soho</title>
+    <desc>Features the lighter side of veteran journalist, Jessica Soho, and highlights insightful stories of a wide range of topics</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma" start="20261129014000 -0800" stop="20261129015500 -0800">
@@ -11294,11 +11294,6 @@
     <title lang="en">Casa Daza</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261129040000 -0800" stop="20261129041500 -0800">
-    <title lang="zh">Amazing Earth</title>
-    <desc>An infotainment show exploring the Philippines, featuring its natural formations, diverse terrains, and fascinating flora and fauna.</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="cinemaone" start="20261129040000 -0800" stop="20261129060000 -0800">
     <title lang="zh">Makamandag Na Bala</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -11307,6 +11302,11 @@
   <programme channel="tfc" start="20261129040000 -0800" stop="20261129045000 -0800">
     <title lang="zh">Tulong Ko Pasa Mo</title>
     <desc>An advocacy radio program providing help, helping others and paying it forward; hosted by bestselling authors and motivational speakers, Vic and Avelynn Garcia.</desc>
+    <date>2026-11-29</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261129040000 -0800" stop="20261129041500 -0800">
+    <title lang="zh">Amazing Earth</title>
+    <desc>An infotainment show exploring the Philippines, featuring its natural formations, diverse terrains, and fascinating flora and fauna.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261129041500 -0800" stop="20261129050000 -0800">
@@ -11440,14 +11440,14 @@
     <desc>ABS-CBN's flagship newscast and the country's leading news program in the past two decades, anchored by the most celebrated news team ever assembled in the history of Philippine broadcasting.</desc>
     <date>2026-11-29</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261129080000 -0800" stop="20261129084500 -0800">
-    <title lang="zh">24 Oras Weekend</title>
-    <desc>A weekend report on the latest happenings in the Philippines and around the world.</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="cinemaone" start="20261129080000 -0800" stop="20261129100000 -0800">
     <title lang="zh">Jologs</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-29</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261129080000 -0800" stop="20261129084500 -0800">
+    <title lang="zh">24 Oras Weekend</title>
+    <desc>A weekend report on the latest happenings in the Philippines and around the world.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261129081500 -0800" stop="20261129084500 -0800">
@@ -11600,11 +11600,6 @@
     <desc>The show features scientific experiments and explores different scientific facts and theories surrounding everyday events presented in magical manner. The show also features some cosplay pictures by different cosplayers.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261129150000 -0800" stop="20261129160000 -0800">
-    <title lang="zh">The Voice Kids</title>
-    <desc>A spin-off of the biggest singing competition, “The Voice”. The series features coaches searching for a batch of talented new kids, who could become the Philippines' new child singing superstar.</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="cinemaone" start="20261129150000 -0800" stop="20261129160000 -0800">
     <title lang="zh">Momshies! Ang Soul Mo'y Akin!</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -11613,6 +11608,11 @@
   <programme channel="tfc" start="20261129150000 -0800" stop="20261129160000 -0800">
     <title lang="zh">The B Side</title>
     <desc>The host leads conversations exploring current trends in sports, fashion and entertainment; she delves into diverse aspects of popular culture with leading personalities.</desc>
+    <date>2026-11-29</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261129150000 -0800" stop="20261129160000 -0800">
+    <title lang="zh">The Voice Kids</title>
+    <desc>A spin-off of the biggest singing competition, “The Voice”. The series features coaches searching for a batch of talented new kids, who could become the Philippines' new child singing superstar.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261129153000 -0800" stop="20261129184500 -0800">
@@ -11630,14 +11630,14 @@
     <desc>Chef JR gives our viewers a peek into the fascinating process of food preparation -- from picking and harvesting fresh ingredients to cooking and plating a delicious dish.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261129160000 -0800" stop="20261130160000 -0800">
-    <title lang="zh">Maria Clara At Ibarra</title>
-    <desc>Klay, a Gen Z nursing student, is transported into Jose Rizal's novels after reading Noli Me Tangere. There, she meets Maria Clara, Crisostomo Ibarra, and other characters.</desc>
-    <date>2026-11-30</date>
-  </programme>
   <programme channel="tfc" start="20261129160000 -0800" stop="20261130160000 -0800">
     <title lang="zh">Home Away From Home</title>
     <desc>Filipinos settled abroad share their stories and explore cultural exchanges of the community while being away from home.</desc>
+    <date>2026-11-30</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261129160000 -0800" stop="20261130160000 -0800">
+    <title lang="zh">Maria Clara At Ibarra</title>
+    <desc>Klay, a Gen Z nursing student, is transported into Jose Rizal's novels after reading Noli Me Tangere. There, she meets Maria Clara, Crisostomo Ibarra, and other characters.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261129164500 -0800" stop="20261129173000 -0800">
