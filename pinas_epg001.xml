@@ -10204,13 +10204,13 @@
     <title lang="en">Usap-usapan: What We Know So Far</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261130020000 -0800" stop="20261130040000 -0800">
-    <title>Hari Ng Sablay</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261130020000 -0800" stop="20261130024500 -0800">
     <title lang="zh">Rescue</title>
     <desc>A gripping reality-documentary that captures real-time rescue operations and crises, showcasing modern-day heroism in the face of danger.</desc>
     <date>2026-11-30</date>
+  </programme>
+  <programme channel="cinemaone" start="20261130020000 -0800" stop="20261130040000 -0800">
+    <title>Hari Ng Sablay</title>
   </programme>
   <programme channel="kapamilya_channel" start="20261130023000 -0800" stop="20261130040000 -0800">
     <title lang="en">TV Patrol</title>
@@ -10442,9 +10442,19 @@
     <title lang="en">Bokyo</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261130081500 -0800" stop="20261130084500 -0800">
+    <title lang="zh">Imbestigador</title>
+    <desc>An investigative show highlighting societal issues like corruption, local government problems, illegal activities, poverty, disloyalty, cleanliness, education, wasted public funds, youth, and public health and safety.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261130084500 -0800" stop="20261130094500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
     <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261130084500 -0800" stop="20261130091500 -0800">
+    <title lang="zh">State of the Nation</title>
+    <desc>The flagship nightly news program that delivers the latest news and happenings around the country.</desc>
     <date>2026-12-01</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261130090000 -0800" stop="20261130094500 -0800">
@@ -10454,6 +10464,11 @@
   <programme channel="solar_flix" start="20261130090000 -0800" stop="20261130100000 -0800">
     <title lang="en">A Kiss in The Rain</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261130091500 -0800" stop="20261130100000 -0800">
+    <title lang="zh">Good News</title>
+    <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
+    <date>2026-12-01</date>
   </programme>
   <programme channel="pbo" start="20261130093000 -0800" stop="20261130111500 -0800">
     <title lang="en">Bonifacio: Ang Unang Pangulo</title>
@@ -10488,9 +10503,19 @@
   <programme channel="cinemaone" start="20261130100000 -0800" stop="20261130120000 -0800">
     <title>The Achy Breaky Hearts</title>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261130100000 -0800" stop="20261130103000 -0800">
+    <title lang="zh">Saksi</title>
+    <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="viva_cinema" start="20261130101500 -0800" stop="20261130120000 -0800">
     <title lang="en">Anino Sa Dilim</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261130103000 -0800" stop="20261130110000 -0800">
+    <title lang="zh">Usap-usapan: What We Know So Far</title>
+    <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
+    <date>2026-12-01</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261130104500 -0800" stop="20261130123000 -0800">
     <title lang="zh">REEL LIFE</title>
@@ -10502,10 +10527,20 @@
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261130110000 -0800" stop="20261130113000 -0800">
+    <title lang="zh">Balitang Bisdak</title>
+    <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="kapatid_tv5" start="20261130113000 -0800" stop="20261130120000 -0800">
     <title lang="en">Nina Nino</title>
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261130113000 -0800" stop="20261130120000 -0800">
+    <title lang="zh">One North Central Luzon</title>
+    <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
+    <date>2026-12-01</date>
   </programme>
   <programme channel="kapatid_tv5" start="20261130120000 -0800" stop="20261130143000 -0800">
     <title lang="en">Eat Bulaga</title>
@@ -10514,6 +10549,11 @@
   </programme>
   <programme channel="cinemaone" start="20261130120000 -0800" stop="20261130140000 -0800">
     <title>Pansamantagal</title>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261130120000 -0800" stop="20261130124500 -0800">
+    <title lang="zh">One Mindanao</title>
+    <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
+    <date>2026-12-01</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261130123000 -0800" stop="20261130131500 -0800">
     <title lang="zh">My Father's Wife</title>
@@ -10524,9 +10564,19 @@
     <title lang="en">Gumising Ka Maruja (1978)</title>
     <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261130124500 -0800" stop="20261130133000 -0800">
+    <title lang="zh">Ratsada Balita</title>
+    <desc>Brings in-depth and comprehensive news from across Western Visayan region, delivered in Hiligaynon language.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261130131500 -0800" stop="20261130141500 -0800">
     <title lang="zh">Balitanghali</title>
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261130133000 -0800" stop="20261130141500 -0800">
+    <title lang="zh">State of the Nation</title>
+    <desc>The flagship nightly news program that delivers the latest news and happenings around the country.</desc>
     <date>2026-12-01</date>
   </programme>
   <programme channel="cinemaone" start="20261130140000 -0800" stop="20261130160000 -0800">
@@ -10535,6 +10585,11 @@
   <programme channel="gma_life_tv_410427" start="20261130141500 -0800" stop="20261130150000 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261130141500 -0800" stop="20261130144500 -0800">
+    <title lang="zh">Saksi</title>
+    <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
     <date>2026-12-01</date>
   </programme>
   <programme channel="kapatid_tv5" start="20261130143000 -0800" stop="20261130164500 -0800">
@@ -10546,9 +10601,19 @@
     <title lang="en">Boy Pick-Up</title>
     <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261130144500 -0800" stop="20261130153000 -0800">
+    <title lang="zh">Pinoy Crime Stories</title>
+    <desc>The show tackled real-life crimes such as murder, trafficking, and abductions through interviews and dramatizations, offering insight into investigations.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261130150000 -0800" stop="20261130154500 -0800">
     <title lang="zh">I Juander</title>
     <desc>A magazine program that delves deep into different aspects of Filipino culture to gain better understanding of traditions, folklore, cuisine, and also demystifying old beliefs and mysteries.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261130153000 -0800" stop="20261130184500 -0800">
+    <title lang="zh">DOBOL B TV</title>
+    <desc>Various newscasts and programs of Super Radyo DZBB delivers the much-needed news and information to its viewers.</desc>
     <date>2026-12-01</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261130154500 -0800" stop="20261130161500 -0800">
@@ -10599,6 +10664,11 @@
     <title lang="en">Bblgang</title>
     <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261130184500 -0800" stop="20261130193000 -0800">
+    <title lang="zh">Dokumentaryo</title>
+    <desc>A compilation of the award-winning I-Witness documentaries.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261130190000 -0800" stop="20261130194500 -0800">
     <title lang="zh">My Father's Wife</title>
     <desc>A drama about childhood best friends Gina and Betsy whose friendship turns into a bitter rivalry when Gina falls in love with Betsy's boyfriend and Betsy retaliates by marrying Gina's father.</desc>
@@ -10607,6 +10677,11 @@
   <programme channel="gmapinoytv_asia" start="20261130191500 -0800" stop="20261130201500 -0800">
     <title lang="en">Magpakailanman</title>
     <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261130193000 -0800" stop="20261130200000 -0800">
+    <title lang="zh">Usap-usapan: What We Know So Far</title>
+    <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
+    <date>2026-12-01</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261130194500 -0800" stop="20261130203000 -0800">
     <title lang="zh">Idol sa Kusina</title>
@@ -10621,6 +10696,11 @@
   <programme channel="cinemaone" start="20261130200000 -0800" stop="20261130220000 -0800">
     <title>The Achy Breaky Hearts</title>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261130200000 -0800" stop="20261130210000 -0800">
+    <title lang="zh">Pickle Yard Conference League Season 2</title>
+    <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261130201500 -0800" stop="20261130204500 -0800">
     <title lang="en">Reporter's Notebook</title>
     <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
@@ -10633,6 +10713,11 @@
   <programme channel="gmapinoytv_asia" start="20261130204500 -0800" stop="20261130213000 -0800">
     <title lang="en">24 Oras</title>
     <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261130210000 -0800" stop="20261130214500 -0800">
+    <title lang="zh">Imbestigador</title>
+    <desc>An investigative show highlighting societal issues like corruption, local government problems, illegal activities, poverty, disloyalty, cleanliness, education, wasted public funds, youth, and public health and safety.</desc>
+    <date>2026-12-01</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261130211500 -0800" stop="20261130221500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
@@ -10647,6 +10732,11 @@
     <title lang="en">Kapuso Mo Jessica Soho</title>
     <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261130214500 -0800" stop="20261130224500 -0800">
+    <title lang="zh">Brigada</title>
+    <desc>An award-winning investigative documentary program hosted by multi-awarded broadcast journalist Kara David.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="cinemaone" start="20261130220000 -0800" stop="20261201000000 -0800">
     <title>Pulis Patola</title>
   </programme>
@@ -10655,9 +10745,19 @@
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-12-01</date>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261130224500 -0800" stop="20261130234500 -0800">
+    <title lang="zh">Pera Paraan</title>
+    <desc>Offers practical tips on handling household finances and earning additional income.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261130231500 -0800" stop="20261201000000 -0800">
     <title lang="zh">Regal Studio Presents</title>
     <desc>A collection of weekly specials which feature timely, feel-good stories.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261130234500 -0800" stop="20261201001500 -0800">
+    <title lang="zh">Usap-usapan: What We Know So Far</title>
+    <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-12-01</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261201000000 -0800" stop="20261201020000 -0800">
@@ -10668,6 +10768,16 @@
   <programme channel="cinemaone" start="20261201000000 -0800" stop="20261201020000 -0800">
     <title>Nobody, Nobody But Juan</title>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261201001500 -0800" stop="20261201011500 -0800">
+    <title lang="zh">Pickle Yard Conference League Season 2</title>
+    <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261201011500 -0800" stop="20261201020000 -0800">
+    <title lang="zh">Dokumentaryo</title>
+    <desc>A compilation of the award-winning I-Witness documentaries.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261201020000 -0800" stop="20261201024500 -0800">
     <title lang="zh">My Father's Wife</title>
     <desc>A drama about childhood best friends Gina and Betsy whose friendship turns into a bitter rivalry when Gina falls in love with Betsy's boyfriend and Betsy retaliates by marrying Gina's father.</desc>
@@ -10676,9 +10786,19 @@
   <programme channel="cinemaone" start="20261201020000 -0800" stop="20261201040000 -0800">
     <title>Malupit Ang Mundo</title>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261201020000 -0800" stop="20261201030000 -0800">
+    <title lang="zh">Balitanghali</title>
+    <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261201024500 -0800" stop="20261201034500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
     <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261201030000 -0800" stop="20261201040000 -0800">
+    <title lang="zh">Reel Time</title>
+    <desc>A reality documentary program that features honest and unpretentious stories of simple people and takes an unfiltered look at various social issues.</desc>
     <date>2026-12-01</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261201034500 -0800" stop="20261201043000 -0800">
@@ -10689,14 +10809,29 @@
   <programme channel="cinemaone" start="20261201040000 -0800" stop="20261201060000 -0800">
     <title>Bagong Buwan</title>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261201040000 -0800" stop="20261201044500 -0800">
+    <title lang="zh">Balitang Bisdak</title>
+    <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261201043000 -0800" stop="20261201051500 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
     <date>2026-12-01</date>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261201044500 -0800" stop="20261201053000 -0800">
+    <title lang="zh">One North Central Luzon</title>
+    <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
+    <date>2026-12-01</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261201051500 -0800" stop="20261201061500 -0800">
     <title lang="zh">Regal Studio Presents</title>
     <desc>A collection of weekly specials which feature timely, feel-good stories.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261201053000 -0800" stop="20261201061500 -0800">
+    <title lang="zh">One Mindanao</title>
+    <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
     <date>2026-12-01</date>
   </programme>
   <programme channel="cinemaone" start="20261201060000 -0800" stop="20261201080000 -0800">
@@ -10705,6 +10840,16 @@
   <programme channel="gma_life_tv_410427" start="20261201061500 -0800" stop="20261201080000 -0800">
     <title lang="zh">Balitanghali</title>
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261201061500 -0800" stop="20261201064500 -0800">
+    <title lang="zh">Ratsada Balita</title>
+    <desc>Brings in-depth and comprehensive news from across Western Visayan region, delivered in Hiligaynon language.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261201064500 -0800" stop="20261201080000 -0800">
+    <title lang="zh">Usap-usapan: What We Know So Far</title>
+    <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-12-01</date>
   </programme>
   <programme channel="cinemaone" start="20261201080000 -0800" stop="20261201100000 -0800">
