@@ -3,7 +3,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from unittest.mock import patch
 from scripts.update_epg import (
-    LA, fmt_dt, parse_clickthecity_text, parse_clickthecity_json, parse_ontvtonight_html, clickthecity_schedule, replace_authoritative_window,
+    LA, fmt_dt, parse_clickthecity_text, parse_clickthecity_json, parse_ontvtonight_html, clickthecity_schedule, replace_authoritative_window, audit_clickthecity_2_8am,
     normalize_channel_rows, normalize_all_channel_timelines,
     require_future_coverage, replace_clickthecity_channel, merge_missing_programmes,
     scrub_excessive_durations, scrub_truncated_titles, sanitize_language_attributes,
@@ -606,6 +606,80 @@ Today's Programs
             )
         self.assertEqual(added, 0)
         self.assertEqual(len(root.findall(f"programme[@channel='{channel}']")), 1)
+
+
+    def test_clickthecity_2_8am_audit_checks_source_xml_gaps_and_timezone(self):
+        channel = "pbo"
+        start = datetime(2026, 11, 30, 2, 0, tzinfo=LA)
+        stop = datetime(2026, 11, 30, 4, 0, tzinfo=LA)
+        source = ET.Element("programme", {
+            "channel": channel, "start": fmt_dt(start), "stop": fmt_dt(stop),
+        })
+        ET.SubElement(source, "title").text = "Verified source show"
+
+        exact_root = ET.Element("tv")
+        exact_root.append(source)
+        with patch("builtins.print") as output:
+            audit_clickthecity_2_8am(exact_root, channel, [source])
+        exact_log = " ".join(str(call.args[0]) for call in output.call_args_list)
+        self.assertIn("exact_xml=1 missing=0 wrong_gaps=0", exact_log)
+        self.assertIn("Manila↔LA_timezone=verified", exact_log)
+        self.assertIn("LA_offset=-0800", exact_log)
+
+        empty_root = ET.Element("tv")
+        with patch("builtins.print") as output:
+            audit_clickthecity_2_8am(empty_root, channel, [source])
+        missing_log = " ".join(str(call.args[0]) for call in output.call_args_list)
+        self.assertIn("exact_xml=0 missing=1 wrong_gaps=1", missing_log)
+
+    def test_clickthecity_2_8am_audit_flags_title_discrepancies(self):
+        channel = "pbo"
+        start = datetime(2026, 11, 30, 2, 0, tzinfo=LA)
+        stop = datetime(2026, 11, 30, 4, 0, tzinfo=LA)
+        source = ET.Element("programme", {
+            "channel": channel, "start": fmt_dt(start), "stop": fmt_dt(stop),
+        })
+        ET.SubElement(source, "title").text = "Source title"
+        root = ET.Element("tv")
+        existing = ET.SubElement(root, "programme", {
+            "channel": channel, "start": fmt_dt(start), "stop": fmt_dt(stop),
+        })
+        ET.SubElement(existing, "title").text = "Different existing title"
+        with patch("builtins.print") as output:
+            audit_clickthecity_2_8am(root, channel, [source])
+        log = " ".join(str(call.args[0]) for call in output.call_args_list)
+        self.assertIn("missing=1 wrong_gaps=0", log)
+        self.assertIn("title_or_boundary_discrepancies=1", log)
+
+    def test_clickthecity_merge_exception_restores_last_known_good_channel(self):
+        channel = "pbo"
+        root = ET.Element("tv")
+        old_start = datetime(2026, 11, 29, 11, 0, tzinfo=LA)
+        old = ET.SubElement(root, "programme", {
+            "channel": channel, "start": fmt_dt(old_start),
+            "stop": fmt_dt(old_start + timedelta(hours=1)),
+        })
+        ET.SubElement(old, "title").text = "Keep this programme"
+        before = [(row.attrib.copy(), row.findtext("title")) for row in root.findall("programme")]
+        start = datetime(2026, 11, 29, 12, 0, tzinfo=LA)
+        source_rows = [(start, "Incoming source show", start + timedelta(hours=1))]
+        def mutate_then_fail(target_root, target_id, rows):
+            incoming = ET.SubElement(target_root, "programme", {
+                "channel": target_id, "start": fmt_dt(start),
+                "stop": fmt_dt(start + timedelta(hours=1)),
+            })
+            ET.SubElement(incoming, "title").text = "Partially applied"
+            raise RuntimeError("simulated merge failure")
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=source_rows), \
+             patch("scripts.update_epg.merge_missing_programmes", side_effect=mutate_then_fail):
+            with self.assertRaisesRegex(RuntimeError, "last-known-good channel XML restored"):
+                replace_clickthecity_channel(
+                    root, channel, "https://www.clickthecity.com/tv/channels/pbo",
+                    source=object(),
+                    clock=lambda: datetime(2026, 11, 29, 10, 0, tzinfo=LA),
+                )
+        after = [(row.attrib.copy(), row.findtext("title")) for row in root.findall("programme")]
+        self.assertEqual(after, before)
 
 if __name__ == "__main__":
     unittest.main()
