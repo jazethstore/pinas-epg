@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+import os
+import tempfile
 from typing import Callable, Mapping, Protocol
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -39,7 +41,23 @@ class FileEpgStore:
     def save(self, root: ET.Element) -> None:
         ET.indent(root, space="  ")
         payload = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-        self.path.write_bytes(payload)
+        # Atomic replacement: never leave the live XML truncated if writing fails.
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        fd, temporary = tempfile.mkstemp(
+            prefix=f".{self.path.name}.", suffix=".tmp", dir=str(self.path.parent)
+        )
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, self.path)
+        except Exception:
+            try:
+                os.unlink(temporary)
+            except OSError:
+                pass
+            raise
 
 
 def urllib_http_get(request: Request, timeout: int) -> bytes:
@@ -113,6 +131,35 @@ class CombinedPhSource(_HttpSource):
         return ET.fromstring(self.get(self.FEED_URL, 120))
 
 
+class OnTVTonightSource(_HttpSource):
+    """Render the selected OnTVTonight page in the XMLTV owner's local timezone."""
+    def fetch_page(self) -> str:
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError as exc:
+            raise RuntimeError("Playwright is required to fetch OnTVTonight in Los Angeles time") from exc
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            try:
+                page = browser.new_page(
+                    locale="en-US",
+                    timezone_id="America/Los_Angeles",
+                    user_agent=(
+                        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                        "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                    ),
+                )
+                page.goto(self.config.url, wait_until="domcontentloaded", timeout=60000)
+                try:
+                    page.wait_for_load_state("networkidle", timeout=12000)
+                except Exception:
+                    pass
+                page.wait_for_timeout(1000)
+                return page.content()
+            finally:
+                browser.close()
+
+
 class FamilyFactory(Protocol):
     def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient: ...
 
@@ -141,10 +188,20 @@ class ClickTheCityFamilyFactory:
         return ClickTheCitySource(config, http_get, clock)
 
 
+class OnTVTonightFactory:
+    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
+        if config.kind != "ontvtonight":
+            raise ValueError(f"OnTVTonightFactory cannot create {config.kind!r}")
+        if not config.url:
+            raise ValueError(f"OnTVTonight URL missing for {config.channel_id}")
+        return OnTVTonightSource(config, http_get, clock)
+
+
 FAMILY_FACTORIES: Mapping[str, type] = {
     "epgpw": PhilippineDomesticFactory,
     "combined_ph": CombinedPhFactory,
     "clickthecity": ClickTheCityFamilyFactory,
+    "ontvtonight": OnTVTonightFactory,
 }
 
 
