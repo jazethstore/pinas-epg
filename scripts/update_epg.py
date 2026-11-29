@@ -1456,20 +1456,21 @@ def main():
             "generator-info-name",
             "Pinas EPG - source-verified incremental refresh every 30 minutes; America/Los_Angeles",
         )
-        # A refresh is not successful unless every XMLTV channel with an
-        # authoritative registry owner was refreshed in this run. This turns
-        # silent stale-channel fallbacks into a hard, visible workflow failure.
+        # Save verified successful channel work even when another source fails.
+        # Source failures remain explicit in the run summary; they must not discard
+        # all successful gap-fill additions via a transaction-wide rollback.
         expected_targets = set(DEFAULT_REGISTRY)
         missing_targets = sorted(expected_targets - applied_targets)
         if missing_targets:
-            message = (
-                "UPDATER ERROR: authoritative source refresh missing/failed for: "
+            print(
+                "UPDATER ERROR: channel refresh failures/insufficient source data: "
                 + ", ".join(missing_targets)
             )
-            print(message)
-            raise RuntimeError(message)
+        else:
+            print("UPDATER STATUS: all authoritative channel owners refreshed.")
 
         refresh_result["applied_targets"] = applied_targets
+        refresh_result["failed_targets"] = missing_targets
 
     current = orchestrator.run_pipeline(refresh_all)
     applied_targets = refresh_result["applied_targets"]
