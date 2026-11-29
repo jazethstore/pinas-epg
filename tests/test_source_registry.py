@@ -44,15 +44,20 @@ class SourceRegistryTests(unittest.TestCase):
             "https://www.clickthecity.com/tv/channels/viva-cinema",
         )
 
-    def test_unverified_placeholder_channels_are_optional(self):
+    def test_former_placeholder_channels_have_verified_clickthecity_owners(self):
         required = required_channel_ids()
-        for channel_id in ("anc_singapore", "jeepney_tv", "tv5"):
+        expected = {
+            "anc_singapore": "13",
+            "jeepney_tv": "179",
+            "tv5": "5",
+        }
+        for channel_id, source_id in expected.items():
             with self.subTest(channel=channel_id):
                 owner = DEFAULT_REGISTRY[channel_id]
-                self.assertEqual(owner.source_id, "0")
-                self.assertFalse(owner.required)
-                self.assertTrue(is_placeholder_owner(owner))
-                self.assertNotIn(channel_id, required)
+                self.assertEqual((owner.kind, owner.source_id), ("clickthecity", source_id))
+                self.assertTrue(owner.required)
+                self.assertFalse(is_placeholder_owner(owner))
+                self.assertIn(channel_id, required)
 
     def test_clickthecity_owners_have_urls(self):
         owners = [o for o in DEFAULT_REGISTRY.values() if o.kind == "clickthecity"]
