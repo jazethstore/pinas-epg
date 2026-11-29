@@ -469,5 +469,30 @@ Slam Dunk
         self.assertEqual(root.findall("programme[@channel='gma_news_tv_410428']"), [])
         self.assertEqual(len(root.findall("programme[@channel='gma_life_tv_410427']")), 3)
 
+    def test_empty_structured_api_falls_back_to_current_dated_channel_page(self):
+        import json
+        from types import SimpleNamespace
+        payload = {"status": True, "data": {"details": {"network_id": "142"}, "sched": []}}
+        page = """Complete TV schedule and programming guide for November 29, 2026.
+Today's Programs
+1. 8:00 AM – First verified show
+2. 9:00 AM – Second verified show
+3. 10:00 AM – Third verified show
+"""
+        class Source:
+            config = SimpleNamespace(source_id="142")
+            def get(self, url, timeout=45):
+                if "/api/tv/channels/142/schedule" in url:
+                    return json.dumps(payload).encode("utf-8")
+                return page.encode("utf-8")
+        now = datetime(2026, 11, 29, 0, 0, tzinfo=LA)
+        rows = clickthecity_schedule(
+            "https://www.clickthecity.com/tv/channels/pbo",
+            minimum_rows=1, source=Source(), clock=lambda: now,
+        )
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0][1], "First verified show")
+        self.assertEqual(rows[1][1], "Second verified show")
+
 if __name__ == "__main__":
     unittest.main()
