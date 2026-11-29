@@ -49,6 +49,24 @@ class RefreshCoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             make_family("unknown", http, clock)
 
+    def test_epgpw_dated_json_parses_start_and_converts_to_los_angeles(self):
+        import json
+        from datetime import date
+        payload = json.dumps({
+            "epg_list": [
+                {"title": "He's Into Her The Moviecut Part 1", "start_date": "2026-12-01T00:00:00+00:00"}
+            ]
+        }).encode("utf-8")
+        http = FakeHttp(payload)
+        clock = lambda: datetime(2026, 1, 1, tzinfo=timezone.utc)
+        source = EpgPwSource(SourceConfig("cinemaone", "epgpw", "492842"), http, clock)
+        feed = source.fetch_channel_for_date(date(2026, 11, 30))
+        row = feed.find("programme")
+        self.assertIn("date=20261130", http.calls[0][0])
+        self.assertEqual(row.get("start"), "20261130160000 -0800")
+        self.assertIsNone(row.get("stop"))
+        self.assertEqual(row.findtext("title"), "He's Into Her The Moviecut Part 1")
+
     def test_ontvtonight_factory_builds_automated_page_source(self):
         http = FakeHttp(b"<html><h5>11:00 pm</h5><h5>Show</h5></html>")
         clock = lambda: datetime(2026, 1, 1, tzinfo=timezone.utc)
