@@ -1508,13 +1508,26 @@ def refresh_kapatid_channel(root, *, source, clock):
 
 
 
-def remove_unverified_gap_markers(root):
-    """Remove only legacy display placeholders; leave the underlying intervals empty."""
-    markers = [
-        program for program in root.findall("programme")
-        if is_explicit_gap_marker(program)
-    ]
+def remove_unverified_gap_markers(root, successfully_refreshed_channels=()):
+    """Remove only the exact legacy marker on channels reconciled successfully this run.
+
+    Never infer provider publication from a gap, never delete real programme rows,
+    and never purge a channel whose authoritative source failed or returned no data.
+    Each deletion is logged with its original interval for an auditable record.
+    """
+    eligible = set(successfully_refreshed_channels or ())
+    marker_title = "Schedule information not published by ClickTheCity"
+    markers = []
+    for program in root.findall("programme"):
+        channel_id = program.get("channel", "")
+        title = " ".join((program.findtext("title") or "").split())
+        if channel_id in eligible and title.casefold() == marker_title.casefold():
+            markers.append(program)
     for program in markers:
+        print(
+            f"PURGE LEGACY MARKER [{program.get('channel')}]: "
+            f"{program.get('start')}–{program.get('stop')} title={marker_title!r}"
+        )
         root.remove(program)
     return len(markers)
 
@@ -1661,7 +1674,7 @@ def main():
         # Existing programme rows are immutable during refresh. New rows are
         # already checked against existing intervals, so do not run cleanup
         # that could delete, shorten, or rewrite old programme entries.
-        removed_markers = remove_unverified_gap_markers(current)
+        removed_markers = remove_unverified_gap_markers(current, applied_targets)
         if removed_markers:
             print(
                 f"Removed {removed_markers} legacy unverified schedule-gap marker(s); "
