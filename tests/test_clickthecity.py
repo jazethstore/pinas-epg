@@ -499,5 +499,112 @@ Today's Programs
         self.assertEqual(rows[1][1], "Second verified show")
         self.assertIsNone(rows[2][2])
 
+
+    def test_clickthecity_api_payload_shape_and_timezone_for_all_six_netids(self):
+        # The production API shape observed by the live updater is:
+        # status -> data.details.network_id and data.sched[].date/sched[].time/title.
+        # 18:00 Manila maps to 02:00 LA (PST); 00:00 next day maps to 08:00 LA.
+        netids = {
+            "pbo": "142",
+            "kapamilya_channel": "184",
+            "solar_flix": "137",
+            "viva_cinema": "155",
+            "gma": "2",
+            "gtv": "143",
+        }
+        for channel, netid in netids.items():
+            with self.subTest(channel=channel, netid=netid):
+                payload = {
+                    "status": True,
+                    "data": {
+                        "details": {"network_id": netid},
+                        "sched": [
+                            {"date": "Monday, November 30", "sched": [
+                                {"time": "6:00 PM", "title": "Observed-shape listing one"},
+                                {"time": "8:00 PM", "title": "Observed-shape listing two"},
+                            ]},
+                            {"date": "Tuesday, December 1", "sched": [
+                                {"time": "12:00 AM", "title": "Unbounded final listing"},
+                            ]},
+                        ],
+                    },
+                }
+                rows = parse_clickthecity_json(
+                    payload,
+                    expected_netid=netid,
+                    today=datetime(2026, 11, 30).date(),
+                )
+                self.assertEqual(len(rows), 2)
+                self.assertEqual(
+                    rows[0][0].astimezone(LA).strftime("%Y%m%d%H%M"),
+                    "202611300200",
+                )
+                self.assertEqual(
+                    rows[0][1].astimezone(LA).strftime("%Y%m%d%H%M"),
+                    "202611300400",
+                )
+                self.assertEqual(
+                    rows[1][1].astimezone(LA).strftime("%Y%m%d%H%M"),
+                    "202611300800",
+                )
+
+    def test_clickthecity_partial_overlap_rolls_back_channel_and_fails_reconciliation(self):
+        channel = "pbo"
+        root = ET.Element("tv")
+        start = datetime(2026, 11, 29, 12, 0, tzinfo=LA)
+        old = ET.SubElement(root, "programme", {
+            "channel": channel, "start": fmt_dt(start),
+            "stop": fmt_dt(start + timedelta(minutes=30)),
+        })
+        ET.SubElement(old, "title").text = "Existing programme"
+        before = [
+            (row.attrib.copy(), row.findtext("title"))
+            for row in root.findall(f"programme[@channel='{channel}']")
+        ]
+        source_rows = [(start, "Source programme", start + timedelta(hours=1))]
+        clock = lambda: datetime(2026, 11, 29, 10, 0, tzinfo=LA)
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=source_rows):
+            with self.assertRaisesRegex(RuntimeError, "source-covered interval gap"):
+                replace_clickthecity_channel(
+                    root, channel, "https://www.clickthecity.com/tv/channels/pbo",
+                    source=object(), clock=clock,
+                )
+        after = [
+            (row.attrib.copy(), row.findtext("title"))
+            for row in root.findall(f"programme[@channel='{channel}']")
+        ]
+        self.assertEqual(after, before)
+
+    def test_clickthecity_empty_source_is_not_counted_as_success(self):
+        clock = lambda: datetime(2026, 11, 29, 10, 0, tzinfo=LA)
+        root = ET.Element("tv")
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=[]):
+            with self.assertRaisesRegex(RuntimeError, "no bounded dated listings"):
+                replace_clickthecity_channel(
+                    root, "pbo", "https://www.clickthecity.com/tv/channels/pbo",
+                    source=object(), clock=clock,
+                )
+
+    def test_clickthecity_reconciliation_is_idempotent_when_source_interval_already_present(self):
+        channel = "pbo"
+        root = ET.Element("tv")
+        start = datetime(2026, 11, 29, 12, 0, tzinfo=LA)
+        stop = start + timedelta(hours=1)
+        existing = ET.SubElement(root, "programme", {
+            "channel": channel, "start": fmt_dt(start), "stop": fmt_dt(stop),
+        })
+        ET.SubElement(existing, "title").text = "Source programme"
+        clock = lambda: datetime(2026, 11, 29, 10, 0, tzinfo=LA)
+        with patch(
+            "scripts.update_epg.clickthecity_schedule",
+            return_value=[(start, "Source programme", stop)],
+        ), patch("builtins.print"):
+            added = replace_clickthecity_channel(
+                root, channel, "https://www.clickthecity.com/tv/channels/pbo",
+                source=object(), clock=clock,
+            )
+        self.assertEqual(added, 0)
+        self.assertEqual(len(root.findall(f"programme[@channel='{channel}']")), 1)
+
 if __name__ == "__main__":
     unittest.main()
