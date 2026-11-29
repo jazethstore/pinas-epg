@@ -3,6 +3,7 @@ name: Philippines EPG refresh
 on:
   schedule:
     # Run every 30 minutes (UTC). This is independent of daylight-saving changes.
+    # Workflow file touch on 2026-11-29 requests an immediate refresh via push trigger.
     - cron: "*/30 * * * *"
   workflow_dispatch:
   push:
