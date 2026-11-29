@@ -110,12 +110,12 @@ class RefreshCoreTests(unittest.TestCase):
 
     def test_xml_text_sanitizer_removes_illegal_controls_and_keeps_whitespace(self):
         from scripts.refresh_core import sanitize_xml_text
-        self.assertEqual(sanitize_xml_text("A\\x00B\\tC\\nD\\r"), "AB\\tC\\nD\\r")
+        self.assertEqual(sanitize_xml_text("A\x00B\tC\nD\r"), "AB\tC\nD\r")
 
     def test_clone_element_sanitizes_illegal_xml_characters(self):
         from scripts.refresh_core import clone_element
         root = ET.Element("programme")
-        ET.SubElement(root, "title").text = "Show\\x00Name"
+        ET.SubElement(root, "title").text = "Show\x00Name"
         cloned = clone_element(root)
         self.assertEqual(cloned.findtext("title"), "ShowName")
 
@@ -134,7 +134,7 @@ class RefreshCoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "guide.xml"
             root = ET.Element("tv")
-            ET.SubElement(root, "title").text = "A\\x00B"
+            ET.SubElement(root, "title").text = "A\x00B"
             store = FileEpgStore(path)
             store.save(root)
             self.assertEqual(store.load().findtext("title"), "AB")
