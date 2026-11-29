@@ -1502,9 +1502,6 @@ def main():
         # Existing programme rows are immutable during refresh. New rows are
         # already checked against existing intervals, so do not run cleanup
         # that could delete, shorten, or rewrite old programme entries.
-        programme_rows = list(current.findall("programme"))
-        for program in programme_rows:
-            current.remove(program)
         removed_markers = remove_unverified_gap_markers(current)
         if removed_markers:
             print(
@@ -1512,6 +1509,8 @@ def main():
                 "the intervals remain empty until verified listings are available."
             )
         programme_rows = list(current.findall("programme"))
+        for program in programme_rows:
+            current.remove(program)
         programme_rows.sort(key=lambda program: program.get("start", ""))
         current.extend(programme_rows)
 
