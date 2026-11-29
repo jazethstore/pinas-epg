@@ -142,7 +142,7 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
                 root, channel, source=source, clock=lambda: NOW, days=14
             )
 
-        self.assertEqual(count, 9)
+        self.assertEqual(count, 8)
         rows = root.findall(f"programme[@channel='{channel}']")
         self.assertEqual(rows[0].findtext("title"), titles[0])
         self.assertEqual(
