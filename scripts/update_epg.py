@@ -1103,10 +1103,14 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
     horizon = now_local + timedelta(days=days)
     dated_fetch = getattr(source, "fetch_channel_for_date", None)
     if callable(dated_fetch):
-        # Fetch today and tomorrow. The second dated response supplies the
-        # next confirmed start when EPG.PW's rolling XML truncates at midnight.
+        # Fetch today plus the next two dates. This supplies a confirmed next
+        # start even when EPG.PW's rolling response ends at a day boundary.
         source_programs = []
-        for schedule_date in (now_local.date(), now_local.date() + timedelta(days=1)):
+        for schedule_date in (
+            now_local.date(),
+            now_local.date() + timedelta(days=1),
+            now_local.date() + timedelta(days=2),
+        ):
             dated_feed = dated_fetch(schedule_date)
             source_programs.extend(dated_feed.findall("programme"))
     else:
@@ -1185,15 +1189,26 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
             f"EPG.PW {source.config.source_id} returned only {len(rows)} valid current/future programmes; "
             f"kept the previous {target_channel_id} guide."
         )
-    # Keep completed history, replace all current/future entries with the selected feed.
+    # Replace only the time window actually covered by the dated source rows.
+    # Preserve existing future listings beyond the feed horizon; EPG.PW's
+    # endpoint is a rolling window, not a guarantee of a full 14-day schedule.
+    source_window_start = min(parse_dt(row.get("start")) for row in rows)
+    source_window_end = max(parse_dt(row.get("stop")) for row in rows)
     for old in list(root.findall(f"programme[@channel='{target_channel_id}']")):
+        old_start = parse_dt(old.get("start"))
         old_stop = parse_dt(old.get("stop"))
-        if old_stop and old_stop.astimezone(timezone.utc) > now_utc:
+        if (
+            old_start and old_stop
+            and old_stop.astimezone(timezone.utc) > now_utc
+            and old_start < source_window_end
+            and old_stop > source_window_start
+        ):
             root.remove(old)
     root.extend(rows)
     print(
-        f"{target_channel_id}: replaced current/future schedule with EPG.PW channel "
-        f"{source.config.source_id} ({len(rows)} programmes); completed history preserved."
+        f"{target_channel_id}: replaced the EPG.PW {source.config.source_id} covered window "
+        f"({len(rows)} bounded programmes); preserved completed history and future rows beyond "
+        "the source window."
     )
     return len(rows)
 
