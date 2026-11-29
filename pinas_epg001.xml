@@ -3536,10 +3536,65 @@
     <title lang="en">Kapatid schedule information not published by EPG.PW</title>
     <desc lang="en">EPG.PW channel 464818 did not provide a verified programme for this interval. This marker is not a claimed programme title.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261124160000 -0800" stop="20261125160000 -0800">
+  <programme channel="cinemaone" start="20261124160000 -0800" stop="20261124180000 -0800">
     <title lang="zh">Three Words To Forever</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261124180000 -0800" stop="20261124200000 -0800">
+    <title lang="en">Gigil</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261124200000 -0800" stop="20261124220000 -0800">
+    <title lang="en">One More Try</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261124220000 -0800" stop="20261125000000 -0800">
+    <title lang="en">Unexpectedly Yours</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125000000 -0800" stop="20261125020000 -0800">
+    <title lang="en">Pakners</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125020000 -0800" stop="20261125040000 -0800">
+    <title lang="en">El Brujo</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125040000 -0800" stop="20261125060000 -0800">
+    <title lang="en">Pido Dida 2: Kasal Na</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125060000 -0800" stop="20261125080000 -0800">
+    <title lang="en">Northern Lights: A Journey To Love</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125080000 -0800" stop="20261125100000 -0800">
+    <title lang="en">You're Still The One</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-26</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125100000 -0800" stop="20261125120000 -0800">
+    <title lang="en">Hihintayin Kita Sa Langit</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-26</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125120000 -0800" stop="20261125140000 -0800">
+    <title lang="en">Father En Son</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-26</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125140000 -0800" stop="20261125160000 -0800">
+    <title lang="en">Unexpectedly Yours</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-26</date>
   </programme>
   <programme channel="kapatid_tv5" start="20261124161454 -0800" stop="20261124164500 -0800">
     <title lang="en">Kapatid schedule information not published by EPG.PW</title>
@@ -10028,9 +10083,44 @@
     <title lang="en">Boy Pick-Up</title>
     <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261130160000 -0800" stop="20261201160000 -0800">
-    <title lang="zh">He's Into Her The Moviecut Part 1</title>
+  <programme channel="cinemaone" start="20261130160000 -0800" stop="20261130180000 -0800">
+    <title lang="en">He's Into Her The Moviecut Part 1</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="cinemaone" start="20261130180000 -0800" stop="20261130200000 -0800">
+    <title lang="en">He's Into Her The Moviecut Part 2</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="cinemaone" start="20261130200000 -0800" stop="20261130220000 -0800">
+    <title lang="en">The Achy Breaky Hearts</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="cinemaone" start="20261130220000 -0800" stop="20261201000000 -0800">
+    <title lang="en">Pulis Patola</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="cinemaone" start="20261201000000 -0800" stop="20261201020000 -0800">
+    <title lang="en">Nobody, Nobody But Juan</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="cinemaone" start="20261201020000 -0800" stop="20261201040000 -0800">
+    <title lang="en">Malupit Ang Mundo</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="cinemaone" start="20261201040000 -0800" stop="20261201060000 -0800">
+    <title lang="en">Bagong Buwan</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-12-01</date>
+  </programme>
+  <programme channel="cinemaone" start="20261201060000 -0800" stop="20261201080000 -0800">
+    <title lang="en">Oras Na Para Lumaban</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
     <date>2026-12-01</date>
   </programme>
   <programme channel="kapatid_tv5" start="20261130164500 -0800" stop="20261130174500 -0800">
