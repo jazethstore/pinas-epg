@@ -1441,14 +1441,20 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
                 rows.append(program)
 
             if not rows:
-                print(f"NO NEW DATA [{target_id}]: combined PH feed has no new bounded future programmes; keeping current schedule.")
-                counts[target_id] = 0
+                print(
+                    f"UPDATER ERROR [{target_id}]: combined PH feed returned no "
+                    "bounded current/future programmes; preserving the previous guide "
+                    "and NOT counting this channel as refreshed."
+                )
                 continue
 
             rows = normalize_channel_rows(rows)
             if not rows:
-                print(f"NO NEW DATA [{target_id}]: combined PH feed has no usable bounded rows; preserving previous guide.")
-                counts[target_id] = 0
+                print(
+                    f"UPDATER ERROR [{target_id}]: combined PH feed returned no "
+                    "usable bounded rows after validation; preserving the previous "
+                    "guide and NOT counting this channel as refreshed."
+                )
                 continue
 
             # This combined feed can legitimately omit blocks of airtime.
