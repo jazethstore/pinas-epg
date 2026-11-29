@@ -4,7 +4,7 @@ from urllib.request import Request
 import xml.etree.ElementTree as ET
 
 from scripts.refresh_core import (
-    ClickTheCityFamilyFactory, EpgPwSource, FileEpgStore,
+    ClickTheCityFamilyFactory, EpgPwSource, FileEpgStore, OnTVTonightFactory, OnTVTonightSource,
     PhilippineDomesticFactory, RefreshOrchestrator, SourceConfig,
     build_source_registry, make_family,
 )
@@ -48,6 +48,18 @@ class RefreshCoreTests(unittest.TestCase):
             )
         with self.assertRaises(ValueError):
             make_family("unknown", http, clock)
+
+    def test_ontvtonight_factory_builds_automated_page_source(self):
+        http = FakeHttp(b"<html><h5>11:00 pm</h5><h5>Show</h5></html>")
+        clock = lambda: datetime(2026, 1, 1, tzinfo=timezone.utc)
+        config = SourceConfig(
+            "gmapinoytv_asia", "ontvtonight", "69027006",
+            "https://www.ontvtonight.com/guide/listings/channel/69027006/gma-pinoy-tv-east.html",
+        )
+        source = OnTVTonightFactory().create(config, http, clock)
+        self.assertIsInstance(source, OnTVTonightSource)
+        self.assertEqual(source.config.url, config.url)
+        self.assertEqual(http.calls, [])
 
     def test_registry_builds_one_injected_client_per_owner(self):
         http = FakeHttp()
