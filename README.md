@@ -1,56 +1,58 @@
 # Pinas EPG — updater and XMLTV package
 
-This package contains the assembled XMLTV guide, its source-specific updater scripts, and its scheduled publisher.
+This repository contains the assembled XMLTV guide, its source-specific updater, regression tests, and scheduled publisher.
 
 ## Files
+
 - `pinas_epg001.xml`: XMLTV guide for IPTV players.
-- `scripts/update_epg.py`: updates all channels except Kapatid TV5 International.
-- `scripts/update_kapatid.py`: updates Kapatid TV5 International only.
-- `scripts/fill_clickthecity_gaps.py`: adds an explicit "schedule information not published" marker when ClickTheCity omits a near-term slot; it never invents a programme title.
-- `scripts/validate_epg.py`: validates XMLTV structure, channel references, timestamps, durations, duplicates, overlaps, and near-term coverage.
-- `.github/workflows/daily-epg.yml`: automatic 8-hour update, validation, and publication.
-- `.github/workflows/kapatid-epg.yml`: manual full refresh using the same source ownership and validation process.
+- `scripts/update_epg.py`: the coordinated refresh for all configured channel owners.
+- `scripts/update_kapatid.py`: legacy compatibility entry point; delegates to the coordinated refresh.
+- `scripts/fill_clickthecity_gaps.py`: legacy compatibility entry point; it does not create schedule-gap placeholders.
+- `scripts/validate_epg.py`: validates XMLTV structure, channel references, timestamps, durations, duplicates, overlaps, and reports blank intervals.
+- `.github/workflows/daily-epg.yml`: scheduled refresh and publication workflow.
+- `.github/workflows/kapatid-epg.yml`: manual compatibility workflow using the same coordinated updater.
 
-## One authoritative source per channel
+## Authoritative source ownership
 
-| XMLTV channel | Sole configured source |
+Each channel has one configured source owner. The source IDs below are centralized in `scripts/deps.py`.
+
+| XMLTV channel | Configured authoritative source |
 |---|---|
-| Cinema One | EPG.PW channel **492842 only** |
-| Kapatid TV5 International | EPG.PW channel **464818 only** |
-| TFC | EPG.PW channel **474984 only** |
-| GMA Pinoy TV | Combined Philippine EPG channel **491168** |
+| Cinema One | EPG.PW channel **492842** only |
+| TFC | EPG.PW channel **474984** only |
+| Kapatid TV5 International | EPG.PW channel **464818** only |
+| GMA Pinoy TV East | OnTVTonight **GMA Pinoy TV East** page, channel **69027006** |
 | GMA News TV | Combined Philippine EPG channel **491164** |
 | GMA Life TV | Combined Philippine EPG channel **491154** |
-| GMA | ClickTheCity GMA page |
-| GTV | ClickTheCity GTV page |
-| PBO | ClickTheCity PBO page |
-| Kapamilya Channel | ClickTheCity Kapamilya Channel page |
-| Solar Flix | ClickTheCity Solar Flix page |
-| VIVA Cinema | ClickTheCity VIVA page |
+| GMA 7 | ClickTheCity network ID **2** |
+| GTV | ClickTheCity network ID **143** |
+| PBO | ClickTheCity network ID **142** |
+| Kapamilya Channel | ClickTheCity network ID **184** |
+| Solar Flix | ClickTheCity network ID **137** |
+| VIVA Cinema | ClickTheCity network ID **155** |
 
-ANC and One PH retain their last known working guide data until a dedicated source is verified.
+The GMA Pinoy TV East mapping is **OnTVTonight East**, not combined-feed channel 491168. The combined Philippine EPG is used for GMA News TV and GMA Life TV only.
 
-## Permanent blank-guide safeguards
+ANC, Jeepney TV, and the separate TV5 XMLTV channel remain optional, unverified placeholders with source ID `0`. They are not treated as successful refreshes and their existing guide rows are retained. Kapatid TV5 International is a separate channel with the verified EPG.PW owner above.
 
-- Each channel has one source owner. Competing feeds are not merged into the same channel.
-- A successful refresh replaces the old listings only within the verified source time window.
-- If a source is unavailable, stale, empty, or incomplete, the last working schedule is preserved.
-- ClickTheCity uses static/Reader retrieval first and Chromium rendering as a fallback for JavaScript-loaded schedules.
-- Duplicate start times are resolved; the shorter valid slot wins over a malformed long duplicate.
-- Overlapping programmes are normalized before publication, and the validator rejects any remaining overlap.
-- Blank intervals of five minutes or more are reported for every channel.
-- For the six ClickTheCity channels, an explicit gap marker is inserted when the publisher provides no near-term programme. The marker clearly says the schedule was not published; it does not pretend to be a real show.
-- The publishing workflow requires continuous coverage for the next eight hours on GMA, GTV, Kapamilya Channel, PBO, Solar Flix, and VIVA Cinema.
+## Refresh and gap-handling rules
+
+- The scheduled workflow polls ClickTheCity every **30 minutes**.
+- ClickTheCity structured JSON is preferred; dated page text and Chromium rendering are fallbacks when the structured endpoint is unavailable.
+- ClickTheCity rows are reconciled using a **gap-only** merge. Existing real programme rows are not replaced, split, shortened, or rewritten. A partially overlapping source row is reported as a reconciliation failure and the channel is restored to its last-known-good state.
+- A ClickTheCity stop is taken from an explicit source end time or the next published listing's start. An unbounded final listing is omitted; the updater does not invent a stop time.
+- GMA Pinoy TV East, GMA News TV, GMA Life TV, TFC, and Kapatid TV5 International also use incremental gap-filling where configured. Cinema One is refreshed from EPG.PW 492842 only within the dated source window; confirmed next starts are used to correct stale stops.
+- If an authoritative source is unavailable, empty, stale, or insufficient, the previous guide is preserved and the updater reports the channel error.
+- Blank intervals of five minutes or more are reported. **An XML gap alone is not evidence that a provider withheld a schedule**, so no “schedule not published” marker is generated from a blank interval.
 - All timestamps are converted to `America/Los_Angeles`.
-- Automatic updates remain every **8 hours**.
 
 ## Validation
 
-The scheduled workflow runs regression tests, refreshes the sources, marks any remaining unpublished ClickTheCity intervals, then validates XMLTV structure and eight-hour coverage before committing the XML.
+The scheduled workflow runs the complete regression suite, probes the ClickTheCity legacy endpoint without treating an empty probe as schedule data, refreshes the configured sources, validates the XMLTV file, and verifies the Cloudflare Worker feed against the published Cinema One guide on `main`. The XML is committed only when it changes.
 
 To validate locally:
 
 ```bash
 python -m unittest discover -s tests -v
-python scripts/validate_epg.py pinas_epg001.xml --require-coverage gma,gtv,kapamilya_channel,pbo,solar_flix,viva_cinema --coverage-hours 8
+python scripts/validate_epg.py pinas_epg001.xml
 ```

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compatibility entry point; gap markers are now part of update_epg's transaction."""
+"""Legacy entry point for the coordinated updater; it does not create gap markers."""
 try:
     from update_epg import main
 except ImportError:

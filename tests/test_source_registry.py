@@ -1,5 +1,12 @@
 import unittest
-from scripts.deps import DEFAULT_REGISTRY, ChannelOwner, validate_registry
+from scripts.deps import (
+    DEFAULT_REGISTRY,
+    ChannelOwner,
+    is_placeholder_owner,
+    required_channel_ids,
+    validate_registry,
+)
+
 
 class SourceRegistryTests(unittest.TestCase):
     def test_critical_source_ids_are_centralized(self):
@@ -8,20 +15,56 @@ class SourceRegistryTests(unittest.TestCase):
         self.assertEqual(DEFAULT_REGISTRY["kapatid_tv5"].source_id, "464818")
         self.assertEqual(DEFAULT_REGISTRY["tfc"].source_id, "474984")
 
-    def test_clickthecity_owners_have_urls(self):
-        owners = [o for o in DEFAULT_REGISTRY.values() if o.kind == "clickthecity"]
-        self.assertGreaterEqual(len(owners), 6)
-        self.assertTrue(all(o.url.startswith("https://www.clickthecity.com/") for o in owners))
+    def test_authoritative_source_mappings_are_explicit(self):
+        expected = {
+            "cinemaone": ("epgpw", "492842"),
+            "tfc": ("epgpw", "474984"),
+            "kapatid_tv5": ("epgpw", "464818"),
+            "gmapinoytv_asia": ("ontvtonight", "69027006"),
+            "gma_news_tv_410428": ("combined_ph", "491164"),
+            "gma_life_tv_410427": ("combined_ph", "491154"),
+            "pbo": ("clickthecity", "142"),
+            "kapamilya_channel": ("clickthecity", "184"),
+            "solar_flix": ("clickthecity", "137"),
+            "viva_cinema": ("clickthecity", "155"),
+            "gma": ("clickthecity", "2"),
+            "gtv": ("clickthecity", "143"),
+        }
+        for channel_id, expected_owner in expected.items():
+            with self.subTest(channel=channel_id):
+                owner = DEFAULT_REGISTRY[channel_id]
+                self.assertEqual((owner.kind, owner.source_id), expected_owner)
+
+        self.assertEqual(
+            DEFAULT_REGISTRY["gmapinoytv_asia"].url,
+            "https://www.ontvtonight.com/guide/listings/channel/69027006/gma-pinoy-tv-east.html",
+        )
         self.assertEqual(
             DEFAULT_REGISTRY["viva_cinema"].url,
             "https://www.clickthecity.com/tv/channels/viva-cinema",
         )
+
+    def test_unverified_placeholder_channels_are_optional(self):
+        required = required_channel_ids()
+        for channel_id in ("anc_singapore", "jeepney_tv", "tv5"):
+            with self.subTest(channel=channel_id):
+                owner = DEFAULT_REGISTRY[channel_id]
+                self.assertEqual(owner.source_id, "0")
+                self.assertFalse(owner.required)
+                self.assertTrue(is_placeholder_owner(owner))
+                self.assertNotIn(channel_id, required)
+
+    def test_clickthecity_owners_have_urls(self):
+        owners = [o for o in DEFAULT_REGISTRY.values() if o.kind == "clickthecity"]
+        self.assertGreaterEqual(len(owners), 6)
+        self.assertTrue(all(o.url.startswith("https://www.clickthecity.com/") for o in owners))
 
     def test_invalid_registry_is_rejected(self):
         with self.assertRaises(ValueError):
             validate_registry({"alias": ChannelOwner("different", "epgpw", "1")})
         with self.assertRaises(ValueError):
             validate_registry({"x": ChannelOwner("x", "unknown", "1")})
+
 
 if __name__ == "__main__":
     unittest.main()

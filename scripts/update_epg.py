@@ -1414,7 +1414,7 @@ def refresh_freeepg_channels(root, target_map, *, http_get, clock):
 
 
 def refresh_allepgneedko_gma_channels(root, *, source, clock):
-    """Use the combined PH EPG as a secondary source with per-channel isolation."""
+    """Gap-fill only channels whose configured owner is the combined PH EPG feed."""
     feed = source.fetch_feed()
     source_map = {
         owner.source_id: owner.channel_id
@@ -1646,8 +1646,8 @@ def main():
         except Exception as exc:
             print(f"UPDATER ERROR [gmapinoytv_asia]: OnTVTonight East source failed; previous guide preserved: {exc}")
 
-        # GMA Pinoy TV, GMA News TV, and GMA Life TV each use their mapped
-        # channel in the combined PH EPG feed; no EPG.PW/FreeEPG competitor.
+        # GMA News TV and GMA Life TV use their mapped combined-PH channels.
+        # GMA Pinoy TV East was handled above from its configured OnTVTonight source.
         try:
             combined_source = sources["gma_news_tv_410428"]
             counts = refresh_allepgneedko_gma_channels(current, source=combined_source, clock=clock)
