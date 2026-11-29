@@ -183,5 +183,16 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
         self.assertIn("Verified GMA programme", titles)
 
 
+    def test_near_term_gap_markers_are_disabled_and_preserve_unknown_gaps(self):
+        root = baseline("pbo")
+        with patch("builtins.print"):
+            count = update_epg.mark_near_term_gaps(root, lambda: NOW, hours=3)
+        self.assertEqual(count, 0)
+        self.assertEqual(
+            [row.findtext("title") for row in root.findall("programme[@channel='pbo']")],
+            ["Existing verified programme"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
