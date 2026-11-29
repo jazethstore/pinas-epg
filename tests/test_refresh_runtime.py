@@ -52,6 +52,43 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
         self.assertIn("Existing verified programme", titles)
         self.assertIn("Verified Kapatid programme", titles)
 
+    def test_cinema_one_clamps_stale_stop_to_next_confirmed_listing(self):
+        channel = "cinemaone"
+        root = ET.Element("tv")
+        feed = ET.Element("tv")
+        first_start = NOW.replace(hour=12)
+        second_start = first_start.replace(hour=14)
+        third_start = first_start.replace(hour=16)
+        feed.append(programme(
+            "source", first_start, first_start + update_epg.timedelta(hours=24),
+            "He's Into Her The Moviecut Part 1",
+        ))
+        feed.append(programme(
+            "source", second_start, third_start,
+            "He's Into Her The Moviecut Part 2",
+        ))
+        feed.append(programme(
+            "source", third_start, third_start + update_epg.timedelta(hours=2),
+            "The Achy Breaky Hearts",
+        ))
+        source = SimpleNamespace(
+            config=SimpleNamespace(channel_id=channel, source_id="492842"),
+            fetch_channel=lambda: feed,
+        )
+
+        with patch("builtins.print"):
+            count = update_epg.refresh_epgpw_replace_channel(
+                root, channel, source=source, clock=lambda: NOW, days=14
+            )
+
+        self.assertEqual(count, 3)
+        rows = root.findall(f"programme[@channel='{channel}']")
+        self.assertEqual(rows[0].findtext("title"), "He's Into Her The Moviecut Part 1")
+        self.assertEqual(
+            update_epg.parse_dt(rows[0].get("stop")),
+            update_epg.parse_dt(rows[1].get("start")),
+        )
+
     def test_combined_gma_refresh_logs_gap_fill_counts_without_name_error(self):
         channel = "gma_news_tv_410428"
         root = baseline(channel)
