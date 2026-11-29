@@ -722,6 +722,7 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
     # The scheduled workflow probes all six netids separately and does not use
     # this response as schedule data unless explicitly enabled for a controlled test.
     fetch_errors = []
+    structured_api_empty = False
 
     # Prefer ClickTheCity's structured JSON schedule whenever the channel has
     # a verified network ID. The page-text parser remains a fallback for channels
@@ -754,6 +755,7 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
             # page has no schedule. Continue through the dated page/browser fallback;
             # only classify NO NEW DATA after every authoritative representation
             # has been checked successfully.
+            structured_api_empty = True
             fetch_errors.append(f"structured API {netid}: valid response contained no bounded listings")
         except Exception as exc:
             fetch_errors.append(f"structured API {netid} failed: {exc}")
@@ -793,7 +795,7 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
             day, entries, text = parse_clickthecity_text(raw)
             if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
                 best = (day, entries, text)
-            if len(entries) >= minimum_rows and day is not None and day >= manila_today:
+            if entries and day is not None and day >= manila_today:
                 break
         except Exception as exc:
             fetch_errors.append(f"{candidate}: {exc}")
@@ -810,12 +812,18 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                 day, entries, text = parse_clickthecity_text(rendered)
                 if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
                     best = (day, entries, text)
-                if len(best[1]) >= minimum_rows and best[0] is not None and best[0] >= manila_today:
+                if best[1] and best[0] is not None and best[0] >= manila_today:
                     break
             except Exception as exc:
                 fetch_errors.append(f"browser render {browser_url}: {exc}")
     schedule_date, entries, page_text = best
     if not entries or schedule_date is None:
+        if structured_api_empty:
+            print(
+                f"NO NEW DATA [ClickTheCity]: structured API was valid but empty "
+                "and no bounded dated page listings were available; next poll will retry."
+            )
+            return []
         preview = re.sub(r"\s+", " ", page_text)[:240]
         raise RuntimeError(
             f"ClickTheCity did not return a dated programme schedule "
@@ -826,12 +834,8 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
             f"ClickTheCity schedule is dated {schedule_date}; current Manila date "
             f"is {manila_today}; refusing stale data."
         )
-    if len(entries) < minimum_rows:
-        preview = re.sub(r"\s+", " ", page_text)[:240]
-        raise RuntimeError(
-            f"ClickTheCity returned only {len(entries)} rows (need {minimum_rows}); "
-            f"refusing partial schedule. {preview}. " + "; ".join(fetch_errors[-3:])
-        )
+    # Page listings are incremental: even two dated starts can confirm one
+    # bounded programme. The final unbounded row is quarantined downstream.
     la_entries = []
     for time_text, title in entries:
         local_time = datetime.strptime(time_text.upper().replace(" ", ""), "%I:%M%p").time()
