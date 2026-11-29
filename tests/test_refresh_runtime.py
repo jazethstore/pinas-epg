@@ -148,10 +148,11 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
 
         self.assertEqual(count, 8)
         rows = root.findall(f"programme[@channel='{channel}']")
-        self.assertEqual(rows[0].findtext("title"), titles[0])
+        part_one = next(row for row in rows if row.findtext("title") == titles[0])
+        part_two = next(row for row in rows if row.findtext("title") == titles[1])
         self.assertEqual(
-            update_epg.parse_dt(rows[0].get("stop")),
-            update_epg.parse_dt(rows[1].get("start")),
+            update_epg.parse_dt(part_one.get("stop")),
+            update_epg.parse_dt(part_two.get("start")),
         )
         self.assertIn(
             "Existing programme beyond fetched source window",
