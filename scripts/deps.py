@@ -8,6 +8,7 @@ class ChannelOwner:
     source_id: str
     url: str = ""
     min_rows: int = 8
+    required: bool = True
 
 DEFAULT_REGISTRY = {
     "cinemaone": ChannelOwner("cinemaone", "epgpw", "492842"),
@@ -20,9 +21,9 @@ DEFAULT_REGISTRY = {
     "viva_cinema": ChannelOwner("viva_cinema", "clickthecity", "155", "https://www.clickthecity.com/tv/channels/viva-cinema"),
     "gma": ChannelOwner("gma", "clickthecity", "2", "https://www.clickthecity.com/tv/channels/gma"),
     "gtv": ChannelOwner("gtv", "clickthecity", "143", "https://www.clickthecity.com/tv/channels/gtv", 4),
-    "tv5": ChannelOwner("tv5", "clickthecity", "0", "https://www.clickthecity.com/tv/channels/tv5", 4),
-    "jeepney_tv": ChannelOwner("jeepney_tv", "clickthecity", "0", "https://www.clickthecity.com/tv/channels/jeepney-tv", 4),
-    "anc_singapore": ChannelOwner("anc_singapore", "clickthecity", "0", "https://www.clickthecity.com/tv/channels/anc", 4),
+    "tv5": ChannelOwner("tv5", "clickthecity", "0", "https://www.clickthecity.com/tv/channels/tv5", 4, False),
+    "jeepney_tv": ChannelOwner("jeepney_tv", "clickthecity", "0", "https://www.clickthecity.com/tv/channels/jeepney-tv", 4, False),
+    "anc_singapore": ChannelOwner("anc_singapore", "clickthecity", "0", "https://www.clickthecity.com/tv/channels/anc", 4, False),
     "gma_news_tv_410428": ChannelOwner("gma_news_tv_410428", "combined_ph", "491164"),
     "gma_life_tv_410427": ChannelOwner("gma_life_tv_410427", "combined_ph", "491154"),
 }
@@ -44,3 +45,13 @@ def validate_registry(registry):
     return registry
 
 validate_registry(DEFAULT_REGISTRY)
+
+
+def required_channel_ids(registry=DEFAULT_REGISTRY):
+    """Return targets whose configured owner is verified and mandatory."""
+    return {key for key, owner in registry.items() if owner.required}
+
+
+def is_placeholder_owner(owner):
+    """True when the source ID is a known placeholder rather than a verified ID."""
+    return owner.source_id.strip() in {"", "0"}
