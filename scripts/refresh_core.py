@@ -30,15 +30,51 @@ class EpgStore(Protocol):
     def save(self, root: ET.Element) -> None: ...
 
 
+def sanitize_xml_text(value: str | None) -> str | None:
+    """Remove characters forbidden by XML 1.0 while preserving valid whitespace."""
+    if value is None:
+        return None
+    return "".join(
+        char for char in value
+        if char in "\\t\\n\\r"
+        or "\\x20" <= char <= "\\ud7ff"
+        or "\\ue000" <= char <= "\\ufffd"
+        or "\\U00010000" <= char <= "\\U0010ffff"
+    )
+
+
+def sanitize_xml_tree(root: ET.Element) -> ET.Element:
+    """Sanitize element text, tails, and attribute values in-place."""
+    for node in root.iter():
+        node.text = sanitize_xml_text(node.text)
+        node.tail = sanitize_xml_text(node.tail)
+        for key, value in list(node.attrib.items()):
+            node.set(key, sanitize_xml_text(value) or "")
+    return root
+
+
+def clone_element(node: ET.Element) -> ET.Element:
+    """Clone an XML node only after removing XML 1.0-illegal characters."""
+    sanitize_xml_tree(node)
+    return ET.fromstring(ET.tostring(node, encoding="utf-8"))
+
+
 class FileEpgStore:
     """Production XMLTV store; tests can inject an in-memory implementation."""
     def __init__(self, path: str | Path):
         self.path = Path(path)
 
     def load(self) -> ET.Element:
-        return ET.parse(self.path).getroot()
+        try:
+            return ET.parse(self.path).getroot()
+        except ET.ParseError as exc:
+            raise RuntimeError(
+                f"UPDATER ERROR: local XMLTV file {self.path} is malformed "
+                f"({exc}). No refresh was run and the original file was left untouched."
+            ) from exc
 
     def save(self, root: ET.Element) -> None:
+        sanitize_xml_tree(root)
         ET.indent(root, space="  ")
         payload = ET.tostring(root, encoding="utf-8", xml_declaration=True)
         # Atomic replacement: never leave the live XML truncated if writing fails.
