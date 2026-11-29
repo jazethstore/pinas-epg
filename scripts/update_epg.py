@@ -1346,67 +1346,13 @@ def refresh_kapatid_channel(root, *, source, clock):
 
 
 def mark_near_term_gaps(root, clock, hours=3):
-    """Add honest unpublished-schedule markers inside the same XML transaction."""
-    channels = ("gma", "gtv", "kapamilya_channel", "pbo", "solar_flix", "viva_cinema", "kapatid_tv5", "tv5", "jeepney_tv")
-    now = clock().astimezone(timezone.utc)
-    horizon = now + timedelta(hours=hours)
-    missing = [channel for channel in channels
-               if root.find(f"channel[@id='{channel}']") is None]
-    if missing:
-        raise RuntimeError("Missing XMLTV channel definitions: " + ", ".join(missing))
-    labels = {
-        "kapatid_tv5": (
-            "Kapatid schedule information not published by EPG.PW",
-            "EPG.PW channel 579509 did not provide a verified programme for this interval. "
-            "This marker is not a claimed programme title.",
-        )
-    }
-    total = 0
-    for channel_id in channels:
-        intervals = []
-        for program in root.findall(f"programme[@channel='{channel_id}']"):
-            start, stop = parse_dt(program.get("start")), parse_dt(program.get("stop"))
-            title = (program.findtext("title") or "").strip()
-            if not start or not stop or stop <= start or not title:
-                continue
-            start, stop = start.astimezone(timezone.utc), stop.astimezone(timezone.utc)
-            if stop <= now or start >= horizon:
-                continue
-            intervals.append((max(start, now), min(stop, horizon)))
-        intervals.sort()
-        merged = []
-        for start, stop in intervals:
-            if not merged or start > merged[-1][1]:
-                merged.append([start, stop])
-            elif stop > merged[-1][1]:
-                merged[-1][1] = stop
-        gaps, cursor = [], now
-        for start, stop in merged:
-            if start - cursor >= timedelta(minutes=1):
-                gaps.append((cursor, start))
-            cursor = max(cursor, stop)
-        if horizon - cursor >= timedelta(minutes=1):
-            gaps.append((cursor, horizon))
-        for start, stop in gaps:
-            local_start, local_stop = start.astimezone(LA), stop.astimezone(LA)
-            row = ET.Element("programme", {
-                "channel": channel_id, "start": fmt_dt(local_start), "stop": fmt_dt(local_stop)
-            })
-            title, description = labels.get(channel_id, (
-                "Schedule information not published by ClickTheCity",
-                "Explicit gap marker: ClickTheCity did not publish a programme "
-                "for this interval. This is not a claimed programme title.",
-            ))
-            ET.SubElement(row, "title", {"lang": "en"}).text = title
-            ET.SubElement(row, "desc", {"lang": "en"}).text = description
-            root.append(row)
-            total += 1
-            print(f"{channel_id}: marked unpublished interval {local_start.isoformat()} – {local_stop.isoformat()}.")
-        if not gaps:
-            print(f"{channel_id}: no empty intervals in the next {hours} hours.")
-    print(f"Added {total} explicit gap marker(s); no programme names were fabricated.")
-    return total
+    """Disabled: XML gaps alone are not evidence that a provider unpublished schedules.
 
+    The refresh pipeline must not manufacture 'unpublished' markers from gaps.
+    Leave intervals empty until verified source listings can fill them.
+    """
+    print("Gap markers disabled: XML gaps are not proof of unpublished schedules.")
+    return 0
 
 def main():
     # Composition root: production adapters are selected here; tests inject fakes.
@@ -1535,8 +1481,8 @@ def main():
         except Exception as exc:
             print(f"UPDATER ERROR [combined_ph]: authoritative combined PH EPG source failed; previous guides preserved: {exc}")
 
-        # Honest gap markers are generated before the one final XML write.
-        mark_near_term_gaps(current, clock, hours=3)
+        # Do not manufacture unpublished markers from XML gaps. Source schedules
+        # are gap-filled above; any remaining gaps remain genuinely unknown.
 
         # Existing programme rows are immutable during refresh. New rows are
         # already checked against existing intervals, so do not run cleanup
