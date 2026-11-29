@@ -597,20 +597,20 @@ class _OnTVTonightHeadings(HTMLParser):
 
 
 def parse_ontvtonight_html(raw, *, today=None):
-    """Parse GMA Pinoy TV East listings; source clock is US Eastern time.
+    """Parse GMA Pinoy TV East listings; source clock is America/Los_Angeles.
 
     Each stop is the next published listing's start. The final unbounded
     programme is intentionally omitted rather than assigned a guessed end.
     """
-    eastern = ZoneInfo("America/New_York")
-    today = today or datetime.now(eastern).date()
+    local_zone = LA
+    today = today or datetime.now(local_zone).date()
     date_match = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", raw or "")
     if not date_match:
         raise ValueError("OnTVTonight page did not include a dated schedule")
     schedule_date = datetime.strptime(date_match.group(1), "%Y-%m-%d").date()
     if schedule_date < today:
         raise ValueError(
-            f"OnTVTonight schedule is dated {schedule_date}; current East date is {today}"
+            f"OnTVTonight schedule is dated {schedule_date}; current Los Angeles date is {today}"
         )
 
     parser = _OnTVTonightHeadings()
@@ -648,7 +648,7 @@ def parse_ontvtonight_html(raw, *, today=None):
         clock_time = datetime.strptime(time_text, "%I:%M %p").time()
         if previous_time is not None and clock_time <= previous_time:
             current_day += timedelta(days=1)
-        start = datetime.combine(current_day, clock_time).replace(tzinfo=eastern)
+        start = datetime.combine(current_day, clock_time).replace(tzinfo=local_zone)
         starts.append((start, title))
         previous_time = clock_time
 
@@ -668,7 +668,7 @@ def refresh_ontvtonight_channel(root, channel_id, *, source, clock):
     page = source.fetch_page()
     now_utc = clock().astimezone(timezone.utc)
     rows = parse_ontvtonight_html(
-        page, today=clock().astimezone(ZoneInfo("America/New_York")).date()
+        page, today=clock().astimezone(LA).date()
     )
     incoming = []
     for start, title, stop in rows:
@@ -682,7 +682,7 @@ def refresh_ontvtonight_channel(root, channel_id, *, source, clock):
         ET.SubElement(program, "title", {"lang": "en"}).text = title
         ET.SubElement(program, "desc", {"lang": "en"}).text = (
             "Schedule source: OnTVTonight GMA Pinoy TV East. "
-            "Times converted from America/New_York to America/Los_Angeles; "
+            "Times rendered in America/Los_Angeles; "
             "stop taken from the next published listing."
         )
         incoming.append(program)
