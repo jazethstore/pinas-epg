@@ -40,7 +40,6 @@ ALIASES = {
     "solar_flix": ["Solar Flix", "SolarFlix"],
     "gma": ["GMA 7", "GMA", "GMA-7"],
     "kapamilya_channel": ["Kapamilya Channel"],
-    "one_ph": ["One PH", "OnePH"],
 }
 
 def norm(value):
@@ -1390,18 +1389,6 @@ def main():
             print(f"TFC: refreshed {count} programmes from EPG.PW 474984 only.")
         except Exception as exc:
             print(f"UPDATER ERROR [tfc]: EPG.PW 474984 failed; previous guide preserved: {exc}")
-
-        # One PH: dedicated EPG.PW channel 574441 ONLY.
-        try:
-            one_ph_owner = DEFAULT_REGISTRY["one_ph"]
-            count = refresh_epgpw_replace_channel(
-                current, one_ph_owner.channel_id,
-                source=sources["one_ph"], clock=clock, days=14,
-            )
-            applied_targets.add("one_ph")
-            print(f"One PH: replaced current/future guide with EPG.PW {one_ph_owner.source_id} ({count} programmes).")
-        except Exception as exc:
-            print(f"UPDATER ERROR [one_ph]: EPG.PW 574441 failed; previous guide preserved: {exc}")
 
         # Kapatid TV5 International is refreshed in this same transaction; there is one XML writer.
         try:
