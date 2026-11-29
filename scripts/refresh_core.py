@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+import os
+import tempfile
 from typing import Callable, Mapping, Protocol
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
@@ -39,7 +41,23 @@ class FileEpgStore:
     def save(self, root: ET.Element) -> None:
         ET.indent(root, space="  ")
         payload = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-        self.path.write_bytes(payload)
+        # Atomic replacement: never leave the live XML truncated if writing fails.
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        fd, temporary = tempfile.mkstemp(
+            prefix=f".{self.path.name}.", suffix=".tmp", dir=str(self.path.parent)
+        )
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, self.path)
+        except Exception:
+            try:
+                os.unlink(temporary)
+            except OSError:
+                pass
+            raise
 
 
 def urllib_http_get(request: Request, timeout: int) -> bytes:
