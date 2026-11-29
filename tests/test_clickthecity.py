@@ -445,7 +445,7 @@ Slam Dunk
             )
         self.assertEqual(root.findall("programme"), [])
 
-    def test_combined_ph_isolates_sibling_coverage_failure(self):
+    def test_combined_ph_fills_verified_rows_after_source_gap_and_isolates_siblings(self):
         now = datetime(2026, 11, 29, 10, 0, tzinfo=LA)
         feed = ET.Element("tv")
         bad = ET.SubElement(feed, "programme", {
@@ -466,9 +466,11 @@ Slam Dunk
 
         root = ET.Element("tv")
         counts = refresh_allepgneedko_gma_channels(root, source=Source(), clock=lambda: now)
-        self.assertNotIn("gma_news_tv_410428", counts)
+        self.assertEqual(counts.get("gma_news_tv_410428"), 1)
         self.assertEqual(counts.get("gma_life_tv_410427"), 3)
-        self.assertEqual(root.findall("programme[@channel='gma_news_tv_410428']"), [])
+        news_rows = root.findall("programme[@channel='gma_news_tv_410428']")
+        self.assertEqual(len(news_rows), 1)
+        self.assertEqual(news_rows[0].findtext("title"), "Late listing")
         self.assertEqual(len(root.findall("programme[@channel='gma_life_tv_410427']")), 3)
 
     def test_empty_structured_api_falls_back_to_current_dated_channel_page(self):
