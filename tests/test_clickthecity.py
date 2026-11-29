@@ -490,9 +490,10 @@ Today's Programs
             "https://www.clickthecity.com/tv/channels/pbo",
             minimum_rows=1, source=Source(), clock=lambda: now,
         )
-        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(rows), 3)
         self.assertEqual(rows[0][1], "First verified show")
         self.assertEqual(rows[1][1], "Second verified show")
+        self.assertIsNone(rows[2][2])
 
 if __name__ == "__main__":
     unittest.main()
