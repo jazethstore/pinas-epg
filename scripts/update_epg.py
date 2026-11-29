@@ -1349,6 +1349,17 @@ def refresh_kapatid_channel(root, *, source, clock):
 
 
 
+def remove_unverified_gap_markers(root):
+    """Remove only legacy display placeholders; leave the underlying intervals empty."""
+    markers = [
+        program for program in root.findall("programme")
+        if is_explicit_gap_marker(program)
+    ]
+    for program in markers:
+        root.remove(program)
+    return len(markers)
+
+
 def mark_near_term_gaps(root, clock, hours=3):
     """Disabled: XML gaps alone are not evidence that a provider unpublished schedules.
 
@@ -1492,15 +1503,15 @@ def main():
         # already checked against existing intervals, so do not run cleanup
         # that could delete, shorten, or rewrite old programme entries.
         programme_rows = list(current.findall("programme"))
-        unverified_markers = [program for program in programme_rows if is_explicit_gap_marker(program)]
         for program in programme_rows:
             current.remove(program)
-        programme_rows = [program for program in programme_rows if not is_explicit_gap_marker(program)]
-        if unverified_markers:
+        removed_markers = remove_unverified_gap_markers(current)
+        if removed_markers:
             print(
-                f"Removed {len(unverified_markers)} legacy unverified schedule-gap marker(s); "
+                f"Removed {removed_markers} legacy unverified schedule-gap marker(s); "
                 "the intervals remain empty until verified listings are available."
             )
+        programme_rows = list(current.findall("programme"))
         programme_rows.sort(key=lambda program: program.get("start", ""))
         current.extend(programme_rows)
 
