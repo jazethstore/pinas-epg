@@ -7,11 +7,14 @@ source clients and the orchestrator.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date, datetime, timezone
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 import os
 import tempfile
 from typing import Callable, Mapping, Protocol
+from zoneinfo import ZoneInfo
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 import xml.etree.ElementTree as ET
@@ -137,6 +140,60 @@ class EpgPwSource(_HttpSource):
         return ET.fromstring(self.get(
             f"https://epg.pw/api/epg.xml?channel_id={self.config.source_id}", 90
         ))
+
+    def fetch_channel_for_date(self, schedule_date: date) -> ET.Element:
+        """Fetch EPG.PW's dated JSON starts so the next day's first listing can bound the final show.
+
+        EPG.PW's rolling XML sometimes assigns a 24-hour stop to its final row
+        while omitting the next day's first programme. The dated JSON endpoint
+        exposes programme starts; we deliberately leave stops blank here so the
+        updater can derive each stop only from the next confirmed source start.
+        """
+        date_token = schedule_date.strftime("%Y%m%d")
+        url = (
+            "https://epg.pw/api/epg.json?"
+            f"channel_id={self.config.source_id}&date={date_token}"
+        )
+        try:
+            payload = json.loads(self.get(url, 90))
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise RuntimeError(
+                f"EPG.PW dated JSON for {self.config.source_id} on {date_token} is invalid"
+            ) from exc
+        listings = payload.get("epg_list") if isinstance(payload, dict) else None
+        if not isinstance(listings, list) or not listings:
+            raise RuntimeError(
+                f"EPG.PW dated JSON for {self.config.source_id} on {date_token} has no programme rows"
+            )
+        root = ET.Element("tv")
+        la = ZoneInfo("America/Los_Angeles")
+        parsed = []
+        for item in listings:
+            if not isinstance(item, dict):
+                continue
+            title = " ".join(str(item.get("title") or "").split())
+            raw_start = item.get("start_date")
+            if not title or not isinstance(raw_start, str):
+                continue
+            try:
+                start = datetime.fromisoformat(raw_start)
+            except ValueError:
+                continue
+            if start.tzinfo is None:
+                start = start.replace(tzinfo=timezone.utc)
+            parsed.append((start.astimezone(la), title))
+        parsed.sort(key=lambda item: item[0])
+        for start, title in parsed:
+            row = ET.SubElement(root, "programme", {
+                "channel": self.config.channel_id,
+                "start": start.strftime("%Y%m%d%H%M%S %z"),
+            })
+            ET.SubElement(row, "title").text = title
+        if not parsed:
+            raise RuntimeError(
+                f"EPG.PW dated JSON for {self.config.source_id} on {date_token} has no valid programme starts"
+            )
+        return root
 
 
 class ClickTheCitySource(_HttpSource):
