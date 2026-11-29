@@ -1325,6 +1325,21 @@ def main():
 
     def refresh_all(current, sources, clock):
 
+        # Every XMLTV channel must have exactly one configured authoritative owner.
+        xml_channel_ids = {channel.get("id") for channel in current.findall("channel")}
+        registry_channel_ids = set(DEFAULT_REGISTRY)
+        unowned_channels = sorted(xml_channel_ids - registry_channel_ids)
+        missing_definitions = sorted(registry_channel_ids - xml_channel_ids)
+        if unowned_channels or missing_definitions:
+            details = []
+            if unowned_channels:
+                details.append("XMLTV channels without source owners: " + ", ".join(unowned_channels))
+            if missing_definitions:
+                details.append("source owners without XMLTV channel definitions: " + ", ".join(missing_definitions))
+            message = "UPDATER ERROR: source registry/channel coverage mismatch; " + "; ".join(details)
+            print(message)
+            raise RuntimeError(message)
+
         # Normalize malformed timestamps left by earlier manual imports.
         for program in current.findall("programme"):
             for attr in ("start", "stop"):
