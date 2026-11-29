@@ -211,6 +211,19 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
         self.assertIn("Verified GMA programme before source gap", titles)
         self.assertIn("Verified GMA programme after source gap", titles)
 
+    def test_legacy_gap_marker_cleanup_removes_only_display_placeholders(self):
+        root = baseline("pbo")
+        marker = programme(
+            "pbo", NOW.replace(hour=12), NOW.replace(hour=13),
+            "Schedule information not published by ClickTheCity",
+        )
+        root.append(marker)
+        with patch("builtins.print"):
+            removed = update_epg.remove_unverified_gap_markers(root)
+        self.assertEqual(removed, 1)
+        titles = [row.findtext("title") for row in root.findall("programme[@channel='pbo']")]
+        self.assertEqual(titles, ["Existing verified programme"])
+
     def test_near_term_gap_markers_are_disabled_and_preserve_unknown_gaps(self):
         root = baseline("pbo")
         with patch("builtins.print"):
