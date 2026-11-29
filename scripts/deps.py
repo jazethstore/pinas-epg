@@ -23,7 +23,6 @@ DEFAULT_REGISTRY = {
     "jeepney_tv": ChannelOwner("jeepney_tv", "clickthecity", "0", "https://www.clickthecity.com/tv/channels/jeepney-tv", 4),
     "anc_singapore": ChannelOwner("anc_singapore", "clickthecity", "0", "https://www.clickthecity.com/tv/channels/anc", 4),
     "gma_news_tv_410428": ChannelOwner("gma_news_tv_410428", "combined_ph", "491164"),
-    "gmapinoytv_asia": ChannelOwner("gmapinoytv_asia", "epgpw", "410426"),
     "gma_life_tv_410427": ChannelOwner("gma_life_tv_410427", "combined_ph", "491154"),
 }
 
