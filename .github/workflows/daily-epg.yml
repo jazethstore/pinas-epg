@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: daily-epg-refresh-v2-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   refresh:
