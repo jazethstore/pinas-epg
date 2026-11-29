@@ -6,11 +6,6 @@ on:
     # Workflow file touch on 2026-11-29 requests an immediate refresh via push trigger.
     - cron: "*/30 * * * *"
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/**"
-      - "tests/**"
-      - ".github/workflows/daily-epg.yml"
 
 permissions:
   contents: write
