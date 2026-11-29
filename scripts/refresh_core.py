@@ -113,6 +113,12 @@ class CombinedPhSource(_HttpSource):
         return ET.fromstring(self.get(self.FEED_URL, 120))
 
 
+class OnTVTonightSource(_HttpSource):
+    """Fetch the selected OnTVTonight channel page for automated schedule parsing."""
+    def fetch_page(self) -> str:
+        return self.get(self.config.url, 60).decode("utf-8", errors="replace")
+
+
 class FamilyFactory(Protocol):
     def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient: ...
 
@@ -141,10 +147,20 @@ class ClickTheCityFamilyFactory:
         return ClickTheCitySource(config, http_get, clock)
 
 
+class OnTVTonightFactory:
+    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
+        if config.kind != "ontvtonight":
+            raise ValueError(f"OnTVTonightFactory cannot create {config.kind!r}")
+        if not config.url:
+            raise ValueError(f"OnTVTonight URL missing for {config.channel_id}")
+        return OnTVTonightSource(config, http_get, clock)
+
+
 FAMILY_FACTORIES: Mapping[str, type] = {
     "epgpw": PhilippineDomesticFactory,
     "combined_ph": CombinedPhFactory,
     "clickthecity": ClickTheCityFamilyFactory,
+    "ontvtonight": OnTVTonightFactory,
 }
 
 
