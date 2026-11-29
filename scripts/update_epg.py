@@ -12,9 +12,9 @@ from time import sleep
 from zoneinfo import ZoneInfo
 from urllib.request import Request
 try:
-    from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock
+    from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element
 except ImportError:
-    from scripts.refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock
+    from scripts.refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element
 import base64
 import gzip
 import json
@@ -250,12 +250,12 @@ def merge_missing_programmes(root, channel_id, rows):
             if marker in existing:
                 existing.remove(marker)
             if marker_start < start:
-                left = ET.fromstring(ET.tostring(marker, encoding="utf-8"))
+                left = clone_element(marker)
                 left.set("stop", fmt_dt(start))
                 root.append(left)
                 existing.append(left)
             if marker_stop > stop:
-                right = ET.fromstring(ET.tostring(marker, encoding="utf-8"))
+                right = clone_element(marker)
                 right.set("start", fmt_dt(stop))
                 root.append(right)
                 existing.append(right)
@@ -301,12 +301,12 @@ def merge_verified_future_programmes(root, channel_id, rows, clock):
                 existing.remove(old)
             # Keep every part of the old entry outside the verified replacement.
             if old_start < start:
-                left = ET.fromstring(ET.tostring(old, encoding="utf-8"))
+                left = clone_element(old)
                 left.set("stop", fmt_dt(start))
                 root.append(left)
                 existing.append(left)
             if old_stop > stop:
-                right = ET.fromstring(ET.tostring(old, encoding="utf-8"))
+                right = clone_element(old)
                 right.set("start", fmt_dt(stop))
                 root.append(right)
                 existing.append(right)
@@ -325,7 +325,7 @@ def merge_verified_future_programmes(root, channel_id, rows, clock):
 def merge_verified_future_programmes_with_coverage(root, channel_id, rows, clock, hours=3):
     """Apply verified future replacements atomically and enforce the coverage horizon."""
     previous_rows = [
-        ET.fromstring(ET.tostring(row, encoding="utf-8"))
+        clone_element(row)
         for row in root.findall(f"programme[@channel='{channel_id}']")
     ]
     result = merge_verified_future_programmes(root, channel_id, rows, clock)
@@ -346,7 +346,7 @@ def merge_verified_future_programmes_with_coverage(root, channel_id, rows, clock
 def merge_missing_programmes_with_coverage(root, channel_id, rows, clock, hours=3):
     """Gap-fill a channel and require the combined real schedule to cover the horizon."""
     previous_rows = [
-        ET.fromstring(ET.tostring(row, encoding="utf-8"))
+        clone_element(row)
         for row in root.findall(f"programme[@channel='{channel_id}']")
     ]
     added, skipped, markers_replaced = merge_missing_programmes(root, channel_id, rows)
@@ -743,7 +743,11 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                 ]
                 print(
                     f"ClickTheCity structured API returned {len(api_rows)} "
-                    f"verified row(s) for network_id {netid}."
+                    f"verified row(s) for network_id {netid}: "
+                    + "; ".join(
+                        f"{start:%Y-%m-%d %H:%M} {title} → {stop:%H:%M} LA"
+                        for start, title, stop in api_rows[:12]
+                    )
                 )
                 return api_rows
             # A valid schedule with no bounded listings is a normal 30-minute poll result.
@@ -893,12 +897,12 @@ def replace_authoritative_window(root, channel_id, new_rows, window_start, windo
         root.remove(old)
         removed += 1
         if old_start < window_start:
-            left = ET.fromstring(ET.tostring(old, encoding="utf-8"))
+            left = clone_element(old)
             left.set("stop", fmt_dt(window_start))
             root.append(left)
             trimmed += 1
         if old_stop > window_stop:
-            right = ET.fromstring(ET.tostring(old, encoding="utf-8"))
+            right = clone_element(old)
             right.set("start", fmt_dt(window_stop))
             root.append(right)
             trimmed += 1
@@ -1102,7 +1106,7 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
             continue
         if stop.astimezone(timezone.utc) <= now_utc or start >= horizon:
             continue
-        row = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
+        row = clone_element(source_program)
         row.set("channel", target_channel_id)
         row.set("start", fmt_dt(start))
         row.set("stop", fmt_dt(stop))
@@ -1188,7 +1192,7 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
                 title = " ".join((source_program.findtext("title") or "").split())
                 if not start or not stop or stop <= now_local or start >= horizon_local or stop <= start or not title:
                     continue
-                program = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
+                program = clone_element(source_program)
                 program.set("channel", target_id)
                 program.set("start", fmt_dt(start))
                 program.set("stop", fmt_dt(stop))
@@ -1238,7 +1242,7 @@ def refresh_kapatid_channel(root, *, source, clock):
             continue
         # Do not discard a real EPG.PW programme merely because it is long;
         # source-confirmed stop times are authoritative.
-        program = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
+        program = clone_element(source_program)
         program.set("channel", source.config.channel_id)
         program.set("start", fmt_dt(start))
         program.set("stop", fmt_dt(stop))
@@ -1382,7 +1386,7 @@ def main():
                 title = " ".join((source_program.findtext("title") or "").split())
                 if not title or not start or not stop or stop <= now or start >= horizon or stop <= start:
                     continue
-                row = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
+                row = clone_element(source_program)
                 row.set("channel", "tfc")
                 row.set("start", fmt_dt(start))
                 row.set("stop", fmt_dt(stop))
@@ -1413,7 +1417,7 @@ def main():
         clickthecity_sources = tuple(
             (owner.channel_id, owner.url, owner.min_rows)
             for owner in DEFAULT_REGISTRY.values()
-            if owner.kind == "clickthecity"
+            if owner.kind == "clickthecity" and owner.source_id.strip() not in {"", "0"}
         )
         if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
             for channel_id, url, minimum_rows in clickthecity_sources:
