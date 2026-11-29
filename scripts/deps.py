@@ -9,6 +9,7 @@ class ChannelOwner:
     url: str = ""
     min_rows: int = 8
     required: bool = True
+    enabled: bool = True
 
 DEFAULT_REGISTRY = {
     "cinemaone": ChannelOwner("cinemaone", "epgpw", "492842"),
@@ -23,7 +24,9 @@ DEFAULT_REGISTRY = {
     "gtv": ChannelOwner("gtv", "clickthecity", "143", "https://www.clickthecity.com/tv/channels/gtv", 4),
     "tv5": ChannelOwner("tv5", "clickthecity", "5", "https://www.clickthecity.com/tv/channels/tv5", 4),
     "jeepney_tv": ChannelOwner("jeepney_tv", "clickthecity", "179", "https://www.clickthecity.com/tv/channels/jeepney-tv", 4),
-    "anc_singapore": ChannelOwner("anc_singapore", "clickthecity", "13", "https://www.clickthecity.com/tv/channels/anc", 4),
+    # Netid 13 is Philippine ANC, not verified for the Singapore feed.
+    # Keep documented but disabled until a Singapore-specific source is verified.
+    "anc_singapore": ChannelOwner("anc_singapore", "clickthecity", "13", "https://www.clickthecity.com/tv/channels/anc", 4, required=False, enabled=False),
     "gma_news_tv_410428": ChannelOwner("gma_news_tv_410428", "combined_ph", "491164"),
     "gma_life_tv_410427": ChannelOwner("gma_life_tv_410427", "combined_ph", "491154"),
 }
@@ -50,6 +53,11 @@ validate_registry(DEFAULT_REGISTRY)
 def required_channel_ids(registry=DEFAULT_REGISTRY):
     """Return targets whose configured owner is verified and mandatory."""
     return {key for key, owner in registry.items() if owner.required}
+
+
+def enabled_clickthecity_owners(registry=DEFAULT_REGISTRY):
+    """Return only explicitly enabled ClickTheCity owners for live refresh."""
+    return tuple(owner for owner in registry.values() if owner.kind == "clickthecity" and owner.enabled)
 
 
 def is_placeholder_owner(owner):
