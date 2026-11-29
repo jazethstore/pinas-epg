@@ -24,9 +24,9 @@ import xml.etree.ElementTree as ET
 
 TARGET = "pinas_epg001.xml"
 try:
-    from deps import DEFAULT_REGISTRY
+    from deps import DEFAULT_REGISTRY, enabled_clickthecity_owners
 except ImportError:
-    from scripts.deps import DEFAULT_REGISTRY
+    from scripts.deps import DEFAULT_REGISTRY, enabled_clickthecity_owners
 LA = ZoneInfo("America/Los_Angeles")
 ALIASES = {
     "gmapinoytv_asia": ["GMA Pinoy TV", "GMA Pinoy"],
@@ -1638,8 +1638,8 @@ def main():
         # HTML and then Chromium for JavaScript-rendered schedule rows.
         clickthecity_sources = tuple(
             (owner.channel_id, owner.url, owner.min_rows)
-            for owner in DEFAULT_REGISTRY.values()
-            if owner.kind == "clickthecity" and owner.source_id.strip() not in {"", "0"}
+            for owner in enabled_clickthecity_owners(DEFAULT_REGISTRY)
+            if owner.source_id.strip() not in {"", "0"}
         )
         if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
             for channel_id, url, minimum_rows in clickthecity_sources:
