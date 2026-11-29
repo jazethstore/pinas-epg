@@ -98,6 +98,58 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
             update_epg.parse_dt(rows[1].get("start")),
         )
 
+    def test_cinema_one_uses_next_day_dated_listing_to_bound_last_show(self):
+        channel = "cinemaone"
+        root = ET.Element("tv")
+        starts = [
+            NOW.replace(hour=12),
+            NOW.replace(hour=14),
+            NOW.replace(hour=16),
+            NOW.replace(hour=18),
+            NOW.replace(hour=20),
+            NOW.replace(hour=22),
+            NOW + update_epg.timedelta(days=1),
+            NOW + update_epg.timedelta(days=1, hours=2),
+            NOW + update_epg.timedelta(days=1, hours=4),
+        ]
+        titles = [
+            "He's Into Her The Moviecut Part 1",
+            "He's Into Her The Moviecut Part 2",
+            "The Achy Breaky Hearts",
+            "Pulis Patola",
+            "Nobody, Nobody But Juan",
+            "Malupit Ang Mundo",
+            "Bagong Buwan",
+            "Oras Na Para Lumaban",
+            "Home Along Da Riles 2",
+        ]
+        today_feed = ET.Element("tv")
+        tomorrow_feed = ET.Element("tv")
+        for index, (start, title) in enumerate(zip(starts, titles)):
+            row = ET.Element("programme", {
+                "channel": "source",
+                "start": update_epg.fmt_dt(start),
+            })
+            ET.SubElement(row, "title").text = title
+            (today_feed if index < 6 else tomorrow_feed).append(row)
+        source = SimpleNamespace(
+            config=SimpleNamespace(channel_id=channel, source_id="492842"),
+            fetch_channel_for_date=lambda day: today_feed if day == NOW.date() else tomorrow_feed,
+        )
+
+        with patch("builtins.print"):
+            count = update_epg.refresh_epgpw_replace_channel(
+                root, channel, source=source, clock=lambda: NOW, days=14
+            )
+
+        self.assertEqual(count, 9)
+        rows = root.findall(f"programme[@channel='{channel}']")
+        self.assertEqual(rows[0].findtext("title"), titles[0])
+        self.assertEqual(
+            update_epg.parse_dt(rows[0].get("stop")),
+            update_epg.parse_dt(rows[1].get("start")),
+        )
+
     def test_combined_gma_refresh_logs_gap_fill_counts_without_name_error(self):
         channel = "gma_news_tv_410428"
         root = baseline(channel)
