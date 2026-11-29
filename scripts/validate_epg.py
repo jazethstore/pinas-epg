@@ -53,10 +53,17 @@ def validate_structure(root):
         else:
             timelines.setdefault(channel, []).append((start, stop, title, index))
         if stop - start > timedelta(hours=8):
-            print(
-                f"WARNING: programme {index} ({channel}) is longer than 8 hours "
-                f"({(stop - start).total_seconds() / 3600:.1f}h); verify against its source."
-            )
+            duration_hours = (stop - start).total_seconds() / 3600
+            if channel == "cinemaone":
+                errors.append(
+                    f"programme {index} (cinemaone): {title!r} lasts {duration_hours:.1f}h; "
+                    "Cinema One source schedules must not contain programmes longer than 8 hours"
+                )
+            else:
+                print(
+                    f"WARNING: programme {index} ({channel}) is longer than 8 hours "
+                    f"({duration_hours:.1f}h); verify against its source."
+                )
         key = (channel, start_raw, stop_raw, title.casefold())
         if key in seen:
             errors.append(f"programme {index} ({channel}): duplicate listing")
