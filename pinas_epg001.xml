@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<tv generator-info-name="Pinas EPG - source-verified incremental refresh every 30 minutes; America/Los_Angeles" generator-info-url="https://epg.pw/">
+<tv generator-info-name="Pinas EPG - one authoritative source per channel; refreshed every 8 hours; America/Los_Angeles" generator-info-url="https://epg.pw/">
   <channel id="gmapinoytv_asia">
     <display-name lang="en">GMA Pinoy TV</display-name>
   </channel>
@@ -10118,14 +10118,6 @@
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-29</date>
   </programme>
-  <programme channel="solar_flix" start="20261129060000 -0800" stop="20261129080000 -0800">
-    <title lang="en">Bird</title>
-    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
-  </programme>
-  <programme channel="viva_cinema" start="20261129060000 -0800" stop="20261129083000 -0800">
-    <title lang="en">Isinakdal Ko Ang Aking Ina</title>
-    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
-  </programme>
   <programme channel="tfc" start="20261129062000 -0800" stop="20261129070000 -0800">
     <title lang="zh">Citizen Pinoy</title>
     <desc>The hosts discuss the frequently asked questions during US migration. They also highlight the topics relevant to Filipinos in the US and the Philippines.</desc>
@@ -10147,10 +10139,6 @@
   </programme>
   <programme channel="gmapinoytv_asia" start="20261129064500 -0800" stop="20261129070000 -0800">
     <title lang="en">Amazing Earth</title>
-  </programme>
-  <programme channel="kapamilya_channel" start="20261129064500 -0800" stop="20261129100000 -0800">
-    <title lang="en">75th Ms. Universe</title>
-    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
   <programme channel="anc_singapore" start="20261129070000 -0800" stop="20261129073000 -0800">
     <title lang="en">Women of Style</title>
@@ -10174,18 +10162,10 @@
     <desc>ABS-CBN's flagship newscast and the country's leading news program in the past two decades, anchored by the most celebrated news team ever assembled in the history of Philippine broadcasting.</desc>
     <date>2026-11-29</date>
   </programme>
-  <programme channel="pbo" start="20261129073000 -0800" stop="20261129093000 -0800">
-    <title lang="en">Angela Markado</title>
-    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
-  </programme>
   <programme channel="cinemaone" start="20261129080000 -0800" stop="20261129100000 -0800">
     <title lang="zh">Jologs</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-29</date>
-  </programme>
-  <programme channel="solar_flix" start="20261129080000 -0800" stop="20261129090000 -0800">
-    <title lang="en">A Kiss in The Rain</title>
-    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261129081500 -0800" stop="20261129084500 -0800">
     <title lang="zh">Heart World</title>
@@ -10197,10 +10177,6 @@
     <desc />
     <date>2026-11-29</date>
   </programme>
-  <programme channel="viva_cinema" start="20261129083000 -0800" stop="20261129100000 -0800">
-    <title lang="en">Isla 2</title>
-    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261129084500 -0800" stop="20261129091500 -0800">
     <title lang="zh">The Final Pitch Dubai</title>
     <desc>Sixteen ambitious startup founders compete head-to-head in Dubai to secure multi-million dollar investments, mentorship, and strategic partnerships from the Middle East's top venture capitalists and business tycoons.</desc>
@@ -10211,10 +10187,6 @@
     <desc>A streamer, a student, a breadwinner, and a heartthrob explore love and friendships online to escape their realities offline.</desc>
     <date>2026-11-29</date>
   </programme>
-  <programme channel="solar_flix" start="20261129090000 -0800" stop="20261129100000 -0800">
-    <title lang="en">A Kiss in The Rain</title>
-    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261129091500 -0800" stop="20261129100000 -0800">
     <title lang="zh">Farm To Table</title>
     <desc>Chef JR gives our viewers a peek into the fascinating process of food preparation -- from picking and harvesting fresh ingredients to cooking and plating a delicious dish.</desc>
@@ -10224,10 +10196,6 @@
     <title lang="zh">Wow</title>
     <desc />
     <date>2026-11-29</date>
-  </programme>
-  <programme channel="pbo" start="20261129093000 -0800" stop="20261129113000 -0800">
-    <title lang="en">Deception</title>
-    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261129094500 -0800" stop="20261129114500 -0800">
     <title lang="en">Gumising Ka Maruja (1978)</title>
@@ -10246,18 +10214,6 @@
     <title lang="en">Face 2 Face</title>
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-29</date>
-  </programme>
-  <programme channel="kapamilya_channel" start="20261129100000 -0800" stop="20261129114500 -0800">
-    <title lang="en">Movie Central Presents</title>
-    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
-  </programme>
-  <programme channel="solar_flix" start="20261129100000 -0800" stop="20261129120000 -0800">
-    <title lang="en">Kapag Ang Palay Naging Bigas</title>
-    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
-  </programme>
-  <programme channel="viva_cinema" start="20261129100000 -0800" stop="20261129120000 -0800">
-    <title lang="en">Kool Ka Lang</title>
-    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261129103000 -0800" stop="20261129133000 -0800">
     <title lang="zh">Dokumentaryo Marathon</title>
@@ -10556,10 +10512,6 @@
     <desc>A travel and wildlife program that features breathtaking wildlife encounters and the most extensive archive of nature footages.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261129234500 -0800" stop="20261130001500 -0800">
-    <title lang="en">Born to Shine</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261130000000 -0800" stop="20261130020000 -0800">
     <title lang="zh">REEL LIFE</title>
     <desc>MOVIE.</desc>
@@ -10575,10 +10527,6 @@
     <desc>A compilation of the award-winning I-Witness documentaries.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261130001500 -0800" stop="20261130010500 -0800">
-    <title lang="en">Magpakailanman</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261130010000 -0800" stop="20261130020000 -0800">
     <title lang="zh">Balitanghali</title>
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
@@ -10588,14 +10536,6 @@
     <title lang="en">PBA Games</title>
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130010500 -0800" stop="20261130014500 -0800">
-    <title lang="en">Tbats On The Go</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130014500 -0800" stop="20261130034500 -0800">
-    <title lang="en">Boy Pick-Up</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261130020000 -0800" stop="20261130024500 -0800">
     <title lang="zh">Rescue</title>
@@ -10637,10 +10577,6 @@
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261130034500 -0800" stop="20261130052500 -0800">
-    <title lang="en">FROM VLOG TO LOVE</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
   <programme channel="cinemaone" start="20261130040000 -0800" stop="20261130060000 -0800">
     <title lang="zh">Anghel Dela Guardia</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -10671,10 +10607,6 @@
     <desc>The show rounds up the top trending topics, hottest issues, and viral content of the week, covering a wide range of stories in showbiz, pop culture, and social media as well as sports, politics and current events.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261130052500 -0800" stop="20261130061500 -0800">
-    <title lang="en">Magpakailanman</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
   <programme channel="cinemaone" start="20261130060000 -0800" stop="20261130080000 -0800">
     <title lang="zh">Must Date The Playboy</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -10695,27 +10627,15 @@
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261130061500 -0800" stop="20261130065500 -0800">
-    <title lang="en">Bblgang</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261130064500 -0800" stop="20261130080000 -0800">
     <title lang="zh">Balitanghali</title>
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261130065500 -0800" stop="20261130073000 -0800">
-    <title lang="en">Tbats On The Go</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
   <programme channel="kapatid_tv5" start="20261130070000 -0800" stop="20261130080000 -0800">
     <title lang="en">Kusina ni Mamang</title>
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130073000 -0800" stop="20261130080000 -0800">
-    <title lang="en">Reporter's Notebook</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
   <programme channel="cinemaone" start="20261130080000 -0800" stop="20261130100000 -0800">
     <title lang="zh">Bride For Rent</title>
@@ -10727,18 +10647,6 @@
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261130080000 -0800" stop="20261130090000 -0800">
-    <title lang="en">Family TV Mass</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130090000 -0800" stop="20261130094500 -0800">
-    <title lang="en">24 Oras</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130094500 -0800" stop="20261130100000 -0800">
-    <title lang="en">Amazing Earth</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
   <programme channel="cinemaone" start="20261130100000 -0800" stop="20261130120000 -0800">
     <title lang="zh">The Achy Breaky Hearts</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -10748,10 +10656,6 @@
     <title lang="en">One Balita Pilipinas</title>
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130100000 -0800" stop="20261130124500 -0800">
-    <title lang="en">Master Cutter</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
   <programme channel="kapatid_tv5" start="20261130110000 -0800" stop="20261130113000 -0800">
     <title lang="en">Totoy Bato</title>
@@ -10773,10 +10677,6 @@
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261130124500 -0800" stop="20261130144500 -0800">
-    <title lang="en">Gumising Ka Maruja (1978)</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
   <programme channel="cinemaone" start="20261130140000 -0800" stop="20261130160000 -0800">
     <title lang="zh">Momzillas</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
@@ -10786,10 +10686,6 @@
     <title lang="en">PBA Games</title>
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130144500 -0800" stop="20261130164500 -0800">
-    <title lang="en">Boy Pick-Up</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
   <programme channel="cinemaone" start="20261130160000 -0800" stop="20261201160000 -0800">
     <title lang="zh">He's Into Her The Moviecut Part 1</title>
@@ -10801,46 +10697,14 @@
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261130164500 -0800" stop="20261130174500 -0800">
-    <title lang="en">The Voice Kids</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
   <programme channel="kapatid_tv5" start="20261130174500 -0800" stop="20261130200000 -0800">
     <title lang="en">PBA Games</title>
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261130174500 -0800" stop="20261130183000 -0800">
-    <title lang="en">Tbats On The Go</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130183000 -0800" stop="20261130191500 -0800">
-    <title lang="en">Bblgang</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130191500 -0800" stop="20261130201500 -0800">
-    <title lang="en">Magpakailanman</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
   <programme channel="kapatid_tv5" start="20261130200000 -0800" stop="20261130203000 -0800">
     <title lang="en">Maine Goals</title>
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130201500 -0800" stop="20261130204500 -0800">
-    <title lang="en">Reporter's Notebook</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130204500 -0800" stop="20261130213000 -0800">
-    <title lang="en">24 Oras</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130213000 -0800" stop="20261130214500 -0800">
-    <title lang="en">Amazing Earth</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130214500 -0800" stop="20261130233000 -0800">
-    <title lang="en">Kapuso Mo Jessica Soho</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
 </tv>
