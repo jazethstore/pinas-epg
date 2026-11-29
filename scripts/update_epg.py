@@ -1082,7 +1082,7 @@ def refresh_epgpw_date_channel(
 
 
 def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, days=14):
-    """Replace the current/future GMA Pinoy TV guide with the selected EPG.PW feed."""
+    """Replace a channel current/future guide with its single EPG.PW owner feed."""
     feed = source.fetch_channel()
     now_utc = clock().astimezone(timezone.utc)
     now_local = clock().astimezone(LA)
@@ -1104,8 +1104,8 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
     rows = normalize_channel_rows(rows)
     if len(rows) < 8:
         raise RuntimeError(
-            f"EPG.PW 410426 returned only {len(rows)} valid current/future programmes; "
-            "kept the previous GMA Pinoy TV guide."
+            f"EPG.PW {source.config.source_id} returned only {len(rows)} valid current/future programmes; "
+            f"kept the previous {target_channel_id} guide."
         )
     # Keep completed history, replace all current/future entries with the selected feed.
     for old in list(root.findall(f"programme[@channel='{target_channel_id}']")):
@@ -1114,8 +1114,8 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
             root.remove(old)
     root.extend(rows)
     print(
-        f"{target_channel_id}: replaced current/future schedule with EPG.PW channel 410426 "
-        f"({len(rows)} programmes); completed history preserved."
+        f"{target_channel_id}: replaced current/future schedule with EPG.PW channel "
+        f"{source.config.source_id} ({len(rows)} programmes); completed history preserved."
     )
     return len(rows)
 
@@ -1374,7 +1374,7 @@ def main():
             applied_targets.add("tfc")
             print(f"TFC: refreshed {count} programmes from EPG.PW 474984 only.")
         except Exception as exc:
-            print(f"TFC source unavailable/incomplete; preserved last good schedule: {exc}")
+            print(f"UPDATER ERROR [tfc]: EPG.PW 474984 failed; previous guide preserved: {exc}")
 
         # One PH: dedicated EPG.PW channel 574441 ONLY.
         try:
@@ -1395,7 +1395,7 @@ def main():
             )
             applied_targets.add("kapatid_tv5")
         except Exception as exc:
-            print(f"Kapatid TV5 International source unavailable/incomplete; preserved last good schedule: {exc}")
+            print(f"UPDATER ERROR [kapatid_tv5]: EPG.PW 464818 failed; previous guide preserved: {exc}")
 
         # ClickTheCity is the sole source owner for these six channels. Use the
         # user-provided /viva page for VIVA Cinema. The parser tries Reader/static
@@ -1417,7 +1417,7 @@ def main():
                     applied_targets.add(channel_id)
                     print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
                 except Exception as exc:
-                    print(f"{channel_id}: ClickTheCity unavailable/stale/incomplete; preserved last good schedule: {exc}")
+                    print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
 
         # GMA Pinoy TV East is automated from the user-selected OnTVTonight page.
         try:
@@ -1427,7 +1427,7 @@ def main():
             )
             applied_targets.add("gmapinoytv_asia")
         except Exception as exc:
-            print(f"GMA Pinoy TV OnTVTonight East unavailable/incomplete; preserved previous schedule: {exc}")
+            print(f"UPDATER ERROR [gmapinoytv_asia]: OnTVTonight East source failed; previous guide preserved: {exc}")
 
         # GMA Pinoy TV, GMA News TV, and GMA Life TV each use their mapped
         # channel in the combined PH EPG feed; no EPG.PW/FreeEPG competitor.
@@ -1436,7 +1436,7 @@ def main():
             counts = refresh_allepgneedko_gma_channels(current, source=combined_source, clock=clock)
             applied_targets.update(target for target, count in counts.items() if count >= 8)
         except Exception as exc:
-            print(f"Combined PH EPG unavailable/incomplete; preserved existing GMA schedules: {exc}")
+            print(f"UPDATER ERROR [combined_ph]: authoritative combined PH EPG source failed; previous guides preserved: {exc}")
 
         # Honest gap markers are generated before the one final XML write.
         mark_near_term_gaps(current, clock, hours=3)
