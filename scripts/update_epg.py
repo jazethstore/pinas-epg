@@ -1292,8 +1292,12 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
                 counts[target_id] = 0
                 continue
 
-            added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
-                root, target_id, rows, clock, hours=3
+            # This combined feed can legitimately omit blocks of airtime.
+            # Gap-only policy means merge every individually bounded verified
+            # programme into empty XML intervals; a source-side gap must not
+            # roll back otherwise valid rows or mark the channel refresh failed.
+            added, skipped, markers_replaced = merge_missing_programmes(
+                root, target_id, rows
             )
             counts[target_id] = added
             print(
