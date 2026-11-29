@@ -3541,61 +3541,6 @@
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-25</date>
   </programme>
-  <programme channel="cinemaone" start="20261124180000 -0800" stop="20261124200000 -0800">
-    <title lang="en">Gigil</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
-    <date>2026-11-25</date>
-  </programme>
-  <programme channel="cinemaone" start="20261124200000 -0800" stop="20261124220000 -0800">
-    <title lang="en">One More Try</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
-    <date>2026-11-25</date>
-  </programme>
-  <programme channel="cinemaone" start="20261124220000 -0800" stop="20261125000000 -0800">
-    <title lang="en">Unexpectedly Yours</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
-    <date>2026-11-25</date>
-  </programme>
-  <programme channel="cinemaone" start="20261125000000 -0800" stop="20261125020000 -0800">
-    <title lang="en">Pakners</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
-    <date>2026-11-25</date>
-  </programme>
-  <programme channel="cinemaone" start="20261125020000 -0800" stop="20261125040000 -0800">
-    <title lang="en">El Brujo</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
-    <date>2026-11-25</date>
-  </programme>
-  <programme channel="cinemaone" start="20261125040000 -0800" stop="20261125060000 -0800">
-    <title lang="en">Pido Dida 2: Kasal Na</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
-    <date>2026-11-25</date>
-  </programme>
-  <programme channel="cinemaone" start="20261125060000 -0800" stop="20261125080000 -0800">
-    <title lang="en">Northern Lights: A Journey To Love</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
-    <date>2026-11-25</date>
-  </programme>
-  <programme channel="cinemaone" start="20261125080000 -0800" stop="20261125100000 -0800">
-    <title lang="en">You're Still The One</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
-    <date>2026-11-26</date>
-  </programme>
-  <programme channel="cinemaone" start="20261125100000 -0800" stop="20261125120000 -0800">
-    <title lang="en">Hihintayin Kita Sa Langit</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
-    <date>2026-11-26</date>
-  </programme>
-  <programme channel="cinemaone" start="20261125120000 -0800" stop="20261125140000 -0800">
-    <title lang="en">Father En Son</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
-    <date>2026-11-26</date>
-  </programme>
-  <programme channel="cinemaone" start="20261125140000 -0800" stop="20261125160000 -0800">
-    <title lang="en">Unexpectedly Yours</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
-    <date>2026-11-26</date>
-  </programme>
   <programme channel="kapatid_tv5" start="20261124161454 -0800" stop="20261124164500 -0800">
     <title lang="en">Kapatid schedule information not published by EPG.PW</title>
     <desc lang="en">EPG.PW channel 464818 did not provide a verified programme for this interval. This marker is not a claimed programme title.</desc>
@@ -3668,6 +3613,11 @@
     <desc>Karen Davila, an award-winning broadcast journalist, talks about different arenas of businesses and the people associated with them.</desc>
     <date>2026-11-25</date>
   </programme>
+  <programme channel="cinemaone" start="20261124180000 -0800" stop="20261124200000 -0800">
+    <title lang="en">Gigil</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-25</date>
+  </programme>
   <programme channel="solar_flix" start="20261124180000 -0800" stop="20261124190000 -0800">
     <title lang="en">A Kiss in The Rain</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -3732,6 +3682,11 @@
   <programme channel="gma_life_tv_410427" start="20261124194500 -0800" stop="20261124203000 -0800">
     <title lang="zh">Idol Sa Kusina</title>
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
+    <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261124200000 -0800" stop="20261124220000 -0800">
+    <title lang="en">One More Try</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
     <date>2026-11-25</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261124200000 -0800" stop="20261124223000 -0800">
@@ -3816,6 +3771,11 @@
     <desc>A documentary program that provides in-depth analysis on current national issues.</desc>
     <date>2026-11-25</date>
   </programme>
+  <programme channel="cinemaone" start="20261124220000 -0800" stop="20261125000000 -0800">
+    <title lang="en">Unexpectedly Yours</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-25</date>
+  </programme>
   <programme channel="solar_flix" start="20261124220000 -0800" stop="20261125000000 -0800">
     <title lang="en">Dekada '80: May Isang Pag-ibig</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -3886,6 +3846,11 @@
   <programme channel="gma_news_tv_410428" start="20261124234500 -0800" stop="20261125001500 -0800">
     <title lang="zh">Usap</title>
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
+    <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125000000 -0800" stop="20261125020000 -0800">
+    <title lang="en">Pakners</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
     <date>2026-11-25</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261125000000 -0800" stop="20261125020000 -0800">
@@ -3970,6 +3935,11 @@
     <title lang="en">Minute To Win It</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="cinemaone" start="20261125020000 -0800" stop="20261125040000 -0800">
+    <title lang="en">El Brujo</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-25</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261125020000 -0800" stop="20261125024500 -0800">
     <title lang="zh">My Father's Wife</title>
     <desc>A drama about childhood best friends Gina and Betsy whose friendship turns into a bitter rivalry when Gina falls in love with Betsy's boyfriend and Betsy retaliates by marrying Gina's father.</desc>
@@ -4031,6 +4001,11 @@
   <programme channel="gma_news_tv_410428" start="20261125034500 -0800" stop="20261125043000 -0800">
     <title lang="zh">One North Central Luzon</title>
     <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
+    <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125040000 -0800" stop="20261125060000 -0800">
+    <title lang="en">Pido Dida 2: Kasal Na</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
     <date>2026-11-25</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261125040000 -0800" stop="20261125044500 -0800">
@@ -4119,6 +4094,11 @@
   <programme channel="gma_news_tv_410428" start="20261125054500 -0800" stop="20261125061500 -0800">
     <title lang="zh">Front Row</title>
     <desc>Features a different full-length, cinema verite style documentary that often tackles social issues such as poverty and corruption.</desc>
+    <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125060000 -0800" stop="20261125080000 -0800">
+    <title lang="en">Northern Lights: A Journey To Love</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
     <date>2026-11-25</date>
   </programme>
   <programme channel="solar_flix" start="20261125060000 -0800" stop="20261125061911 -0800">
@@ -4239,6 +4219,11 @@
     <desc>The Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
     <date>2026-11-25</date>
   </programme>
+  <programme channel="cinemaone" start="20261125080000 -0800" stop="20261125100000 -0800">
+    <title lang="en">You're Still The One</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-26</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261125080000 -0800" stop="20261125084500 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
@@ -4306,6 +4291,11 @@
     <title lang="zh">Idol Sa Kusina</title>
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125100000 -0800" stop="20261125120000 -0800">
+    <title lang="en">Hihintayin Kita Sa Langit</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-26</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261125100000 -0800" stop="20261125114500 -0800">
     <title lang="en">Movie Central Presents</title>
@@ -4393,6 +4383,11 @@
   <programme channel="kapamilya_channel" start="20261125114500 -0800" stop="20261125133000 -0800">
     <title lang="en">Movie Central Presents</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261125120000 -0800" stop="20261125140000 -0800">
+    <title lang="en">Father En Son</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-26</date>
   </programme>
   <programme channel="solar_flix" start="20261125120000 -0800" stop="20261125140000 -0800">
     <title lang="en">Ang Babaeng Hinugot Sa Aking Tadyang</title>
@@ -4496,6 +4491,11 @@
     <title lang="zh">State Of The Nation</title>
     <desc>The flagship nightly news program that delivers the latest news and happenings around the country.</desc>
     <date>2026-11-25</date>
+  </programme>
+  <programme channel="cinemaone" start="20261125140000 -0800" stop="20261125160000 -0800">
+    <title lang="en">Unexpectedly Yours</title>
+    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <date>2026-11-26</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261125140000 -0800" stop="20261125153000 -0800">
     <title lang="en">School Anywhere sa Kapamilya Channel</title>
@@ -10088,15 +10088,62 @@
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-12-01</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261130164500 -0800" stop="20261130174500 -0800">
+    <title lang="en">Frontline Pilipinas</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261130164500 -0800" stop="20261130174500 -0800">
+    <title lang="en">The Voice Kids</title>
+    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261130174500 -0800" stop="20261130200000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261130174500 -0800" stop="20261130183000 -0800">
+    <title lang="en">Tbats On The Go</title>
+    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261130180000 -0800" stop="20261130200000 -0800">
     <title lang="en">He's Into Her The Moviecut Part 2</title>
     <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
     <date>2026-12-01</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261130183000 -0800" stop="20261130191500 -0800">
+    <title lang="en">Bblgang</title>
+    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261130191500 -0800" stop="20261130201500 -0800">
+    <title lang="en">Magpakailanman</title>
+    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261130200000 -0800" stop="20261130220000 -0800">
     <title lang="en">The Achy Breaky Hearts</title>
     <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
     <date>2026-12-01</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261130200000 -0800" stop="20261130203000 -0800">
+    <title lang="en">Maine Goals</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261130201500 -0800" stop="20261130204500 -0800">
+    <title lang="en">Reporter's Notebook</title>
+    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261130204500 -0800" stop="20261130213000 -0800">
+    <title lang="en">24 Oras</title>
+    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261130213000 -0800" stop="20261130214500 -0800">
+    <title lang="en">Amazing Earth</title>
+    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261130214500 -0800" stop="20261130233000 -0800">
+    <title lang="en">Kapuso Mo Jessica Soho</title>
+    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
   <programme channel="cinemaone" start="20261130220000 -0800" stop="20261201000000 -0800">
     <title lang="en">Pulis Patola</title>
@@ -10122,52 +10169,5 @@
     <title lang="en">Oras Na Para Lumaban</title>
     <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
     <date>2026-12-01</date>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261130164500 -0800" stop="20261130174500 -0800">
-    <title lang="en">Frontline Pilipinas</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
-    <date>2026-11-30</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130164500 -0800" stop="20261130174500 -0800">
-    <title lang="en">The Voice Kids</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261130174500 -0800" stop="20261130200000 -0800">
-    <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
-    <date>2026-11-30</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130174500 -0800" stop="20261130183000 -0800">
-    <title lang="en">Tbats On The Go</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130183000 -0800" stop="20261130191500 -0800">
-    <title lang="en">Bblgang</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130191500 -0800" stop="20261130201500 -0800">
-    <title lang="en">Magpakailanman</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261130200000 -0800" stop="20261130203000 -0800">
-    <title lang="en">Maine Goals</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
-    <date>2026-11-30</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130201500 -0800" stop="20261130204500 -0800">
-    <title lang="en">Reporter's Notebook</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130204500 -0800" stop="20261130213000 -0800">
-    <title lang="en">24 Oras</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130213000 -0800" stop="20261130214500 -0800">
-    <title lang="en">Amazing Earth</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130214500 -0800" stop="20261130233000 -0800">
-    <title lang="en">Kapuso Mo Jessica Soho</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
 </tv>
