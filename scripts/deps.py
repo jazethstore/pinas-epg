@@ -14,6 +14,7 @@ DEFAULT_REGISTRY = {
     "gmapinoytv_asia": ChannelOwner("gmapinoytv_asia", "ontvtonight", "69027006", "https://www.ontvtonight.com/guide/listings/channel/69027006/gma-pinoy-tv-east.html", 4),
     "tfc": ChannelOwner("tfc", "epgpw", "474984"),
     "kapatid_tv5": ChannelOwner("kapatid_tv5", "epgpw", "464818"),
+    "one_ph": ChannelOwner("one_ph", "epgpw", "574441"),
     "pbo": ChannelOwner("pbo", "clickthecity", "142", "https://www.clickthecity.com/tv/channels/pbo"),
     "kapamilya_channel": ChannelOwner("kapamilya_channel", "clickthecity", "184", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
     "solar_flix": ChannelOwner("solar_flix", "clickthecity", "137", "https://www.clickthecity.com/tv/channels/solar-flix"),
