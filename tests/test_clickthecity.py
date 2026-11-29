@@ -3,7 +3,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from unittest.mock import patch
 from scripts.update_epg import (
-    LA, fmt_dt, parse_clickthecity_text, parse_clickthecity_json, replace_authoritative_window,
+    LA, fmt_dt, parse_clickthecity_text, parse_clickthecity_json, parse_ontvtonight_html, replace_authoritative_window,
     normalize_channel_rows, normalize_all_channel_timelines,
     require_future_coverage, replace_clickthecity_channel, merge_missing_programmes,
     scrub_excessive_durations, scrub_truncated_titles, sanitize_language_attributes,
@@ -353,6 +353,33 @@ Slam Dunk
             parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23).date())
 
 
+
+    def test_ontvtonight_east_parser_converts_eastern_time_and_omits_unbounded_tail(self):
+        from zoneinfo import ZoneInfo
+        raw = """<h5>11:45 pm</h5><span>2026-11-28</span>
+        <h5><a>Born to Shine</a></h5>
+        <h5>12:15 am</h5><h5><a>Magpakailanman</a></h5>
+        <h5>1:05 am</h5><h5><a>Tbats On The Go</a></h5>"""
+        rows = parse_ontvtonight_html(
+            raw, today=datetime(2026, 11, 28).date()
+        )
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0][1], "Born to Shine")
+        self.assertEqual(rows[1][1], "Magpakailanman")
+        self.assertEqual(rows[0][0].astimezone(ZoneInfo("America/New_York")).isoformat(),
+                         "2026-11-28T23:45:00-05:00")
+        self.assertEqual(rows[0][2], rows[1][0])
+        self.assertEqual(rows[1][2].astimezone(ZoneInfo("America/New_York")).isoformat(),
+                         "2026-11-29T01:05:00-05:00")
+
+    def test_ontvtonight_rejects_undated_or_stale_page(self):
+        with self.assertRaisesRegex(ValueError, "dated schedule"):
+            parse_ontvtonight_html("<h5>10:00 pm</h5><h5>Show</h5>")
+        with self.assertRaisesRegex(ValueError, "dated"):
+            parse_ontvtonight_html(
+                "<span>2026-11-27</span><h5>10:00 pm</h5><h5>Show</h5>",
+                today=datetime(2026, 11, 28).date(),
+            )
 
 if __name__ == "__main__":
     unittest.main()
