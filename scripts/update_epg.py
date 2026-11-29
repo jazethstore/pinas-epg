@@ -569,6 +569,142 @@ def _fetch_clickthecity_browser_text(url):
             browser.close()
 
 
+class _OnTVTonightHeadings(HTMLParser):
+    """Collect heading text in the order used by OnTVTonight's schedule cards."""
+    def __init__(self):
+        super().__init__()
+        self.headings = []
+        self._inside = False
+        self._parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "h5":
+            self._inside = True
+            self._parts = []
+
+    def handle_data(self, data):
+        if self._inside:
+            self._parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "h5" and self._inside:
+            value = " ".join(" ".join(self._parts).split())
+            if value:
+                self.headings.append(value)
+            self._inside = False
+            self._parts = []
+
+
+def parse_ontvtonight_html(raw, *, today=None):
+    """Parse GMA Pinoy TV East listings; source clock is US Eastern time.
+
+    Each stop is the next published listing's start. The final unbounded
+    programme is intentionally omitted rather than assigned a guessed end.
+    """
+    eastern = ZoneInfo("America/New_York")
+    today = today or datetime.now(eastern).date()
+    date_match = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", raw or "")
+    if not date_match:
+        raise ValueError("OnTVTonight page did not include a dated schedule")
+    schedule_date = datetime.strptime(date_match.group(1), "%Y-%m-%d").date()
+    if schedule_date < today:
+        raise ValueError(
+            f"OnTVTonight schedule is dated {schedule_date}; current East date is {today}"
+        )
+
+    parser = _OnTVTonightHeadings()
+    parser.feed(raw or "")
+    time_re = re.compile(r"^(\d{1,2}:\d{2})\s*(AM|PM)$", re.I)
+    raw_entries = []
+    headings = parser.headings
+    index = 0
+    while index < len(headings):
+        time_match = time_re.fullmatch(headings[index].strip())
+        if not time_match:
+            index += 1
+            continue
+        title = None
+        for candidate in headings[index + 1:]:
+            if time_re.fullmatch(candidate.strip()):
+                break
+            if candidate.strip().casefold() not in {"time", "tv show"}:
+                title = candidate.strip()
+                break
+        if title:
+            raw_entries.append((time_match.group(1) + " " + time_match.group(2).upper(), title))
+        index += 1
+
+    if len(raw_entries) < 2:
+        raise ValueError(
+            f"OnTVTonight returned only {len(raw_entries)} paired listings; "
+            "at least two are needed to confirm a stop time"
+        )
+
+    starts = []
+    current_day = schedule_date
+    previous_time = None
+    for time_text, title in raw_entries:
+        clock_time = datetime.strptime(time_text, "%I:%M %p").time()
+        if previous_time is not None and clock_time <= previous_time:
+            current_day += timedelta(days=1)
+        start = datetime.combine(current_day, clock_time).replace(tzinfo=eastern)
+        starts.append((start, title))
+        previous_time = clock_time
+
+    rows = []
+    for (start, title), (next_start, _) in zip(starts, starts[1:]):
+        if next_start > start:
+            rows.append((
+                start.astimezone(LA),
+                title,
+                next_start.astimezone(LA),
+            ))
+    return rows
+
+
+def refresh_ontvtonight_channel(root, channel_id, *, source, clock):
+    """Automatically gap-fill GMA Pinoy TV from its selected OnTVTonight East page."""
+    page = source.fetch_page()
+    now_utc = clock().astimezone(timezone.utc)
+    rows = parse_ontvtonight_html(
+        page, today=clock().astimezone(ZoneInfo("America/New_York")).date()
+    )
+    incoming = []
+    for start, title, stop in rows:
+        if stop.astimezone(timezone.utc) <= now_utc:
+            continue
+        program = ET.Element("programme", {
+            "channel": channel_id,
+            "start": fmt_dt(start),
+            "stop": fmt_dt(stop),
+        })
+        ET.SubElement(program, "title", {"lang": "en"}).text = title
+        ET.SubElement(program, "desc", {"lang": "en"}).text = (
+            "Schedule source: OnTVTonight GMA Pinoy TV East. "
+            "Times converted from America/New_York to America/Los_Angeles; "
+            "stop taken from the next published listing."
+        )
+        incoming.append(program)
+
+    if not incoming:
+        raise RuntimeError("OnTVTonight returned no current/future programmes with confirmed stops")
+
+    # Remove only rows explicitly labelled as competing EPG.PW GMA Pinoy sources.
+    removed = purge_competing_source_rows(
+        root, channel_id, ("EPG.PW 410426", "EPG.PW 491168", "EPG.PW channel")
+    )
+    added, skipped, markers_replaced = merge_missing_programmes(
+        root, channel_id, incoming
+    )
+    print(
+        f"{channel_id}: OnTVTonight East gap-fill added {added}; skipped "
+        f"{skipped} overlapping/invalid rows; replaced {markers_replaced} gap markers; "
+        f"removed {removed} explicitly labelled competing-source rows. "
+        "Unconfirmed final listing omitted."
+    )
+    return added
+
+
 def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
     """Fetch a dated ClickTheCity schedule, including schedules many days ahead."""
     manila_today = clock().astimezone(ZoneInfo("Asia/Manila")).date()
@@ -1233,15 +1369,15 @@ def main():
                 except Exception as exc:
                     print(f"{channel_id}: ClickTheCity unavailable/stale/incomplete; preserved last good schedule: {exc}")
 
-        # GMA Pinoy TV: user-selected Hongkong-labelled EPG.PW channel 410426.
-        # This is the sole source for GMA Pinoy TV; replace its current/future guide.
+        # GMA Pinoy TV East is automated from the user-selected OnTVTonight page.
         try:
-            count = refresh_epgpw_replace_channel(
-                current, "gmapinoytv_asia", source=sources["gmapinoytv_asia"], clock=clock
+            count = refresh_ontvtonight_channel(
+                current, "gmapinoytv_asia",
+                source=sources["gmapinoytv_asia"], clock=clock,
             )
             applied_targets.add("gmapinoytv_asia")
         except Exception as exc:
-            print(f"GMA Pinoy TV EPG.PW 410426 unavailable/incomplete; preserved previous schedule: {exc}")
+            print(f"GMA Pinoy TV OnTVTonight East unavailable/incomplete; preserved previous schedule: {exc}")
 
         # GMA Pinoy TV, GMA News TV, and GMA Life TV each use their mapped
         # channel in the combined PH EPG feed; no EPG.PW/FreeEPG competitor.
@@ -1266,7 +1402,7 @@ def main():
 
         current.set(
             "generator-info-name",
-            "Pinas EPG - one authoritative source per channel; refreshed every 8 hours; America/Los_Angeles",
+            "Pinas EPG - source-verified incremental refresh every 30 minutes; America/Los_Angeles",
         )
         refresh_result["applied_targets"] = applied_targets
 
