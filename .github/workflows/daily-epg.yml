@@ -75,6 +75,93 @@ jobs:
             echo "XML changes from successful channels were preserved; required channel failures remain."
             exit "$updater_status"
           fi
+      - name: Verify Cloudflare EPG feed matches the published Cinema One XML
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          EPG_WORKER_URL: https://pinasepg.jazethstore.workers.dev/epg.xml
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import time
+          import urllib.request
+          import xml.etree.ElementTree as ET
+          from datetime import datetime, timedelta, timezone
+
+          base = os.environ["EPG_WORKER_URL"]
+          last_error = None
+          for attempt in range(1, 4):
+              try:
+                  url = f"{base}?verify={os.environ.get('GITHUB_RUN_ID', 'latest')}-{attempt}"
+                  request = urllib.request.Request(
+                      url,
+                      headers={
+                          "Cache-Control": "no-cache",
+                          "Pragma": "no-cache",
+                          "User-Agent": "pinas-epg-worker-verifier/1.0",
+                      },
+                  )
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      payload = response.read()
+                      if response.status != 200:
+                          raise RuntimeError(f"Worker returned HTTP {response.status}")
+                  root = ET.fromstring(payload)
+                  programmes = root.findall("programme")
+                  cinema = [p for p in programmes if p.get("channel") == "cinemaone"]
+                  if not cinema:
+                      raise RuntimeError("Worker XML has no Cinema One programmes")
+
+                  def parse(value):
+                      match = re.fullmatch(r"(\d{14}) ([+-]\d{4})", value or "")
+                      if not match:
+                          raise RuntimeError(f"Invalid XMLTV timestamp: {value!r}")
+                      raw, offset = match.groups()
+                      dt = datetime.strptime(raw, "%Y%m%d%H%M%S")
+                      sign = 1 if offset[0] == "+" else -1
+                      tz = timezone(sign * timedelta(hours=int(offset[1:3]), minutes=int(offset[3:5])))
+                      return dt.replace(tzinfo=tz).astimezone(timezone.utc)
+
+                  long_rows = []
+                  for row in cinema:
+                      start, stop = parse(row.get("start")), parse(row.get("stop"))
+                      if stop <= start:
+                          raise RuntimeError(f"Non-positive Cinema One duration: {row.findtext('title')}")
+                      if stop - start > timedelta(hours=8):
+                          long_rows.append(row.findtext("title") or "(untitled)")
+                  if long_rows:
+                      raise RuntimeError("Cinema One >8h rows in Worker feed: " + ", ".join(long_rows))
+
+                  part1 = next(
+                      (p for p in cinema if p.findtext("title") == "He's Into Her The Moviecut Part 1"
+                       and (p.get("start") or "").startswith("20261130160000")),
+                      None,
+                  )
+                  part2 = next(
+                      (p for p in cinema if p.findtext("title") == "He's Into Her The Moviecut Part 2"
+                       and (p.get("start") or "").startswith("20261130180000")),
+                      None,
+                  )
+                  if part1 is None or part2 is None:
+                      raise RuntimeError("Worker feed is missing the corrected Nov 30 Part 1/Part 2 listings")
+                  if parse(part1.get("stop")) != parse(part2.get("start")):
+                      raise RuntimeError("Worker Part 1 stop does not meet Part 2 start")
+                  if parse(part1.get("stop")) - parse(part1.get("start")) != timedelta(hours=2):
+                      raise RuntimeError("Worker Part 1 is not exactly 2 hours")
+
+                  print(
+                      f"WORKER VERIFIED: HTTP 200; {len(programmes)} programmes; "
+                      f"{len(cinema)} Cinema One rows; zero Cinema One entries over 8 hours; "
+                      "Part 1/Part 2 boundary is correct."
+                  )
+                  break
+              except Exception as exc:
+                  last_error = exc
+                  print(f"Worker verification attempt {attempt}/3 failed: {exc}")
+                  if attempt < 3:
+                      time.sleep(5)
+          else:
+              raise SystemExit(f"Cloudflare EPG Worker verification failed: {last_error}")
+          PY
       - name: Preserve ClickTheCity probe report
         if: always()
         uses: actions/upload-artifact@v4
