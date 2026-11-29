@@ -221,16 +221,19 @@ Slam Dunk
         root = ET.Element("tv")
         entries = [
             (datetime(2026, 11, 23, 8, 0, tzinfo=LA), "Morning Show"),
-            (datetime(2026, 11, 23, 9, 0, tzinfo=LA), "Movie"),
+            (datetime(2026, 11, 23, 9, 0, tzinfo=LA), "Unbounded final Movie"),
         ]
         with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
             added = replace_clickthecity_channel(
                 root, "pbo", "https://example.test", minimum_rows=2,
                 source=object(),
-                clock=lambda: datetime(2026, 11, 23, 10, 0, tzinfo=LA),
+                clock=lambda: datetime(2026, 11, 23, 7, 0, tzinfo=LA),
             )
-        self.assertEqual(added, 0)
-        self.assertEqual(root.findall("programme"), [])
+        self.assertEqual(added, 1)
+        rows = root.findall("programme")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].findtext("title"), "Morning Show")
+        self.assertEqual(rows[0].get("stop"), fmt_dt(datetime(2026, 11, 23, 9, 0, tzinfo=LA)))
 
     def test_scrubbers_remove_long_and_single_character_rows_and_fix_lang(self):
         root = ET.Element("tv")
@@ -436,13 +439,11 @@ Slam Dunk
         self.assertEqual(rows, [])
         root = ET.Element("tv")
         with patch("scripts.update_epg.clickthecity_schedule", return_value=[]):
-            self.assertEqual(
+            with self.assertRaisesRegex(RuntimeError, "no bounded dated listings"):
                 replace_clickthecity_channel(
                     root, "pbo", "https://www.clickthecity.com/tv/channels/pbo",
                     source=Source(), clock=lambda: now,
-                ),
-                0,
-            )
+                )
         self.assertEqual(root.findall("programme"), [])
 
     def test_combined_ph_fills_verified_rows_after_source_gap_and_isolates_siblings(self):
