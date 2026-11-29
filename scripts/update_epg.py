@@ -690,10 +690,20 @@ def refresh_ontvtonight_channel(root, channel_id, *, source, clock):
     if not incoming:
         raise RuntimeError("OnTVTonight returned no current/future programmes with confirmed stops")
 
-    # Remove only rows explicitly labelled as competing EPG.PW GMA Pinoy sources.
-    removed = purge_competing_source_rows(
-        root, channel_id, ("EPG.PW 410426", "EPG.PW 491168", "EPG.PW channel")
-    )
+    # Migrate only future rows explicitly labelled as competing EPG.PW
+    # GMA Pinoy sources. Completed history is preserved.
+    competing = ("EPG.PW 410426", "EPG.PW 491168", "EPG.PW channel")
+    removed = 0
+    for old in list(root.findall(f"programme[@channel='{channel_id}']")):
+        description = (old.findtext("desc") or "").casefold()
+        old_stop = parse_dt(old.get("stop"))
+        if (
+            old_stop
+            and old_stop.astimezone(timezone.utc) > now_utc
+            and any(token.casefold() in description for token in competing)
+        ):
+            root.remove(old)
+            removed += 1
     added, skipped, markers_replaced = merge_missing_programmes(
         root, channel_id, incoming
     )
