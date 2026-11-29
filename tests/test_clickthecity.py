@@ -424,7 +424,8 @@ Slam Dunk
             def get(self, url, timeout=45):
                 return json.dumps(payload).encode("utf-8")
 
-        now = datetime(2026, 11, 29, 10, 0, tzinfo=LA)
+        # 10:00 LA on Nov 28 is still Nov 29 in Manila.
+        now = datetime(2026, 11, 28, 10, 0, tzinfo=LA)
         self.assertEqual(
             clickthecity_schedule(
                 "https://www.clickthecity.com/tv/channels/pbo",
