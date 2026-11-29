@@ -750,10 +750,11 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                     )
                 )
                 return api_rows
-            # A valid schedule with no bounded listings is a normal 30-minute poll result.
-            # This includes an unpublished schedule or a final row without a confirmed stop.
-            print(f"NO NEW DATA [ClickTheCity {netid}]: no bounded listings in valid API response.")
-            return []
+            # An empty structured response is not proof that the public channel
+            # page has no schedule. Continue through the dated page/browser fallback;
+            # only classify NO NEW DATA after every authoritative representation
+            # has been checked successfully.
+            fetch_errors.append(f"structured API {netid}: valid response contained no bounded listings")
         except Exception as exc:
             fetch_errors.append(f"structured API {netid} failed: {exc}")
 
