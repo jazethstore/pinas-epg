@@ -8405,11 +8405,6 @@
     <title lang="en">Tao Po!</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-<programme channel="kapatid_tv5" start="20261128000000 -0800" stop="20261128010000 -0800">
-    <title lang="zh">Kapatid Mo, Raffy Tulfo</title>
-    <desc />
-    <date>2026-11-28</date>
-  </programme>
 <programme channel="tfc" start="20261128000000 -0800" stop="20261128013000 -0800">
     <title lang="zh">Direct Response</title>
     <desc />
@@ -8471,11 +8466,6 @@
     <title lang="en">Frontline Pilipinas Weekend</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-<programme channel="kapatid_tv5" start="20261128010000 -0800" stop="20261128020000 -0800">
-    <title lang="zh">LIVE Frontline Weekend</title>
-    <desc />
-    <date>2026-11-28</date>
-  </programme>
 <programme channel="gma_news_tv_410428" start="20261128011500 -0800" stop="20261128020000 -0800">
     <title lang="zh">Good News</title>
     <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
@@ -8527,11 +8517,6 @@
 <programme channel="tv5" start="20261128020000 -0800" stop="20261128033000 -0800">
     <title lang="en">Vibe Plus</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
-  </programme>
-<programme channel="kapatid_tv5" start="20261128020000 -0800" stop="20261128033000 -0800">
-    <title lang="zh">LIVE Vibe!</title>
-    <desc />
-    <date>2026-11-28</date>
   </programme>
 <programme channel="tfc" start="20261128020000 -0800" stop="20261128030000 -0800">
     <title lang="zh">Maalaala Mo Kaya</title>
@@ -8605,11 +8590,6 @@
     <title lang="en">My Italy with Margarita</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-<programme channel="kapatid_tv5" start="20261128033000 -0800" stop="20261128040000 -0800">
-    <title lang="zh">Create</title>
-    <desc />
-    <date>2026-11-28</date>
-  </programme>
 <programme channel="tfc" start="20261128033000 -0800" stop="20261128040000 -0800">
     <title lang="zh">The Loida Lewis Podcast</title>
     <desc>Host Loida Nicolas Lewis sits down with diverse guests to share inspiring stories of resilience and success, discussing life, love and personal growth.</desc>
@@ -8636,11 +8616,6 @@
 <programme channel="anc_singapore" start="20261128040000 -0800" stop="20261128043000 -0800">
     <title lang="en">Mobil 1 The Grid</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
-  </programme>
-<programme channel="kapatid_tv5" start="20261128040000 -0800" stop="20261128043000 -0800">
-    <title lang="zh">Mga Kwentong Epik</title>
-    <desc />
-    <date>2026-11-28</date>
   </programme>
 <programme channel="tfc" start="20261128040000 -0800" stop="20261128045000 -0800">
     <title lang="zh">The B Side</title>
@@ -8681,11 +8656,6 @@
 <programme channel="anc_singapore" start="20261128043000 -0800" stop="20261128050000 -0800">
     <title lang="en">Rev</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
-  </programme>
-<programme channel="kapatid_tv5" start="20261128043000 -0800" stop="20261128063000 -0800">
-    <title lang="zh">Sakaling Hindi Makarating</title>
-    <desc />
-    <date>2026-11-28</date>
   </programme>
 <programme channel="jeepney_tv" start="20261128043000 -0800" stop="20261128052713 -0800">
     <title lang="en">Schedule information not published by ClickTheCity</title>
@@ -8803,11 +8773,6 @@
     <title lang="en">America's Got Talent 20</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-<programme channel="kapatid_tv5" start="20261128063000 -0800" stop="20261128073000 -0800">
-    <title lang="zh">Basketball Almanac</title>
-    <desc />
-    <date>2026-11-28</date>
-  </programme>
 <programme channel="kapamilya_channel" start="20261128063000 -0800" stop="20261128072058 -0800">
     <title lang="en">Schedule information not published by ClickTheCity</title>
     <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
@@ -8855,11 +8820,6 @@
     <title lang="en">Schedule information not published by ClickTheCity</title>
     <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
   </programme>
-<programme channel="kapatid_tv5" start="20261128073000 -0800" stop="20261128080000 -0800">
-    <title lang="zh">Kwentong Gilas</title>
-    <desc />
-    <date>2026-11-28</date>
-  </programme>
 <programme channel="gma" start="20261128073000 -0800" stop="20261128083800 -0800">
     <title lang="en">Schedule information not published by ClickTheCity</title>
     <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
@@ -8886,11 +8846,6 @@
     <title lang="zh">Good News</title>
     <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
     <date>2026-11-29</date>
-  </programme>
-<programme channel="kapatid_tv5" start="20261128080000 -0800" stop="20261128090000 -0800">
-    <title lang="zh">John En Ellen</title>
-    <desc />
-    <date>2026-11-28</date>
   </programme>
 <programme channel="solar_flix" start="20261128080000 -0800" stop="20261128090000 -0800">
     <title lang="en">Liwanag Sa Kabila Ng Dilim</title>
@@ -8947,11 +8902,6 @@
     <title lang="en">Huwag Kang Mangamba</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-<programme channel="kapatid_tv5" start="20261128090000 -0800" stop="20261128100000 -0800">
-    <title lang="zh">Kapatid Mo, Raffy Tulfo</title>
-    <desc />
-    <date>2026-11-28</date>
-  </programme>
 <programme channel="solar_flix" start="20261128090000 -0800" stop="20261128100000 -0800">
     <title lang="en">A Kiss in The Rain</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -9004,11 +8954,6 @@
     <desc>A drama about childhood best friends Gina and Betsy whose friendship turns into a bitter rivalry when Gina falls in love with Betsy's boyfriend and Betsy retaliates by marrying Gina's father.</desc>
     <date>2026-11-29</date>
   </programme>
-<programme channel="kapatid_tv5" start="20261128100000 -0800" stop="20261128110000 -0800">
-    <title lang="zh">Go Local</title>
-    <desc />
-    <date>2026-11-28</date>
-  </programme>
 <programme channel="kapamilya_channel" start="20261128100000 -0800" stop="20261128114500 -0800">
     <title lang="en">Movie Central Presents</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -9059,11 +9004,6 @@
 <programme channel="jeepney_tv" start="20261128104500 -0800" stop="20261128113000 -0800">
     <title lang="en">Dream Dad</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
-  </programme>
-<programme channel="kapatid_tv5" start="20261128110000 -0800" stop="20261128130000 -0800">
-    <title lang="zh">Sakaling Hindi Makarating</title>
-    <desc />
-    <date>2026-11-28</date>
   </programme>
 <programme channel="anc_singapore" start="20261128110000 -0800" stop="20261128113000 -0800">
     <title lang="en">Insight with April Lee-Tan</title>
@@ -9168,11 +9108,6 @@
     <desc>An award-winning investigative documentary program hosted by multi-awarded broadcast journalist Kara David.</desc>
     <date>2026-11-29</date>
   </programme>
-<programme channel="kapatid_tv5" start="20261128130000 -0800" stop="20261128140000 -0800">
-    <title lang="zh">Ate Ng Ate Ko</title>
-    <desc />
-    <date>2026-11-28</date>
-  </programme>
 <programme channel="anc_singapore" start="20261128130000 -0800" stop="20261128133000 -0800">
     <title lang="en">Global Us</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -9211,11 +9146,6 @@
     <title lang="zh">Rescue</title>
     <desc>A gripping reality-documentary that captures real-time rescue operations and crises, showcasing modern-day heroism in the face of danger.</desc>
     <date>2026-11-29</date>
-  </programme>
-<programme channel="kapatid_tv5" start="20261128140000 -0800" stop="20261128150000 -0800">
-    <title lang="zh">Gus Abelgas Forensics</title>
-    <desc />
-    <date>2026-11-28</date>
   </programme>
 <programme channel="kapamilya_channel" start="20261128140000 -0800" stop="20261128150000 -0800">
     <title lang="en">The Healing Eucharist Sunday Mass</title>
@@ -9285,11 +9215,6 @@
     <title lang="zh">The Final Pitch Dubai</title>
     <desc>Sixteen ambitious startup founders compete head-to-head in Dubai to secure multi-million dollar investments, mentorship, and strategic partnerships from the Middle East's top venture capitalists and business tycoons.</desc>
     <date>2026-11-29</date>
-  </programme>
-<programme channel="kapatid_tv5" start="20261128150000 -0800" stop="20261128160000 -0800">
-    <title lang="zh">Woman In Action</title>
-    <desc />
-    <date>2026-11-28</date>
   </programme>
 <programme channel="kapamilya_channel" start="20261128150000 -0800" stop="20261128152500 -0800">
     <title lang="en">Wikaharian</title>
@@ -9363,11 +9288,6 @@
 <programme channel="gma_news_tv_410428" start="20261128160000 -0800" stop="20261128164500 -0800">
     <title lang="zh">Agripreneur</title>
     <desc>Features the local agriculture industry from practical tips on animal raising and planting to stories of entrepreneurs behind the country's most profitable farms and agricultural spaces.</desc>
-    <date>2026-11-29</date>
-  </programme>
-<programme channel="kapatid_tv5" start="20261128160000 -0800" stop="20261129160000 -0800">
-    <title lang="zh">Go Local</title>
-    <desc />
     <date>2026-11-29</date>
   </programme>
 <programme channel="solar_flix" start="20261128160000 -0800" stop="20261128163000 -0800">
@@ -10595,4 +10515,219 @@
     <date>2026-12-01</date>
   </programme>
 
+<programme channel="kapatid_tv5" start="20261128010000 -0800" stop="20261128050000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-28</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261128050000 -0800" stop="20261128060000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-28</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261128060000 -0800" stop="20261128070000 -0800">
+    <title lang="en">Gen Z</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-28</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261128070000 -0800" stop="20261128100000 -0800">
+    <title lang="en">Totoy Bato Marathon</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-28</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261128100000 -0800" stop="20261128103000 -0800">
+    <title lang="en">Chronicles</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-28</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261128103000 -0800" stop="20261128113000 -0800">
+    <title lang="en">Kapatid Mo, Idol Raffy Tulfo</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-28</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261128113000 -0800" stop="20261128143000 -0800">
+    <title lang="en">Eat Bulaga</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-28</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261128143000 -0800" stop="20261128170000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-28</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261128170000 -0800" stop="20261128180000 -0800">
+    <title lang="en">Tabi Po</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-28</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261128180000 -0800" stop="20261128203000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-28</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261128203000 -0800" stop="20261128210000 -0800">
+    <title lang="en">From Helen's Kitchen</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-28</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261128210000 -0800" stop="20261129000000 -0800">
+    <title lang="en">Totoy Bato Marathon</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-28</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129000000 -0800" stop="20261129010000 -0800">
+    <title lang="en">Face 2 Face</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129010000 -0800" stop="20261129050000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129050000 -0800" stop="20261129060000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129060000 -0800" stop="20261129063000 -0800">
+    <title lang="en">Doctor Next Door</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129063000 -0800" stop="20261129070000 -0800">
+    <title lang="en">Chronicles</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129070000 -0800" stop="20261129100000 -0800">
+    <title lang="en">Nina Nino</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129100000 -0800" stop="20261129110000 -0800">
+    <title lang="en">Face 2 Face</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129110000 -0800" stop="20261129113000 -0800">
+    <title lang="en">Makilala TV</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129113000 -0800" stop="20261129120000 -0800">
+    <title lang="en">Doctor Next Door</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129120000 -0800" stop="20261129130000 -0800">
+    <title lang="en">Kapatid Mo, Idol Raffy Tulfo</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129130000 -0800" stop="20261129133000 -0800">
+    <title lang="en">From Helen's Kitchen</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129133000 -0800" stop="20261129143000 -0800">
+    <title lang="en">Dama</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129143000 -0800" stop="20261129170000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129170000 -0800" stop="20261129180000 -0800">
+    <title lang="en">Gen Z</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129180000 -0800" stop="20261129203000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129203000 -0800" stop="20261129230000 -0800">
+    <title lang="en">Eat Bulaga</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261129230000 -0800" stop="20261130010000 -0800">
+    <title lang="en">Wanted</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-29</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130010000 -0800" stop="20261130050000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130050000 -0800" stop="20261130060000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130060000 -0800" stop="20261130070000 -0800">
+    <title lang="en">Frontline Pilipinas</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130070000 -0800" stop="20261130080000 -0800">
+    <title lang="en">Kusina ni Mamang</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130080000 -0800" stop="20261130100000 -0800">
+    <title lang="en">Wanted</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130100000 -0800" stop="20261130110000 -0800">
+    <title lang="en">One Balita Pilipinas</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130110000 -0800" stop="20261130113000 -0800">
+    <title lang="en">Totoy Bato</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130113000 -0800" stop="20261130120000 -0800">
+    <title lang="en">Nina Nino</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130120000 -0800" stop="20261130143000 -0800">
+    <title lang="en">Eat Bulaga</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130143000 -0800" stop="20261130164500 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130164500 -0800" stop="20261130174500 -0800">
+    <title lang="en">Frontline Pilipinas</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130174500 -0800" stop="20261130200000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130200000 -0800" stop="20261130203000 -0800">
+    <title lang="en">Maine Goals</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
+<programme channel="kapatid_tv5" start="20261130203000 -0800">
+    <title lang="en">Eat Bulaga</title>
+    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <date>2026-11-30</date>
+  </programme>
 </tv>
