@@ -211,18 +211,51 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
         self.assertIn("Verified GMA programme before source gap", titles)
         self.assertIn("Verified GMA programme after source gap", titles)
 
-    def test_legacy_gap_marker_cleanup_removes_only_display_placeholders(self):
+    def test_legacy_gap_marker_cleanup_requires_successful_channel_and_exact_title(self):
         root = baseline("pbo")
         marker = programme(
             "pbo", NOW.replace(hour=12), NOW.replace(hour=13),
             "Schedule information not published by ClickTheCity",
         )
-        root.append(marker)
-        with patch("builtins.print"):
-            removed = update_epg.remove_unverified_gap_markers(root)
+        failed_channel_marker = programme(
+            "gtv", NOW.replace(hour=12), NOW.replace(hour=13),
+            "Schedule information not published by ClickTheCity",
+        )
+        near_match = programme(
+            "pbo", NOW.replace(hour=13), NOW.replace(hour=14),
+            "Schedule information not published by ClickTheCity - temporary",
+        )
+        description_only = programme(
+            "pbo", NOW.replace(hour=14), NOW.replace(hour=15),
+            "Real programme title",
+        )
+        ET.SubElement(description_only, "desc").text = "explicit gap marker"
+        for row in (marker, failed_channel_marker, near_match, description_only):
+            root.append(row)
+
+        with patch("builtins.print") as output:
+            removed = update_epg.remove_unverified_gap_markers(root, {"pbo"})
+
         self.assertEqual(removed, 1)
-        titles = [row.findtext("title") for row in root.findall("programme[@channel='pbo']")]
-        self.assertEqual(titles, ["Existing verified programme"])
+        remaining = [
+            (row.get("channel"), row.findtext("title"))
+            for row in root.findall("programme")
+        ]
+        self.assertIn(("gtv", "Schedule information not published by ClickTheCity"), remaining)
+        self.assertIn(("pbo", "Schedule information not published by ClickTheCity - temporary"), remaining)
+        self.assertIn(("pbo", "Real programme title"), remaining)
+        self.assertTrue(any("PURGE LEGACY MARKER [pbo]" in str(call.args[0]) for call in output.call_args_list))
+
+    def test_legacy_gap_marker_cleanup_does_nothing_without_successful_sources(self):
+        root = baseline("pbo")
+        root.append(programme(
+            "pbo", NOW.replace(hour=12), NOW.replace(hour=13),
+            "Schedule information not published by ClickTheCity",
+        ))
+        with patch("builtins.print"):
+            removed = update_epg.remove_unverified_gap_markers(root, set())
+        self.assertEqual(removed, 0)
+        self.assertEqual(len(root.findall("programme[@channel='pbo']")), 2)
 
     def test_near_term_gap_markers_are_disabled_and_preserve_unknown_gaps(self):
         root = baseline("pbo")
