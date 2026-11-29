@@ -9350,11 +9350,6 @@
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-29</date>
   </programme>
-  <programme channel="cinemaone" start="20261129060000 -0800" stop="20261129080000 -0800">
-    <title lang="zh">A Second Chance</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="solar_flix" start="20261129060000 -0800" stop="20261129080000 -0800">
     <title lang="en">Bird</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -9362,6 +9357,11 @@
   <programme channel="viva_cinema" start="20261129060000 -0800" stop="20261129083000 -0800">
     <title lang="en">Isinakdal Ko Ang Aking Ina</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261129060000 -0800" stop="20261129080000 -0800">
+    <title lang="zh">A Second Chance</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-29</date>
   </programme>
   <programme channel="tfc" start="20261129062000 -0800" stop="20261129070000 -0800">
     <title lang="zh">Citizen Pinoy</title>
@@ -9415,14 +9415,14 @@
     <title lang="en">Angela Markado</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="solar_flix" start="20261129080000 -0800" stop="20261129090000 -0800">
+    <title lang="en">A Kiss in The Rain</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261129080000 -0800" stop="20261129100000 -0800">
     <title lang="zh">Jologs</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-29</date>
-  </programme>
-  <programme channel="solar_flix" start="20261129080000 -0800" stop="20261129090000 -0800">
-    <title lang="en">A Kiss in The Rain</title>
-    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261129081500 -0800" stop="20261129084500 -0800">
     <title lang="zh">Heart World</title>
@@ -9479,11 +9479,6 @@
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-29</date>
   </programme>
-  <programme channel="cinemaone" start="20261129100000 -0800" stop="20261129120000 -0800">
-    <title lang="zh">Love Or Money</title>
-    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
-    <date>2026-11-29</date>
-  </programme>
   <programme channel="kapamilya_channel" start="20261129100000 -0800" stop="20261129114500 -0800">
     <title lang="en">Movie Central Presents</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -9495,6 +9490,11 @@
   <programme channel="viva_cinema" start="20261129100000 -0800" stop="20261129120000 -0800">
     <title lang="en">Kool Ka Lang</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261129100000 -0800" stop="20261129120000 -0800">
+    <title lang="zh">Love Or Money</title>
+    <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
+    <date>2026-11-29</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261129103000 -0800" stop="20261129133000 -0800">
     <title lang="zh">Dokumentaryo Marathon</title>
@@ -9959,14 +9959,14 @@
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261130080000 -0800" stop="20261130090000 -0800">
+    <title lang="en">Family TV Mass</title>
+    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261130080000 -0800" stop="20261130100000 -0800">
     <title lang="zh">Bride For Rent</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-30</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130080000 -0800" stop="20261130090000 -0800">
-    <title lang="en">Family TV Mass</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261130090000 -0800" stop="20261130094500 -0800">
     <title lang="en">24 Oras</title>
@@ -9981,14 +9981,14 @@
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-30</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261130100000 -0800" stop="20261130124500 -0800">
+    <title lang="en">Master Cutter</title>
+    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261130100000 -0800" stop="20261130120000 -0800">
     <title lang="zh">The Achy Breaky Hearts</title>
     <desc>Cinema One Global provides hours of entertainment for avid followers of Philippine movies, dramas and showbiz. Stay tuned to another great programme!</desc>
     <date>2026-11-30</date>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261130100000 -0800" stop="20261130124500 -0800">
-    <title lang="en">Master Cutter</title>
-    <desc lang="en">Schedule source: OnTVTonight GMA Pinoy TV East. Times rendered in America/Los_Angeles; stop taken from the next published listing.</desc>
   </programme>
   <programme channel="kapatid_tv5" start="20261130110000 -0800" stop="20261130113000 -0800">
     <title lang="en">Totoy Bato</title>
