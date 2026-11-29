@@ -17,6 +17,7 @@ except ImportError:
     from scripts.refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock
 import base64
 import gzip
+import json
 import os
 import re
 import xml.etree.ElementTree as ET
@@ -39,7 +40,6 @@ ALIASES = {
     "solar_flix": ["Solar Flix", "SolarFlix"],
     "gma": ["GMA 7", "GMA", "GMA-7"],
     "kapamilya_channel": ["Kapamilya Channel"],
-    "one_ph": ["One PH", "OnePH"],
 }
 
 def norm(value):
@@ -569,6 +569,152 @@ def _fetch_clickthecity_browser_text(url):
             browser.close()
 
 
+class _OnTVTonightHeadings(HTMLParser):
+    """Collect heading text in the order used by OnTVTonight's schedule cards."""
+    def __init__(self):
+        super().__init__()
+        self.headings = []
+        self._inside = False
+        self._parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "h5":
+            self._inside = True
+            self._parts = []
+
+    def handle_data(self, data):
+        if self._inside:
+            self._parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "h5" and self._inside:
+            value = " ".join(" ".join(self._parts).split())
+            if value:
+                self.headings.append(value)
+            self._inside = False
+            self._parts = []
+
+
+def parse_ontvtonight_html(raw, *, today=None):
+    """Parse GMA Pinoy TV East listings; source clock is America/Los_Angeles.
+
+    Each stop is the next published listing's start. The final unbounded
+    programme is intentionally omitted rather than assigned a guessed end.
+    """
+    local_zone = LA
+    today = today or datetime.now(local_zone).date()
+    date_match = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", raw or "")
+    if not date_match:
+        raise ValueError("OnTVTonight page did not include a dated schedule")
+    schedule_date = datetime.strptime(date_match.group(1), "%Y-%m-%d").date()
+    if schedule_date < today:
+        raise ValueError(
+            f"OnTVTonight schedule is dated {schedule_date}; current Los Angeles date is {today}"
+        )
+
+    parser = _OnTVTonightHeadings()
+    parser.feed(raw or "")
+    time_re = re.compile(r"^(\d{1,2}:\d{2})\s*(AM|PM)$", re.I)
+    raw_entries = []
+    headings = parser.headings
+    index = 0
+    while index < len(headings):
+        time_match = time_re.fullmatch(headings[index].strip())
+        if not time_match:
+            index += 1
+            continue
+        title = None
+        for candidate in headings[index + 1:]:
+            if time_re.fullmatch(candidate.strip()):
+                break
+            if candidate.strip().casefold() not in {"time", "tv show"}:
+                title = candidate.strip()
+                break
+        if title:
+            raw_entries.append((time_match.group(1) + " " + time_match.group(2).upper(), title))
+        index += 1
+
+    if len(raw_entries) < 2:
+        raise ValueError(
+            f"OnTVTonight returned only {len(raw_entries)} paired listings; "
+            "at least two are needed to confirm a stop time"
+        )
+
+    starts = []
+    current_day = schedule_date
+    previous_time = None
+    for time_text, title in raw_entries:
+        clock_time = datetime.strptime(time_text, "%I:%M %p").time()
+        if previous_time is not None and clock_time <= previous_time:
+            current_day += timedelta(days=1)
+        start = datetime.combine(current_day, clock_time).replace(tzinfo=local_zone)
+        starts.append((start, title))
+        previous_time = clock_time
+
+    rows = []
+    for (start, title), (next_start, _) in zip(starts, starts[1:]):
+        if next_start > start:
+            rows.append((
+                start.astimezone(LA),
+                title,
+                next_start.astimezone(LA),
+            ))
+    return rows
+
+
+def refresh_ontvtonight_channel(root, channel_id, *, source, clock):
+    """Automatically gap-fill GMA Pinoy TV from its selected OnTVTonight East page."""
+    page = source.fetch_page()
+    now_utc = clock().astimezone(timezone.utc)
+    rows = parse_ontvtonight_html(
+        page, today=clock().astimezone(LA).date()
+    )
+    incoming = []
+    for start, title, stop in rows:
+        if stop.astimezone(timezone.utc) <= now_utc:
+            continue
+        program = ET.Element("programme", {
+            "channel": channel_id,
+            "start": fmt_dt(start),
+            "stop": fmt_dt(stop),
+        })
+        ET.SubElement(program, "title", {"lang": "en"}).text = title
+        ET.SubElement(program, "desc", {"lang": "en"}).text = (
+            "Schedule source: OnTVTonight GMA Pinoy TV East. "
+            "Times rendered in America/Los_Angeles; "
+            "stop taken from the next published listing."
+        )
+        incoming.append(program)
+
+    if not incoming:
+        raise RuntimeError("OnTVTonight returned no current/future programmes with confirmed stops")
+
+    # Migrate only future rows explicitly labelled as competing EPG.PW
+    # GMA Pinoy sources. Completed history is preserved.
+    competing = ("EPG.PW 410426", "EPG.PW 491168", "EPG.PW channel")
+    removed = 0
+    for old in list(root.findall(f"programme[@channel='{channel_id}']")):
+        description = (old.findtext("desc") or "").casefold()
+        old_stop = parse_dt(old.get("stop"))
+        if (
+            old_stop
+            and old_stop.astimezone(timezone.utc) > now_utc
+            and any(token.casefold() in description for token in competing)
+        ):
+            root.remove(old)
+            removed += 1
+    added, skipped, markers_replaced = merge_missing_programmes(
+        root, channel_id, incoming
+    )
+    print(
+        f"{channel_id}: OnTVTonight East gap-fill added {added}; skipped "
+        f"{skipped} overlapping/invalid rows; replaced {markers_replaced} gap markers; "
+        f"removed {removed} explicitly labelled competing-source rows. "
+        "Unconfirmed final listing omitted."
+    )
+    return added
+
+
 def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
     """Fetch a dated ClickTheCity schedule, including schedules many days ahead."""
     manila_today = clock().astimezone(ZoneInfo("Asia/Manila")).date()
@@ -576,6 +722,37 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
     # The scheduled workflow probes all six netids separately and does not use
     # this response as schedule data unless explicitly enabled for a controlled test.
     fetch_errors = []
+
+    # Prefer ClickTheCity's structured JSON schedule whenever the channel has
+    # a verified network ID. The page-text parser remains a fallback for channels
+    # whose network ID is not yet known or whose JSON endpoint is unavailable.
+    source_config = getattr(source, "config", None)
+    netid = str(getattr(source_config, "source_id", "") or "").strip()
+    if netid and netid != "0":
+        api_url = f"https://www.clickthecity.com/api/tv/channels/{netid}/schedule"
+        try:
+            response = source.get(api_url, 45)
+            payload = json.loads(response.decode("utf-8", errors="replace"))
+            parsed_rows = parse_clickthecity_json(
+                payload, expected_netid=netid, today=manila_today
+            )
+            if parsed_rows:
+                api_rows = [
+                    (start.astimezone(LA), title, stop.astimezone(LA))
+                    for start, stop, title in parsed_rows
+                ]
+                print(
+                    f"ClickTheCity structured API returned {len(api_rows)} "
+                    f"verified row(s) for network_id {netid}."
+                )
+                return api_rows
+            # A valid schedule with no bounded listings is a normal 30-minute poll result.
+            # This includes an unpublished schedule or a final row without a confirmed stop.
+            print(f"NO NEW DATA [ClickTheCity {netid}]: no bounded listings in valid API response.")
+            return []
+        except Exception as exc:
+            fetch_errors.append(f"structured API {netid} failed: {exc}")
+
     if os.environ.get("EPG_ENABLE_CLICKTHECITY_LEGACY_POST") == "1" and hasattr(source, "fetch_schedule"):
         try:
             legacy_html = source.fetch_schedule(manila_today)
@@ -738,6 +915,9 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
     # A single verified listing can fill a real gap; coverage is judged after
     # merging it with the existing schedule, not by source row count alone.
     entries = clickthecity_schedule(url, minimum_rows=1, source=source, clock=clock)
+    if not entries:
+        print(f"NO NEW DATA [{channel_id}]: no bounded ClickTheCity listings; existing schedule preserved.")
+        return 0
     new_rows = []
     dropped_tail = 0
     for index, entry in enumerate(entries):
@@ -776,7 +956,8 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
         )
         new_rows.append(program)
     if not new_rows:
-        raise RuntimeError(f"{channel_id}: source returned no programmes with confirmed stops")
+        print(f"NO NEW DATA [{channel_id}]: no confirmed stop times yet; waiting for the next ClickTheCity update.")
+        return 0
     # ClickTheCity is an incremental gap-fill source only. Never replace an
     # existing real programme, even when the source publishes a correction.
     # Keep current/future rows; old completed rows are not backfilled.
@@ -788,7 +969,7 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
     ]
     if not new_rows:
         print(
-            f"{channel_id}: no current/future verified ClickTheCity rows; "
+            f"NO NEW DATA [{channel_id}]: no current/future verified ClickTheCity rows; "
             "preserved existing schedule."
         )
         return 0
@@ -907,7 +1088,7 @@ def refresh_epgpw_date_channel(
 
 
 def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, days=14):
-    """Replace the current/future GMA Pinoy TV guide with the selected EPG.PW feed."""
+    """Replace a channel current/future guide with its single EPG.PW owner feed."""
     feed = source.fetch_channel()
     now_utc = clock().astimezone(timezone.utc)
     now_local = clock().astimezone(LA)
@@ -929,8 +1110,8 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
     rows = normalize_channel_rows(rows)
     if len(rows) < 8:
         raise RuntimeError(
-            f"EPG.PW 410426 returned only {len(rows)} valid current/future programmes; "
-            "kept the previous GMA Pinoy TV guide."
+            f"EPG.PW {source.config.source_id} returned only {len(rows)} valid current/future programmes; "
+            f"kept the previous {target_channel_id} guide."
         )
     # Keep completed history, replace all current/future entries with the selected feed.
     for old in list(root.findall(f"programme[@channel='{target_channel_id}']")):
@@ -939,8 +1120,8 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
             root.remove(old)
     root.extend(rows)
     print(
-        f"{target_channel_id}: replaced current/future schedule with EPG.PW channel 410426 "
-        f"({len(rows)} programmes); completed history preserved."
+        f"{target_channel_id}: replaced current/future schedule with EPG.PW channel "
+        f"{source.config.source_id} ({len(rows)} programmes); completed history preserved."
     )
     return len(rows)
 
@@ -987,9 +1168,8 @@ def refresh_freeepg_channels(root, target_map, *, http_get, clock):
 
 
 def refresh_allepgneedko_gma_channels(root, *, source, clock):
-    """Use the combined PH EPG as a secondary source for the three GMA feeds."""
+    """Use the combined PH EPG as a secondary source with per-channel isolation."""
     feed = source.fetch_feed()
-
     source_map = {
         owner.source_id: owner.channel_id
         for owner in DEFAULT_REGISTRY.values()
@@ -1000,44 +1180,46 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
     counts = {}
 
     for source_id, target_id in source_map.items():
-        rows = []
-        for source_program in feed.findall(f"programme[@channel='{source_id}']"):
-            start = parse_dt(source_program.get("start"))
-            stop = parse_dt(source_program.get("stop"))
-            title = " ".join((source_program.findtext("title") or "").split())
-            if not start or not stop or stop <= now_local or start >= horizon_local or stop <= start or not title:
+        try:
+            rows = []
+            for source_program in feed.findall(f"programme[@channel='{source_id}']"):
+                start = parse_dt(source_program.get("start"))
+                stop = parse_dt(source_program.get("stop"))
+                title = " ".join((source_program.findtext("title") or "").split())
+                if not start or not stop or stop <= now_local or start >= horizon_local or stop <= start or not title:
+                    continue
+                program = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
+                program.set("channel", target_id)
+                program.set("start", fmt_dt(start))
+                program.set("stop", fmt_dt(stop))
+                rows.append(program)
+
+            if not rows:
+                print(f"NO NEW DATA [{target_id}]: combined PH feed has no new bounded future programmes; keeping current schedule.")
+                counts[target_id] = 0
                 continue
 
-            program = ET.fromstring(ET.tostring(source_program, encoding="utf-8"))
-            program.set("channel", target_id)
-            program.set("start", fmt_dt(start))
-            program.set("stop", fmt_dt(stop))
-            rows.append(program)
+            rows = normalize_channel_rows(rows)
+            if not rows:
+                print(f"NO NEW DATA [{target_id}]: combined PH feed has no usable bounded rows; preserving previous guide.")
+                counts[target_id] = 0
+                continue
 
-        # A small source result may still fill a missing slot. The combined
-        # existing + new timeline must pass the 8-hour gate below.
-        if not rows:
-            print(f"{target_id}: combined PH EPG supplied no valid future programmes; keeping current schedule.")
-            counts[target_id] = 0
+            added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
+                root, target_id, rows, clock, hours=3
+            )
+            counts[target_id] = added
+            print(
+                f"{target_id}: combined source gap-filled {added} programmes; "
+                f"skipped {skipped} overlapping/invalid rows and replaced "
+                f"{markers_replaced} explicit gap markers."
+            )
+        except Exception as exc:
+            # The merge helper rolls back only this channel; sibling successes survive.
+            print(f"UPDATER ERROR [{target_id}]: combined PH channel failed and was rolled back; continuing with siblings: {exc}")
             continue
-
-        rows = normalize_channel_rows(rows)
-        if not rows:
-            counts[target_id] = 0
-            print(f"{target_id}: combined source returned no usable rows; preserved previous guide.")
-            continue
-        added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
-            root, target_id, rows, clock, hours=3
-        )
-        counts[target_id] = added
-        print(
-            f"{target_id}: combined source gap-filled {added} programmes; "
-            f"skipped {skipped} overlapping/invalid rows and replaced "
-            f"{markers_replaced} explicit gap markers."
-        )
 
     return counts
-
 
 
 def refresh_kapatid_channel(root, *, source, clock):
@@ -1150,6 +1332,21 @@ def main():
 
     def refresh_all(current, sources, clock):
 
+        # Every XMLTV channel must have exactly one configured authoritative owner.
+        xml_channel_ids = {channel.get("id") for channel in current.findall("channel")}
+        registry_channel_ids = set(DEFAULT_REGISTRY)
+        unowned_channels = sorted(xml_channel_ids - registry_channel_ids)
+        missing_definitions = sorted(registry_channel_ids - xml_channel_ids)
+        if unowned_channels or missing_definitions:
+            details = []
+            if unowned_channels:
+                details.append("XMLTV channels without source owners: " + ", ".join(unowned_channels))
+            if missing_definitions:
+                details.append("source owners without XMLTV channel definitions: " + ", ".join(missing_definitions))
+            message = "UPDATER ERROR: source registry/channel coverage mismatch; " + "; ".join(details)
+            print(message)
+            raise RuntimeError(message)
+
         # Normalize malformed timestamps left by earlier manual imports.
         for program in current.findall("programme"):
             for attr in ("start", "stop"):
@@ -1166,15 +1363,14 @@ def main():
         # Cinema One: EPG.PW 492842 ONLY.
         try:
             cinemaone_owner = DEFAULT_REGISTRY["cinemaone"]
-            count = refresh_epgpw_date_channel(
-                current, cinemaone_owner.channel_id, cinemaone_owner.source_id,
-                source_timezone="America/Chicago", days=8,
-                source=sources["cinemaone"], clock=clock,
+            count = refresh_epgpw_replace_channel(
+                current, cinemaone_owner.channel_id,
+                source=sources["cinemaone"], clock=clock, days=14,
             )
             applied_targets.add("cinemaone")
             print(f"Cinema One: refreshed {count} programmes from EPG.PW 492842 only.")
         except Exception as exc:
-            print(f"Cinema One source unavailable/incomplete; preserved last good schedule: {exc}")
+            print(f"UPDATER ERROR [cinemaone]: EPG.PW 492842 failed; previous guide preserved: {exc}")
 
         # TFC: dedicated EPG.PW channel 474984 ONLY.
         try:
@@ -1200,7 +1396,7 @@ def main():
             applied_targets.add("tfc")
             print(f"TFC: refreshed {count} programmes from EPG.PW 474984 only.")
         except Exception as exc:
-            print(f"TFC source unavailable/incomplete; preserved last good schedule: {exc}")
+            print(f"UPDATER ERROR [tfc]: EPG.PW 474984 failed; previous guide preserved: {exc}")
 
         # Kapatid TV5 International is refreshed in this same transaction; there is one XML writer.
         try:
@@ -1209,7 +1405,7 @@ def main():
             )
             applied_targets.add("kapatid_tv5")
         except Exception as exc:
-            print(f"Kapatid TV5 International source unavailable/incomplete; preserved last good schedule: {exc}")
+            print(f"UPDATER ERROR [kapatid_tv5]: EPG.PW 464818 failed; previous guide preserved: {exc}")
 
         # ClickTheCity is the sole source owner for these six channels. Use the
         # user-provided /viva page for VIVA Cinema. The parser tries Reader/static
@@ -1231,26 +1427,26 @@ def main():
                     applied_targets.add(channel_id)
                     print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
                 except Exception as exc:
-                    print(f"{channel_id}: ClickTheCity unavailable/stale/incomplete; preserved last good schedule: {exc}")
+                    print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
 
-        # GMA Pinoy TV: user-selected Hongkong-labelled EPG.PW channel 410426.
-        # This is the sole source for GMA Pinoy TV; replace its current/future guide.
+        # GMA Pinoy TV East is automated from the user-selected OnTVTonight page.
         try:
-            count = refresh_epgpw_replace_channel(
-                current, "gmapinoytv_asia", source=sources["gmapinoytv_asia"], clock=clock
+            count = refresh_ontvtonight_channel(
+                current, "gmapinoytv_asia",
+                source=sources["gmapinoytv_asia"], clock=clock,
             )
             applied_targets.add("gmapinoytv_asia")
         except Exception as exc:
-            print(f"GMA Pinoy TV EPG.PW 410426 unavailable/incomplete; preserved previous schedule: {exc}")
+            print(f"UPDATER ERROR [gmapinoytv_asia]: OnTVTonight East source failed; previous guide preserved: {exc}")
 
         # GMA Pinoy TV, GMA News TV, and GMA Life TV each use their mapped
         # channel in the combined PH EPG feed; no EPG.PW/FreeEPG competitor.
         try:
             combined_source = sources["gma_news_tv_410428"]
             counts = refresh_allepgneedko_gma_channels(current, source=combined_source, clock=clock)
-            applied_targets.update(target for target, count in counts.items() if count >= 8)
+            applied_targets.update(counts.keys())
         except Exception as exc:
-            print(f"Combined PH EPG unavailable/incomplete; preserved existing GMA schedules: {exc}")
+            print(f"UPDATER ERROR [combined_ph]: authoritative combined PH EPG source failed; previous guides preserved: {exc}")
 
         # Honest gap markers are generated before the one final XML write.
         mark_near_term_gaps(current, clock, hours=3)
@@ -1266,17 +1462,44 @@ def main():
 
         current.set(
             "generator-info-name",
-            "Pinas EPG - one authoritative source per channel; refreshed every 8 hours; America/Los_Angeles",
+            "Pinas EPG - source-verified incremental refresh every 30 minutes; America/Los_Angeles",
         )
-        refresh_result["applied_targets"] = applied_targets
+        # Save verified successful channel work even when another source fails.
+        # Source failures remain explicit in the run summary; they must not discard
+        # all successful gap-fill additions via a transaction-wide rollback.
+        expected_targets = {key for key, owner in DEFAULT_REGISTRY.items() if owner.required}
+        optional_targets = sorted(set(DEFAULT_REGISTRY) - expected_targets)
+        missing_targets = sorted(expected_targets - applied_targets)
+        for optional in optional_targets:
+            if optional not in applied_targets:
+                print(f"UPDATER NOTE [{optional}]: optional placeholder/unverified source; retaining existing schedule.")
+        if missing_targets:
+            print(
+                "UPDATER ERROR: channel refresh failures/insufficient source data: "
+                + ", ".join(missing_targets)
+            )
+        else:
+            print("UPDATER STATUS: all authoritative channel owners refreshed.")
 
+        refresh_result["applied_targets"] = applied_targets
+        refresh_result["failed_targets"] = missing_targets
+
+    # Successful channel work is atomically saved by run_pipeline before
+    # required-owner failures are raised to GitHub Actions.
     current = orchestrator.run_pipeline(refresh_all)
     applied_targets = refresh_result["applied_targets"]
+    failed_targets = refresh_result["failed_targets"]
 
     print(f"Successfully refreshed {len(applied_targets)} channel(s): {', '.join(sorted(applied_targets))}")
     for channel in current.findall("channel"):
         channel_id = channel.get("id")
         report_channel_gaps(current, channel_id)
+
+    if failed_targets:
+        raise RuntimeError(
+            "UPDATER ERROR: required channel owners did not refresh; "
+            "successful sibling updates were saved: " + ", ".join(failed_targets)
+        )
 
 
 if __name__ == "__main__":
