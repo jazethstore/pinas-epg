@@ -915,24 +915,57 @@ def replace_authoritative_window(root, channel_id, new_rows, window_start, windo
     return removed, trimmed, len(new_rows)
 
 
-def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, source, clock):
-    """Replace stale rows using only ClickTheCity entries with a confirmed next-start stop.
+def _uncovered_clickthecity_source_intervals(root, channel_id, source_rows):
+    """Return uncovered pieces inside bounded source intervals after gap-only merge."""
+    existing = []
+    for program in root.findall(f"programme[@channel='{channel_id}']"):
+        start, stop = parse_dt(program.get("start")), parse_dt(program.get("stop"))
+        if start and stop and stop > start:
+            existing.append((start, stop))
+    existing.sort()
+    gaps = []
+    for source_row in source_rows:
+        start, stop = parse_dt(source_row.get("start")), parse_dt(source_row.get("stop"))
+        if not start or not stop or stop <= start:
+            continue
+        cursor = start
+        for old_start, old_stop in existing:
+            if old_stop <= cursor:
+                continue
+            if old_start >= stop:
+                break
+            if old_start > cursor:
+                gaps.append((cursor, min(old_start, stop)))
+            cursor = max(cursor, old_stop)
+            if cursor >= stop:
+                break
+        if cursor < stop:
+            gaps.append((cursor, stop))
+    return [(start, stop) for start, stop in gaps if start < stop]
 
-    The final listed programme has no source-confirmed stop and is therefore
-    quarantined rather than assigned an invented duration.
+
+def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, source, clock):
+    """Reconcile bounded ClickTheCity listings into genuinely empty XML intervals.
+
+    Existing programmes are immutable. A channel is counted as refreshed only
+    when the source produced bounded future listings and every source-covered
+    interval is covered by the resulting XML timeline. A partial overlap is
+    never split or overwritten: it is reported as an unreconciled source gap.
     """
-    # A single verified listing can fill a real gap; coverage is judged after
-    # merging it with the existing schedule, not by source row count alone.
     entries = clickthecity_schedule(url, minimum_rows=1, source=source, clock=clock)
     if not entries:
-        print(f"NO NEW DATA [{channel_id}]: no bounded ClickTheCity listings; existing schedule preserved.")
-        return 0
+        raise RuntimeError(
+            f"{channel_id}: ClickTheCity returned no bounded dated listings; "
+            "the existing guide is preserved and this channel is not reconciled."
+        )
+
     new_rows = []
-    dropped_tail = 0
+    quarantined = 0
     for index, entry in enumerate(entries):
         start, title = entry[0], entry[1]
         title = " ".join((title or "").split())
         if len(title) < 2:
+            quarantined += 1
             continue
         source_stop = entry[2] if len(entry) > 2 else None
         if source_stop is not None:
@@ -940,57 +973,94 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
         elif index + 1 < len(entries):
             stop = entries[index + 1][0]
         else:
-            dropped_tail += 1
+            quarantined += 1
             print(
                 f"{channel_id}: quarantined final ClickTheCity row without stop: "
                 f"{title!r} at {fmt_dt(start)}"
             )
             continue
         if stop <= start:
-            raise RuntimeError(f"{channel_id}: invalid inferred stop for {title!r}")
+            quarantined += 1
+            print(f"{channel_id}: quarantined invalid source interval for {title!r}.")
+            continue
         if stop - start > timedelta(hours=8):
+            quarantined += 1
             print(
                 f"{channel_id}: quarantined {title!r}; interval to next listed start "
-                f"exceeds 8 hours without an intermediate source time."
+                "exceeds 8 hours without an intermediate source time."
             )
             continue
         program = ET.Element("programme", {
             "channel": channel_id, "start": fmt_dt(start), "stop": fmt_dt(stop)
         })
         ET.SubElement(program, "title", {"lang": "en"}).text = title
-        stop_basis = "source-provided start/end times" if source_stop is not None else "next listed programme start"
+        stop_basis = (
+            "source-provided start/end times"
+            if source_stop is not None else "next listed programme start"
+        )
         ET.SubElement(program, "desc", {"lang": "en"}).text = (
             "ClickTheCity schedule; Philippine time converted to America/Los_Angeles; "
             f"stop time taken from {stop_basis}."
         )
         new_rows.append(program)
-    if not new_rows:
-        print(f"NO NEW DATA [{channel_id}]: no confirmed stop times yet; waiting for the next ClickTheCity update.")
-        return 0
-    # ClickTheCity is an incremental gap-fill source only. Never replace an
-    # existing real programme, even when the source publishes a correction.
-    # Keep current/future rows; old completed rows are not backfilled.
+
     now_utc = clock().astimezone(timezone.utc)
     new_rows = [
         row for row in new_rows
-        if (parse_dt(row.get("stop")) is not None
-            and parse_dt(row.get("stop")).astimezone(timezone.utc) > now_utc)
+        if parse_dt(row.get("stop")) is not None
+        and parse_dt(row.get("stop")).astimezone(timezone.utc) > now_utc
     ]
     if not new_rows:
-        print(
-            f"NO NEW DATA [{channel_id}]: no current/future verified ClickTheCity rows; "
-            "preserved existing schedule."
+        raise RuntimeError(
+            f"{channel_id}: source returned no bounded current/future programmes; "
+            "no successful refresh can be recorded."
         )
-        return 0
+
+    # Keep a channel-local last-known-good snapshot. If source-covered intervals
+    # remain empty after the gap-only merge, restore this channel exactly.
+    previous = [
+        clone_element(row)
+        for row in root.findall(f"programme[@channel='{channel_id}']")
+    ]
+    existing_keys = {
+        (row.get("start"), row.get("stop"), " ".join((row.findtext("title") or "").split()))
+        for row in previous
+    }
+    already_present = sum(
+        1 for row in new_rows
+        if (row.get("start"), row.get("stop"),
+            " ".join((row.findtext("title") or "").split())) in existing_keys
+    )
+
     added, skipped, markers_replaced = merge_missing_programmes(
         root, channel_id, new_rows
     )
+    gaps = _uncovered_clickthecity_source_intervals(root, channel_id, new_rows)
+    if gaps:
+        for row in list(root.findall(f"programme[@channel='{channel_id}']")):
+            root.remove(row)
+        root.extend(previous)
+        preview = "; ".join(
+            f"{fmt_dt(start)}–{fmt_dt(stop)}"
+            for start, stop in gaps[:6]
+        )
+        print(
+            f"RECONCILE [{channel_id}] FAILED: retrieved={len(entries)} "
+            f"bounded={len(new_rows)} inserted={added} present={already_present} "
+            f"overlap={max(0, skipped - already_present)} quarantined={quarantined} "
+            f"remaining_source_gaps={len(gaps)}; channel rolled back; {preview}"
+        )
+        raise RuntimeError(
+            f"{channel_id}: {len(gaps)} source-covered interval gap(s) remain "
+            "after gap-only insertion; last-known-good channel XML restored."
+        )
+
     print(
-        f"{channel_id}: ClickTheCity gap-fill added {added} programme(s); "
-        f"skipped {skipped} overlapping/invalid row(s), "
-        f"split {markers_replaced} explicit gap marker(s), "
-        f"quarantined {dropped_tail} unconfirmed final row(s); "
-        "existing programmes were not replaced."
+        f"RECONCILE [{channel_id}] OK: retrieved={len(entries)} "
+        f"bounded={len(new_rows)} inserted={added} present={already_present} "
+        f"overlap={max(0, skipped - already_present)} quarantined={quarantined} "
+        f"remaining_source_gaps=0 markers_split={markers_replaced}; "
+        "existing real programmes were not edited."
     )
     return added
 
