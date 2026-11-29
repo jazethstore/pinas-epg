@@ -18,7 +18,7 @@ This package contains the assembled XMLTV guide, its source-specific updater scr
 | Cinema One | EPG.PW channel **492842 only** |
 | Kapatid TV5 International | EPG.PW channel **464818 only** |
 | TFC | EPG.PW channel **474984 only** |
-| GMA Pinoy TV | Combined Philippine EPG channel **491168** |
+| GMA Pinoy TV | OnTVTonight East **69027006** |
 | GMA News TV | Combined Philippine EPG channel **491164** |
 | GMA Life TV | Combined Philippine EPG channel **491154** |
 | GMA | ClickTheCity GMA page |
@@ -42,7 +42,7 @@ ANC and One PH retain their last known working guide data until a dedicated sour
 - For the six ClickTheCity channels, an explicit gap marker is inserted when the publisher provides no near-term programme. The marker clearly says the schedule was not published; it does not pretend to be a real show.
 - The publishing workflow requires continuous coverage for the next eight hours on GMA, GTV, Kapamilya Channel, PBO, Solar Flix, and VIVA Cinema.
 - All timestamps are converted to `America/Los_Angeles`.
-- Automatic updates remain every **8 hours**.
+- Automatic updates run every **30 minutes** (UTC).
 
 ## Validation
 
