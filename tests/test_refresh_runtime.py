@@ -183,6 +183,34 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
         self.assertIn("Verified GMA programme", titles)
 
 
+    def test_combined_gma_source_gap_does_not_rollback_verified_gap_fills(self):
+        channel = "gma_news_tv_410428"
+        root = baseline(channel)
+        feed = ET.Element("tv")
+        feed.append(programme(
+            "491164", NOW.replace(hour=12), NOW.replace(hour=13),
+            "Verified GMA programme before source gap",
+        ))
+        feed.append(programme(
+            "491164", NOW.replace(hour=17), NOW.replace(hour=18),
+            "Verified GMA programme after source gap",
+        ))
+        source = SimpleNamespace(fetch_feed=lambda: feed)
+        owner = SimpleNamespace(
+            kind="combined_ph", source_id="491164", channel_id=channel
+        )
+
+        with patch.object(update_epg, "DEFAULT_REGISTRY", {channel: owner}), patch("builtins.print"):
+            counts = update_epg.refresh_allepgneedko_gma_channels(
+                root, source=source, clock=lambda: NOW
+            )
+
+        self.assertEqual(counts[channel], 2)
+        titles = [p.findtext("title") for p in root.findall(f"programme[@channel='{channel}']")]
+        self.assertIn("Existing verified programme", titles)
+        self.assertIn("Verified GMA programme before source gap", titles)
+        self.assertIn("Verified GMA programme after source gap", titles)
+
     def test_near_term_gap_markers_are_disabled_and_preserve_unknown_gaps(self):
         root = baseline("pbo")
         with patch("builtins.print"):
