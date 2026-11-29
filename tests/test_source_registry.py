@@ -4,6 +4,7 @@ from scripts.deps import (
     ChannelOwner,
     is_placeholder_owner,
     required_channel_ids,
+    enabled_clickthecity_owners,
     validate_registry,
 )
 
@@ -47,7 +48,6 @@ class SourceRegistryTests(unittest.TestCase):
     def test_former_placeholder_channels_have_verified_clickthecity_owners(self):
         required = required_channel_ids()
         expected = {
-            "anc_singapore": "13",
             "jeepney_tv": "179",
             "tv5": "5",
         }
@@ -58,6 +58,14 @@ class SourceRegistryTests(unittest.TestCase):
                 self.assertTrue(owner.required)
                 self.assertFalse(is_placeholder_owner(owner))
                 self.assertIn(channel_id, required)
+
+    def test_anc_singapore_is_disabled_until_regional_source_is_verified(self):
+        owner = DEFAULT_REGISTRY["anc_singapore"]
+        self.assertEqual((owner.kind, owner.source_id), ("clickthecity", "13"))
+        self.assertFalse(owner.enabled)
+        self.assertFalse(owner.required)
+        self.assertNotIn(owner, enabled_clickthecity_owners())
+        self.assertNotIn("anc_singapore", required_channel_ids())
 
     def test_clickthecity_owners_have_urls(self):
         owners = [o for o in DEFAULT_REGISTRY.values() if o.kind == "clickthecity"]
