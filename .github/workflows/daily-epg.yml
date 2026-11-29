@@ -1,16 +1,14 @@
 name: Philippines EPG refresh
 
 on:
+  push:
+    branches:
+      - fix/automatic-ontvtonight-clickthecity
   schedule:
     # Run every 30 minutes (UTC). This is independent of daylight-saving changes.
     # Workflow file touch on 2026-11-29 requests an immediate refresh via push trigger.
     - cron: "*/30 * * * *"
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/**"
-      - "tests/**"
-      - ".github/workflows/daily-epg.yml"
 
 permissions:
   contents: write
@@ -46,7 +44,7 @@ jobs:
             # Always test and probe the exact code revision that will generate XML.
             python -m unittest discover -s tests -v
             python scripts/clickthecity_probe.py
-            EPG_ENABLE_CLICKTHECITY_LEGACY_POST=0 python scripts/update_epg.py
+            EPG_ENABLE_CLICKTHECITY_LEGACY_POST=0 python scripts/update_epg.py 2>&1 | tee updater.log
             # Source schedules may publish fewer than three hours or omit final rows.
             # Never invent programme times to satisfy coverage. Validate XML structure,
             # publish verified gap-fills, and leave uncovered intervals visible as warnings.
@@ -75,3 +73,11 @@ jobs:
           path: clickthecity-probe.json
           if-no-files-found: warn
           retention-days: 14
+      - name: Preserve updater success/error log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: updater-run-log
+          path: updater.log
+          if-no-files-found: warn
+          retention-days: 30

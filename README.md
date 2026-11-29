@@ -8,7 +8,7 @@ This package contains the assembled XMLTV guide, its source-specific updater scr
 - `scripts/update_kapatid.py`: updates Kapatid TV5 International only.
 - `scripts/fill_clickthecity_gaps.py`: adds an explicit "schedule information not published" marker when ClickTheCity omits a near-term slot; it never invents a programme title.
 - `scripts/validate_epg.py`: validates XMLTV structure, channel references, timestamps, durations, duplicates, overlaps, and near-term coverage.
-- `.github/workflows/daily-epg.yml`: automatic 8-hour update, validation, and publication.
+- `.github/workflows/daily-epg.yml`: automatic 30-minute update, validation, and publication.
 - `.github/workflows/kapatid-epg.yml`: manual full refresh using the same source ownership and validation process.
 
 ## One authoritative source per channel
@@ -18,7 +18,7 @@ This package contains the assembled XMLTV guide, its source-specific updater scr
 | Cinema One | EPG.PW channel **492842 only** |
 | Kapatid TV5 International | EPG.PW channel **464818 only** |
 | TFC | EPG.PW channel **474984 only** |
-| GMA Pinoy TV | Combined Philippine EPG channel **491168** |
+| GMA Pinoy TV | OnTVTonight East **69027006** |
 | GMA News TV | Combined Philippine EPG channel **491164** |
 | GMA Life TV | Combined Philippine EPG channel **491154** |
 | GMA | ClickTheCity GMA page |
@@ -28,7 +28,7 @@ This package contains the assembled XMLTV guide, its source-specific updater scr
 | Solar Flix | ClickTheCity Solar Flix page |
 | VIVA Cinema | ClickTheCity VIVA page |
 
-ANC and One PH retain their last known working guide data until a dedicated source is verified.
+TV5, Jeepney TV, and ANC are optional placeholder owners (ClickTheCity source ID `0`) until verified network IDs are confirmed; existing schedules are retained.
 
 ## Permanent blank-guide safeguards
 
@@ -42,7 +42,7 @@ ANC and One PH retain their last known working guide data until a dedicated sour
 - For the six ClickTheCity channels, an explicit gap marker is inserted when the publisher provides no near-term programme. The marker clearly says the schedule was not published; it does not pretend to be a real show.
 - The publishing workflow requires continuous coverage for the next eight hours on GMA, GTV, Kapamilya Channel, PBO, Solar Flix, and VIVA Cinema.
 - All timestamps are converted to `America/Los_Angeles`.
-- Automatic updates remain every **8 hours**.
+- Automatic updates run every **30 minutes** (UTC).
 
 ## Validation
 
