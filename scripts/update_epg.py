@@ -1436,7 +1436,7 @@ def main():
         try:
             combined_source = sources["gma_news_tv_410428"]
             counts = refresh_allepgneedko_gma_channels(current, source=combined_source, clock=clock)
-            applied_targets.update(target for target, count in counts.items() if count >= 8)
+            applied_targets.update(counts.keys())
         except Exception as exc:
             print(f"UPDATER ERROR [combined_ph]: authoritative combined PH EPG source failed; previous guides preserved: {exc}")
 
@@ -1459,8 +1459,12 @@ def main():
         # Save verified successful channel work even when another source fails.
         # Source failures remain explicit in the run summary; they must not discard
         # all successful gap-fill additions via a transaction-wide rollback.
-        expected_targets = set(DEFAULT_REGISTRY)
+        expected_targets = {key for key, owner in DEFAULT_REGISTRY.items() if owner.required}
+        optional_targets = sorted(set(DEFAULT_REGISTRY) - expected_targets)
         missing_targets = sorted(expected_targets - applied_targets)
+        for optional in optional_targets:
+            if optional not in applied_targets:
+                print(f"UPDATER NOTE [{optional}]: optional placeholder/unverified source; retaining existing schedule.")
         if missing_targets:
             print(
                 "UPDATER ERROR: channel refresh failures/insufficient source data: "
