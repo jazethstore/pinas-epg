@@ -3,6 +3,7 @@ name: Philippines EPG refresh
 on:
   push:
     branches:
+      - main
       - fix/per-channel-incremental-refresh
   schedule:
     # Poll ClickTheCity every 30 minutes because publication time is unpredictable.
