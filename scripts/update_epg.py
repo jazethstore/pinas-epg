@@ -1116,6 +1116,40 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
         row.set("start", fmt_dt(start))
         row.set("stop", fmt_dt(stop))
         rows.append(row)
+    # EPG.PW's XML can occasionally carry a stale stop that runs past the
+    # next listed programme. On a linear TV schedule, the next confirmed start
+    # is the authoritative boundary for the previous listing.
+    rows.sort(key=lambda row: parse_dt(row.get("start")) or datetime.max.replace(tzinfo=timezone.utc))
+    clamped = 0
+    for index, row in enumerate(rows[:-1]):
+        next_start = parse_dt(rows[index + 1].get("start"))
+        stop = parse_dt(row.get("stop"))
+        if next_start and stop and stop > next_start:
+            row.set("stop", fmt_dt(next_start))
+            clamped += 1
+    if clamped:
+        print(
+            f"{target_channel_id}: corrected {clamped} EPG.PW stop time(s) "
+            "using the next confirmed programme start."
+        )
+
+    # Do not publish a suspicious marathon entry if the source has no next
+    # listing to bound it. Keep the last-known guide and report an owner error.
+    overlong = []
+    for row in rows:
+        start, stop = parse_dt(row.get("start")), parse_dt(row.get("stop"))
+        if start and stop and stop - start > timedelta(hours=8):
+            overlong.append((row.findtext("title") or "(untitled)", start, stop))
+    if overlong:
+        details = "; ".join(
+            f"{title} ({start.isoformat()} to {stop.isoformat()})"
+            for title, start, stop in overlong[:5]
+        )
+        raise RuntimeError(
+            f"EPG.PW returned Cinema One programme(s) longer than 8 hours "
+            "without a following listing to confirm the stop: " + details
+        )
+
     rows = normalize_channel_rows(rows)
     if len(rows) < 8:
         raise RuntimeError(
