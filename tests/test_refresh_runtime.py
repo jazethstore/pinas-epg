@@ -101,6 +101,10 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
     def test_cinema_one_uses_next_day_dated_listing_to_bound_last_show(self):
         channel = "cinemaone"
         root = ET.Element("tv")
+        root.append(programme(
+            channel, NOW.replace(day=25, hour=8), NOW.replace(day=25, hour=10),
+            "Existing programme beyond fetched source window",
+        ))
         starts = [
             NOW.replace(hour=12),
             NOW.replace(hour=14),
@@ -148,6 +152,10 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
         self.assertEqual(
             update_epg.parse_dt(rows[0].get("stop")),
             update_epg.parse_dt(rows[1].get("start")),
+        )
+        self.assertIn(
+            "Existing programme beyond fetched source window",
+            [row.findtext("title") for row in root.findall(f"programme[@channel='{channel}']")],
         )
 
     def test_combined_gma_refresh_logs_gap_fill_counts_without_name_error(self):
