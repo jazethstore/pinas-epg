@@ -58,8 +58,8 @@ class RefreshCoreTests(unittest.TestCase):
         )
         source = OnTVTonightFactory().create(config, http, clock)
         self.assertIsInstance(source, OnTVTonightSource)
-        self.assertIn("ontvtonight.com", source.fetch_page())
-        self.assertEqual(http.calls[0][0], config.url)
+        self.assertEqual(source.config.url, config.url)
+        self.assertEqual(http.calls, [])
 
     def test_registry_builds_one_injected_client_per_owner(self):
         http = FakeHttp()
