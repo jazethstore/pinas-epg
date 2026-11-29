@@ -1341,15 +1341,14 @@ def main():
         # Cinema One: EPG.PW 492842 ONLY.
         try:
             cinemaone_owner = DEFAULT_REGISTRY["cinemaone"]
-            count = refresh_epgpw_date_channel(
-                current, cinemaone_owner.channel_id, cinemaone_owner.source_id,
-                source_timezone="America/Chicago", days=8,
-                source=sources["cinemaone"], clock=clock,
+            count = refresh_epgpw_replace_channel(
+                current, cinemaone_owner.channel_id,
+                source=sources["cinemaone"], clock=clock, days=14,
             )
             applied_targets.add("cinemaone")
             print(f"Cinema One: refreshed {count} programmes from EPG.PW 492842 only.")
         except Exception as exc:
-            print(f"Cinema One source unavailable/incomplete; preserved last good schedule: {exc}")
+            print(f"UPDATER ERROR [cinemaone]: EPG.PW 492842 failed; previous guide preserved: {exc}")
 
         # TFC: dedicated EPG.PW channel 474984 ONLY.
         try:
@@ -1376,6 +1375,18 @@ def main():
             print(f"TFC: refreshed {count} programmes from EPG.PW 474984 only.")
         except Exception as exc:
             print(f"TFC source unavailable/incomplete; preserved last good schedule: {exc}")
+
+        # One PH: dedicated EPG.PW channel 574441 ONLY.
+        try:
+            one_ph_owner = DEFAULT_REGISTRY["one_ph"]
+            count = refresh_epgpw_replace_channel(
+                current, one_ph_owner.channel_id,
+                source=sources["one_ph"], clock=clock, days=14,
+            )
+            applied_targets.add("one_ph")
+            print(f"One PH: replaced current/future guide with EPG.PW {one_ph_owner.source_id} ({count} programmes).")
+        except Exception as exc:
+            print(f"UPDATER ERROR [one_ph]: EPG.PW 574441 failed; previous guide preserved: {exc}")
 
         # Kapatid TV5 International is refreshed in this same transaction; there is one XML writer.
         try:
@@ -1443,6 +1454,19 @@ def main():
             "generator-info-name",
             "Pinas EPG - source-verified incremental refresh every 30 minutes; America/Los_Angeles",
         )
+        # A refresh is not successful unless every XMLTV channel with an
+        # authoritative registry owner was refreshed in this run. This turns
+        # silent stale-channel fallbacks into a hard, visible workflow failure.
+        expected_targets = set(DEFAULT_REGISTRY)
+        missing_targets = sorted(expected_targets - applied_targets)
+        if missing_targets:
+            message = (
+                "UPDATER ERROR: authoritative source refresh missing/failed for: "
+                + ", ".join(missing_targets)
+            )
+            print(message)
+            raise RuntimeError(message)
+
         refresh_result["applied_targets"] = applied_targets
 
     current = orchestrator.run_pipeline(refresh_all)
