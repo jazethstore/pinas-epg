@@ -1,6 +1,9 @@
 name: Philippines EPG refresh
 
 on:
+  push:
+    branches:
+      - fix/automatic-ontvtonight-clickthecity
   schedule:
     # Run every 30 minutes (UTC). This is independent of daylight-saving changes.
     # Workflow file touch on 2026-11-29 requests an immediate refresh via push trigger.
