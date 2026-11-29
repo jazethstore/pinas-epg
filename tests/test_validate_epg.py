@@ -1,10 +1,22 @@
 import unittest
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
-from scripts.validate_epg import validate_future_coverage
+from scripts.validate_epg import validate_future_coverage, validate_structure
 
 
 class CoveragePrecisionTests(unittest.TestCase):
+    def test_cinema_one_programme_over_8_hours_is_rejected(self):
+        root = ET.Element("tv")
+        ET.SubElement(root, "channel", {"id": "cinemaone"})
+        row = ET.SubElement(root, "programme", {
+            "channel": "cinemaone",
+            "start": "20261130160000 -0800",
+            "stop": "20261201160000 -0800",
+        })
+        ET.SubElement(row, "title").text = "He's Into Her The Moviecut Part 1"
+        with self.assertRaises(SystemExit):
+            validate_structure(root)
+
     def test_real_programme_whole_second_stop_covers_rounded_three_hour_horizon(self):
         now = datetime(2026, 11, 23, 17, 59, 49, 463505, tzinfo=timezone.utc)
         rounded_now = now.replace(microsecond=0)
