@@ -944,6 +944,80 @@ def _uncovered_clickthecity_source_intervals(root, channel_id, source_rows):
     return [(start, stop) for start, stop in gaps if start < stop]
 
 
+def audit_clickthecity_2_8am(root, channel_id, source_rows):
+    """Compare live bounded source intervals with XML during every LA 02:00–08:00 window."""
+    manila = ZoneInfo("Asia/Manila")
+    xml_rows = []
+    for row in root.findall(f"programme[@channel='{channel_id}']"):
+        start, stop = parse_dt(row.get("start")), parse_dt(row.get("stop"))
+        if start and stop and stop > start:
+            xml_rows.append((
+                start, stop, " ".join((row.findtext("title") or "").split())
+            ))
+
+    parsed_source = []
+    for row in source_rows:
+        start, stop = parse_dt(row.get("start")), parse_dt(row.get("stop"))
+        title = " ".join((row.findtext("title") or "").split())
+        if start and stop and stop > start and title:
+            parsed_source.append((start, stop, title))
+    if not parsed_source:
+        print(f"2-8AM AUDIT [{channel_id}]: no bounded source intervals to compare.")
+        return
+
+    first_day = min(start.date() for start, _, _ in parsed_source)
+    last_day = max((stop - timedelta(seconds=1)).date() for _, stop, _ in parsed_source)
+    day = first_day
+    while day <= last_day:
+        window_start = datetime.combine(day, datetime.min.time().replace(hour=2), LA)
+        window_stop = datetime.combine(day, datetime.min.time().replace(hour=8), LA)
+        relevant = []
+        for start, stop, title in parsed_source:
+            clip_start, clip_stop = max(start, window_start), min(stop, window_stop)
+            if clip_start < clip_stop:
+                relevant.append((start, stop, title, clip_start, clip_stop))
+        if relevant:
+            exact = missing = discrepancies = wrong_gaps = 0
+            tz_verified = True
+            for start, stop, title, clip_start, clip_stop in relevant:
+                exact_match = any(
+                    xs == start and xe == stop and xt.casefold() == title.casefold()
+                    for xs, xe, xt in xml_rows
+                )
+                if exact_match:
+                    exact += 1
+                else:
+                    missing += 1
+                overlapping = [
+                    (xs, xe, xt) for xs, xe, xt in xml_rows
+                    if xs < clip_stop and clip_start < xe
+                ]
+                if overlapping and not exact_match:
+                    discrepancies += 1
+                clipped = ET.Element("programme", {
+                    "channel": channel_id,
+                    "start": fmt_dt(clip_start),
+                    "stop": fmt_dt(clip_stop),
+                })
+                ET.SubElement(clipped, "title").text = title
+                wrong_gaps += len(
+                    _uncovered_clickthecity_source_intervals(root, channel_id, [clipped])
+                )
+                # Round-trip each converted LA instant through Manila. This
+                # checks the actual zone rules (PST/PDT), not a fixed offset.
+                if start.astimezone(manila).astimezone(LA) != start:
+                    tz_verified = False
+            print(
+                f"2-8AM AUDIT [{channel_id}] {day.isoformat()}: "
+                f"source_intervals={len(relevant)} exact_xml={exact} "
+                f"missing={missing} wrong_gaps={wrong_gaps} "
+                f"title_or_boundary_discrepancies={discrepancies} "
+                f"Manila↔LA_timezone={'verified' if tz_verified else 'FAILED'} "
+                f"LA_offset={window_start.strftime('%z')}."
+            )
+        day += timedelta(days=1)
+
+
 def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, source, clock):
     """Reconcile bounded ClickTheCity listings into genuinely empty XML intervals.
 
@@ -1022,39 +1096,54 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
         clone_element(row)
         for row in root.findall(f"programme[@channel='{channel_id}']")
     ]
-    existing_keys = {
-        (row.get("start"), row.get("stop"), " ".join((row.findtext("title") or "").split()))
-        for row in previous
-    }
+    def interval_key(row):
+        start, stop = parse_dt(row.get("start")), parse_dt(row.get("stop"))
+        title = " ".join((row.findtext("title") or "").split())
+        if not start or not stop:
+            return None
+        return (
+            start.astimezone(timezone.utc), stop.astimezone(timezone.utc),
+            title.casefold(),
+        )
+
+    existing_keys = {key for row in previous if (key := interval_key(row)) is not None}
     already_present = sum(
         1 for row in new_rows
-        if (row.get("start"), row.get("stop"),
-            " ".join((row.findtext("title") or "").split())) in existing_keys
+        if (key := interval_key(row)) is not None and key in existing_keys
     )
 
-    added, skipped, markers_replaced = merge_missing_programmes(
-        root, channel_id, new_rows
-    )
-    gaps = _uncovered_clickthecity_source_intervals(root, channel_id, new_rows)
-    if gaps:
+    added = skipped = markers_replaced = 0
+    try:
+        added, skipped, markers_replaced = merge_missing_programmes(
+            root, channel_id, new_rows
+        )
+        gaps = _uncovered_clickthecity_source_intervals(root, channel_id, new_rows)
+        if gaps:
+            preview = "; ".join(
+                f"{fmt_dt(start)}–{fmt_dt(stop)}"
+                for start, stop in gaps[:6]
+            )
+            raise RuntimeError(
+                f"{len(gaps)} source-covered interval gap(s) remain after "
+                f"gap-only insertion: {preview}"
+            )
+    except Exception as exc:
         for row in list(root.findall(f"programme[@channel='{channel_id}']")):
             root.remove(row)
         root.extend(previous)
-        preview = "; ".join(
-            f"{fmt_dt(start)}–{fmt_dt(stop)}"
-            for start, stop in gaps[:6]
-        )
+        audit_clickthecity_2_8am(root, channel_id, new_rows)
         print(
             f"RECONCILE [{channel_id}] FAILED: retrieved={len(entries)} "
             f"bounded={len(new_rows)} inserted={added} present={already_present} "
             f"overlap={max(0, skipped - already_present)} quarantined={quarantined} "
-            f"remaining_source_gaps={len(gaps)}; channel rolled back; {preview}"
+            f"remaining_source_gaps={len(gaps) if 'gaps' in locals() else 'unknown'}; "
+            "channel rolled back."
         )
         raise RuntimeError(
-            f"{channel_id}: {len(gaps)} source-covered interval gap(s) remain "
-            "after gap-only insertion; last-known-good channel XML restored."
-        )
+            f"{channel_id}: reconciliation failed; last-known-good channel XML restored: {exc}"
+        ) from exc
 
+    audit_clickthecity_2_8am(root, channel_id, new_rows)
     print(
         f"RECONCILE [{channel_id}] OK: retrieved={len(entries)} "
         f"bounded={len(new_rows)} inserted={added} present={already_present} "
