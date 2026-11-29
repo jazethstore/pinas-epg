@@ -108,9 +108,9 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
             NOW.replace(hour=18),
             NOW.replace(hour=20),
             NOW.replace(hour=22),
-            NOW + update_epg.timedelta(days=1),
-            NOW + update_epg.timedelta(days=1, hours=2),
-            NOW + update_epg.timedelta(days=1, hours=4),
+            NOW.replace(day=24, hour=0),
+            NOW.replace(day=24, hour=2),
+            NOW.replace(day=24, hour=4),
         ]
         titles = [
             "He's Into Her The Moviecut Part 1",
