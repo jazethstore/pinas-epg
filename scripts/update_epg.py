@@ -1098,35 +1098,64 @@ def refresh_epgpw_date_channel(
 
 def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, days=14):
     """Replace a channel current/future guide with its single EPG.PW owner feed."""
-    feed = source.fetch_channel()
     now_utc = clock().astimezone(timezone.utc)
     now_local = clock().astimezone(LA)
     horizon = now_local + timedelta(days=days)
+    dated_fetch = getattr(source, "fetch_channel_for_date", None)
+    if callable(dated_fetch):
+        # Fetch today and tomorrow. The second dated response supplies the
+        # next confirmed start when EPG.PW's rolling XML truncates at midnight.
+        source_programs = []
+        for schedule_date in (now_local.date(), now_local.date() + timedelta(days=1)):
+            dated_feed = dated_fetch(schedule_date)
+            source_programs.extend(dated_feed.findall("programme"))
+    else:
+        source_programs = source.fetch_channel().findall("programme")
+
     rows = []
-    for source_program in feed.findall("programme"):
+    for source_program in source_programs:
         start = parse_dt(source_program.get("start"))
         stop = parse_dt(source_program.get("stop"))
         title = " ".join((source_program.findtext("title") or "").split())
-        if not title or not start or not stop or stop <= start:
+        if not title or not start or (stop and stop <= start):
             continue
-        if stop.astimezone(timezone.utc) <= now_utc or start >= horizon:
+        if start >= horizon:
             continue
         row = clone_element(source_program)
         row.set("channel", target_channel_id)
         row.set("start", fmt_dt(start))
-        row.set("stop", fmt_dt(stop))
+        if stop:
+            row.set("stop", fmt_dt(stop))
+        else:
+            row.attrib.pop("stop", None)
         rows.append(row)
+
     # EPG.PW's XML can occasionally carry a stale stop that runs past the
-    # next listed programme. On a linear TV schedule, the next confirmed start
-    # is the authoritative boundary for the previous listing.
+    # next listed programme. Its dated JSON also exposes starts without stops.
+    # In both cases, the next confirmed source start is the only valid boundary.
     rows.sort(key=lambda row: parse_dt(row.get("start")) or datetime.max.replace(tzinfo=timezone.utc))
+    deduplicated = []
+    seen_source_rows = set()
+    for row in rows:
+        key = (row.get("start"), " ".join((row.findtext("title") or "").split()).casefold())
+        if key in seen_source_rows:
+            continue
+        seen_source_rows.add(key)
+        deduplicated.append(row)
+    rows = deduplicated
     clamped = 0
-    for index, row in enumerate(rows[:-1]):
-        next_start = parse_dt(rows[index + 1].get("start"))
+    bounded_rows = []
+    for index, row in enumerate(rows):
+        next_start = parse_dt(rows[index + 1].get("start")) if index + 1 < len(rows) else None
         stop = parse_dt(row.get("stop"))
-        if next_start and stop and stop > next_start:
+        if next_start and (stop is None or stop > next_start):
             row.set("stop", fmt_dt(next_start))
             clamped += 1
+        stop = parse_dt(row.get("stop"))
+        start = parse_dt(row.get("start"))
+        if start and stop and stop > start and stop.astimezone(timezone.utc) > now_utc:
+            bounded_rows.append(row)
+    rows = bounded_rows
     if clamped:
         print(
             f"{target_channel_id}: corrected {clamped} EPG.PW stop time(s) "
