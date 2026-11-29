@@ -29,15 +29,19 @@ class ClickTheCityProbeTests(unittest.TestCase):
             "viva_cinema": "155",
             "gma": "2",
             "gtv": "143",
+            "tv5": "5",
+            "jeepney_tv": "179",
+            "anc_singapore": "13",
         })
 
     def test_new_channel_pages_are_registered_without_fake_legacy_ids(self):
         for key, slug in (("tv5", "tv5"), ("jeepney_tv", "jeepney-tv"), ("anc_singapore", "anc")):
             owner = DEFAULT_REGISTRY[key]
             self.assertEqual(owner.url, f"https://www.clickthecity.com/tv/channels/{slug}")
-            # These channels use the modern page scraper; "0" is a sentinel,
-            # not a real network ID and must never be used for legacy POST data.
-            self.assertEqual(owner.source_id, "0")
+            # These are verified ClickTheCity network IDs, not placeholder
+            # sentinels. The updater must query their real schedule endpoints.
+            expected_ids = {"tv5": "5", "jeepney_tv": "179", "anc_singapore": "13"}
+            self.assertEqual(owner.source_id, expected_ids[key])
 
 
 if __name__ == "__main__":
