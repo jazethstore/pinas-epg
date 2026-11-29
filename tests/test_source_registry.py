@@ -5,7 +5,7 @@ class SourceRegistryTests(unittest.TestCase):
     def test_critical_source_ids_are_centralized(self):
         self.assertIs(validate_registry(DEFAULT_REGISTRY), DEFAULT_REGISTRY)
         self.assertEqual(DEFAULT_REGISTRY["cinemaone"].source_id, "492842")
-        self.assertEqual(DEFAULT_REGISTRY["kapatid_tv5"].source_id, "579509")
+        self.assertEqual(DEFAULT_REGISTRY["kapatid_tv5"].source_id, "464818")
         self.assertEqual(DEFAULT_REGISTRY["tfc"].source_id, "474984")
 
     def test_clickthecity_owners_have_urls(self):
