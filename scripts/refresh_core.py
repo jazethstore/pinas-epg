@@ -114,9 +114,32 @@ class CombinedPhSource(_HttpSource):
 
 
 class OnTVTonightSource(_HttpSource):
-    """Fetch the selected OnTVTonight channel page for automated schedule parsing."""
+    """Render the selected OnTVTonight page in the XMLTV owner's local timezone."""
     def fetch_page(self) -> str:
-        return self.get(self.config.url, 60).decode("utf-8", errors="replace")
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError as exc:
+            raise RuntimeError("Playwright is required to fetch OnTVTonight in Los Angeles time") from exc
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            try:
+                page = browser.new_page(
+                    locale="en-US",
+                    timezone_id="America/Los_Angeles",
+                    user_agent=(
+                        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                        "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                    ),
+                )
+                page.goto(self.config.url, wait_until="domcontentloaded", timeout=60000)
+                try:
+                    page.wait_for_load_state("networkidle", timeout=12000)
+                except Exception:
+                    pass
+                page.wait_for_timeout(1000)
+                return page.content()
+            finally:
+                browser.close()
 
 
 class FamilyFactory(Protocol):
