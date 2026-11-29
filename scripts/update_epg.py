@@ -1492,8 +1492,15 @@ def main():
         # already checked against existing intervals, so do not run cleanup
         # that could delete, shorten, or rewrite old programme entries.
         programme_rows = list(current.findall("programme"))
+        unverified_markers = [program for program in programme_rows if is_explicit_gap_marker(program)]
         for program in programme_rows:
             current.remove(program)
+        programme_rows = [program for program in programme_rows if not is_explicit_gap_marker(program)]
+        if unverified_markers:
+            print(
+                f"Removed {len(unverified_markers)} legacy unverified schedule-gap marker(s); "
+                "the intervals remain empty until verified listings are available."
+            )
         programme_rows.sort(key=lambda program: program.get("start", ""))
         current.extend(programme_rows)
 
