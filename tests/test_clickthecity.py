@@ -426,13 +426,14 @@ Slam Dunk
 
         # 10:00 LA on Nov 28 is still Nov 29 in Manila.
         now = datetime(2026, 11, 28, 10, 0, tzinfo=LA)
-        self.assertEqual(
-            clickthecity_schedule(
+        # Keep this unit test hermetic: the real browser fallback is tested
+        # separately and must not make network requests from this empty-response case.
+        with patch("scripts.update_epg._fetch_clickthecity_browser_text", return_value=""):
+            rows = clickthecity_schedule(
                 "https://www.clickthecity.com/tv/channels/pbo",
                 minimum_rows=1, source=Source(), clock=lambda: now,
-            ),
-            [],
-        )
+            )
+        self.assertEqual(rows, [])
         root = ET.Element("tv")
         with patch("scripts.update_epg.clickthecity_schedule", return_value=[]):
             self.assertEqual(
