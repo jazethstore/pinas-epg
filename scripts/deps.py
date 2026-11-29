@@ -39,7 +39,7 @@ def validate_registry(registry):
         if not owner.source_id:
             raise ValueError(f"missing source id for {owner.channel_id}")
         if owner.kind in {"clickthecity", "ontvtonight"} and not owner.url:
-            raise ValueError(f"missing ClickTheCity URL for {owner.channel_id}")
+            raise ValueError(f"missing source URL for {owner.channel_id} ({owner.kind})")
         seen.add(owner.channel_id)
     return registry
 
