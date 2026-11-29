@@ -8,7 +8,7 @@ This package contains the assembled XMLTV guide, its source-specific updater scr
 - `scripts/update_kapatid.py`: updates Kapatid TV5 International only.
 - `scripts/fill_clickthecity_gaps.py`: adds an explicit "schedule information not published" marker when ClickTheCity omits a near-term slot; it never invents a programme title.
 - `scripts/validate_epg.py`: validates XMLTV structure, channel references, timestamps, durations, duplicates, overlaps, and near-term coverage.
-- `.github/workflows/daily-epg.yml`: automatic 8-hour update, validation, and publication.
+- `.github/workflows/daily-epg.yml`: automatic 30-minute update, validation, and publication.
 - `.github/workflows/kapatid-epg.yml`: manual full refresh using the same source ownership and validation process.
 
 ## One authoritative source per channel
@@ -28,7 +28,7 @@ This package contains the assembled XMLTV guide, its source-specific updater scr
 | Solar Flix | ClickTheCity Solar Flix page |
 | VIVA Cinema | ClickTheCity VIVA page |
 
-ANC and One PH retain their last known working guide data until a dedicated source is verified.
+TV5, Jeepney TV, and ANC are optional placeholder owners (ClickTheCity source ID `0`) until verified network IDs are confirmed; existing schedules are retained.
 
 ## Permanent blank-guide safeguards
 
