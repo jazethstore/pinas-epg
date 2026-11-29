@@ -3,7 +3,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from unittest.mock import patch
 from scripts.update_epg import (
-    LA, fmt_dt, parse_clickthecity_text, parse_clickthecity_json, parse_ontvtonight_html, replace_authoritative_window,
+    LA, fmt_dt, parse_clickthecity_text, parse_clickthecity_json, parse_ontvtonight_html, clickthecity_schedule, replace_authoritative_window,
     normalize_channel_rows, normalize_all_channel_timelines,
     require_future_coverage, replace_clickthecity_channel, merge_missing_programmes,
     scrub_excessive_durations, scrub_truncated_titles, sanitize_language_attributes,
@@ -377,6 +377,41 @@ Slam Dunk
                 "<span>2026-11-27</span><h5>10:00 pm</h5><h5>Show</h5>",
                 today=datetime(2026, 11, 28).date(),
             )
+
+    def test_clickthecity_schedule_prefers_verified_structured_json(self):
+        import json
+        from types import SimpleNamespace
+        from zoneinfo import ZoneInfo
+        payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "2", "name": "GMA 7"},
+                "sched": [{"date": "Tuesday, November 24", "sched": [
+                    {"time": "5:30 AM", "title": "Unang Hirit"},
+                    {"time": "8:00 AM", "title": "Slam Dunk"},
+                    {"time": "8:25 AM", "title": "Next Show"},
+                ]}],
+            },
+        }
+        class Source:
+            config = SimpleNamespace(source_id="2")
+            def __init__(self):
+                self.urls = []
+            def get(self, url, timeout=45):
+                self.urls.append(url)
+                return json.dumps(payload).encode("utf-8")
+        source = Source()
+        rows = clickthecity_schedule(
+            "https://www.clickthecity.com/tv/channels/gma",
+            minimum_rows=1,
+            source=source,
+            clock=lambda: datetime(2026, 11, 24, 0, 0, tzinfo=ZoneInfo("Asia/Manila")),
+        )
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0][1], "Unang Hirit")
+        self.assertEqual(rows[0][2], rows[1][0])
+        self.assertIn("/api/tv/channels/2/schedule", source.urls[0])
+        self.assertEqual(rows[0][0].astimezone(LA).strftime("%Y%m%d%H%M"), "202611231330")
 
 if __name__ == "__main__":
     unittest.main()
