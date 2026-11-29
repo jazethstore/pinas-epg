@@ -9412,6 +9412,10 @@
   <programme channel="cinemaone" start="20261129060000 -0800" stop="20261129080000 -0800">
     <title>A Second Chance</title>
   </programme>
+  <programme channel="jeepney_tv" start="20261129060000 -0800" stop="20261129062234 -0800">
+    <title lang="en">Schedule information not published by ClickTheCity</title>
+    <desc lang="en">Explicit gap marker: ClickTheCity did not publish a programme for this interval. This is not a claimed programme title.</desc>
+  </programme>
   <programme channel="tfc" start="20261129062000 -0800" stop="20261129070000 -0800">
     <title lang="zh">Citizen Pinoy</title>
     <desc>The hosts discuss the frequently asked questions during US migration. They also highlight the topics relevant to Filipinos in the US and the Philippines.</desc>
