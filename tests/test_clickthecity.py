@@ -3,10 +3,11 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from unittest.mock import patch
 from scripts.update_epg import (
-    LA, fmt_dt, parse_clickthecity_text, parse_clickthecity_json, replace_authoritative_window,
+    LA, fmt_dt, parse_clickthecity_text, parse_clickthecity_json, parse_ontvtonight_html, clickthecity_schedule, replace_authoritative_window,
     normalize_channel_rows, normalize_all_channel_timelines,
     require_future_coverage, replace_clickthecity_channel, merge_missing_programmes,
     scrub_excessive_durations, scrub_truncated_titles, sanitize_language_attributes,
+    refresh_allepgneedko_gma_channels,
 )
 
 
@@ -353,6 +354,148 @@ Slam Dunk
             parse_clickthecity_json(payload, expected_netid="2", today=datetime(2026, 11, 23).date())
 
 
+
+    def test_ontvtonight_east_parser_converts_eastern_time_and_omits_unbounded_tail(self):
+        raw = """<h5>11:45 pm</h5><span>2026-11-28</span>
+        <h5><a>Born to Shine</a></h5>
+        <h5>12:15 am</h5><h5><a>Magpakailanman</a></h5>
+        <h5>1:05 am</h5><h5><a>Tbats On The Go</a></h5>"""
+        rows = parse_ontvtonight_html(
+            raw, today=datetime(2026, 11, 28).date()
+        )
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0][1], "Born to Shine")
+        self.assertEqual(rows[1][1], "Magpakailanman")
+        self.assertEqual(rows[0][0].isoformat(), "2026-11-28T23:45:00-08:00")
+        self.assertEqual(rows[0][2], rows[1][0])
+        self.assertEqual(rows[1][2].isoformat(), "2026-11-29T01:05:00-08:00")
+
+    def test_ontvtonight_rejects_undated_or_stale_page(self):
+        with self.assertRaisesRegex(ValueError, "dated schedule"):
+            parse_ontvtonight_html("<h5>10:00 pm</h5><h5>Show</h5>")
+        with self.assertRaisesRegex(ValueError, "dated"):
+            parse_ontvtonight_html(
+                "<span>2026-11-27</span><h5>10:00 pm</h5><h5>Show</h5>",
+                today=datetime(2026, 11, 28).date(),
+            )
+
+    def test_clickthecity_schedule_prefers_verified_structured_json(self):
+        import json
+        from types import SimpleNamespace
+        from zoneinfo import ZoneInfo
+        payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "2", "name": "GMA 7"},
+                "sched": [{"date": "Tuesday, November 24", "sched": [
+                    {"time": "5:30 AM", "title": "Unang Hirit"},
+                    {"time": "8:00 AM", "title": "Slam Dunk"},
+                    {"time": "8:25 AM", "title": "Next Show"},
+                ]}],
+            },
+        }
+        class Source:
+            config = SimpleNamespace(source_id="2")
+            def __init__(self):
+                self.urls = []
+            def get(self, url, timeout=45):
+                self.urls.append(url)
+                return json.dumps(payload).encode("utf-8")
+        source = Source()
+        rows = clickthecity_schedule(
+            "https://www.clickthecity.com/tv/channels/gma",
+            minimum_rows=1,
+            source=source,
+            clock=lambda: datetime(2026, 11, 24, 0, 0, tzinfo=ZoneInfo("Asia/Manila")),
+        )
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0][1], "Unang Hirit")
+        self.assertEqual(rows[0][2], rows[1][0])
+        self.assertIn("/api/tv/channels/2/schedule", source.urls[0])
+        self.assertEqual(rows[0][0].astimezone(LA).strftime("%Y%m%d%H%M"), "202611231330")
+
+    def test_valid_empty_clickthecity_json_is_no_new_data_not_error(self):
+        import json
+        from types import SimpleNamespace
+        payload = {"status": True, "data": {"details": {"network_id": "142"}, "sched": []}}
+
+        class Source:
+            config = SimpleNamespace(source_id="142")
+            def get(self, url, timeout=45):
+                return json.dumps(payload).encode("utf-8")
+
+        # 10:00 LA on Nov 28 is still Nov 29 in Manila.
+        now = datetime(2026, 11, 28, 10, 0, tzinfo=LA)
+        # Keep this unit test hermetic: the real browser fallback is tested
+        # separately and must not make network requests from this empty-response case.
+        with patch("scripts.update_epg._fetch_clickthecity_browser_text", return_value=""):
+            rows = clickthecity_schedule(
+                "https://www.clickthecity.com/tv/channels/pbo",
+                minimum_rows=1, source=Source(), clock=lambda: now,
+            )
+        self.assertEqual(rows, [])
+        root = ET.Element("tv")
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=[]):
+            self.assertEqual(
+                replace_clickthecity_channel(
+                    root, "pbo", "https://www.clickthecity.com/tv/channels/pbo",
+                    source=Source(), clock=lambda: now,
+                ),
+                0,
+            )
+        self.assertEqual(root.findall("programme"), [])
+
+    def test_combined_ph_isolates_sibling_coverage_failure(self):
+        now = datetime(2026, 11, 29, 10, 0, tzinfo=LA)
+        feed = ET.Element("tv")
+        bad = ET.SubElement(feed, "programme", {
+            "channel": "491164", "start": fmt_dt(now + timedelta(hours=4)),
+            "stop": fmt_dt(now + timedelta(hours=5)),
+        })
+        ET.SubElement(bad, "title").text = "Late listing"
+        for index in range(3):
+            row = ET.SubElement(feed, "programme", {
+                "channel": "491154", "start": fmt_dt(now + timedelta(hours=index)),
+                "stop": fmt_dt(now + timedelta(hours=index + 1)),
+            })
+            ET.SubElement(row, "title").text = f"Good show {index}"
+
+        class Source:
+            def fetch_feed(self):
+                return feed
+
+        root = ET.Element("tv")
+        counts = refresh_allepgneedko_gma_channels(root, source=Source(), clock=lambda: now)
+        self.assertNotIn("gma_news_tv_410428", counts)
+        self.assertEqual(counts.get("gma_life_tv_410427"), 3)
+        self.assertEqual(root.findall("programme[@channel='gma_news_tv_410428']"), [])
+        self.assertEqual(len(root.findall("programme[@channel='gma_life_tv_410427']")), 3)
+
+    def test_empty_structured_api_falls_back_to_current_dated_channel_page(self):
+        import json
+        from types import SimpleNamespace
+        payload = {"status": True, "data": {"details": {"network_id": "142"}, "sched": []}}
+        page = """Complete TV schedule and programming guide for November 29, 2026.
+Today's Programs
+1. 8:00 AM – First verified show
+2. 9:00 AM – Second verified show
+3. 10:00 AM – Third verified show
+"""
+        class Source:
+            config = SimpleNamespace(source_id="142")
+            def get(self, url, timeout=45):
+                if "/api/tv/channels/142/schedule" in url:
+                    return json.dumps(payload).encode("utf-8")
+                return page.encode("utf-8")
+        now = datetime(2026, 11, 29, 0, 0, tzinfo=LA)
+        rows = clickthecity_schedule(
+            "https://www.clickthecity.com/tv/channels/pbo",
+            minimum_rows=1, source=Source(), clock=lambda: now,
+        )
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0][1], "First verified show")
+        self.assertEqual(rows[1][1], "Second verified show")
+        self.assertIsNone(rows[2][2])
 
 if __name__ == "__main__":
     unittest.main()

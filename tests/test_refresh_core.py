@@ -4,7 +4,7 @@ from urllib.request import Request
 import xml.etree.ElementTree as ET
 
 from scripts.refresh_core import (
-    ClickTheCityFamilyFactory, EpgPwSource, FileEpgStore,
+    ClickTheCityFamilyFactory, EpgPwSource, FileEpgStore, OnTVTonightFactory, OnTVTonightSource,
     PhilippineDomesticFactory, RefreshOrchestrator, SourceConfig,
     build_source_registry, make_family,
 )
@@ -48,6 +48,18 @@ class RefreshCoreTests(unittest.TestCase):
             )
         with self.assertRaises(ValueError):
             make_family("unknown", http, clock)
+
+    def test_ontvtonight_factory_builds_automated_page_source(self):
+        http = FakeHttp(b"<html><h5>11:00 pm</h5><h5>Show</h5></html>")
+        clock = lambda: datetime(2026, 1, 1, tzinfo=timezone.utc)
+        config = SourceConfig(
+            "gmapinoytv_asia", "ontvtonight", "69027006",
+            "https://www.ontvtonight.com/guide/listings/channel/69027006/gma-pinoy-tv-east.html",
+        )
+        source = OnTVTonightFactory().create(config, http, clock)
+        self.assertIsInstance(source, OnTVTonightSource)
+        self.assertEqual(source.config.url, config.url)
+        self.assertEqual(http.calls, [])
 
     def test_registry_builds_one_injected_client_per_owner(self):
         http = FakeHttp()
@@ -95,6 +107,37 @@ class RefreshCoreTests(unittest.TestCase):
             loaded = store.load()
             self.assertEqual(loaded.find("channel").get("id"), "test")
 
+
+    def test_xml_text_sanitizer_removes_illegal_controls_and_keeps_whitespace(self):
+        from scripts.refresh_core import sanitize_xml_text
+        self.assertEqual(sanitize_xml_text("A\x00B\tC\nD\r"), "AB\tC\nD\r")
+
+    def test_clone_element_sanitizes_illegal_xml_characters(self):
+        from scripts.refresh_core import clone_element
+        root = ET.Element("programme")
+        ET.SubElement(root, "title").text = "Show\x00Name"
+        cloned = clone_element(root)
+        self.assertEqual(cloned.findtext("title"), "ShowName")
+
+    def test_file_store_reports_malformed_local_xml_clearly(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "broken.xml"
+            path.write_text("<tv><programme></tv>", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "local XMLTV file.*malformed"):
+                FileEpgStore(path).load()
+
+    def test_file_store_save_sanitizes_illegal_characters(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "guide.xml"
+            root = ET.Element("tv")
+            ET.SubElement(root, "title").text = "A\x00B"
+            store = FileEpgStore(path)
+            store.save(root)
+            self.assertEqual(store.load().findtext("title"), "AB")
 
 if __name__ == "__main__":
     unittest.main()
