@@ -36,12 +36,11 @@ def sanitize_xml_text(value: str | None) -> str | None:
         return None
     return "".join(
         char for char in value
-        if char in "\\t\\n\\r"
-        or "\\x20" <= char <= "\\ud7ff"
-        or "\\ue000" <= char <= "\\ufffd"
-        or "\\U00010000" <= char <= "\\U0010ffff"
+        if char in "\t\n\r"
+        or "\x20" <= char <= "\ud7ff"
+        or "\ue000" <= char <= "\ufffd"
+        or "\U00010000" <= char <= "\U0010ffff"
     )
-
 
 def sanitize_xml_tree(root: ET.Element) -> ET.Element:
     """Sanitize element text, tails, and attribute values in-place."""
