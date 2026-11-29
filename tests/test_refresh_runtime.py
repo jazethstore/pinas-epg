@@ -183,6 +183,31 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
         self.assertIn("Verified GMA programme", titles)
 
 
+    def test_combined_ph_empty_channel_is_not_counted_as_refreshed(self):
+        channel = "gma_news_tv_410428"
+        root = baseline(channel)
+        feed = ET.Element("tv")
+        source = SimpleNamespace(fetch_feed=lambda: feed)
+        owner = SimpleNamespace(
+            kind="combined_ph", source_id="491164", channel_id=channel
+        )
+
+        with patch.object(update_epg, "DEFAULT_REGISTRY", {channel: owner}), patch("builtins.print") as output:
+            counts = update_epg.refresh_allepgneedko_gma_channels(
+                root, source=source, clock=lambda: NOW
+            )
+
+        self.assertNotIn(channel, counts)
+        self.assertTrue(any(
+            f"UPDATER ERROR [{channel}]" in str(call.args[0])
+            and "NOT counting this channel as refreshed" in str(call.args[0])
+            for call in output.call_args_list
+        ))
+        self.assertEqual(
+            [p.findtext("title") for p in root.findall(f"programme[@channel='{channel}']")],
+            ["Existing verified programme"],
+        )
+
     def test_combined_gma_source_gap_does_not_rollback_verified_gap_fills(self):
         channel = "gma_news_tv_410428"
         root = baseline(channel)
