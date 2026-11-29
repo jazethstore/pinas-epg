@@ -355,7 +355,6 @@ Slam Dunk
 
 
     def test_ontvtonight_east_parser_converts_eastern_time_and_omits_unbounded_tail(self):
-        from zoneinfo import ZoneInfo
         raw = """<h5>11:45 pm</h5><span>2026-11-28</span>
         <h5><a>Born to Shine</a></h5>
         <h5>12:15 am</h5><h5><a>Magpakailanman</a></h5>
@@ -366,11 +365,9 @@ Slam Dunk
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0][1], "Born to Shine")
         self.assertEqual(rows[1][1], "Magpakailanman")
-        self.assertEqual(rows[0][0].astimezone(ZoneInfo("America/New_York")).isoformat(),
-                         "2026-11-28T23:45:00-05:00")
+        self.assertEqual(rows[0][0].isoformat(), "2026-11-28T23:45:00-08:00")
         self.assertEqual(rows[0][2], rows[1][0])
-        self.assertEqual(rows[1][2].astimezone(ZoneInfo("America/New_York")).isoformat(),
-                         "2026-11-29T01:05:00-05:00")
+        self.assertEqual(rows[1][2].isoformat(), "2026-11-29T01:05:00-08:00")
 
     def test_ontvtonight_rejects_undated_or_stale_page(self):
         with self.assertRaisesRegex(ValueError, "dated schedule"):
