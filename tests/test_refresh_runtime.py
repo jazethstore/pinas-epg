@@ -67,10 +67,19 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
             "source", second_start, third_start,
             "He's Into Her The Moviecut Part 2",
         ))
-        feed.append(programme(
-            "source", third_start, third_start + update_epg.timedelta(hours=2),
-            "The Achy Breaky Hearts",
-        ))
+        starts = [
+            third_start,
+            first_start.replace(hour=18),
+            first_start.replace(hour=20),
+            first_start.replace(hour=22),
+            first_start + update_epg.timedelta(hours=12),
+            first_start + update_epg.timedelta(hours=14),
+        ]
+        for index, start in enumerate(starts):
+            feed.append(programme(
+                "source", start, start + update_epg.timedelta(hours=2),
+                f"Verified Cinema One listing {index + 3}",
+            ))
         source = SimpleNamespace(
             config=SimpleNamespace(channel_id=channel, source_id="492842"),
             fetch_channel=lambda: feed,
@@ -81,7 +90,7 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
                 root, channel, source=source, clock=lambda: NOW, days=14
             )
 
-        self.assertEqual(count, 3)
+        self.assertEqual(count, 8)
         rows = root.findall(f"programme[@channel='{channel}']")
         self.assertEqual(rows[0].findtext("title"), "He's Into Her The Moviecut Part 1")
         self.assertEqual(
