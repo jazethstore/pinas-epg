@@ -11,6 +11,7 @@ class ChannelOwner:
 
 DEFAULT_REGISTRY = {
     "cinemaone": ChannelOwner("cinemaone", "epgpw", "492842"),
+    "gmapinoytv_asia": ChannelOwner("gmapinoytv_asia", "ontvtonight", "69027006", "https://www.ontvtonight.com/guide/listings/channel/69027006/gma-pinoy-tv-east.html", 4),
     "tfc": ChannelOwner("tfc", "epgpw", "474984"),
     "kapatid_tv5": ChannelOwner("kapatid_tv5", "epgpw", "464818"),
     "pbo": ChannelOwner("pbo", "clickthecity", "142", "https://www.clickthecity.com/tv/channels/pbo"),
@@ -33,11 +34,11 @@ def validate_registry(registry):
             raise ValueError(f"registry key {key!r} does not match channel {owner.channel_id!r}")
         if owner.channel_id in seen:
             raise ValueError(f"multiple source owners configured for {owner.channel_id}")
-        if owner.kind not in {"epgpw", "clickthecity", "combined_ph"}:
+        if owner.kind not in {"epgpw", "clickthecity", "combined_ph", "ontvtonight"}:
             raise ValueError(f"unsupported source kind {owner.kind!r} for {owner.channel_id}")
         if not owner.source_id:
             raise ValueError(f"missing source id for {owner.channel_id}")
-        if owner.kind == "clickthecity" and not owner.url:
+        if owner.kind in {"clickthecity", "ontvtonight"} and not owner.url:
             raise ValueError(f"missing ClickTheCity URL for {owner.channel_id}")
         seen.add(owner.channel_id)
     return registry
