@@ -1255,7 +1255,7 @@ def refresh_epgpw_date_channel(
     return added
 
 
-def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, days=14, replace_today=False):
+def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, days=14, replace_today=False, replace_entire_channel=False):
     """Replace a channel current/future guide with its single EPG.PW owner feed."""
     now_utc = clock().astimezone(timezone.utc)
     now_local = clock().astimezone(LA)
@@ -1351,6 +1351,21 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
             f"EPG.PW {source.config.source_id} returned only {len(rows)} valid current/future programmes; "
             f"kept the previous {target_channel_id} guide."
         )
+    # GMA Pinoy TV is now owned exclusively by the verified Hong Kong feed.
+    # Remove every previous row for this channel before inserting the feed rows;
+    # this prevents any OnTVTonight/legacy entries from surviving or overlapping.
+    if replace_entire_channel:
+        removed = 0
+        for old in list(root.findall(f"programme[@channel='{target_channel_id}']")):
+            root.remove(old)
+            removed += 1
+        root.extend(rows)
+        print(
+            f"{target_channel_id}: FULL REPLACEMENT from EPG.PW {source.config.source_id}; "
+            f"removed {removed} legacy rows and published {len(rows)} source rows."
+        )
+        return len(rows)
+
     # Replace only the time window actually covered by the dated source rows.
     # Preserve existing future listings beyond the feed horizon; EPG.PW's
     # endpoint is a rolling window, not a guarantee of a full 14-day schedule.
@@ -1366,9 +1381,6 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
         overlaps_source_window = old_start < source_window_end and old_stop > source_window_start
         if not overlaps_source_window:
             continue
-        # A completed programme from the previous day can spill past midnight.
-        # Keep its historical portion, but clip its stop at the new source window
-        # boundary so it cannot overlap the first replacement listing.
         if replace_today and old_start < source_window_start < old_stop:
             old.set("stop", fmt_dt(source_window_start))
             continue
@@ -1665,7 +1677,7 @@ def main():
         try:
             count = refresh_epgpw_replace_channel(
                 current, "gmapinoytv_asia",
-                source=sources["gmapinoytv_asia"], clock=clock, days=14, replace_today=True,
+                source=sources["gmapinoytv_asia"], clock=clock, days=14, replace_today=True, replace_entire_channel=True,
             )
             applied_targets.add("gmapinoytv_asia")
             print(f"GMA Pinoy TV: replaced current/future guide with {count} programmes from EPG.PW 410426.")
