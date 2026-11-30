@@ -8380,9 +8380,6 @@
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-28</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261128204500 -0800" stop="20261128211500 -0800">
-    <title lang="en">Born to Shine</title>
-  </programme>
   <programme channel="pbo" start="20261128210000 -0800" stop="20261128230000 -0800">
     <title lang="en">Will You Be My Ex?</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -8414,9 +8411,6 @@
     <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
     <date>2026-11-28</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261128211500 -0800" stop="20261128220500 -0800">
-    <title lang="en">Magpakailanman</title>
-  </programme>
   <programme channel="anc_singapore" start="20261128213000 -0800" stop="20261128220000 -0800">
     <title lang="en">LSS: The Martin Nievera Show</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -8446,9 +8440,6 @@
     <desc>A public-service program hosted by Vicky Morales that shares real-life stories of Filipinos' struggles and hopes, aiming to inspire and help make meaningful wishes come true.</desc>
     <date>2026-11-29</date>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261128220500 -0800" stop="20261128224500 -0800">
-    <title lang="en">Tbats On The Go</title>
-  </programme>
   <programme channel="viva_cinema" start="20261128221500 -0800" stop="20261129001500 -0800">
     <title lang="en">Buhay Mo'y Buhay Ko Rin</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -8464,9 +8455,6 @@
   <programme channel="anc_singapore" start="20261128223000 -0800" stop="20261128230000 -0800">
     <title lang="en">EIC on The Move</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261128224500 -0800" stop="20261129000000 -0800">
-    <title lang="en">Boy Pick-Up</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261128224500 -0800" stop="20261128231500 -0800">
     <title lang="zh">The Final Pitch Dubai</title>
