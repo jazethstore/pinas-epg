@@ -691,7 +691,7 @@ def refresh_ontvtonight_channel(root, channel_id, *, source, clock):
 
     # Migrate only future rows explicitly labelled as competing EPG.PW
     # GMA Pinoy sources. Completed history is preserved.
-    competing = ("EPG.PW 410426", "EPG.PW 491168", "EPG.PW channel")
+    competing = ("EPG.PW 410426", "EPG.PW 410426", "EPG.PW channel")
     removed = 0
     for old in list(root.findall(f"programme[@channel='{channel_id}']")):
         description = (old.findtext("desc") or "").casefold()
@@ -1255,7 +1255,7 @@ def refresh_epgpw_date_channel(
     return added
 
 
-def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, days=14):
+def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, days=14, replace_today=False):
     """Replace a channel current/future guide with its single EPG.PW owner feed."""
     now_utc = clock().astimezone(timezone.utc)
     now_local = clock().astimezone(LA)
@@ -1316,7 +1316,10 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
             clamped += 1
         stop = parse_dt(row.get("stop"))
         start = parse_dt(row.get("start"))
-        if start and stop and stop > start and stop.astimezone(timezone.utc) > now_utc:
+        if start and stop and stop > start and (
+            stop.astimezone(timezone.utc) > now_utc
+            or (replace_today and start.astimezone(LA).date() == now_local.date())
+        ):
             bounded_rows.append(row)
     rows = bounded_rows
     if clamped:
@@ -1353,12 +1356,14 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
     # endpoint is a rolling window, not a guarantee of a full 14-day schedule.
     source_window_start = min(parse_dt(row.get("start")) for row in rows)
     source_window_end = max(parse_dt(row.get("stop")) for row in rows)
+    if replace_today:
+        source_window_start = datetime.combine(now_local.date(), datetime.min.time(), tzinfo=LA)
     for old in list(root.findall(f"programme[@channel='{target_channel_id}']")):
         old_start = parse_dt(old.get("start"))
         old_stop = parse_dt(old.get("stop"))
         if (
             old_start and old_stop
-            and old_stop.astimezone(timezone.utc) > now_utc
+            and (old_stop.astimezone(timezone.utc) > now_utc or (replace_today and old_start.astimezone(LA).date() == now_local.date()))
             and old_start < source_window_end
             and old_stop > source_window_start
         ):
@@ -1646,17 +1651,17 @@ def main():
                 except Exception as exc:
                     print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
 
-        # GMA Pinoy TV North America: use the selected Singapore EPG.PW schedule
-        # (channel 491168) as the sole replacement source, not OnTVTonight East.
+        # GMA Pinoy TV North America: use the Hong Kong EPG.PW schedule
+        # (channel 410426), which matches the observed Maruja -> TBATS -> Voice Kids sequence.
         try:
             count = refresh_epgpw_replace_channel(
                 current, "gmapinoytv_asia",
-                source=sources["gmapinoytv_asia"], clock=clock, days=14,
+                source=sources["gmapinoytv_asia"], clock=clock, days=14, replace_today=True,
             )
             applied_targets.add("gmapinoytv_asia")
-            print(f"GMA Pinoy TV: replaced current/future guide with {count} programmes from EPG.PW 491168.")
+            print(f"GMA Pinoy TV: replaced current/future guide with {count} programmes from EPG.PW 410426.")
         except Exception as exc:
-            print(f"UPDATER ERROR [gmapinoytv_asia]: EPG.PW 491168 failed; previous guide preserved: {exc}")
+            print(f"UPDATER ERROR [gmapinoytv_asia]: EPG.PW 410426 failed; previous guide preserved: {exc}")
 
         # GMA News TV and GMA Life TV use their mapped combined-PH channels.
         # GMA Pinoy TV East was handled above from its configured OnTVTonight source.
