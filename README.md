@@ -19,7 +19,7 @@ Each channel has one configured source owner. The source IDs below are centraliz
 | XMLTV channel | Configured authoritative source |
 |---|---|
 | Cinema One | EPG.PW channel **492842** only |
-| TFC | EPG.PW channel **474984** only |
+| TFC | EPG.PW US channel **474984** only; replace the covered current/future window using dated programme starts |
 | Kapatid TV5 International | EPG.PW channel **464818** only |
 | GMA Pinoy TV | EPG.PW **Singapore** GMA Pinoy TV, channel **491168** |
 | GMA News TV | Combined Philippine EPG channel **491164** |
@@ -41,7 +41,7 @@ ANC, Jeepney TV, and the separate TV5 XMLTV channel remain optional, unverified 
 - ClickTheCity structured JSON is preferred; dated page text and Chromium rendering are fallbacks when the structured endpoint is unavailable.
 - ClickTheCity rows are reconciled using a **gap-only** merge. Existing real programme rows are not replaced, split, shortened, or rewritten. A partially overlapping source row is reported as a reconciliation failure and the channel is restored to its last-known-good state.
 - A ClickTheCity stop is taken from an explicit source end time or the next published listing's start. An unbounded final listing is omitted; the updater does not invent a stop time.
-- GMA News TV, GMA Life TV, TFC, and Kapatid TV5 International use incremental gap-filling where configured. GMA Pinoy TV is replaced from EPG.PW Singapore channel 491168 within its dated source window. Cinema One is refreshed from EPG.PW 492842 only within the dated source window; confirmed next starts are used to correct stale stops.
+- GMA News TV and GMA Life TV use incremental gap-filling. TFC is replaced from EPG.PW US channel 474984 within its dated source window; dated JSON starts clamp stale rolling-XML stops so one listing cannot incorrectly occupy a full day. Kapatid TV5 International remains gap-filled. GMA Pinoy TV is replaced from EPG.PW Singapore channel 491168 within its dated source window. Cinema One is refreshed from EPG.PW 492842 only within the dated source window; confirmed next starts are used to correct stale stops.
 - If an authoritative source is unavailable, empty, stale, or insufficient, the previous guide is preserved and the updater reports the channel error.
 - Blank intervals of five minutes or more are reported. **An XML gap alone is not evidence that a provider withheld a schedule**, so no “schedule not published” marker is generated from a blank interval.
 - All timestamps are converted to `America/Los_Angeles`.
