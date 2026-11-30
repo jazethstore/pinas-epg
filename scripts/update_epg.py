@@ -1610,7 +1610,7 @@ def main():
             tfc_owner = DEFAULT_REGISTRY["tfc"]
             count = refresh_epgpw_replace_channel(
                 current, tfc_owner.channel_id,
-                source=sources["tfc"], clock=clock, days=3,
+                source=sources["tfc"], clock=clock, days=3, replace_today=True,
             )
             applied_targets.add("tfc")
             print(
