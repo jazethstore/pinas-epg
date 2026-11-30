@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<tv generator-info-name="Pinas EPG - source-verified incremental refresh every 30 minutes; America/Los_Angeles; republished 2026-11-29 17:23 PST" generator-info-url="https://epg.pw/">
+<tv generator-info-name="Pinas EPG - source-verified incremental refresh every 30 minutes; America/Los_Angeles" generator-info-url="https://epg.pw/">
   <channel id="gmapinoytv_asia">
     <display-name lang="en">GMA Pinoy TV</display-name>
   </channel>
