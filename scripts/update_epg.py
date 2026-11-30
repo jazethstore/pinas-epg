@@ -1361,11 +1361,20 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
     for old in list(root.findall(f"programme[@channel='{target_channel_id}']")):
         old_start = parse_dt(old.get("start"))
         old_stop = parse_dt(old.get("stop"))
+        if not (old_start and old_stop):
+            continue
+        overlaps_source_window = old_start < source_window_end and old_stop > source_window_start
+        if not overlaps_source_window:
+            continue
+        # A completed programme from the previous day can spill past midnight.
+        # Keep its historical portion, but clip its stop at the new source window
+        # boundary so it cannot overlap the first replacement listing.
+        if replace_today and old_start < source_window_start < old_stop:
+            old.set("stop", fmt_dt(source_window_start))
+            continue
         if (
-            old_start and old_stop
-            and (old_stop.astimezone(timezone.utc) > now_utc or (replace_today and old_start.astimezone(LA).date() == now_local.date()))
-            and old_start < source_window_end
-            and old_stop > source_window_start
+            old_stop.astimezone(timezone.utc) > now_utc
+            or (replace_today and old_start.astimezone(LA).date() == now_local.date())
         ):
             root.remove(old)
     root.extend(rows)
