@@ -1598,31 +1598,22 @@ def main():
         except Exception as exc:
             print(f"UPDATER ERROR [cinemaone]: EPG.PW 492842 failed; previous guide preserved: {exc}")
 
-        # TFC: dedicated EPG.PW channel 474984 ONLY.
+        # TFC: dedicated US EPG.PW channel 474984 ONLY. Replace the covered
+        # current/future window instead of gap-filling over stale or incorrect
+        # entries. Dated JSON programme starts clamp bad rolling-XML 24-hour stops.
         try:
             tfc_owner = DEFAULT_REGISTRY["tfc"]
-            feed = sources["tfc"].fetch_channel()
-            rows = []
-            for source_program in feed.findall("programme"):
-                start, stop = parse_dt(source_program.get("start")), parse_dt(source_program.get("stop"))
-                title = " ".join((source_program.findtext("title") or "").split())
-                if not title or not start or not stop or stop <= now or start >= horizon or stop <= start:
-                    continue
-                row = clone_element(source_program)
-                row.set("channel", "tfc")
-                row.set("start", fmt_dt(start))
-                row.set("stop", fmt_dt(stop))
-                rows.append(row)
-            rows = normalize_channel_rows(rows)
-            if not rows:
-                raise RuntimeError("no valid future programmes")
-            count, skipped, markers_replaced = merge_missing_programmes_with_coverage(
-                current, "tfc", rows, clock, hours=3
+            count = refresh_epgpw_replace_channel(
+                current, tfc_owner.channel_id,
+                source=sources["tfc"], clock=clock, days=3,
             )
             applied_targets.add("tfc")
-            print(f"TFC: refreshed {count} programmes from EPG.PW 474984 only.")
+            print(
+                f"TFC: replaced current/future covered window with {count} "
+                "bounded programmes from EPG.PW 474984 (US feed); completed history preserved."
+            )
         except Exception as exc:
-            print(f"UPDATER ERROR [tfc]: EPG.PW 474984 failed; previous guide preserved: {exc}")
+            print(f"UPDATER ERROR [tfc]: EPG.PW 474984 replacement failed; previous guide preserved: {exc}")
 
         # Kapatid TV5 International is refreshed in this same transaction; there is one XML writer.
         try:
