@@ -21,7 +21,7 @@ class SourceRegistryTests(unittest.TestCase):
             "cinemaone": ("epgpw", "492842"),
             "tfc": ("epgpw", "474984"),
             "kapatid_tv5": ("epgpw", "464818"),
-            "gmapinoytv_asia": ("epgpw", "491168"),
+            "gmapinoytv_asia": ("epgpw", "410426"),
             "gma_news_tv_410428": ("combined_ph", "491164"),
             "gma_life_tv_410427": ("combined_ph", "491154"),
             "pbo": ("clickthecity", "142"),
