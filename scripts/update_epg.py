@@ -1655,15 +1655,17 @@ def main():
                 except Exception as exc:
                     print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
 
-        # GMA Pinoy TV East is automated from the user-selected OnTVTonight page.
+        # GMA Pinoy TV North America: use the selected Singapore EPG.PW schedule
+        # (channel 491168) as the sole replacement source, not OnTVTonight East.
         try:
-            count = refresh_ontvtonight_channel(
+            count = refresh_epgpw_replace_channel(
                 current, "gmapinoytv_asia",
-                source=sources["gmapinoytv_asia"], clock=clock,
+                source=sources["gmapinoytv_asia"], clock=clock, days=14,
             )
             applied_targets.add("gmapinoytv_asia")
+            print(f"GMA Pinoy TV: replaced current/future guide with {count} programmes from EPG.PW 491168.")
         except Exception as exc:
-            print(f"UPDATER ERROR [gmapinoytv_asia]: OnTVTonight East source failed; previous guide preserved: {exc}")
+            print(f"UPDATER ERROR [gmapinoytv_asia]: EPG.PW 491168 failed; previous guide preserved: {exc}")
 
         # GMA News TV and GMA Life TV use their mapped combined-PH channels.
         # GMA Pinoy TV East was handled above from its configured OnTVTonight source.
