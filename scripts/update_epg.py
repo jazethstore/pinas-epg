@@ -214,10 +214,10 @@ def is_explicit_gap_marker(program):
 
 
 def merge_missing_programmes(root, channel_id, rows):
-    """Fill only empty intervals; never replace or shorten an existing programme.
+    """Fill uncovered slices of source intervals without editing real existing shows.
 
-    Explicit gap-marker rows may be removed or split around a newly verified
-    programme. Real existing programme rows are immutable in this operation.
+    Incoming rows are clipped against existing real programmes so an overlap
+    does not discard an otherwise valid programme's uncovered portions.
     """
     existing = list(root.findall(f"programme[@channel='{channel_id}']"))
     added = skipped = markers_replaced = 0
@@ -227,9 +227,8 @@ def merge_missing_programmes(root, channel_id, rows):
         if not start or not stop or stop <= start or not title or is_explicit_gap_marker(incoming):
             skipped += 1
             continue
-
-        conflicts = []
         markers = []
+        occupied = []
         for old in list(existing):
             old_start, old_stop = parse_dt(old.get("start")), parse_dt(old.get("stop"))
             if not old_start or not old_stop or old_stop <= start or old_start >= stop:
@@ -237,35 +236,58 @@ def merge_missing_programmes(root, channel_id, rows):
             if is_explicit_gap_marker(old):
                 markers.append((old, old_start, old_stop))
             else:
-                conflicts.append(old)
-
-        # Even a same-start source correction must not overwrite an existing
-        # programme. Only a candidate wholly inside a genuine empty interval fits.
-        if conflicts:
-            skipped += 1
-            continue
-
+                occupied.append((old_start, old_stop))
+        # Subtract existing real programmes from the incoming interval.
+        pieces = [(start, stop)]
+        for old_start, old_stop in sorted(occupied):
+            next_pieces = []
+            for piece_start, piece_stop in pieces:
+                if old_stop <= piece_start or old_start >= piece_stop:
+                    next_pieces.append((piece_start, piece_stop))
+                    continue
+                if piece_start < old_start:
+                    next_pieces.append((piece_start, min(old_start, piece_stop)))
+                if old_stop < piece_stop:
+                    next_pieces.append((max(old_stop, piece_start), piece_stop))
+            pieces = next_pieces
+        # Remove explicit placeholder markers only where newly verified rows
+        # cover them; retain and split marker fragments outside inserted pieces.
         for marker, marker_start, marker_stop in markers:
             root.remove(marker)
             if marker in existing:
                 existing.remove(marker)
-            if marker_start < start:
-                left = clone_element(marker)
-                left.set("stop", fmt_dt(start))
-                root.append(left)
-                existing.append(left)
-            if marker_stop > stop:
-                right = clone_element(marker)
-                right.set("start", fmt_dt(stop))
-                root.append(right)
-                existing.append(right)
+            fragments = [(marker_start, marker_stop)]
+            for piece_start, piece_stop in pieces:
+                next_fragments = []
+                for frag_start, frag_stop in fragments:
+                    if piece_stop <= frag_start or piece_start >= frag_stop:
+                        next_fragments.append((frag_start, frag_stop))
+                    else:
+                        if frag_start < piece_start:
+                            next_fragments.append((frag_start, piece_start))
+                        if piece_stop < frag_stop:
+                            next_fragments.append((piece_stop, frag_stop))
+                fragments = next_fragments
+            for frag_start, frag_stop in fragments:
+                if frag_stop > frag_start:
+                    fragment = clone_element(marker)
+                    fragment.set("start", fmt_dt(frag_start))
+                    fragment.set("stop", fmt_dt(frag_stop))
+                    root.append(fragment)
+                    existing.append(fragment)
             markers_replaced += 1
-
-        root.append(incoming)
-        existing.append(incoming)
-        added += 1
+        for piece_start, piece_stop in pieces:
+            if piece_stop <= piece_start:
+                continue
+            row = clone_element(incoming)
+            row.set("start", fmt_dt(piece_start))
+            row.set("stop", fmt_dt(piece_stop))
+            root.append(row)
+            existing.append(row)
+            added += 1
+        if not pieces:
+            skipped += 1
     return added, skipped, markers_replaced
-
 
 def merge_verified_future_programmes(root, channel_id, rows, clock):
     """Replace only conflicting future intervals with fully verified source rows.
