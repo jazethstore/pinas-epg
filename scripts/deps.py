@@ -20,7 +20,10 @@ DEFAULT_REGISTRY = {
     "kapamilya_channel": ChannelOwner("kapamilya_channel", "clickthecity", "184", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
     "solar_flix": ChannelOwner("solar_flix", "clickthecity", "137", "https://www.clickthecity.com/tv/channels/solar-flix"),
     "viva_cinema": ChannelOwner("viva_cinema", "clickthecity", "155", "https://www.clickthecity.com/tv/channels/viva-cinema"),
-    "gma": ChannelOwner("gma", "clickthecity", "2", "https://www.clickthecity.com/tv/channels/gma"),
+    # GMA's ClickTheCity endpoint has intermittently returned HTTP 503. Keep refreshing it,
+    # but do not fail the entire publication when this source is temporarily unavailable;
+    # the updater safely preserves the last known GMA schedule on source failure.
+    "gma": ChannelOwner("gma", "clickthecity", "2", "https://www.clickthecity.com/tv/channels/gma", required=False),
     "gtv": ChannelOwner("gtv", "clickthecity", "143", "https://www.clickthecity.com/tv/channels/gtv", 4),
     "tv5": ChannelOwner("tv5", "clickthecity", "5", "https://www.clickthecity.com/tv/channels/tv5", 4),
     "jeepney_tv": ChannelOwner("jeepney_tv", "clickthecity", "179", "https://www.clickthecity.com/tv/channels/jeepney-tv", 4),
@@ -35,7 +38,7 @@ def validate_registry(registry):
     seen = set()
     for key, owner in registry.items():
         if key != owner.channel_id:
-            raise ValueError(f"registry key {key!r} does not match channel {owner.channel_id!r}")
+            raise ValueError(f"registry key {key!r} does not match channel {owner.channel_id}")
         if owner.channel_id in seen:
             raise ValueError(f"multiple source owners configured for {owner.channel_id}")
         if owner.kind not in {"epgpw", "clickthecity", "combined_ph", "ontvtonight"}:
@@ -49,17 +52,14 @@ def validate_registry(registry):
 
 validate_registry(DEFAULT_REGISTRY)
 
-
 def required_channel_ids(registry=DEFAULT_REGISTRY):
     """Return targets whose configured owner is verified and mandatory."""
     return {key for key, owner in registry.items() if owner.required}
-
 
 def enabled_clickthecity_owners(registry=DEFAULT_REGISTRY):
     """Return only explicitly enabled ClickTheCity owners for live refresh."""
     return tuple(owner for owner in registry.values() if owner.kind == "clickthecity" and owner.enabled)
 
-
 def is_placeholder_owner(owner):
-    """True when the source ID is a known placeholder rather than a verified ID."""
+    """True when source ID is a known placeholder rather than a verified ID."""
     return owner.source_id.strip() in {"", "0"}
