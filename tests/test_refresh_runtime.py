@@ -52,6 +52,31 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
         self.assertIn("Existing verified programme", titles)
         self.assertIn("Verified Kapatid programme", titles)
 
+    def test_kapatid_source_gap_does_not_rollback_verified_rows(self):
+        channel = "kapatid_tv5"
+        root = ET.Element("tv")
+        feed = ET.Element("tv")
+        feed.append(programme(
+            "source", NOW.replace(hour=12), NOW.replace(hour=13),
+            "Verified Kapatid programme before source gap",
+        ))
+        feed.append(programme(
+            "source", NOW.replace(hour=14), NOW.replace(hour=15),
+            "Verified Kapatid programme after source gap",
+        ))
+        source = SimpleNamespace(
+            config=SimpleNamespace(channel_id=channel, source_id="464818"),
+            fetch_channel=lambda: feed,
+        )
+        with patch("builtins.print"):
+            added_count = update_epg.refresh_kapatid_channel(
+                root, source=source, clock=lambda: NOW
+            )
+        self.assertEqual(added_count, 2)
+        titles = [p.findtext("title") for p in root.findall(f"programme[@channel='{channel}']")]
+        self.assertIn("Verified Kapatid programme before source gap", titles)
+        self.assertIn("Verified Kapatid programme after source gap", titles)
+
     def test_cinema_one_clamps_stale_stop_to_next_confirmed_listing(self):
         channel = "cinemaone"
         root = ET.Element("tv")
