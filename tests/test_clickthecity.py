@@ -567,7 +567,7 @@ Today's Programs
                 root, channel, "https://www.clickthecity.com/tv/channels/pbo",
                 source=object(), clock=clock,
             )
-        after = root.findall(`programme[@channel='{channel}']`)
+        after = root.findall("programme[@channel='pbo']")
         self.assertEqual(len(after), 2)
         titles = [row.findtext("title") for row in after]
         self.assertIn("Existing programme", titles)
