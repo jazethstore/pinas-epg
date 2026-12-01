@@ -549,32 +549,31 @@ Today's Programs
                     "202611300800",
                 )
 
-    def test_clickthecity_partial_overlap_rolls_back_channel_and_fails_reconciliation(self):
+    def test_clickthecity_partial_overlap_fills_uncovered_slice(self):
         channel = "pbo"
         root = ET.Element("tv")
         start = datetime(2026, 11, 29, 12, 0, tzinfo=LA)
+        existing_stop = start + timedelta(minutes=30)
         old = ET.SubElement(root, "programme", {
             "channel": channel, "start": fmt_dt(start),
-            "stop": fmt_dt(start + timedelta(minutes=30)),
+            "stop": fmt_dt(existing_stop),
         })
         ET.SubElement(old, "title").text = "Existing programme"
-        before = [
-            (row.attrib.copy(), row.findtext("title"))
-            for row in root.findall(f"programme[@channel='{channel}']")
-        ]
-        source_rows = [(start, "Source programme", start + timedelta(hours=1))]
+        source_stop = start + timedelta(hours=1)
+        source_rows = [(start, "Source programme", source_stop)]
         clock = lambda: datetime(2026, 11, 29, 10, 0, tzinfo=LA)
         with patch("scripts.update_epg.clickthecity_schedule", return_value=source_rows):
-            with self.assertRaisesRegex(RuntimeError, "source-covered interval gap"):
-                replace_clickthecity_channel(
-                    root, channel, "https://www.clickthecity.com/tv/channels/pbo",
-                    source=object(), clock=clock,
-                )
-        after = [
-            (row.attrib.copy(), row.findtext("title"))
-            for row in root.findall(f"programme[@channel='{channel}']")
-        ]
-        self.assertEqual(after, before)
+            replace_clickthecity_channel(
+                root, channel, "https://www.clickthecity.com/tv/channels/pbo",
+                source=object(), clock=clock,
+            )
+        after = root.findall(`programme[@channel='{channel}']`)
+        self.assertEqual(len(after), 2)
+        titles = [row.findtext("title") for row in after]
+        self.assertIn("Existing programme", titles)
+        inserted = next(row for row in after if row.findtext("title") == "Source programme")
+        self.assertEqual(inserted.get("start"), fmt_dt(existing_stop))
+        self.assertEqual(inserted.get("stop"), fmt_dt(source_stop))
 
     def test_clickthecity_empty_source_is_not_counted_as_success(self):
         clock = lambda: datetime(2026, 11, 29, 10, 0, tzinfo=LA)
