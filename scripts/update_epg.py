@@ -1550,8 +1550,12 @@ def refresh_kapatid_channel(root, *, source, clock):
     rows = normalize_channel_rows(rows)
     if not rows:
         raise RuntimeError(f"EPG.PW {source.config.source_id} returned no usable future programmes")
-    count, skipped, markers_replaced = merge_missing_programmes_with_coverage(
-        root, source.config.channel_id, rows, clock, hours=3
+    # EPG.PW 464818 can contain occasional source-side gaps. We must
+    # preserve every bounded programme it supplies and gap-fill only uncovered
+    # XML intervals; source gaps must not roll back valid additions or fail
+    # the channel refresh solely because the next 3 hours are not continuous.
+    count, skipped, markers_replaced = merge_missing_programmes(
+        root, source.config.channel_id, rows
     )
     print(
         f"Kapatid TV5 International: gap-filled {count} programmes from "
