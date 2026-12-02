@@ -1755,7 +1755,6 @@ def main():
             )
 
         # GMA News TV and GMA Life TV use their mapped combined-PH channels.
-        # GMA Pinoy TV East was handled above from its configured OnTVTonight source.
         try:
             combined_source = sources["gma_news_tv_410428"]
             counts = refresh_allepgneedko_gma_channels(current, source=combined_source, clock=clock)
