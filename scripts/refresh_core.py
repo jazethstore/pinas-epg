@@ -7,7 +7,10 @@ source clients and the orchestrator.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from html import unescape
+from html.parser import HTMLParser
+import re
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -216,6 +219,67 @@ class ClickTheCitySource(_HttpSource):
         return self._http_get(request, 45).decode("utf-8", errors="replace")
 
 
+class FilmthequeSource(_HttpSource):
+    """Filmtheque's GMA Pinoy TV Singapore guide; output is LA-local XMLTV."""
+    def fetch_channel_for_date(self, schedule_date: date) -> ET.Element:
+        url = f"{self.config.url}?day={schedule_date.isoformat()}"
+        html = self.get(url, 60).decode("utf-8", errors="replace")
+
+        class TextOnly(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.parts = []
+            def handle_data(self, data):
+                value = " ".join(data.split())
+                if value:
+                    self.parts.append(value)
+
+        parser = TextOnly()
+        parser.feed(html)
+        text = " ".join(parser.parts)
+        # Filmtheque displays explicit Singapore-local start and stop times.
+        pattern = re.compile(
+            r"(\\d{2}:\\d{2})\\s*[–—-]\\s*(\\d{2}:\\d{2})\\s+"
+            r"(.+?)(?=\\s+\\d{2}:\\d{2}\\s*[–—-]\\s*\\d{2}:\\d{2}|$)"
+        )
+        singapore = ZoneInfo("Asia/Singapore")
+        los_angeles = ZoneInfo("America/Los_Angeles")
+        root = ET.Element("tv")
+        parsed = []
+        for match in pattern.finditer(text):
+            start_text, stop_text, title = match.groups()
+            title = " ".join(unescape(title).split()).strip(" .")
+            if not title or title.lower().startswith(("schedule for", "movies and series")):
+                continue
+            start_time = datetime.strptime(start_text, "%H:%M").time()
+            stop_time = datetime.strptime(stop_text, "%H:%M").time()
+            start = datetime.combine(schedule_date, start_time, tzinfo=singapore)
+            stop = datetime.combine(schedule_date, stop_time, tzinfo=singapore)
+            if stop <= start:
+                stop += timedelta(days=1)
+            # Agreed live alignment: shift Filmtheque's converted schedule by +47 minutes.
+            adjustment = timedelta(minutes=47)
+            start = (start + adjustment).astimezone(los_angeles)
+            stop = (stop + adjustment).astimezone(los_angeles)
+            if stop <= start:
+                continue
+            parsed.append((start, stop, title))
+        parsed.sort(key=lambda row: row[0])
+        for start, stop, title in parsed:
+            row = ET.SubElement(root, "programme", {
+                "channel": self.config.channel_id,
+                "start": start.strftime("%Y%m%d%H%M%S %z"),
+                "stop": stop.strftime("%Y%m%d%H%M%S %z"),
+            })
+            ET.SubElement(row, "title").text = title
+        if len(parsed) < self.config.min_rows:
+            raise RuntimeError(
+                f"Filmtheque returned only {len(parsed)} valid rows for {schedule_date}; "
+                f"expected at least {self.config.min_rows}"
+            )
+        return root
+
+
 class CombinedPhSource(_HttpSource):
     FEED_URL = "https://raw.githubusercontent.com/kupsbabaero-ux/allepgneedko-mo/main/epg/epg.xml"
 
@@ -292,6 +356,7 @@ class OnTVTonightFactory:
 FAMILY_FACTORIES: Mapping[str, type] = {
     "epgpw": PhilippineDomesticFactory,
     "combined_ph": CombinedPhFactory,
+    "filmtheque": type("FilmthequeFactory", (), {"create": lambda self, config, http_get, clock: FilmthequeSource(config, http_get, clock)}) ,
     "clickthecity": ClickTheCityFamilyFactory,
     "ontvtonight": OnTVTonightFactory,
 }
