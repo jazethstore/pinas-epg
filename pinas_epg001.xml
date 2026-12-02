@@ -12483,6 +12483,11 @@
     <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
     <date>2026-12-03</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261202200000 -0800" stop="20261202203000 -0800">
+    <title lang="zh">Maine Goals</title>
+    <desc>Maine Mendoza goes on adventures all over the Philippines and experiences local cultures as she ticks off goals from her bucket list.</desc>
+    <date>2026-12-03</date>
+  </programme>
   <programme channel="cinemaone" start="20261202200000 -0800" stop="20261202220000 -0800">
     <title>She's The One</title>
   </programme>
@@ -12491,11 +12496,6 @@
   </programme>
   <programme channel="gmapinoytv_asia" start="20261202200000 -0800" stop="20261202223000 -0800">
     <title>It's Showtime</title>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261202200000 -0800" stop="20261202203000 -0800">
-    <title lang="zh">Maine Goals</title>
-    <desc>Maine Mendoza goes on adventures all over the Philippines and experiences local cultures as she ticks off goals from her bucket list.</desc>
-    <date>2026-12-03</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261202203000 -0800" stop="20261202211500 -0800">
     <title lang="zh">Taste Buddies</title>
@@ -12597,13 +12597,13 @@
   <programme channel="gmapinoytv_asia" start="20261203002000 -0800" stop="20261203010000 -0800">
     <title>Delivery Boi</title>
   </programme>
-  <programme channel="gmapinoytv_asia" start="20261203010000 -0800" stop="20261203014000 -0800">
-    <title>Task Force Firewall</title>
-  </programme>
   <programme channel="kapatid_tv5" start="20261203010000 -0800" stop="20261203050000 -0800">
     <title lang="zh">PBA Games</title>
     <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
     <date>2026-12-03</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261203010000 -0800" stop="20261203014000 -0800">
+    <title>Task Force Firewall</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261203011500 -0800" stop="20261203020000 -0800">
     <title lang="zh">Dokumentaryo</title>
@@ -12680,13 +12680,13 @@
   <programme channel="gmapinoytv_asia" start="20261203045000 -0800" stop="20261203053000 -0800">
     <title>The Master Cutter</title>
   </programme>
-  <programme channel="tfc" start="20261203050000 -0800" stop="20261203060000 -0800">
-    <title>Gising Pilipinas</title>
-  </programme>
   <programme channel="kapatid_tv5" start="20261203050000 -0800" stop="20261203060000 -0800">
     <title lang="zh">PBA Games</title>
     <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
     <date>2026-12-03</date>
+  </programme>
+  <programme channel="tfc" start="20261203050000 -0800" stop="20261203060000 -0800">
+    <title>Gising Pilipinas</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261203051500 -0800" stop="20261203061500 -0800">
     <title lang="zh">Daig Kayo ng Lola Ko</title>
@@ -12701,16 +12701,16 @@
   <programme channel="gmapinoytv_asia" start="20261203053000 -0800" stop="20261203061000 -0800">
     <title>Task Force Firewall</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261203060000 -0800" stop="20261203070000 -0800">
+    <title lang="zh">Frontline Pilipinas</title>
+    <desc>Newscast anchored by journalists Luchi Cruz-Valdes, Raffy Tulfo, Ed Lingao, Cheryl Cosim and Lourd De Veyra.</desc>
+    <date>2026-12-03</date>
+  </programme>
   <programme channel="cinemaone" start="20261203060000 -0800" stop="20261203080000 -0800">
     <title>Suddenly It's Magic</title>
   </programme>
   <programme channel="tfc" start="20261203060000 -0800" stop="20261203070000 -0800">
     <title>Tandem Ng Bayan</title>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261203060000 -0800" stop="20261203070000 -0800">
-    <title lang="zh">Frontline Pilipinas</title>
-    <desc>Newscast anchored by journalists Luchi Cruz-Valdes, Raffy Tulfo, Ed Lingao, Cheryl Cosim and Lourd De Veyra.</desc>
-    <date>2026-12-03</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261203061000 -0800" stop="20261203064000 -0800">
     <title>Born To Shine</title>
@@ -12733,13 +12733,13 @@
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-12-03</date>
   </programme>
-  <programme channel="tfc" start="20261203070000 -0800" stop="20261203073000 -0800">
-    <title>Kapamilya Daily Mass</title>
-  </programme>
   <programme channel="kapatid_tv5" start="20261203070000 -0800" stop="20261203080000 -0800">
     <title lang="zh">Kusina ni Mamang</title>
     <desc>Pokwang and DJ JhaiHo showcase popular dishes from all over the Philippines and demonstrate how each one is intricately prepared.</desc>
     <date>2026-12-03</date>
+  </programme>
+  <programme channel="tfc" start="20261203070000 -0800" stop="20261203073000 -0800">
+    <title>Kapamilya Daily Mass</title>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261203072000 -0800" stop="20261203080000 -0800">
     <title>Fast Talk With Boy Abunda</title>
@@ -12752,16 +12752,16 @@
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
     <date>2026-12-04</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261203080000 -0800" stop="20261203100000 -0800">
+    <title lang="zh">Wanted</title>
+    <desc>Host Raffy Tulfo helps ordinary citizens who complain of abuse at the hands of the authorities.</desc>
+    <date>2026-12-03</date>
+  </programme>
   <programme channel="cinemaone" start="20261203080000 -0800" stop="20261203100000 -0800">
     <title>Petmalu</title>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261203080000 -0800" stop="20261203083500 -0800">
     <title>Maria Clara At Ibarra</title>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261203080000 -0800" stop="20261203100000 -0800">
-    <title lang="zh">Wanted</title>
-    <desc>Host Raffy Tulfo helps ordinary citizens who complain of abuse at the hands of the authorities.</desc>
-    <date>2026-12-03</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261203081500 -0800" stop="20261203084500 -0800">
     <title lang="zh">Born Impact</title>
@@ -12808,13 +12808,13 @@
     <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
     <date>2026-12-04</date>
   </programme>
-  <programme channel="cinemaone" start="20261203100000 -0800" stop="20261203120000 -0800">
-    <title>Bride For Rent</title>
-  </programme>
   <programme channel="kapatid_tv5" start="20261203100000 -0800" stop="20261203110000 -0800">
     <title lang="zh">One Balita Pilipinas</title>
     <desc>One Balita Pilipinas delivers fast and factual news and information that headlined the day. Anchored by Raffy Tulfo.</desc>
     <date>2026-12-03</date>
+  </programme>
+  <programme channel="cinemaone" start="20261203100000 -0800" stop="20261203120000 -0800">
+    <title>Bride For Rent</title>
   </programme>
   <programme channel="tfc" start="20261203102000 -0800" stop="20261203110000 -0800">
     <title>Got to Believe</title>
@@ -12837,42 +12837,42 @@
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
     <date>2026-12-04</date>
   </programme>
-  <programme channel="tfc" start="20261203110000 -0800" stop="20261203113000 -0800">
-    <title>TFC Kids' Zone</title>
-  </programme>
   <programme channel="kapatid_tv5" start="20261203110000 -0800" stop="20261203113000 -0800">
     <title lang="zh">Totoy Bato</title>
     <desc>A resilient fighter uses his fists and heart to defend his community.</desc>
     <date>2026-12-03</date>
+  </programme>
+  <programme channel="tfc" start="20261203110000 -0800" stop="20261203113000 -0800">
+    <title>TFC Kids' Zone</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261203113000 -0800" stop="20261203120000 -0800">
     <title lang="zh">One North Central Luzon</title>
     <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
     <date>2026-12-04</date>
   </programme>
-  <programme channel="tfc" start="20261203113000 -0800" stop="20261203120000 -0800">
-    <title>Oh MY Gan!</title>
-  </programme>
   <programme channel="kapatid_tv5" start="20261203113000 -0800" stop="20261203120000 -0800">
     <title lang="zh">Nina Nino</title>
     <desc>A story of two siblings who venture out to the big city and discover that life is anything but a bed of roses. An event will change their lives and the course of their destinies forever.</desc>
     <date>2026-12-03</date>
+  </programme>
+  <programme channel="tfc" start="20261203113000 -0800" stop="20261203120000 -0800">
+    <title>Oh MY Gan!</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261203120000 -0800" stop="20261203124500 -0800">
     <title lang="zh">One Mindanao</title>
     <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
     <date>2026-12-04</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261203120000 -0800" stop="20261203143000 -0800">
+    <title lang="zh">Eat Bulaga</title>
+    <desc>The longest noontime variety show that constantly presents innovative and remarkable segments.</desc>
+    <date>2026-12-03</date>
+  </programme>
   <programme channel="cinemaone" start="20261203120000 -0800" stop="20261203140000 -0800">
     <title>Mano Po</title>
   </programme>
   <programme channel="tfc" start="20261203120000 -0800" stop="20261203140000 -0800">
     <title>It's Showtime</title>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261203120000 -0800" stop="20261203143000 -0800">
-    <title lang="zh">Eat Bulaga</title>
-    <desc>The longest noontime variety show that constantly presents innovative and remarkable segments.</desc>
-    <date>2026-12-03</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261203123000 -0800" stop="20261203131500 -0800">
     <title lang="zh">My Father's Wife</title>
