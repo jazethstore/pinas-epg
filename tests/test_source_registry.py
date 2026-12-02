@@ -21,7 +21,7 @@ class SourceRegistryTests(unittest.TestCase):
             "cinemaone": ("epgpw", "492842"),
             "tfc": ("epgpw", "474984"),
             "kapatid_tv5": ("epgpw", "464818"),
-            "gmapinoytv_asia": ("epgpw", "410426"),
+            "gmapinoytv_asia": ("filmtheque", "gma-pinoy-tv-sg"),
             "gma_news_tv_410428": ("combined_ph", "491164"),
             "gma_life_tv_410427": ("combined_ph", "491154"),
             "pbo": ("clickthecity", "142"),
@@ -36,6 +36,10 @@ class SourceRegistryTests(unittest.TestCase):
                 owner = DEFAULT_REGISTRY[channel_id]
                 self.assertEqual((owner.kind, owner.source_id), expected_owner)
 
+        self.assertEqual(
+            DEFAULT_REGISTRY["gmapinoytv_asia"].url,
+            "https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg",
+        )
         self.assertEqual(
             DEFAULT_REGISTRY["viva_cinema"].url,
             "https://www.clickthecity.com/tv/channels/viva-cinema",
