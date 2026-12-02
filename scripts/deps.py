@@ -13,7 +13,7 @@ class ChannelOwner:
 
 DEFAULT_REGISTRY = {
     "cinemaone": ChannelOwner("cinemaone", "epgpw", "492842"),
-    "gmapinoytv_asia": ChannelOwner("gmapinoytv_asia", "epgpw", "410426", min_rows=8),
+    # GMA Pinoy TV is reserved for Filmtheque-only ownership; no EPG.PW fallback.
     "tfc": ChannelOwner("tfc", "epgpw", "474984"),
     "kapatid_tv5": ChannelOwner("kapatid_tv5", "epgpw", "464818"),
     "pbo": ChannelOwner("pbo", "clickthecity", "142", "https://www.clickthecity.com/tv/channels/pbo"),
