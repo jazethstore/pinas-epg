@@ -15,6 +15,10 @@ DEFAULT_REGISTRY = {
     "cinemaone": ChannelOwner("cinemaone", "epgpw", "492842"),
     # GMA Pinoy TV is reserved for Filmtheque-only ownership; no EPG.PW fallback.
     "tfc": ChannelOwner("tfc", "epgpw", "474984"),
+    "gmapinoytv_asia": ChannelOwner(
+        "gmapinoytv_asia", "filmtheque", "gma-pinoy-tv-sg",
+        "https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg", 8,
+    ),
     "kapatid_tv5": ChannelOwner("kapatid_tv5", "epgpw", "464818"),
     "pbo": ChannelOwner("pbo", "clickthecity", "142", "https://www.clickthecity.com/tv/channels/pbo"),
     "kapamilya_channel": ChannelOwner("kapamilya_channel", "clickthecity", "184", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
@@ -41,11 +45,11 @@ def validate_registry(registry):
             raise ValueError(f"registry key {key!r} does not match channel {owner.channel_id}")
         if owner.channel_id in seen:
             raise ValueError(f"multiple source owners configured for {owner.channel_id}")
-        if owner.kind not in {"epgpw", "clickthecity", "combined_ph", "ontvtonight"}:
+        if owner.kind not in {"epgpw", "clickthecity", "combined_ph", "ontvtonight", "filmtheque"}:
             raise ValueError(f"unsupported source kind {owner.kind!r} for {owner.channel_id}")
         if not owner.source_id:
             raise ValueError(f"missing source id for {owner.channel_id}")
-        if owner.kind in {"clickthecity", "ontvtonight"} and not owner.url:
+        if owner.kind in {"clickthecity", "ontvtonight", "filmtheque"} and not owner.url:
             raise ValueError(f"missing source URL for {owner.channel_id} ({owner.kind})")
         seen.add(owner.channel_id)
     return registry
