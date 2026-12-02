@@ -1538,10 +1538,17 @@ def refresh_filmtheque_gma_channel(root, *, source, clock):
     singapore_today = now_local.astimezone(singapore).date()
     rows = []
     # Filmtheque's guide is requested one Singapore calendar day at a time.
+    source_days = []
     for offset in range(4):
         schedule_date = singapore_today + timedelta(days=offset)
-        feed = source.fetch_channel_for_date(schedule_date)
-        rows.extend(feed.findall("programme"))
+        try:
+            feed = source.fetch_channel_for_date(schedule_date)
+            day_rows = feed.findall("programme")
+            if day_rows:
+                rows.extend(day_rows)
+                source_days.append(schedule_date.isoformat())
+        except Exception as exc:
+            print(f"GMA Pinoy TV: Filmtheque has no usable listing for {schedule_date}: {exc}")
     rows = normalize_channel_rows(rows)
     now_utc = clock().astimezone(timezone.utc)
     rows = [
@@ -1554,6 +1561,8 @@ def refresh_filmtheque_gma_channel(root, *, source, clock):
             f"Filmtheque supplied only {len(rows)} current/future GMA Pinoy TV programmes; "
             "the existing guide was preserved."
         )
+    require_future_coverage(rows, clock(), hours=3, gap_minutes=5)
+    print("GMA Pinoy TV: Filmtheque schedule dates loaded: " + ", ".join(source_days))
     # Retain completed history, but replace every current/future GMA row so no
     # previous EPG.PW or legacy schedule can survive or overlap.
     removed = 0
