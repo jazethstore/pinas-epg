@@ -238,9 +238,11 @@ class FilmthequeSource(_HttpSource):
         parser.feed(html)
         text = " ".join(parser.parts)
         # Filmtheque displays explicit Singapore-local start and stop times.
+        # Ignore the recommendation cards after the actual daily schedule.
+        text = text.split("Movies and series coming up", 1)[0]
         pattern = re.compile(
-            r"(\\d{2}:\\d{2})\\s*[–—-]\\s*(\\d{2}:\\d{2})\\s+"
-            r"(.+?)(?=\\s+\\d{2}:\\d{2}\\s*[–—-]\\s*\\d{2}:\\d{2}|$)"
+            r"(\d{2}:\d{2})\s*[–—-]\s*(\d{2}:\d{2})\s+"
+            r"(.+?)(?=\s+(?:\d+\.\s*)?\d{2}:\d{2}\s*[–—-]\s*\d{2}:\d{2}|$)"
         )
         singapore = ZoneInfo("Asia/Singapore")
         los_angeles = ZoneInfo("America/Los_Angeles")
@@ -344,6 +346,15 @@ class ClickTheCityFamilyFactory:
         return ClickTheCitySource(config, http_get, clock)
 
 
+class FilmthequeFactory:
+    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
+        if config.kind != "filmtheque":
+            raise ValueError(f"FilmthequeFactory cannot create {config.kind!r}")
+        if not config.url:
+            raise ValueError(f"Filmtheque URL missing for {config.channel_id}")
+        return FilmthequeSource(config, http_get, clock)
+
+
 class OnTVTonightFactory:
     def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
         if config.kind != "ontvtonight":
@@ -356,7 +367,7 @@ class OnTVTonightFactory:
 FAMILY_FACTORIES: Mapping[str, type] = {
     "epgpw": PhilippineDomesticFactory,
     "combined_ph": CombinedPhFactory,
-    "filmtheque": type("FilmthequeFactory", (), {"create": lambda self, config, http_get, clock: FilmthequeSource(config, http_get, clock)}) ,
+    "filmtheque": FilmthequeFactory,
     "clickthecity": ClickTheCityFamilyFactory,
     "ontvtonight": OnTVTonightFactory,
 }
