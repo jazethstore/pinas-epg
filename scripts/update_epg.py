@@ -1531,6 +1531,45 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
     return counts
 
 
+def refresh_filmtheque_gma_channel(root, *, source, clock):
+    """Replace GMA Pinoy TV's current/future guide using Filmtheque only."""
+    now_local = clock().astimezone(LA)
+    singapore = ZoneInfo("Asia/Singapore")
+    singapore_today = now_local.astimezone(singapore).date()
+    rows = []
+    # Filmtheque's guide is requested one Singapore calendar day at a time.
+    for offset in range(4):
+        schedule_date = singapore_today + timedelta(days=offset)
+        feed = source.fetch_channel_for_date(schedule_date)
+        rows.extend(feed.findall("programme"))
+    rows = normalize_channel_rows(rows)
+    now_utc = clock().astimezone(timezone.utc)
+    rows = [
+        row for row in rows
+        if (parse_dt(row.get("stop")) and
+            parse_dt(row.get("stop")).astimezone(timezone.utc) > now_utc)
+    ]
+    if len(rows) < 8:
+        raise RuntimeError(
+            f"Filmtheque supplied only {len(rows)} current/future GMA Pinoy TV programmes; "
+            "the existing guide was preserved."
+        )
+    # Retain completed history, but replace every current/future GMA row so no
+    # previous EPG.PW or legacy schedule can survive or overlap.
+    removed = 0
+    for old in list(root.findall("programme[@channel='gmapinoytv_asia']")):
+        old_stop = parse_dt(old.get("stop"))
+        if old_stop and old_stop.astimezone(timezone.utc) > now_utc:
+            root.remove(old)
+            removed += 1
+    root.extend(rows)
+    print(
+        f"GMA Pinoy TV: Filmtheque-only replacement published {len(rows)} "
+        f"current/future programmes; removed {removed} old rows."
+    )
+    return len(rows)
+
+
 def refresh_kapatid_channel(root, *, source, clock):
     """Refresh Kapatid TV5 International from its sole EPG.PW owner."""
     now = clock()
@@ -1703,9 +1742,17 @@ def main():
                 except Exception as exc:
                     print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
 
-        # GMA Pinoy TV is intentionally excluded from EPG.PW.
-        # Its sole authorized source is Filmtheque; it will be refreshed only
-        # after the Filmtheque-specific adapter is implemented and validated.
+        # GMA Pinoy TV: Filmtheque is the sole source. No EPG.PW fallback.
+        try:
+            count = refresh_filmtheque_gma_channel(
+                current, source=sources["gmapinoytv_asia"], clock=clock
+            )
+            applied_targets.add("gmapinoytv_asia")
+        except Exception as exc:
+            print(
+                f"UPDATER ERROR [gmapinoytv_asia]: Filmtheque failed; "
+                f"previous guide preserved: {exc}"
+            )
 
         # GMA News TV and GMA Life TV use their mapped combined-PH channels.
         # GMA Pinoy TV East was handled above from its configured OnTVTonight source.
