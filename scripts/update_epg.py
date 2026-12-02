@@ -1703,38 +1703,9 @@ def main():
                 except Exception as exc:
                     print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
 
-        # GMA Pinoy TV North America: use the Hong Kong EPG.PW schedule
-        # (channel 410426), which matches the observed Maruja -> TBATS -> Voice Kids sequence.
-        try:
-            count = refresh_epgpw_replace_channel(
-                current, "gmapinoytv_asia",
-                source=sources["gmapinoytv_asia"], clock=clock, days=14, replace_today=True,
-                replace_entire_channel=True, time_offset_minutes=-30,
-            )
-            applied_targets.add("gmapinoytv_asia")
-            print(f"GMA Pinoy TV: replaced current/future guide with {count} programmes from EPG.PW 410426.")
-
-            # User-confirmed live correction for the November 29, 2026
-            # GMA Pinoy TV airing: keep Maria Clara At Ibarra in the
-            # 5:00-5:30 PM Los Angeles slot on every subsequent refresh.
-            if clock().astimezone(LA).date() == date(2026, 11, 29):
-                correction_start = "20261129170000 -0800"
-                correction_stop = "20261129173000 -0800"
-                for old in list(current.findall("programme[@channel='gmapinoytv_asia']")):
-                    old_start = parse_dt(old.get("start"))
-                    old_stop = parse_dt(old.get("stop"))
-                    if old_start and old_stop and old_stop > parse_dt(correction_start) and old_start < parse_dt(correction_stop):
-                        current.remove(old)
-                correction = ET.Element(
-                    "programme",
-                    {"channel": "gmapinoytv_asia", "start": correction_start, "stop": correction_stop},
-                )
-                ET.SubElement(correction, "title").text = "Maria Clara At Ibarra"
-                current.append(correction)
-                print("GMA Pinoy TV: retained user-confirmed Maria Clara At Ibarra live correction for 5:00-5:30 PM LA.")
-
-        except Exception as exc:
-            print(f"UPDATER ERROR [gmapinoytv_asia]: EPG.PW 410426 failed; previous guide preserved: {exc}")
+        # GMA Pinoy TV is intentionally excluded from EPG.PW.
+        # Its sole authorized source is Filmtheque; it will be refreshed only
+        # after the Filmtheque-specific adapter is implemented and validated.
 
         # GMA News TV and GMA Life TV use their mapped combined-PH channels.
         # GMA Pinoy TV East was handled above from its configured OnTVTonight source.
