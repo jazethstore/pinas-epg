@@ -1277,7 +1277,7 @@ def refresh_epgpw_date_channel(
     return added
 
 
-def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, days=14, replace_today=False, replace_entire_channel=False):
+def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, days=14, replace_today=False, replace_entire_channel=False, time_offset_minutes=0):
     """Replace a channel current/future guide with its single EPG.PW owner feed."""
     now_utc = clock().astimezone(timezone.utc)
     now_local = clock().astimezone(LA)
@@ -1304,6 +1304,11 @@ def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, day
         title = " ".join((source_program.findtext("title") or "").split())
         if not title or not start or (stop and stop <= start):
             continue
+        if time_offset_minutes:
+            offset = timedelta(minutes=time_offset_minutes)
+            start += offset
+            if stop:
+                stop += offset
         if start >= horizon:
             continue
         row = clone_element(source_program)
@@ -1703,7 +1708,8 @@ def main():
         try:
             count = refresh_epgpw_replace_channel(
                 current, "gmapinoytv_asia",
-                source=sources["gmapinoytv_asia"], clock=clock, days=14, replace_today=True, replace_entire_channel=True,
+                source=sources["gmapinoytv_asia"], clock=clock, days=14, replace_today=True,
+                replace_entire_channel=True, time_offset_minutes=-30,
             )
             applied_targets.add("gmapinoytv_asia")
             print(f"GMA Pinoy TV: replaced current/future guide with {count} programmes from EPG.PW 410426.")
