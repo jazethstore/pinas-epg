@@ -29,6 +29,38 @@ def baseline(channel):
 
 
 class RefreshRuntimeRegressionTests(unittest.TestCase):
+    def test_gma_pinoy_tv_applies_minus_30_minute_offset_only_when_requested(self):
+        channel = "gmapinoytv_asia"
+        root = ET.Element("tv")
+        starts = [NOW.replace(hour=12), NOW.replace(hour=13), NOW.replace(hour=14),
+                  NOW.replace(hour=15), NOW.replace(hour=16), NOW.replace(hour=17),
+                  NOW.replace(hour=18), NOW.replace(hour=19), NOW.replace(hour=20)]
+        feed = ET.Element("tv")
+        for index, start in enumerate(starts):
+            stop = starts[index + 1] if index + 1 < len(starts) else start + update_epg.timedelta(hours=1)
+            feed.append(programme("source", start, stop, f"GMA listing {index + 1}"))
+        source = SimpleNamespace(
+            config=SimpleNamespace(channel_id=channel, source_id="410426"),
+            fetch_channel=lambda: feed,
+        )
+        with patch("builtins.print"):
+            count = update_epg.refresh_epgpw_replace_channel(
+                root, channel, source=source, clock=lambda: NOW, days=14,
+                replace_today=True, replace_entire_channel=True,
+                time_offset_minutes=-30,
+            )
+        self.assertEqual(count, 9)
+        rows = sorted(root.findall(f"programme[@channel='{channel}']"),
+                      key=lambda row: row.get("start"))
+        self.assertEqual(
+            update_epg.parse_dt(rows[0].get("start")),
+            starts[0] - update_epg.timedelta(minutes=30),
+        )
+        self.assertEqual(
+            update_epg.parse_dt(rows[0].get("stop")),
+            update_epg.parse_dt(rows[1].get("start")),
+        )
+
     def test_kapatid_refresh_logs_gap_fill_counts_without_name_error(self):
         channel = "kapatid_tv5"
         root = baseline(channel)
