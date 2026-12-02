@@ -21,7 +21,7 @@ Each channel has one configured source owner. The source IDs below are centraliz
 | Cinema One | EPG.PW channel **492842** only |
 | TFC | EPG.PW US channel **474984** only; replace the covered current/future window using dated programme starts |
 | Kapatid TV5 International | EPG.PW channel **464818** only |
-| GMA Pinoy TV | EPG.PW **Singapore** GMA Pinoy TV, channel **491168** |
+| GMA Pinoy TV | Filmtheque Singapore guide only; converted to Los Angeles time with the agreed +47-minute alignment |
 | GMA News TV | Combined Philippine EPG channel **491164** |
 | GMA Life TV | Combined Philippine EPG channel **491154** |
 | GMA 7 | ClickTheCity network ID **2** |
@@ -31,7 +31,7 @@ Each channel has one configured source owner. The source IDs below are centraliz
 | Solar Flix | ClickTheCity network ID **137** |
 | VIVA Cinema | ClickTheCity network ID **155** |
 
-GMA Pinoy TV uses EPG.PW Hong Kong channel **410426** as its sole current/future replacement source. OnTVTonight East is no longer used for this channel. The combined Philippine EPG is used for GMA News TV and GMA Life TV only.
+GMA Pinoy TV uses only the Filmtheque Singapore guide at https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg. Its Singapore schedule is converted to Los Angeles time and shifted by the agreed 47-minute live alignment. No EPG.PW or OnTVTonight source is used for this channel. The combined Philippine EPG is used for GMA News TV and GMA Life TV only.
 
 ANC, Jeepney TV, and the separate TV5 XMLTV channel remain optional, unverified placeholders with source ID `0`. They are not treated as successful refreshes and their existing guide rows are retained. Kapatid TV5 International is a separate channel with the verified EPG.PW owner above.
 
@@ -41,7 +41,7 @@ ANC, Jeepney TV, and the separate TV5 XMLTV channel remain optional, unverified 
 - ClickTheCity structured JSON is preferred; dated page text and Chromium rendering are fallbacks when the structured endpoint is unavailable.
 - ClickTheCity rows are reconciled using a **gap-only** merge. Existing real programme rows are not replaced, split, shortened, or rewritten. A partially overlapping source row is reported as a reconciliation failure and the channel is restored to its last-known-good state.
 - A ClickTheCity stop is taken from an explicit source end time or the next published listing's start. An unbounded final listing is omitted; the updater does not invent a stop time.
-- GMA News TV and GMA Life TV use incremental gap-filling. TFC is replaced from EPG.PW US channel 474984 within its dated source window; dated JSON starts clamp stale rolling-XML stops so one listing cannot incorrectly occupy a full day. Kapatid TV5 International remains gap-filled. GMA Pinoy TV is replaced from EPG.PW Hong Kong channel 410426 within its dated source window. Cinema One is refreshed from EPG.PW 492842 only within the dated source window; confirmed next starts are used to correct stale stops.
+- GMA News TV and GMA Life TV use incremental gap-filling. TFC is replaced from EPG.PW US channel 474984 within its dated source window; dated JSON starts clamp stale rolling-XML stops so one listing cannot incorrectly occupy a full day. Kapatid TV5 International remains gap-filled. GMA Pinoy TV is replaced from the Filmtheque Singapore guide only, with its times converted to Los Angeles time. Cinema One is refreshed from EPG.PW 492842 only within the dated source window; confirmed next starts are used to correct stale stops.
 - If an authoritative source is unavailable, empty, stale, or insufficient, the previous guide is preserved and the updater reports the channel error.
 - Blank intervals of five minutes or more are reported. **An XML gap alone is not evidence that a provider withheld a schedule**, so no “schedule not published” marker is generated from a blank interval.
 - All timestamps are converted to `America/Los_Angeles`.
