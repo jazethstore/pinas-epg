@@ -3,7 +3,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from unittest.mock import patch
 from scripts.update_epg import (
-    LA, fmt_dt, parse_clickthecity_text, parse_clickthecity_json, parse_ontvtonight_html, clickthecity_schedule, replace_authoritative_window, audit_clickthecity_2_8am,
+    LA, fmt_dt, parse_clickthecity_text, parse_clickthecity_json, clickthecity_schedule, replace_authoritative_window, audit_clickthecity_2_8am,
     normalize_channel_rows, normalize_all_channel_timelines,
     require_future_coverage, replace_clickthecity_channel, merge_missing_programmes,
     scrub_excessive_durations, scrub_truncated_titles, sanitize_language_attributes,
@@ -358,29 +358,6 @@ Slam Dunk
 
 
 
-    def test_ontvtonight_east_parser_converts_eastern_time_and_omits_unbounded_tail(self):
-        raw = """<h5>11:45 pm</h5><span>2026-11-28</span>
-        <h5><a>Born to Shine</a></h5>
-        <h5>12:15 am</h5><h5><a>Magpakailanman</a></h5>
-        <h5>1:05 am</h5><h5><a>Tbats On The Go</a></h5>"""
-        rows = parse_ontvtonight_html(
-            raw, today=datetime(2026, 11, 28).date()
-        )
-        self.assertEqual(len(rows), 2)
-        self.assertEqual(rows[0][1], "Born to Shine")
-        self.assertEqual(rows[1][1], "Magpakailanman")
-        self.assertEqual(rows[0][0].isoformat(), "2026-11-28T23:45:00-08:00")
-        self.assertEqual(rows[0][2], rows[1][0])
-        self.assertEqual(rows[1][2].isoformat(), "2026-11-29T01:05:00-08:00")
-
-    def test_ontvtonight_rejects_undated_or_stale_page(self):
-        with self.assertRaisesRegex(ValueError, "dated schedule"):
-            parse_ontvtonight_html("<h5>10:00 pm</h5><h5>Show</h5>")
-        with self.assertRaisesRegex(ValueError, "dated"):
-            parse_ontvtonight_html(
-                "<span>2026-11-27</span><h5>10:00 pm</h5><h5>Show</h5>",
-                today=datetime(2026, 11, 28).date(),
-            )
 
     def test_clickthecity_schedule_prefers_verified_structured_json(self):
         import json
