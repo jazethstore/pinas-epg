@@ -13518,6 +13518,9 @@
     <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
     <date>2026-12-04</date>
   </programme>
+  <programme channel="tfc" start="20261203212000 -0800" stop="20261203220000 -0800">
+    <title>Love At First Spike</title>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261203220000 -0800" stop="20261203230000 -0800">
     <title lang="zh">Good News</title>
     <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
@@ -13525,6 +13528,9 @@
   </programme>
   <programme channel="cinemaone" start="20261203220000 -0800" stop="20261204000000 -0800">
     <title>Pamahiin</title>
+  </programme>
+  <programme channel="tfc" start="20261203220000 -0800" stop="20261204000000 -0800">
+    <title>It's Showtime</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261203221500 -0800" stop="20261203231500 -0800">
     <title lang="zh">Balitanghali</title>
@@ -13557,6 +13563,9 @@
   <programme channel="cinemaone" start="20261204000000 -0800" stop="20261204020000 -0800">
     <title>Magic To Love</title>
   </programme>
+  <programme channel="tfc" start="20261204000000 -0800" stop="20261204013000 -0800">
+    <title>Direct Response</title>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261204000700 -0800" stop="20261204003700 -0800">
     <title>Maria Clara at Ibarra</title>
   </programme>
@@ -13575,6 +13584,9 @@
     <title lang="zh">Dokumentaryo</title>
     <desc>A compilation of the award-winning I-Witness documentaries.</desc>
     <date>2026-12-04</date>
+  </programme>
+  <programme channel="tfc" start="20261204013000 -0800" stop="20261204033000 -0800">
+    <title>Tarot</title>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261204014700 -0800" stop="20261204022700 -0800">
     <title>Task Force Firewall</title>
@@ -13608,6 +13620,9 @@
   <programme channel="gmapinoytv_asia" start="20261204030200 -0800" stop="20261204033200 -0800">
     <title>Family Feud</title>
   </programme>
+  <programme channel="tfc" start="20261204033000 -0800" stop="20261204041500 -0800">
+    <title>La Vida Lena</title>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261204033200 -0800" stop="20261204040200 -0800">
     <title>Fast Talk with Boy Abunda</title>
   </programme>
@@ -13627,6 +13642,9 @@
   <programme channel="gmapinoytv_asia" start="20261204040200 -0800" stop="20261204053700 -0800">
     <title>24 Oras</title>
   </programme>
+  <programme channel="tfc" start="20261204041500 -0800" stop="20261204050000 -0800">
+    <title>The General's Daughter</title>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261204043000 -0800" stop="20261204051500 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
@@ -13636,6 +13654,9 @@
     <title lang="zh">One North Central Luzon</title>
     <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
     <date>2026-12-04</date>
+  </programme>
+  <programme channel="tfc" start="20261204050000 -0800" stop="20261204060000 -0800">
+    <title>Gising Pilipinas</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261204051500 -0800" stop="20261204061500 -0800">
     <title lang="zh">Pinoy M.D.</title>
@@ -13652,6 +13673,9 @@
   </programme>
   <programme channel="cinemaone" start="20261204060000 -0800" stop="20261204080000 -0800">
     <title>Trip</title>
+  </programme>
+  <programme channel="tfc" start="20261204060000 -0800" stop="20261204070000 -0800">
+    <title>Tandem Ng Bayan</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261204061500 -0800" stop="20261204064500 -0800">
     <title lang="zh">Ratsada Balita</title>
@@ -13674,29 +13698,86 @@
   <programme channel="gmapinoytv_asia" start="20261204065700 -0800" stop="20261204072700 -0800">
     <title>Born to Shine</title>
   </programme>
+  <programme channel="tfc" start="20261204070000 -0800" stop="20261204073000 -0800">
+    <title>Kapamilya Daily Mass</title>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261204072700 -0800" stop="20261204080700 -0800">
     <title>Family Feud</title>
+  </programme>
+  <programme channel="tfc" start="20261204073000 -0800" stop="20261204090000 -0800">
+    <title>TV Patrol Global Edition</title>
   </programme>
   <programme channel="cinemaone" start="20261204080000 -0800" stop="20261204100000 -0800">
     <title>I Love You, Hater</title>
   </programme>
+  <programme channel="tfc" start="20261204090000 -0800" stop="20261204094000 -0800">
+    <title>The Iron Heart</title>
+  </programme>
+  <programme channel="tfc" start="20261204094000 -0800" stop="20261204102000 -0800">
+    <title>The General's Daughter</title>
+  </programme>
   <programme channel="cinemaone" start="20261204100000 -0800" stop="20261204120000 -0800">
     <title>Gagamboy</title>
+  </programme>
+  <programme channel="tfc" start="20261204102000 -0800" stop="20261204110000 -0800">
+    <title>Got to Believe</title>
+  </programme>
+  <programme channel="tfc" start="20261204110000 -0800" stop="20261204113000 -0800">
+    <title>TFC Kids' Zone</title>
+  </programme>
+  <programme channel="tfc" start="20261204113000 -0800" stop="20261204120000 -0800">
+    <title>Oh MY Gan!</title>
   </programme>
   <programme channel="cinemaone" start="20261204120000 -0800" stop="20261204140000 -0800">
     <title>Resureksyon</title>
   </programme>
+  <programme channel="tfc" start="20261204120000 -0800" stop="20261204140000 -0800">
+    <title>It's Showtime</title>
+  </programme>
   <programme channel="cinemaone" start="20261204140000 -0800" stop="20261204160000 -0800">
     <title>Pamahiin</title>
+  </programme>
+  <programme channel="tfc" start="20261204140000 -0800" stop="20261204144000 -0800">
+    <title>Goin' Bulilit</title>
+  </programme>
+  <programme channel="tfc" start="20261204144000 -0800" stop="20261204151500 -0800">
+    <title>La Vida Lena</title>
+  </programme>
+  <programme channel="tfc" start="20261204151500 -0800" stop="20261204155000 -0800">
+    <title>Got to Believe</title>
+  </programme>
+  <programme channel="tfc" start="20261204155000 -0800" stop="20261204162500 -0800">
+    <title>Sigabo</title>
   </programme>
   <programme channel="cinemaone" start="20261204160000 -0800" stop="20261204180000 -0800">
     <title>Dukot</title>
   </programme>
+  <programme channel="tfc" start="20261204162500 -0800" stop="20261204170000 -0800">
+    <title>The Loyalty Game</title>
+  </programme>
+  <programme channel="tfc" start="20261204170000 -0800" stop="20261204173500 -0800">
+    <title>Love at First Spike</title>
+  </programme>
+  <programme channel="tfc" start="20261204173500 -0800" stop="20261204175500 -0800">
+    <title>TV Patrol Express</title>
+  </programme>
+  <programme channel="tfc" start="20261204175500 -0800" stop="20261204183000 -0800">
+    <title>Astig Vegan</title>
+  </programme>
   <programme channel="cinemaone" start="20261204180000 -0800" stop="20261204200000 -0800">
     <title>Haunted Mansion</title>
   </programme>
+  <programme channel="tfc" start="20261204183000 -0800" stop="20261204200000 -0800">
+    <title>TV Patrol Global Edition</title>
+  </programme>
   <programme channel="cinemaone" start="20261204200000 -0800" stop="20261204220000 -0800">
     <title>Gagamboy</title>
+  </programme>
+  <programme channel="tfc" start="20261204200000 -0800" stop="20261204204000 -0800">
+    <title>Sigabo</title>
+  </programme>
+  <programme channel="tfc" start="20261204204000 -0800" stop="20261204212000 -0800">
+    <title>The Loyalty Game</title>
   </programme>
   <programme channel="cinemaone" start="20261204220000 -0800" stop="20261205000000 -0800">
     <title>You're Still The One</title>
