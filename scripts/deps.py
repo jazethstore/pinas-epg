@@ -24,14 +24,9 @@ DEFAULT_REGISTRY = {
     "kapamilya_channel": ChannelOwner("kapamilya_channel", "clickthecity", "184", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
     "solar_flix": ChannelOwner("solar_flix", "clickthecity", "137", "https://www.clickthecity.com/tv/channels/solar-flix"),
     "viva_cinema": ChannelOwner("viva_cinema", "clickthecity", "155", "https://www.clickthecity.com/tv/channels/viva-cinema"),
-    # GMA's ClickTheCity endpoint has intermittently returned HTTP 503. Keep refreshing it,
-    # but do not fail the entire publication when this source is temporarily unavailable;
-    # the updater safely preserves the last known GMA schedule on source failure.
-    "gma": ChannelOwner("gma", "clickthecity", "2", "https://www.clickthecity.com/tv/channels/gma", required=False),
-    # ClickTheCity currently publishes an explicit "No schedule is currently published"
-    # page for GTV. Keep its last-known guide and retry on the next poll without
-    # treating an upstream no-schedule state as a failed publication.
-    "gtv": ChannelOwner("gtv", "clickthecity", "143", "https://www.clickthecity.com/tv/channels/gtv", 4, required=False),
+    # GMA 7 and GTV use StreamFix only; no ClickTheCity or EPG.PW fallback.
+    "gma": ChannelOwner("gma", "streamfix", "gma", "https://www.streamfix.io/en/tv-guide/philippines/gma", 8),
+    "gtv": ChannelOwner("gtv", "streamfix", "gtv", "https://www.streamfix.io/en/tv-guide/philippines/gtv", 8),
     "tv5": ChannelOwner("tv5", "clickthecity", "5", "https://www.clickthecity.com/tv/channels/tv5", 4),
     "jeepney_tv": ChannelOwner("jeepney_tv", "clickthecity", "179", "https://www.clickthecity.com/tv/channels/jeepney-tv", 4),
     # Netid 13 is Philippine ANC, not verified for the Singapore feed.
@@ -48,7 +43,7 @@ def validate_registry(registry):
             raise ValueError(f"registry key {key!r} does not match channel {owner.channel_id}")
         if owner.channel_id in seen:
             raise ValueError(f"multiple source owners configured for {owner.channel_id}")
-        if owner.kind not in {"epgpw", "clickthecity", "combined_ph", "ontvtonight", "filmtheque"}:
+        if owner.kind not in {"epgpw", "clickthecity", "combined_ph", "ontvtonight", "filmtheque", "streamfix"}:
             raise ValueError(f"unsupported source kind {owner.kind!r} for {owner.channel_id}")
         if not owner.source_id:
             raise ValueError(f"missing source id for {owner.channel_id}")
