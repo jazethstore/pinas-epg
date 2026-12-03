@@ -59,12 +59,13 @@ class RefreshCoreTests(unittest.TestCase):
         clock = lambda: datetime(2026, 1, 1, tzinfo=timezone.utc)
 
         class Owner:
-            def __init__(self, channel_id, kind, source_id, url=""):
+            def __init__(self, channel_id, kind, source_id, url="", enabled=True):
                 self.channel_id, self.kind, self.source_id, self.url = channel_id, kind, source_id, url
                 self.min_rows = 8
+                self.enabled = enabled
 
         registry = build_source_registry({
-            "cinemaone": Owner("cinemaone", "retained", "no-verified-source"),
+            "cinemaone": Owner("cinemaone", "retained", "no-verified-source", enabled=False),
             "pbo": Owner("pbo", "clickthecity", "pbo", "https://example.test/pbo"),
         }, http, clock)
         self.assertEqual(set(registry), {"pbo"})
