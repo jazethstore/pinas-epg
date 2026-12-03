@@ -221,9 +221,64 @@ class ClickTheCitySource(_HttpSource):
 
 class FilmthequeSource(_HttpSource):
     """Filmtheque's GMA Pinoy TV Singapore guide; output is LA-local XMLTV."""
+    def _fetch_html(self, url: str) -> str:
+        # Filmtheque's edge sometimes rejects the updater's generic Python UA.
+        # Use a normal browser request first, then a real Chromium page only
+        # when the direct request is explicitly denied (HTTP 403).
+        request = Request(
+            url,
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                ),
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+                "Accept-Language": "en-US,en;q=0.9",
+                "Referer": "https://www.filmtheque.com/en/guide/",
+                "Cache-Control": "no-cache",
+            },
+        )
+        try:
+            return self._http_get(request, 60).decode("utf-8", errors="replace")
+        except Exception as exc:
+            if getattr(exc, "code", None) != 403:
+                raise
+            try:
+                from playwright.sync_api import sync_playwright
+            except ImportError as import_exc:
+                raise RuntimeError(
+                    "Filmtheque returned HTTP 403 and Playwright is unavailable"
+                ) from import_exc
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(headless=True)
+                try:
+                    page = browser.new_page(
+                        locale="en-US",
+                        timezone_id="Asia/Singapore",
+                        user_agent=(
+                            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                            "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                        ),
+                    )
+                    response = page.goto(
+                        url, wait_until="domcontentloaded", timeout=60000
+                    )
+                    try:
+                        page.wait_for_load_state("networkidle", timeout=12000)
+                    except Exception:
+                        pass
+                    page.wait_for_timeout(1500)
+                    if response is not None and response.status >= 400:
+                        raise RuntimeError(
+                            f"Filmtheque browser fallback returned HTTP {response.status}"
+                        )
+                    return page.content()
+                finally:
+                    browser.close()
+
     def fetch_channel_for_date(self, schedule_date: date) -> ET.Element:
         url = f"{self.config.url}?day={schedule_date.isoformat()}"
-        html = self.get(url, 60).decode("utf-8", errors="replace")
+        html = self._fetch_html(url)
 
         class TextOnly(HTMLParser):
             def __init__(self):
