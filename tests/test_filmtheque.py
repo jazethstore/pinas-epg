@@ -7,8 +7,10 @@ class FakeHttp:
     def __init__(self, payload):
         self.payload = payload
         self.requested = []
+        self.requests = []
     def __call__(self, request, timeout):
         self.requested.append(request.full_url)
+        self.requests.append(request)
         return self.payload.encode("utf-8")
 
 
@@ -46,6 +48,12 @@ class FilmthequeSourceTests(unittest.TestCase):
         self.assertEqual(rows[1].findtext("title"), "Delivery Boi")
         self.assertEqual(rows[1].get("start"), "20261202092200 -0800")
         self.assertIn("?day=2026-12-03", http.requested[0])
+        request = http.requests[0]
+        self.assertIn("Chrome/", request.get_header("User-agent"))
+        self.assertEqual(
+            request.get_header("Referer"),
+            "https://www.filmtheque.com/en/guide/",
+        )
 
 
 if __name__ == "__main__":
