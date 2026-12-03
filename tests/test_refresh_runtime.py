@@ -349,6 +349,34 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
             ["Existing verified programme"],
         )
 
+    def test_filmtheque_gap_fills_without_replacing_existing_rows_or_rejecting_start_gap(self):
+        channel = "gmapinoytv_asia"
+        root = baseline(channel)
+        original = ET.tostring(root.findall(f"programme[@channel='{channel}']")[0])
+        feeds = {}
+        starts = [NOW.replace(hour=12) + update_epg.timedelta(minutes=10 + 30*i)
+                  for i in range(8)]
+        for index, start in enumerate(starts):
+            day = NOW.date() + update_epg.timedelta(days=index // 4)
+            feeds.setdefault(day, ET.Element("tv")).append(
+                programme("source", start, start + update_epg.timedelta(minutes=30),
+                          f"Filmtheque confirmed listing {index + 1}")
+            )
+        source = SimpleNamespace(
+            fetch_channel_for_date=lambda day: feeds.get(day, ET.Element("tv"))
+        )
+        with patch("builtins.print"):
+            count = update_epg.refresh_filmtheque_gma_channel(
+                root, source=source, clock=lambda: NOW
+            )
+        rows = root.findall(f"programme[@channel='{channel}']")
+        self.assertEqual(count, 8)
+        self.assertEqual(len(rows), 9)
+        self.assertEqual(ET.tostring(rows[0]), original)
+        titles = [row.findtext("title") for row in rows]
+        self.assertIn("Existing verified programme", titles)
+        self.assertIn("Filmtheque confirmed listing 1", titles)
+
 
 if __name__ == "__main__":
     unittest.main()
