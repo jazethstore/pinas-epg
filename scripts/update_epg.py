@@ -1384,13 +1384,14 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
 
 
 def refresh_filmtheque_gma_channel(root, *, source, clock):
-    """Replace GMA Pinoy TV's current/future guide using Filmtheque only."""
+    """Gap-fill GMA Pinoy TV from Filmtheque only; existing programme rows are immutable."""
     now_local = clock().astimezone(LA)
-    singapore = ZoneInfo("Asia/Singapore")
-    singapore_today = now_local.astimezone(singapore).date()
+    singapore_today = now_local.astimezone(ZoneInfo("Asia/Singapore")).date()
     rows = []
-    # Filmtheque's guide is requested one Singapore calendar day at a time.
     source_days = []
+    # Filmtheque is polled by Singapore calendar day. A day with no published
+    # listing is simply skipped; it must not invalidate confirmed rows from
+    # adjacent days.
     for offset in range(4):
         schedule_date = singapore_today + timedelta(days=offset)
         try:
@@ -1401,6 +1402,7 @@ def refresh_filmtheque_gma_channel(root, *, source, clock):
                 source_days.append(schedule_date.isoformat())
         except Exception as exc:
             print(f"GMA Pinoy TV: Filmtheque has no usable listing for {schedule_date}: {exc}")
+
     rows = normalize_channel_rows(rows)
     now_utc = clock().astimezone(timezone.utc)
     rows = [
@@ -1413,20 +1415,20 @@ def refresh_filmtheque_gma_channel(root, *, source, clock):
             f"Filmtheque supplied only {len(rows)} current/future GMA Pinoy TV programmes; "
             "the existing guide was preserved."
         )
-    require_future_coverage(rows, clock(), hours=3, gap_minutes=5)
+
+    # Do not reject a valid source batch just because its next confirmed listing
+    # starts more than five minutes from 'now'. That interval may already be
+    # covered by a currently airing programme in the existing XML. Merge each
+    # bounded Filmtheque listing into uncovered time only; never delete, shorten,
+    # shift, or replace an existing real programme.
+    added, skipped, markers_replaced = merge_missing_programmes(
+        root, "gmapinoytv_asia", rows
+    )
     print("GMA Pinoy TV: Filmtheque schedule dates loaded: " + ", ".join(source_days))
-    # Retain completed history, but replace every current/future GMA row so no
-    # previous EPG.PW or legacy schedule can survive or overlap.
-    removed = 0
-    for old in list(root.findall("programme[@channel='gmapinoytv_asia']")):
-        old_stop = parse_dt(old.get("stop"))
-        if old_stop and old_stop.astimezone(timezone.utc) > now_utc:
-            root.remove(old)
-            removed += 1
-    root.extend(rows)
     print(
-        f"GMA Pinoy TV: Filmtheque-only replacement published {len(rows)} "
-        f"current/future programmes; removed {removed} old rows."
+        f"GMA Pinoy TV: Filmtheque-only gap fill added {added} programmes; "
+        f"skipped {skipped} overlapping/invalid rows and replaced "
+        f"{markers_replaced} explicit gap markers; existing real programmes unchanged."
     )
     return len(rows)
 
