@@ -28,7 +28,10 @@ DEFAULT_REGISTRY = {
     # but do not fail the entire publication when this source is temporarily unavailable;
     # the updater safely preserves the last known GMA schedule on source failure.
     "gma": ChannelOwner("gma", "clickthecity", "2", "https://www.clickthecity.com/tv/channels/gma", required=False),
-    "gtv": ChannelOwner("gtv", "clickthecity", "143", "https://www.clickthecity.com/tv/channels/gtv", 4),
+    # ClickTheCity currently publishes an explicit "No schedule is currently published"
+    # page for GTV. Keep its last-known guide and retry on the next poll without
+    # treating an upstream no-schedule state as a failed publication.
+    "gtv": ChannelOwner("gtv", "clickthecity", "143", "https://www.clickthecity.com/tv/channels/gtv", 4, required=False),
     "tv5": ChannelOwner("tv5", "clickthecity", "5", "https://www.clickthecity.com/tv/channels/tv5", 4),
     "jeepney_tv": ChannelOwner("jeepney_tv", "clickthecity", "179", "https://www.clickthecity.com/tv/channels/jeepney-tv", 4),
     # Netid 13 is Philippine ANC, not verified for the Singapore feed.
