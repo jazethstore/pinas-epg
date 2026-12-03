@@ -368,7 +368,7 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
         for index, start in enumerate(starts):
             day = singapore_today + update_epg.timedelta(days=index // 4)
             feeds.setdefault(day, ET.Element("tv")).append(
-                programme("source", start, start + update_epg.timedelta(minutes=30),
+                programme(channel, start, start + update_epg.timedelta(minutes=30),
                           f"Filmtheque confirmed listing {index + 1}")
             )
         source = SimpleNamespace(
