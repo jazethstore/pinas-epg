@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<tv generator-info-name="Pinas EPG - source-verified incremental refresh every 30 minutes; America/Los_Angeles" generator-info-url="https://epg.pw/">
+<tv generator-info-name="Pinas EPG - source-verified incremental refresh every 30 minutes; America/Los_Angeles">
   <channel id="gmapinoytv_asia">
     <display-name lang="en">GMA Pinoy TV</display-name>
   </channel>
@@ -3535,7 +3535,7 @@
   </programme>
   <programme channel="cinemaone" start="20261124180000 -0800" stop="20261124200000 -0800">
     <title lang="en">Gigil</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <desc>Legacy Cinema One listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-25</date>
   </programme>
   <programme channel="solar_flix" start="20261124180000 -0800" stop="20261124190000 -0800">
@@ -3606,7 +3606,7 @@
   </programme>
   <programme channel="cinemaone" start="20261124200000 -0800" stop="20261124220000 -0800">
     <title lang="en">One More Try</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <desc>Legacy Cinema One listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-25</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261124200000 -0800" stop="20261124223000 -0800">
@@ -3693,7 +3693,7 @@
   </programme>
   <programme channel="cinemaone" start="20261124220000 -0800" stop="20261125000000 -0800">
     <title lang="en">Unexpectedly Yours</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <desc>Legacy Cinema One listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-25</date>
   </programme>
   <programme channel="solar_flix" start="20261124220000 -0800" stop="20261125000000 -0800">
@@ -3770,7 +3770,7 @@
   </programme>
   <programme channel="cinemaone" start="20261125000000 -0800" stop="20261125020000 -0800">
     <title lang="en">Pakners</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <desc>Legacy Cinema One listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-25</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261125000000 -0800" stop="20261125013000 -0800">
@@ -3857,7 +3857,7 @@
   </programme>
   <programme channel="cinemaone" start="20261125020000 -0800" stop="20261125040000 -0800">
     <title lang="en">El Brujo</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <desc>Legacy Cinema One listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-25</date>
   </programme>
   <programme channel="solar_flix" start="20261125020000 -0800" stop="20261125040000 -0800">
@@ -3925,7 +3925,7 @@
   </programme>
   <programme channel="cinemaone" start="20261125040000 -0800" stop="20261125060000 -0800">
     <title lang="en">Pido Dida 2: Kasal Na</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <desc>Legacy Cinema One listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-25</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261125040000 -0800" stop="20261125044500 -0800">
@@ -4018,7 +4018,7 @@
   </programme>
   <programme channel="cinemaone" start="20261125060000 -0800" stop="20261125080000 -0800">
     <title lang="en">Northern Lights: A Journey To Love</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <desc>Legacy Cinema One listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-25</date>
   </programme>
   <programme channel="tfc" start="20261125060000 -0800" stop="20261125070000 -0800">
@@ -4097,7 +4097,7 @@
   </programme>
   <programme channel="cinemaone" start="20261125080000 -0800" stop="20261125100000 -0800">
     <title lang="en">You're Still The One</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <desc>Legacy Cinema One listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-26</date>
   </programme>
   <programme channel="tv5" start="20261125080000 -0800" stop="20261125123000 -0800">
@@ -4158,7 +4158,7 @@
   </programme>
   <programme channel="cinemaone" start="20261125100000 -0800" stop="20261125120000 -0800">
     <title lang="en">Hihintayin Kita Sa Langit</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <desc>Legacy Cinema One listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-26</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261125100000 -0800" stop="20261125114500 -0800">
@@ -4242,7 +4242,7 @@
   </programme>
   <programme channel="cinemaone" start="20261125120000 -0800" stop="20261125140000 -0800">
     <title lang="en">Father En Son</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <desc>Legacy Cinema One listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-26</date>
   </programme>
   <programme channel="solar_flix" start="20261125120000 -0800" stop="20261125140000 -0800">
@@ -4334,7 +4334,7 @@
   </programme>
   <programme channel="cinemaone" start="20261125140000 -0800" stop="20261125160000 -0800">
     <title lang="en">Unexpectedly Yours</title>
-    <desc>Cinema One Global schedule verified against EPG.PW channel 492842. Times shown in America/Los_Angeles.</desc>
+    <desc>Legacy Cinema One listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-26</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261125140000 -0800" stop="20261125153000 -0800">
@@ -7342,7 +7342,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261128010000 -0800" stop="20261128050000 -0800">
     <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="jeepney_tv" start="20261128011500 -0800" stop="20261128021500 -0800">
@@ -7551,7 +7551,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261128050000 -0800" stop="20261128060000 -0800">
     <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261128051500 -0800" stop="20261128060000 -0800">
@@ -7614,7 +7614,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261128060000 -0800" stop="20261128070000 -0800">
     <title lang="en">Gen Z</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="gma" start="20261128061500 -0800" stop="20261128070000 -0800">
@@ -7655,7 +7655,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261128070000 -0800" stop="20261128100000 -0800">
     <title lang="en">Totoy Bato Marathon</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="tfc" start="20261128073000 -0800" stop="20261128083000 -0800">
@@ -7788,7 +7788,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261128100000 -0800" stop="20261128103000 -0800">
     <title lang="en">Chronicles</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="anc_singapore" start="20261128103000 -0800" stop="20261128110000 -0800">
@@ -7802,7 +7802,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261128103000 -0800" stop="20261128113000 -0800">
     <title lang="en">Kapatid Mo, Idol Raffy Tulfo</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="jeepney_tv" start="20261128104500 -0800" stop="20261128113000 -0800">
@@ -7837,7 +7837,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261128113000 -0800" stop="20261128143000 -0800">
     <title lang="en">Eat Bulaga</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261128114500 -0800" stop="20261128120000 -0800">
@@ -8002,7 +8002,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261128143000 -0800" stop="20261128170000 -0800">
     <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261128150000 -0800" stop="20261128152500 -0800">
@@ -8180,7 +8180,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261128170000 -0800" stop="20261128180000 -0800">
     <title lang="en">Tabi Po</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="solar_flix" start="20261128173000 -0800" stop="20261128180000 -0800">
@@ -8249,7 +8249,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261128180000 -0800" stop="20261128203000 -0800">
     <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="gma" start="20261128180500 -0800" stop="20261128200000 -0800">
@@ -8377,7 +8377,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261128203000 -0800" stop="20261128210000 -0800">
     <title lang="en">From Helen's Kitchen</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="pbo" start="20261128210000 -0800" stop="20261128230000 -0800">
@@ -8408,7 +8408,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261128210000 -0800" stop="20261129000000 -0800">
     <title lang="en">Totoy Bato Marathon</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-28</date>
   </programme>
   <programme channel="anc_singapore" start="20261128213000 -0800" stop="20261128220000 -0800">
@@ -8531,7 +8531,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129000000 -0800" stop="20261129010000 -0800">
     <title lang="en">Face 2 Face</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="viva_cinema" start="20261129001500 -0800" stop="20261129020000 -0800">
@@ -8579,7 +8579,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129010000 -0800" stop="20261129050000 -0800">
     <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261129011500 -0800" stop="20261129021500 -0800">
@@ -8783,7 +8783,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129050000 -0800" stop="20261129060000 -0800">
     <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261129051500 -0800" stop="20261129060000 -0800">
@@ -8836,7 +8836,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129060000 -0800" stop="20261129063000 -0800">
     <title lang="en">Doctor Next Door</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="tfc" start="20261129062000 -0800" stop="20261129070000 -0800">
@@ -8848,7 +8848,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129063000 -0800" stop="20261129070000 -0800">
     <title lang="en">Chronicles</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261129064500 -0800" stop="20261129100000 -0800">
@@ -8869,7 +8869,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129070000 -0800" stop="20261129100000 -0800">
     <title lang="en">Nina Nino</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="pbo" start="20261129073000 -0800" stop="20261129093000 -0800">
@@ -8944,7 +8944,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129100000 -0800" stop="20261129110000 -0800">
     <title lang="en">Face 2 Face</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261129103000 -0800" stop="20261129133000 -0800">
@@ -8962,7 +8962,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129110000 -0800" stop="20261129113000 -0800">
     <title lang="en">Makilala TV</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261129113000 -0800" stop="20261129120000 -0800">
@@ -8976,7 +8976,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129113000 -0800" stop="20261129120000 -0800">
     <title lang="en">Doctor Next Door</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261129114500 -0800" stop="20261129133000 -0800">
@@ -9004,7 +9004,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129120000 -0800" stop="20261129130000 -0800">
     <title lang="en">Kapatid Mo, Idol Raffy Tulfo</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="tv5" start="20261129123000 -0800" stop="20261129133000 -0800">
@@ -9025,7 +9025,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129130000 -0800" stop="20261129133000 -0800">
     <title lang="en">From Helen's Kitchen</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="tfc" start="20261129132000 -0800" stop="20261129140000 -0800">
@@ -9062,7 +9062,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129133000 -0800" stop="20261129143000 -0800">
     <title lang="en">Dama</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261129134500 -0800" stop="20261129141500 -0800">
@@ -9097,7 +9097,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129143000 -0800" stop="20261129170000 -0800">
     <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261129144500 -0800" stop="20261129153000 -0800">
@@ -9214,7 +9214,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129170000 -0800" stop="20261129180000 -0800">
     <title lang="en">Gen Z</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="pbo" start="20261129171500 -0800" stop="20261129190000 -0800">
@@ -9243,7 +9243,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129180000 -0800" stop="20261129203000 -0800">
     <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="viva_cinema" start="20261129181500 -0800" stop="20261129201500 -0800">
@@ -9366,7 +9366,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129203000 -0800" stop="20261129230000 -0800">
     <title lang="en">Eat Bulaga</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="pbo" start="20261129210000 -0800" stop="20261129231500 -0800">
@@ -9460,7 +9460,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261129230000 -0800" stop="20261130010000 -0800">
     <title lang="en">Wanted</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-29</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261129231500 -0800" stop="20261130000000 -0800">
@@ -9568,7 +9568,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130010000 -0800" stop="20261130050000 -0800">
     <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="gma" start="20261130011000 -0800" stop="20261130014000 -0800">
@@ -9766,7 +9766,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130050000 -0800" stop="20261130060000 -0800">
     <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261130051500 -0800" stop="20261130061500 -0800">
@@ -9815,7 +9815,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130060000 -0800" stop="20261130070000 -0800">
     <title lang="en">Frontline Pilipinas</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261130061500 -0800" stop="20261130080000 -0800">
@@ -9870,7 +9870,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130070000 -0800" stop="20261130080000 -0800">
     <title lang="en">Kusina ni Mamang</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="gtv" start="20261130070500 -0800" stop="20261130072500 -0800">
@@ -9910,7 +9910,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130080000 -0800" stop="20261130100000 -0800">
     <title lang="en">Wanted</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="viva_cinema" start="20261130081500 -0800" stop="20261130101500 -0800">
@@ -9990,7 +9990,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130100000 -0800" stop="20261130110000 -0800">
     <title lang="en">One Balita Pilipinas</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="viva_cinema" start="20261130101500 -0800" stop="20261130120000 -0800">
@@ -10024,7 +10024,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130110000 -0800" stop="20261130113000 -0800">
     <title lang="en">Totoy Bato</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="pbo" start="20261130111500 -0800" stop="20261130130000 -0800">
@@ -10045,7 +10045,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130113000 -0800" stop="20261130120000 -0800">
     <title lang="en">Nina Nino</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="kapamilya_channel" start="20261130114500 -0800" stop="20261130133000 -0800">
@@ -10073,7 +10073,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130120000 -0800" stop="20261130143000 -0800">
     <title lang="en">Eat Bulaga</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261130123000 -0800" stop="20261130131500 -0800">
@@ -10158,7 +10158,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130143000 -0800" stop="20261130164500 -0800">
     <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="tfc" start="20261130144000 -0800" stop="20261130151500 -0800">
@@ -10255,7 +10255,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130164500 -0800" stop="20261130174500 -0800">
     <title lang="en">Frontline Pilipinas</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="gtv" start="20261130170000 -0800" stop="20261130190000 -0800">
@@ -10291,7 +10291,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130174500 -0800" stop="20261130200000 -0800">
     <title lang="en">PBA Games</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="tfc" start="20261130175500 -0800" stop="20261130183000 -0800">
@@ -10417,7 +10417,7 @@
   </programme>
   <programme channel="kapatid_tv5" start="20261130200000 -0800" stop="20261130203000 -0800">
     <title lang="en">Maine Goals</title>
-    <desc lang="en">EPG.PW channel 464818; US feed; America/Los_Angeles schedule.</desc>
+    <desc lang="en">Legacy Kapatid TV5 listing retained; automatic refresh is disabled pending a verified replacement source.</desc>
     <date>2026-11-30</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261130203000 -0800" stop="20261130211500 -0800">
