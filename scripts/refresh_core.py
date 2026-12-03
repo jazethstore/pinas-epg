@@ -351,34 +351,61 @@ class OnTVTonightFactory:
 
 
 class StreamFixSource(_HttpSource):
-    """StreamFix Philippines guide rendered as visible page text."""
+    """StreamFix Philippines guide rendered as visible page text.
+
+    StreamFix occasionally rate-limits automated requests. Retry only explicit
+    HTTP 429 responses with bounded backoff; do not switch providers or reuse
+    unverified schedule data.
+    """
     def fetch_schedule(self, schedule_date: date) -> str:
         try:
             from playwright.sync_api import sync_playwright
         except ImportError as exc:
             raise RuntimeError("Playwright is required to read StreamFix schedules") from exc
-        url = f"{self.config.url}?den={schedule_date.isoformat()}"
-        with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True)
-            try:
-                page = browser.new_page(
-                    locale="en-PH", timezone_id="Asia/Manila",
-                    user_agent=(
-                        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                        "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-                    ),
-                )
-                response = page.goto(url, wait_until="domcontentloaded", timeout=60000)
-                try:
-                    page.wait_for_load_state("networkidle", timeout=12000)
-                except Exception:
-                    pass
-                if response is not None and response.status >= 400:
-                    raise RuntimeError(f"StreamFix returned HTTP {response.status}")
-                return page.locator("body").inner_text(timeout=15000)
-            finally:
-                browser.close()
 
+        url = f"{self.config.url}?den={schedule_date.isoformat()}"
+        delays = (0, 20, 45)
+        last_error = None
+        for attempt, delay in enumerate(delays, start=1):
+            if delay:
+                import time
+                time.sleep(delay)
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(headless=True)
+                try:
+                    page = browser.new_page(
+                        locale="en-PH", timezone_id="Asia/Manila",
+                        user_agent=(
+                            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                            "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                        ),
+                    )
+                    response = page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                    if response is not None and response.status == 429:
+                        retry_after = response.headers.get("retry-after")
+                        last_error = RuntimeError(
+                            f"StreamFix rate-limited request (HTTP 429), attempt {attempt}/{len(delays)}"
+                            + (f"; Retry-After={retry_after}" if retry_after else "")
+                        )
+                        continue
+                    try:
+                        page.wait_for_load_state("networkidle", timeout=12000)
+                    except Exception:
+                        pass
+                    if response is not None and response.status >= 400:
+                        raise RuntimeError(f"StreamFix returned HTTP {response.status}")
+                    body = page.locator("body").inner_text(timeout=15000)
+                    if not body.strip():
+                        raise RuntimeError("StreamFix returned an empty schedule page")
+                    return body
+                finally:
+                    browser.close()
+
+        raise RuntimeError(
+            f"StreamFix remained rate-limited after {len(delays)} attempts; "
+            "the previous XML schedule was preserved. "
+            f"Last response: {last_error}"
+        )
 
 class StreamFixFactory:
     def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
