@@ -4,8 +4,8 @@ from urllib.request import Request
 import xml.etree.ElementTree as ET
 
 from scripts.refresh_core import (
-    ClickTheCityFamilyFactory, EpgPwSource, FileEpgStore, OnTVTonightFactory, OnTVTonightSource,
-    PhilippineDomesticFactory, RefreshOrchestrator, SourceConfig,
+    ClickTheCityFamilyFactory, FileEpgStore, OnTVTonightFactory, OnTVTonightSource,
+    RefreshOrchestrator, SourceConfig,
     build_source_registry, make_family,
 )
 
@@ -36,36 +36,11 @@ class MemoryStore:
 
 
 class RefreshCoreTests(unittest.TestCase):
-    def test_factory_selects_only_compatible_family(self):
+    def test_factory_rejects_unknown_family(self):
         http = FakeHttp()
         clock = lambda: datetime(2026, 1, 1, tzinfo=timezone.utc)
-        epg_factory = make_family("epgpw", http, clock)
-        source = epg_factory.create(SourceConfig("cinemaone", "epgpw", "492842"), http, clock)
-        self.assertIsInstance(source, EpgPwSource)
-        with self.assertRaises(ValueError):
-            ClickTheCityFamilyFactory().create(
-                SourceConfig("cinemaone", "epgpw", "492842"), http, clock
-            )
         with self.assertRaises(ValueError):
             make_family("unknown", http, clock)
-
-    def test_epgpw_dated_json_parses_start_and_converts_to_los_angeles(self):
-        import json
-        from datetime import date
-        payload = json.dumps({
-            "epg_list": [
-                {"title": "He's Into Her The Moviecut Part 1", "start_date": "2026-12-01T00:00:00+00:00"}
-            ]
-        }).encode("utf-8")
-        http = FakeHttp(payload)
-        clock = lambda: datetime(2026, 1, 1, tzinfo=timezone.utc)
-        source = EpgPwSource(SourceConfig("cinemaone", "epgpw", "492842"), http, clock)
-        feed = source.fetch_channel_for_date(date(2026, 11, 30))
-        row = feed.find("programme")
-        self.assertIn("date=20261130", http.calls[0][0])
-        self.assertEqual(row.get("start"), "20261130160000 -0800")
-        self.assertIsNone(row.get("stop"))
-        self.assertEqual(row.findtext("title"), "He's Into Her The Moviecut Part 1")
 
     def test_ontvtonight_factory_builds_automated_page_source(self):
         http = FakeHttp(b"<html><h5>11:00 pm</h5><h5>Show</h5></html>")
@@ -89,12 +64,11 @@ class RefreshCoreTests(unittest.TestCase):
                 self.min_rows = 8
 
         registry = build_source_registry({
-            "cinemaone": Owner("cinemaone", "epgpw", "492842"),
+            "cinemaone": Owner("cinemaone", "retained", "no-verified-source"),
             "pbo": Owner("pbo", "clickthecity", "pbo", "https://example.test/pbo"),
         }, http, clock)
-        self.assertEqual(set(registry), {"cinemaone", "pbo"})
-        registry["cinemaone"].fetch_channel()
-        self.assertEqual(http.calls[0][0], "https://epg.pw/api/epg.xml?channel_id=492842")
+        self.assertEqual(set(registry), {"pbo"})
+        self.assertEqual(http.calls, [])
 
     def test_orchestrator_loads_and_saves_once(self):
         store = MemoryStore()
@@ -102,13 +76,13 @@ class RefreshCoreTests(unittest.TestCase):
         clock = lambda: datetime(2026, 1, 1, tzinfo=timezone.utc)
 
         class Owner:
-            channel_id, kind, source_id, url, min_rows = "cinemaone", "epgpw", "492842", "", 8
+            channel_id, kind, source_id, url, min_rows = "pbo", "clickthecity", "pbo", "https://example.test/pbo", 8
 
-        registry = build_source_registry({"cinemaone": Owner()}, http, clock)
+        registry = build_source_registry({"pbo": Owner()}, http, clock)
         orchestrator = RefreshOrchestrator(store, http, clock, registry)
         calls = []
         result = orchestrator.run({
-            "cinemaone": lambda root, source: calls.append((root, source))
+            "pbo": lambda root, source: calls.append((root, source))
         })
         self.assertIs(result, store.root)
         self.assertEqual((store.loads, store.saves, len(calls)), (1, 1, 1))
