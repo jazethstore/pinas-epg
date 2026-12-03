@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh matching channels in the family XMLTV file from the EPG.PW public feed.
-
-Only channels that can be positively matched by display name are replaced.
-Unmatched channels retain their existing entries; the job reports match coverage.
-"""
+"""Refresh configured Philippine channel schedules from verified sources."""
 from datetime import date, datetime, timedelta, timezone
 from html import unescape
 from html.parser import HTMLParser
@@ -1137,7 +1133,7 @@ def scrub_truncated_titles(root, min_length=2):
 
 
 def sanitize_language_attributes(root):
-    """Correct EPG.PW's mislabelled zh attributes on English/Filipino guide text."""
+    """Normalize language tags on imported English and Filipino guide text."""
     fixed = 0
     for program in root.findall("programme"):
         for tag in ("title", "desc"):
@@ -1146,201 +1142,6 @@ def sanitize_language_attributes(root):
                 element.set("lang", "en")
                 fixed += 1
     return fixed
-
-
-def refresh_epgpw_date_channel(
-    root, target_channel_id, source_channel_id,
-    source_timezone="Asia/Manila", days=2, *, source, clock,
-):
-    """Refresh a channel from EPG.PW's normal rolling XML feed.
-
-    The date-filtered API request returned empty XML for valid channels in live
-    runs. The channel endpoint already returns a rolling schedule and carries
-    explicit XMLTV timezone offsets, so parse those timestamps directly.
-    """
-    feed = source.fetch_channel()
-
-    rows = []
-    now_local = clock().astimezone(LA)
-    horizon_local = now_local + timedelta(days=max(days, 2))
-    for program in feed.findall("programme"):
-        start = parse_dt(program.get("start"))
-        stop = parse_dt(program.get("stop"))
-        title = " ".join((program.findtext("title") or "").split())
-        if not title or not start or not stop or stop <= start:
-            continue
-        if stop <= now_local or start >= horizon_local:
-            continue
-        program.set("channel", target_channel_id)
-        program.set("start", fmt_dt(start))
-        program.set("stop", fmt_dt(stop))
-        rows.append(program)
-
-    unique = {}
-    for program in rows:
-        title = " ".join((program.findtext("title") or "").split())
-        unique[(program.get("start"), program.get("stop"), title.casefold())] = program
-    rows = sorted(unique.values(), key=lambda p: p.get("start", ""))
-    if not rows:
-        raise RuntimeError(f"EPG.PW channel {source_channel_id} returned no valid future programmes")
-
-    rows = normalize_channel_rows(rows)
-    if not rows:
-        raise RuntimeError(f"EPG.PW channel {source_channel_id} returned no usable future programmes")
-    added, skipped, markers_replaced = merge_missing_programmes_with_coverage(
-        root, target_channel_id, rows, clock, hours=3
-    )
-    print(
-        f"{target_channel_id}: EPG.PW {source_channel_id} gap-fill added {added}; "
-        f"skipped {skipped} overlapping rows and preserved existing programmes."
-    )
-    return added
-
-
-def refresh_epgpw_replace_channel(root, target_channel_id, *, source, clock, days=14, replace_today=False, replace_entire_channel=False, time_offset_minutes=0):
-    """Replace a channel current/future guide with its single EPG.PW owner feed."""
-    now_utc = clock().astimezone(timezone.utc)
-    now_local = clock().astimezone(LA)
-    horizon = now_local + timedelta(days=days)
-    dated_fetch = getattr(source, "fetch_channel_for_date", None)
-    if callable(dated_fetch):
-        # Fetch today plus the next two dates. This supplies a confirmed next
-        # start even when EPG.PW's rolling response ends at a day boundary.
-        source_programs = []
-        for schedule_date in (
-            now_local.date(),
-            now_local.date() + timedelta(days=1),
-            now_local.date() + timedelta(days=2),
-        ):
-            dated_feed = dated_fetch(schedule_date)
-            source_programs.extend(dated_feed.findall("programme"))
-    else:
-        source_programs = source.fetch_channel().findall("programme")
-
-    rows = []
-    for source_program in source_programs:
-        start = parse_dt(source_program.get("start"))
-        stop = parse_dt(source_program.get("stop"))
-        title = " ".join((source_program.findtext("title") or "").split())
-        if not title or not start or (stop and stop <= start):
-            continue
-        if time_offset_minutes:
-            offset = timedelta(minutes=time_offset_minutes)
-            start += offset
-            if stop:
-                stop += offset
-        if start >= horizon:
-            continue
-        row = clone_element(source_program)
-        row.set("channel", target_channel_id)
-        row.set("start", fmt_dt(start))
-        if stop:
-            row.set("stop", fmt_dt(stop))
-        else:
-            row.attrib.pop("stop", None)
-        rows.append(row)
-
-    # EPG.PW's XML can occasionally carry a stale stop that runs past the
-    # next listed programme. Its dated JSON also exposes starts without stops.
-    # In both cases, the next confirmed source start is the only valid boundary.
-    rows.sort(key=lambda row: parse_dt(row.get("start")) or datetime.max.replace(tzinfo=timezone.utc))
-    deduplicated = []
-    seen_source_rows = set()
-    for row in rows:
-        key = (row.get("start"), " ".join((row.findtext("title") or "").split()).casefold())
-        if key in seen_source_rows:
-            continue
-        seen_source_rows.add(key)
-        deduplicated.append(row)
-    rows = deduplicated
-    clamped = 0
-    bounded_rows = []
-    for index, row in enumerate(rows):
-        next_start = parse_dt(rows[index + 1].get("start")) if index + 1 < len(rows) else None
-        stop = parse_dt(row.get("stop"))
-        if next_start and (stop is None or stop > next_start):
-            row.set("stop", fmt_dt(next_start))
-            clamped += 1
-        stop = parse_dt(row.get("stop"))
-        start = parse_dt(row.get("start"))
-        if start and stop and stop > start and (
-            stop.astimezone(timezone.utc) > now_utc
-            or (replace_today and start.astimezone(LA).date() == now_local.date())
-        ):
-            bounded_rows.append(row)
-    rows = bounded_rows
-    if clamped:
-        print(
-            f"{target_channel_id}: corrected {clamped} EPG.PW stop time(s) "
-            "using the next confirmed programme start."
-        )
-
-    # Do not publish a suspicious marathon entry if the source has no next
-    # listing to bound it. Keep the last-known guide and report an owner error.
-    overlong = []
-    for row in rows:
-        start, stop = parse_dt(row.get("start")), parse_dt(row.get("stop"))
-        if start and stop and stop - start > timedelta(hours=8):
-            overlong.append((row.findtext("title") or "(untitled)", start, stop))
-    if overlong:
-        details = "; ".join(
-            f"{title} ({start.isoformat()} to {stop.isoformat()})"
-            for title, start, stop in overlong[:5]
-        )
-        raise RuntimeError(
-            f"EPG.PW returned Cinema One programme(s) longer than 8 hours "
-            "without a following listing to confirm the stop: " + details
-        )
-
-    rows = normalize_channel_rows(rows)
-    if len(rows) < 8:
-        raise RuntimeError(
-            f"EPG.PW {source.config.source_id} returned only {len(rows)} valid current/future programmes; "
-            f"kept the previous {target_channel_id} guide."
-        )
-    # Full-channel replacement is reserved for explicit single-source migrations.
-    if replace_entire_channel:
-        removed = 0
-        for old in list(root.findall(f"programme[@channel='{target_channel_id}']")):
-            root.remove(old)
-            removed += 1
-        root.extend(rows)
-        print(
-            f"{target_channel_id}: FULL REPLACEMENT from EPG.PW {source.config.source_id}; "
-            f"removed {removed} legacy rows and published {len(rows)} source rows."
-        )
-        return len(rows)
-
-    # Replace only the time window actually covered by the dated source rows.
-    # Preserve existing future listings beyond the feed horizon; EPG.PW's
-    # endpoint is a rolling window, not a guarantee of a full 14-day schedule.
-    source_window_start = min(parse_dt(row.get("start")) for row in rows)
-    source_window_end = max(parse_dt(row.get("stop")) for row in rows)
-    if replace_today:
-        source_window_start = datetime.combine(now_local.date(), datetime.min.time(), tzinfo=LA)
-    for old in list(root.findall(f"programme[@channel='{target_channel_id}']")):
-        old_start = parse_dt(old.get("start"))
-        old_stop = parse_dt(old.get("stop"))
-        if not (old_start and old_stop):
-            continue
-        overlaps_source_window = old_start < source_window_end and old_stop > source_window_start
-        if not overlaps_source_window:
-            continue
-        if replace_today and old_start < source_window_start < old_stop:
-            old.set("stop", fmt_dt(source_window_start))
-            continue
-        if (
-            old_stop.astimezone(timezone.utc) > now_utc
-            or (replace_today and old_start.astimezone(LA).date() == now_local.date())
-        ):
-            root.remove(old)
-    root.extend(rows)
-    print(
-        f"{target_channel_id}: replaced the EPG.PW {source.config.source_id} covered window "
-        f"({len(rows)} bounded programmes); preserved completed history and future rows beyond "
-        "the source window."
-    )
-    return len(rows)
 
 
 def refresh_freeepg_channels(root, target_map, *, http_get, clock):
@@ -1499,46 +1300,6 @@ def refresh_filmtheque_gma_channel(root, *, source, clock):
     return len(rows)
 
 
-def refresh_kapatid_channel(root, *, source, clock):
-    """Refresh Kapatid TV5 International from its sole EPG.PW owner."""
-    now = clock()
-    horizon = now + timedelta(days=14)
-    feed = source.fetch_channel()
-    rows = []
-    for source_program in feed.findall("programme"):
-        start = parse_dt(source_program.get("start"))
-        stop = parse_dt(source_program.get("stop"))
-        title = " ".join((source_program.findtext("title") or "").split())
-        if len(title) < 2 or not start or not stop or stop <= start:
-            continue
-        if stop <= now.astimezone(start.tzinfo) or start >= horizon.astimezone(start.tzinfo):
-            continue
-        # Do not discard a real EPG.PW programme merely because it is long;
-        # source-confirmed stop times are authoritative.
-        program = clone_element(source_program)
-        program.set("channel", source.config.channel_id)
-        program.set("start", fmt_dt(start))
-        program.set("stop", fmt_dt(stop))
-        rows.append(program)
-    rows = normalize_channel_rows(rows)
-    if not rows:
-        raise RuntimeError(f"EPG.PW {source.config.source_id} returned no usable future programmes")
-    # EPG.PW 464818 can contain occasional source-side gaps. We must
-    # preserve every bounded programme it supplies and gap-fill only uncovered
-    # XML intervals; source gaps must not roll back valid additions or fail
-    # the channel refresh solely because the next 3 hours are not continuous.
-    count, skipped, markers_replaced = merge_missing_programmes(
-        root, source.config.channel_id, rows
-    )
-    print(
-        f"Kapatid TV5 International: gap-filled {count} programmes from "
-        f"EPG.PW {source.config.source_id}; skipped {skipped} overlapping/invalid "
-        f"rows and replaced {markers_replaced} explicit gap markers."
-    )
-    return count
-
-
-
 def remove_unverified_gap_markers(root, successfully_refreshed_channels=()):
     """Remove only the exact legacy marker on channels reconciled successfully this run.
 
@@ -1611,45 +1372,11 @@ def main():
 
         # Each channel has exactly one authoritative owner. No secondary feed is
         # merged into a channel already assigned to another source.
-        # Cinema One: EPG.PW 492842 ONLY.
-        try:
-            cinemaone_owner = DEFAULT_REGISTRY["cinemaone"]
-            count = refresh_epgpw_replace_channel(
-                current, cinemaone_owner.channel_id,
-                source=sources["cinemaone"], clock=clock, days=14,
-            )
-            applied_targets.add("cinemaone")
-            print(f"Cinema One: refreshed {count} programmes from EPG.PW 492842 only.")
-        except Exception as exc:
-            print(f"UPDATER ERROR [cinemaone]: EPG.PW 492842 failed; previous guide preserved: {exc}")
+        # Cinema One, TFC, and Kapatid TV5 retain their last-known XML
+        # listings, but are not refreshed until verified replacement sources
+        # are configured. No retired source is queried as a fallback.
 
-        # TFC: dedicated US EPG.PW channel 474984 ONLY. Replace the covered
-        # current/future window instead of gap-filling over stale or incorrect
-        # entries. Dated JSON programme starts clamp bad rolling-XML 24-hour stops.
-        try:
-            tfc_owner = DEFAULT_REGISTRY["tfc"]
-            count = refresh_epgpw_replace_channel(
-                current, tfc_owner.channel_id,
-                source=sources["tfc"], clock=clock, days=3, replace_today=True,
-            )
-            applied_targets.add("tfc")
-            print(
-                f"TFC: replaced current/future covered window with {count} "
-                "bounded programmes from EPG.PW 474984 (US feed); completed history preserved."
-            )
-        except Exception as exc:
-            print(f"UPDATER ERROR [tfc]: EPG.PW 474984 replacement failed; previous guide preserved: {exc}")
-
-        # Kapatid TV5 International is refreshed in this same transaction; there is one XML writer.
-        try:
-            refresh_kapatid_channel(
-                current, source=sources["kapatid_tv5"], clock=clock
-            )
-            applied_targets.add("kapatid_tv5")
-        except Exception as exc:
-            print(f"UPDATER ERROR [kapatid_tv5]: EPG.PW 464818 failed; previous guide preserved: {exc}")
-
-        # GMA 7 and GTV use StreamFix exclusively; no ClickTheCity or EPG.PW fallback.
+        # GMA 7 and GTV use StreamFix exclusively.
         for channel_id in ("gma", "gtv"):
             try:
                 count = replace_streamfix_channel(
@@ -1680,7 +1407,7 @@ def main():
                 except Exception as exc:
                     print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
 
-        # GMA Pinoy TV: Filmtheque is the sole source. No EPG.PW fallback.
+        # GMA Pinoy TV: Filmtheque is the sole source.
         try:
             count = refresh_filmtheque_gma_channel(
                 current, source=sources["gmapinoytv_asia"], clock=clock
@@ -1718,6 +1445,7 @@ def main():
         programme_rows.sort(key=lambda program: program.get("start", ""))
         current.extend(programme_rows)
 
+        current.attrib.pop("generator-info-url", None)
         current.set(
             "generator-info-name",
             "Pinas EPG - source-verified incremental refresh every 30 minutes; America/Los_Angeles",
