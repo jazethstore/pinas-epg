@@ -29,6 +29,35 @@ def baseline(channel):
 
 
 class RefreshRuntimeRegressionTests(unittest.TestCase):
+    def test_streamfix_parser_converts_manila_times_and_uses_next_day_rollover(self):
+        raw = """Schedule for the whole day
+12:00 AM
+The 700 Club Asia
+5:30 AM
+Unang Hirit
+8:00 AM
+Slam Dunk
+9:00 AM
+My Sassy Girl
+11:30 PM
+The Baker King
+12:00 AM
+The 700 Club Asia
+5:30 AM
+Unang Hirit
+8:00 AM
+Slam Dunk
+Shows on GMA
+"""
+        rows = update_epg.parse_streamfix_text(raw, NOW.date() + update_epg.timedelta(days=1))
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(rows[0][1], "The 700 Club Asia")
+        self.assertEqual(rows[1][1], "Unang Hirit")
+        self.assertEqual(rows[0][0].date(), NOW.date())
+        self.assertEqual(rows[-1][0].date(), NOW.date() + update_epg.timedelta(days=1))
+        self.assertEqual(rows[0][0].hour, 8)
+        self.assertIsNone(rows[0][2])
+
     def test_gma_pinoy_tv_applies_minus_30_minute_offset_only_when_requested(self):
         channel = "gmapinoytv_asia"
         root = ET.Element("tv")
