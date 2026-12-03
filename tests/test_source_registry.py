@@ -28,8 +28,8 @@ class SourceRegistryTests(unittest.TestCase):
             "kapamilya_channel": ("clickthecity", "184"),
             "solar_flix": ("clickthecity", "137"),
             "viva_cinema": ("clickthecity", "155"),
-            "gma": ("clickthecity", "2"),
-            "gtv": ("clickthecity", "143"),
+            "gma": ("streamfix", "gma"),
+            "gtv": ("streamfix", "gtv"),
         }
         for channel_id, expected_owner in expected.items():
             with self.subTest(channel=channel_id):
@@ -44,10 +44,12 @@ class SourceRegistryTests(unittest.TestCase):
             DEFAULT_REGISTRY["viva_cinema"].url,
             "https://www.clickthecity.com/tv/channels/viva-cinema",
         )
-        # ClickTheCity explicitly has no currently published GTV schedule;
-        # keep its last-known XML and let scheduled retries continue.
-        self.assertFalse(DEFAULT_REGISTRY["gtv"].required)
-        self.assertNotIn("gtv", required_channel_ids())
+        for channel_id in ("gma", "gtv"):
+            self.assertTrue(DEFAULT_REGISTRY[channel_id].required)
+            self.assertTrue(DEFAULT_REGISTRY[channel_id].url.startswith(
+                "https://www.streamfix.io/en/tv-guide/philippines/"
+            ))
+            self.assertNotIn(DEFAULT_REGISTRY[channel_id], enabled_clickthecity_owners())
 
     def test_former_placeholder_channels_have_verified_clickthecity_owners(self):
         required = required_channel_ids()
@@ -75,6 +77,8 @@ class SourceRegistryTests(unittest.TestCase):
         owners = [o for o in DEFAULT_REGISTRY.values() if o.kind == "clickthecity"]
         self.assertGreaterEqual(len(owners), 6)
         self.assertTrue(all(o.url.startswith("https://www.clickthecity.com/") for o in owners))
+        self.assertNotIn("gma", {o.channel_id for o in owners})
+        self.assertNotIn("gtv", {o.channel_id for o in owners})
 
     def test_invalid_registry_is_rejected(self):
         with self.assertRaises(ValueError):
