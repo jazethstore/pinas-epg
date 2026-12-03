@@ -13762,13 +13762,13 @@
     <desc>Host Raffy Tulfo helps ordinary citizens who complain of abuse at the hands of the authorities.</desc>
     <date>2026-12-04</date>
   </programme>
-  <programme channel="cinemaone" start="20261204080000 -0800" stop="20261204100000 -0800">
-    <title>I Love You, Hater</title>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261204080000 -0800" stop="20261204084500 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
     <date>2026-12-05</date>
+  </programme>
+  <programme channel="cinemaone" start="20261204080000 -0800" stop="20261204100000 -0800">
+    <title>I Love You, Hater</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261204081500 -0800" stop="20261204084500 -0800">
     <title lang="zh">Agripreneur</title>
@@ -13806,13 +13806,13 @@
     <desc>One Balita Pilipinas delivers fast and factual news and information that headlined the day. Anchored by Raffy Tulfo.</desc>
     <date>2026-12-04</date>
   </programme>
-  <programme channel="cinemaone" start="20261204100000 -0800" stop="20261204120000 -0800">
-    <title>Gagamboy</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261204100000 -0800" stop="20261204103000 -0800">
     <title lang="zh">Saksi</title>
     <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
     <date>2026-12-05</date>
+  </programme>
+  <programme channel="cinemaone" start="20261204100000 -0800" stop="20261204120000 -0800">
+    <title>Gagamboy</title>
   </programme>
   <programme channel="tfc" start="20261204102000 -0800" stop="20261204110000 -0800">
     <title>Got to Believe</title>
@@ -13832,42 +13832,42 @@
     <desc>A resilient fighter uses his fists and heart to defend his community.</desc>
     <date>2026-12-04</date>
   </programme>
-  <programme channel="tfc" start="20261204110000 -0800" stop="20261204113000 -0800">
-    <title>TFC Kids' Zone</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261204110000 -0800" stop="20261204113000 -0800">
     <title lang="zh">Balitang Bisdak</title>
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
     <date>2026-12-05</date>
+  </programme>
+  <programme channel="tfc" start="20261204110000 -0800" stop="20261204113000 -0800">
+    <title>TFC Kids' Zone</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261204113000 -0800" stop="20261204120000 -0800">
     <title lang="zh">Nina Nino</title>
     <desc>A story of two siblings who venture out to the big city and discover that life is anything but a bed of roses. An event will change their lives and the course of their destinies forever.</desc>
     <date>2026-12-04</date>
   </programme>
-  <programme channel="tfc" start="20261204113000 -0800" stop="20261204120000 -0800">
-    <title>Oh MY Gan!</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261204113000 -0800" stop="20261204120000 -0800">
     <title lang="zh">One North Central Luzon</title>
     <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
     <date>2026-12-05</date>
+  </programme>
+  <programme channel="tfc" start="20261204113000 -0800" stop="20261204120000 -0800">
+    <title>Oh MY Gan!</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261204120000 -0800" stop="20261204143000 -0800">
     <title lang="zh">Eat Bulaga</title>
     <desc>The longest noontime variety show that constantly presents innovative and remarkable segments.</desc>
     <date>2026-12-04</date>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261204120000 -0800" stop="20261204124500 -0800">
+    <title lang="zh">One Mindanao</title>
+    <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
+    <date>2026-12-05</date>
+  </programme>
   <programme channel="cinemaone" start="20261204120000 -0800" stop="20261204140000 -0800">
     <title>Resureksyon</title>
   </programme>
   <programme channel="tfc" start="20261204120000 -0800" stop="20261204140000 -0800">
     <title>It's Showtime</title>
-  </programme>
-  <programme channel="gma_news_tv_410428" start="20261204120000 -0800" stop="20261204124500 -0800">
-    <title lang="zh">One Mindanao</title>
-    <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
-    <date>2026-12-05</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261204123000 -0800" stop="20261204131500 -0800">
     <title lang="zh">My Father's Wife</title>
@@ -13995,16 +13995,16 @@
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-12-05</date>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261204200000 -0800" stop="20261204210000 -0800">
+    <title lang="zh">Pickle Yard Conference League Season 2</title>
+    <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
+    <date>2026-12-05</date>
+  </programme>
   <programme channel="cinemaone" start="20261204200000 -0800" stop="20261204220000 -0800">
     <title>Gagamboy</title>
   </programme>
   <programme channel="tfc" start="20261204200000 -0800" stop="20261204204000 -0800">
     <title>Sigabo</title>
-  </programme>
-  <programme channel="gma_news_tv_410428" start="20261204200000 -0800" stop="20261204210000 -0800">
-    <title lang="zh">Pickle Yard Conference League Season 2</title>
-    <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
-    <date>2026-12-05</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261204203000 -0800" stop="20261204211500 -0800">
     <title lang="zh">i-Listen</title>
@@ -14029,13 +14029,13 @@
     <desc>A travel and wildlife program that features breathtaking wildlife encounters and the most extensive archive of nature footages.</desc>
     <date>2026-12-05</date>
   </programme>
-  <programme channel="cinemaone" start="20261204220000 -0800" stop="20261205000000 -0800">
-    <title>You're Still The One</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261204220000 -0800" stop="20261204221500 -0800">
     <title lang="zh">Seafarer Social Summit</title>
     <desc>A historic homecoming event that gathered 750 Filipino mariners to address vital industry topics including mental health, financial literacy, maritime heritage, and the future impact of artificial intelligence on seafaring.</desc>
     <date>2026-12-05</date>
+  </programme>
+  <programme channel="cinemaone" start="20261204220000 -0800" stop="20261205000000 -0800">
+    <title>You're Still The One</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261204221500 -0800" stop="20261204230000 -0800">
     <title lang="zh">Pinoy Crime Stories</title>
@@ -14113,13 +14113,13 @@
     <desc>A fantasy-anthology series where Lola Goreng and her grandchildren share magical stories that teach values and life lessons to children and families.</desc>
     <date>2026-12-05</date>
   </programme>
-  <programme channel="cinemaone" start="20261205040000 -0800" stop="20261205060000 -0800">
-    <title>Bad Bananas Sa Puting Tabing</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261205040000 -0800" stop="20261205044500 -0800">
     <title lang="zh">Balitang Bisdak</title>
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
     <date>2026-12-05</date>
+  </programme>
+  <programme channel="cinemaone" start="20261205040000 -0800" stop="20261205060000 -0800">
+    <title>Bad Bananas Sa Puting Tabing</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261205043000 -0800" stop="20261205051500 -0800">
     <title lang="zh">Wish Ko Lang</title>
@@ -14141,13 +14141,13 @@
     <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
     <date>2026-12-05</date>
   </programme>
-  <programme channel="cinemaone" start="20261205060000 -0800" stop="20261205080000 -0800">
-    <title>Wala Ka Nang Puwang Sa Mundo</title>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261205060000 -0800" stop="20261205064500 -0800">
     <title lang="zh">I Juander</title>
     <desc>A magazine program that delves deep into different aspects of Filipino culture to gain better understanding of traditions, folklore, cuisine, and also demystifying old beliefs and mysteries.</desc>
     <date>2026-12-05</date>
+  </programme>
+  <programme channel="cinemaone" start="20261205060000 -0800" stop="20261205080000 -0800">
+    <title>Wala Ka Nang Puwang Sa Mundo</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261205061500 -0800" stop="20261205064500 -0800">
     <title lang="zh">Ratsada Balita</title>
@@ -14175,5 +14175,44 @@
   </programme>
   <programme channel="cinemaone" start="20261205140000 -0800" stop="20261205150000 -0800">
     <title>The B Side</title>
+  </programme>
+  <programme channel="cinemaone" start="20261205150000 -0800" stop="20261205170000 -0800">
+    <title>You're Still The One</title>
+  </programme>
+  <programme channel="cinemaone" start="20261205170000 -0800" stop="20261205190000 -0800">
+    <title>Last Night</title>
+  </programme>
+  <programme channel="cinemaone" start="20261205190000 -0800" stop="20261205210000 -0800">
+    <title>The Ghost Bride</title>
+  </programme>
+  <programme channel="cinemaone" start="20261205210000 -0800" stop="20261205230000 -0800">
+    <title>Kung Mawawala Ka Pa</title>
+  </programme>
+  <programme channel="cinemaone" start="20261205230000 -0800" stop="20261206010000 -0800">
+    <title>Ang Larawan</title>
+  </programme>
+  <programme channel="cinemaone" start="20261206010000 -0800" stop="20261206020000 -0800">
+    <title>The B Side</title>
+  </programme>
+  <programme channel="cinemaone" start="20261206020000 -0800" stop="20261206040000 -0800">
+    <title>Malaya</title>
+  </programme>
+  <programme channel="cinemaone" start="20261206040000 -0800" stop="20261206060000 -0800">
+    <title>She's Dating The Gangster</title>
+  </programme>
+  <programme channel="cinemaone" start="20261206060000 -0800" stop="20261206080000 -0800">
+    <title>Lisensyado</title>
+  </programme>
+  <programme channel="cinemaone" start="20261206080000 -0800" stop="20261206100000 -0800">
+    <title>Starting Over Again</title>
+  </programme>
+  <programme channel="cinemaone" start="20261206100000 -0800" stop="20261206120000 -0800">
+    <title>Mission Unstapabol: The Don Identity</title>
+  </programme>
+  <programme channel="cinemaone" start="20261206120000 -0800" stop="20261206130000 -0800">
+    <title>The B Side</title>
+  </programme>
+  <programme channel="cinemaone" start="20261206130000 -0800" stop="20261206150000 -0800">
+    <title>Otlum</title>
   </programme>
 </tv>
