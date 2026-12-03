@@ -12,19 +12,20 @@ class ChannelOwner:
     enabled: bool = True
 
 DEFAULT_REGISTRY = {
-    "cinemaone": ChannelOwner("cinemaone", "epgpw", "492842"),
-    # GMA Pinoy TV is reserved for Filmtheque-only ownership; no EPG.PW fallback.
-    "tfc": ChannelOwner("tfc", "epgpw", "474984"),
+    # Keep last-known listings; refresh remains disabled pending a verified replacement source.
+    "cinemaone": ChannelOwner("cinemaone", "retained", "no-verified-source", required=False, enabled=False),
+    # GMA Pinoy TV is reserved for Filmtheque-only ownership.
+    "tfc": ChannelOwner("tfc", "retained", "no-verified-source", required=False, enabled=False),
     "gmapinoytv_asia": ChannelOwner(
         "gmapinoytv_asia", "filmtheque", "gma-pinoy-tv-sg",
         "https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg", 8,
     ),
-    "kapatid_tv5": ChannelOwner("kapatid_tv5", "epgpw", "464818"),
+    "kapatid_tv5": ChannelOwner("kapatid_tv5", "retained", "no-verified-source", required=False, enabled=False),
     "pbo": ChannelOwner("pbo", "clickthecity", "142", "https://www.clickthecity.com/tv/channels/pbo"),
     "kapamilya_channel": ChannelOwner("kapamilya_channel", "clickthecity", "184", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
     "solar_flix": ChannelOwner("solar_flix", "clickthecity", "137", "https://www.clickthecity.com/tv/channels/solar-flix"),
     "viva_cinema": ChannelOwner("viva_cinema", "clickthecity", "155", "https://www.clickthecity.com/tv/channels/viva-cinema"),
-    # GMA 7 and GTV use StreamFix only; no ClickTheCity or EPG.PW fallback.
+    # GMA 7 and GTV use StreamFix only.
     "gma": ChannelOwner("gma", "streamfix", "gma", "https://www.streamfix.io/en/tv-guide/philippines/gma", 8),
     "gtv": ChannelOwner("gtv", "streamfix", "gtv", "https://www.streamfix.io/en/tv-guide/philippines/gtv", 8),
     "tv5": ChannelOwner("tv5", "clickthecity", "5", "https://www.clickthecity.com/tv/channels/tv5", 4),
@@ -43,11 +44,11 @@ def validate_registry(registry):
             raise ValueError(f"registry key {key!r} does not match channel {owner.channel_id}")
         if owner.channel_id in seen:
             raise ValueError(f"multiple source owners configured for {owner.channel_id}")
-        if owner.kind not in {"epgpw", "clickthecity", "combined_ph", "ontvtonight", "filmtheque", "streamfix"}:
+        if owner.kind not in {"retained", "clickthecity", "combined_ph", "ontvtonight", "filmtheque", "streamfix"}:
             raise ValueError(f"unsupported source kind {owner.kind!r} for {owner.channel_id}")
         if not owner.source_id:
             raise ValueError(f"missing source id for {owner.channel_id}")
-        if owner.kind in {"clickthecity", "ontvtonight", "filmtheque"} and not owner.url:
+        if owner.enabled and owner.kind in {"clickthecity", "ontvtonight", "filmtheque"} and not owner.url:
             raise ValueError(f"missing source URL for {owner.channel_id} ({owner.kind})")
         seen.add(owner.channel_id)
     return registry
