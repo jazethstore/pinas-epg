@@ -1060,7 +1060,7 @@ def parse_streamfix_text(raw, schedule_date):
             hour += 12
         minute = int(match.group(2))
         minute_of_day = hour * 60 + minute
-        if previous_minutes is not None and minute_of_day < previous_minutes:
+        if previous_minutes is not None and minute_of_day <= previous_minutes:
             current_day += timedelta(days=1)
         previous_minutes = minute_of_day
         title = next(
