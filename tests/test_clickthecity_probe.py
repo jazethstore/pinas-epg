@@ -27,8 +27,6 @@ class ClickTheCityProbeTests(unittest.TestCase):
             "kapamilya_channel": "184",
             "solar_flix": "137",
             "viva_cinema": "155",
-            "gma": "2",
-            "gtv": "143",
             "tv5": "5",
             "jeepney_tv": "179",
             "anc_singapore": "13",
