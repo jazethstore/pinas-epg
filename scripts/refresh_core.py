@@ -364,25 +364,58 @@ class StreamFixSource(_HttpSource):
             raise RuntimeError("Playwright is required to read StreamFix schedules") from exc
 
         url = f"{self.config.url}?den={schedule_date.isoformat()}"
-        delays = (0, 20, 45)
+        # StreamFix applies an IP-level limit to automated page loads. The old
+        # 20s/45s retries were too aggressive and repeated the same blocked
+        # request before the limit could clear. Retry politely with longer
+        # backoff, and honor Retry-After when the server provides it.
+        delays = (0, 180, 420)
         last_error = None
+        import time
+        from email.utils import parsedate_to_datetime
         for attempt, delay in enumerate(delays, start=1):
             if delay:
-                import time
                 time.sleep(delay)
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(headless=True)
                 try:
-                    page = browser.new_page(
-                        locale="en-PH", timezone_id="Asia/Manila",
+                    context = browser.new_context(
+                        locale="en-PH",
+                        timezone_id="Asia/Manila",
                         user_agent=(
                             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                            "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                            "(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
                         ),
+                        extra_http_headers={
+                            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+                            "Accept-Language": "en-PH,en-US;q=0.9,en;q=0.8",
+                            "Referer": "https://www.streamfix.io/en/tv-guide/philippines",
+                            "Cache-Control": "no-cache",
+                        },
                     )
+                    page = context.new_page()
                     response = page.goto(url, wait_until="domcontentloaded", timeout=60000)
                     if response is not None and response.status == 429:
                         retry_after = response.headers.get("retry-after")
+                        wait_seconds = delays[attempt] if attempt < len(delays) else 0
+                        if retry_after:
+                            try:
+                                wait_seconds = max(wait_seconds, int(retry_after))
+                            except ValueError:
+                                try:
+                                    retry_at = parsedate_to_datetime(retry_after)
+                                    if retry_at.tzinfo is None:
+                                        retry_at = retry_at.replace(tzinfo=timezone.utc)
+                                    wait_seconds = max(
+                                        wait_seconds,
+                                        int((retry_at - datetime.now(timezone.utc)).total_seconds()),
+                                    )
+                                except (TypeError, ValueError, OverflowError):
+                                    pass
+                        if wait_seconds > 600:
+                            raise RuntimeError(
+                                f"StreamFix asked this client to wait {wait_seconds}s after HTTP 429; "
+                                "deferring refresh to the next scheduled run."
+                            )
                         last_error = RuntimeError(
                             f"StreamFix rate-limited request (HTTP 429), attempt {attempt}/{len(delays)}"
                             + (f"; Retry-After={retry_after}" if retry_after else "")
