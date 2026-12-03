@@ -13429,6 +13429,11 @@
   <programme channel="tfc" start="20261203162500 -0800" stop="20261203170000 -0800">
     <title>The Loyalty Game</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261203164500 -0800" stop="20261203174500 -0800">
+    <title lang="zh">Frontline Pilipinas</title>
+    <desc>Newscast anchored by journalists Luchi Cruz-Valdes, Raffy Tulfo, Ed Lingao, Cheryl Cosim and Lourd De Veyra.</desc>
+    <date>2026-12-04</date>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261203164700 -0800" stop="20261203171700 -0800">
     <title>Maria Clara at Ibarra</title>
   </programme>
@@ -13445,6 +13450,11 @@
   </programme>
   <programme channel="tfc" start="20261203173500 -0800" stop="20261203175500 -0800">
     <title>TV Patrol Express</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261203174500 -0800" stop="20261203200000 -0800">
+    <title lang="zh">PBA Games</title>
+    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
+    <date>2026-12-04</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261203174700 -0800" stop="20261203181700 -0800">
     <title>Born to Shine</title>
@@ -13497,9 +13507,19 @@
   <programme channel="tfc" start="20261203200000 -0800" stop="20261203204000 -0800">
     <title>Sigabo</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261203200000 -0800" stop="20261203203000 -0800">
+    <title lang="zh">Maine Goals</title>
+    <desc>Maine Mendoza goes on adventures all over the Philippines and experiences local cultures as she ticks off goals from her bucket list.</desc>
+    <date>2026-12-04</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261203203000 -0800" stop="20261203211500 -0800">
     <title lang="zh">Turbo Zone</title>
     <desc>A young, dynamic, fresh take motoring show in the Philippines that allows us to satiate our appetite for cars, motoring gadgets and automotive market trends.</desc>
+    <date>2026-12-04</date>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261203203000 -0800" stop="20261203230000 -0800">
+    <title lang="zh">Eat Bulaga</title>
+    <desc>The longest noontime variety show that constantly presents innovative and remarkable segments.</desc>
     <date>2026-12-04</date>
   </programme>
   <programme channel="tfc" start="20261203204000 -0800" stop="20261203212000 -0800">
@@ -13542,6 +13562,11 @@
     <desc>Features a different full-length, cinéma vérité style documentary that often tackles social issues such as poverty and corruption.</desc>
     <date>2026-12-04</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261203230000 -0800" stop="20261203233000 -0800">
+    <title lang="zh">Totoy Bato</title>
+    <desc>A resilient fighter uses his fists and heart to defend his community.</desc>
+    <date>2026-12-04</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261203231500 -0800" stop="20261204000000 -0800">
     <title lang="zh">Tunay na Buhay</title>
     <desc>Pia Arcanghel takes you on a journey of hope, courage, and determination; real people, real stories providing you with real inspiration.</desc>
@@ -13549,6 +13574,11 @@
   </programme>
   <programme channel="gmapinoytv_asia" start="20261203231700 -0800" stop="20261204000700 -0800">
     <title>Tiktoclock: Happy Hour Na</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261203233000 -0800" stop="20261204010000 -0800">
+    <title lang="zh">Ted Failon and DJ Chacha</title>
+    <desc>Infotainment radio program hosted by Ted Failon and Czarina Guevarra a.k.a. DJ Chacha.</desc>
+    <date>2026-12-04</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261203234500 -0800" stop="20261204001500 -0800">
     <title lang="zh">Usap-usapan: What We Know So Far</title>
@@ -13576,6 +13606,11 @@
   </programme>
   <programme channel="gmapinoytv_asia" start="20261204003700 -0800" stop="20261204010700 -0800">
     <title>Born to Shine</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261204010000 -0800" stop="20261204050000 -0800">
+    <title lang="zh">PBA Games</title>
+    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
+    <date>2026-12-04</date>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261204010700 -0800" stop="20261204014700 -0800">
     <title>Delivery Boi</title>
@@ -13658,6 +13693,11 @@
   <programme channel="tfc" start="20261204050000 -0800" stop="20261204060000 -0800">
     <title>Gising Pilipinas</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261204050000 -0800" stop="20261204060000 -0800">
+    <title lang="zh">PBA Games</title>
+    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
+    <date>2026-12-04</date>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261204051500 -0800" stop="20261204061500 -0800">
     <title lang="zh">Pinoy M.D.</title>
     <desc>A health and beauty show that aims to help viewers understand various factors concerning  overall wellness.</desc>
@@ -13676,6 +13716,11 @@
   </programme>
   <programme channel="tfc" start="20261204060000 -0800" stop="20261204070000 -0800">
     <title>Tandem Ng Bayan</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261204060000 -0800" stop="20261204070000 -0800">
+    <title lang="zh">Frontline Pilipinas</title>
+    <desc>Newscast anchored by journalists Luchi Cruz-Valdes, Raffy Tulfo, Ed Lingao, Cheryl Cosim and Lourd De Veyra.</desc>
+    <date>2026-12-04</date>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261204061500 -0800" stop="20261204064500 -0800">
     <title lang="zh">Ratsada Balita</title>
@@ -13701,6 +13746,11 @@
   <programme channel="tfc" start="20261204070000 -0800" stop="20261204073000 -0800">
     <title>Kapamilya Daily Mass</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261204070000 -0800" stop="20261204080000 -0800">
+    <title lang="zh">Kusina ni Mamang</title>
+    <desc>Pokwang and DJ JhaiHo showcase popular dishes from all over the Philippines and demonstrate how each one is intricately prepared.</desc>
+    <date>2026-12-04</date>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261204072700 -0800" stop="20261204080700 -0800">
     <title>Family Feud</title>
   </programme>
@@ -13709,6 +13759,11 @@
   </programme>
   <programme channel="cinemaone" start="20261204080000 -0800" stop="20261204100000 -0800">
     <title>I Love You, Hater</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261204080000 -0800" stop="20261204100000 -0800">
+    <title lang="zh">Wanted</title>
+    <desc>Host Raffy Tulfo helps ordinary citizens who complain of abuse at the hands of the authorities.</desc>
+    <date>2026-12-04</date>
   </programme>
   <programme channel="tfc" start="20261204090000 -0800" stop="20261204094000 -0800">
     <title>The Iron Heart</title>
@@ -13719,14 +13774,29 @@
   <programme channel="cinemaone" start="20261204100000 -0800" stop="20261204120000 -0800">
     <title>Gagamboy</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261204100000 -0800" stop="20261204110000 -0800">
+    <title lang="zh">One Balita Pilipinas</title>
+    <desc>One Balita Pilipinas delivers fast and factual news and information that headlined the day. Anchored by Raffy Tulfo.</desc>
+    <date>2026-12-04</date>
+  </programme>
   <programme channel="tfc" start="20261204102000 -0800" stop="20261204110000 -0800">
     <title>Got to Believe</title>
   </programme>
   <programme channel="tfc" start="20261204110000 -0800" stop="20261204113000 -0800">
     <title>TFC Kids' Zone</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261204110000 -0800" stop="20261204113000 -0800">
+    <title lang="zh">Totoy Bato</title>
+    <desc>A resilient fighter uses his fists and heart to defend his community.</desc>
+    <date>2026-12-04</date>
+  </programme>
   <programme channel="tfc" start="20261204113000 -0800" stop="20261204120000 -0800">
     <title>Oh MY Gan!</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261204113000 -0800" stop="20261204120000 -0800">
+    <title lang="zh">Nina Nino</title>
+    <desc>A story of two siblings who venture out to the big city and discover that life is anything but a bed of roses. An event will change their lives and the course of their destinies forever.</desc>
+    <date>2026-12-04</date>
   </programme>
   <programme channel="cinemaone" start="20261204120000 -0800" stop="20261204140000 -0800">
     <title>Resureksyon</title>
@@ -13734,11 +13804,21 @@
   <programme channel="tfc" start="20261204120000 -0800" stop="20261204140000 -0800">
     <title>It's Showtime</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261204120000 -0800" stop="20261204143000 -0800">
+    <title lang="zh">Eat Bulaga</title>
+    <desc>The longest noontime variety show that constantly presents innovative and remarkable segments.</desc>
+    <date>2026-12-04</date>
+  </programme>
   <programme channel="cinemaone" start="20261204140000 -0800" stop="20261204160000 -0800">
     <title>Pamahiin</title>
   </programme>
   <programme channel="tfc" start="20261204140000 -0800" stop="20261204144000 -0800">
     <title>Goin' Bulilit</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261204143000 -0800" stop="20261204160000 -0800">
+    <title lang="zh">PBA Games</title>
+    <desc>Basketball games featuring the teams of the Philippine Basketball Association.</desc>
+    <date>2026-12-04</date>
   </programme>
   <programme channel="tfc" start="20261204144000 -0800" stop="20261204151500 -0800">
     <title>La Vida Lena</title>
