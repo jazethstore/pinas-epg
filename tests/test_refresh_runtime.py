@@ -364,8 +364,9 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
             (NOW + update_epg.timedelta(days=1)).replace(hour=0, minute=10)
             + update_epg.timedelta(minutes=30*i) for i in range(4)
         ]
+        singapore_today = NOW.astimezone(update_epg.ZoneInfo("Asia/Singapore")).date()
         for index, start in enumerate(starts):
-            day = NOW.date() + update_epg.timedelta(days=index // 4)
+            day = singapore_today + update_epg.timedelta(days=index // 4)
             feeds.setdefault(day, ET.Element("tv")).append(
                 programme("source", start, start + update_epg.timedelta(minutes=30),
                           f"Filmtheque confirmed listing {index + 1}")
