@@ -895,17 +895,16 @@ def audit_clickthecity_2_8am(root, channel_id, source_rows):
 
 
 def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, source, clock):
-    """Reconcile bounded ClickTheCity listings into genuinely empty XML intervals.
-
-    Existing programmes are immutable. A channel is counted as refreshed only
-    when the source produced bounded future listings and every source-covered
-    interval is covered by the resulting XML timeline. A partial overlap is
-    never split or overwritten: it is reported as an unreconciled source gap.
-    """
+    """Fetch ClickTheCity starts and gap-fill only their bounded intervals."""
     entries = clickthecity_schedule(url, minimum_rows=1, source=source, clock=clock)
+    return reconcile_source_channel(root, channel_id, entries, source_name="ClickTheCity", clock=clock)
+
+
+def reconcile_source_channel(root, channel_id, entries, *, source_name, clock):
+    """Gap-fill only bounded source intervals; preserve every existing programme."""
     if not entries:
         raise RuntimeError(
-            f"{channel_id}: ClickTheCity returned no bounded dated listings; "
+            f"{channel_id}: {source_name} returned no bounded dated listings; "
             "the existing guide is preserved and this channel is not reconciled."
         )
 
@@ -925,7 +924,7 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
         else:
             quarantined += 1
             print(
-                f"{channel_id}: quarantined final ClickTheCity row without stop: "
+                f"{channel_id}: quarantined final {source_name} row without stop: "
                 f"{title!r} at {fmt_dt(start)}"
             )
             continue
@@ -949,7 +948,7 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
             if source_stop is not None else "next listed programme start"
         )
         ET.SubElement(program, "desc", {"lang": "en"}).text = (
-            "ClickTheCity schedule; Philippine time converted to America/Los_Angeles; "
+            f"{source_name} schedule; Philippine time converted to America/Los_Angeles; "
             f"stop time taken from {stop_basis}."
         )
         new_rows.append(program)
@@ -1028,6 +1027,73 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
         "existing real programmes were not edited."
     )
     return added
+
+
+def parse_streamfix_text(raw, schedule_date):
+    """Parse StreamFix's ordered daily listings and retain their confirmed starts."""
+    lines = [line.strip() for line in raw.splitlines() if line.strip()]
+    try:
+        start_at = next(i for i, line in enumerate(lines)
+                        if line.lower() == "schedule for the whole day") + 1
+    except StopIteration as exc:
+        raise RuntimeError("StreamFix page has no whole-day schedule section") from exc
+    end_at = next(
+        (i for i in range(start_at, len(lines))
+         if lines[i].lower().startswith("shows on ")),
+        len(lines),
+    )
+    lines = lines[start_at:end_at]
+    time_re = re.compile(r"^(1[0-2]|0?[1-9]):([0-5][0-9])\\s*(AM|PM)$", re.I)
+    ignored = {
+        "image", "news", "drama", "variety show", "talk show", "game show",
+        "reality show", "kids", "comedy", "film", "sport", "documentary",
+    }
+    current_day = schedule_date
+    previous_minutes = None
+    parsed = []
+    for index, line in enumerate(lines):
+        match = time_re.match(line)
+        if not match:
+            continue
+        hour = int(match.group(1)) % 12
+        if match.group(3).upper() == "PM":
+            hour += 12
+        minute = int(match.group(2))
+        minute_of_day = hour * 60 + minute
+        if previous_minutes is not None and minute_of_day < previous_minutes:
+            current_day += timedelta(days=1)
+        previous_minutes = minute_of_day
+        title = next(
+            (candidate for candidate in lines[index + 1:]
+             if not time_re.match(candidate) and candidate.lower() not in ignored
+             and not candidate.lower().startswith(("up next", "where to watch"))
+             and len(candidate) > 1),
+            None,
+        )
+        if not title:
+            continue
+        manila = datetime.combine(current_day, datetime.min.time()).replace(
+            hour=hour, minute=minute, tzinfo=ZoneInfo("Asia/Manila")
+        )
+        parsed.append((manila.astimezone(LA), title, None))
+    unique = {}
+    for start, title, stop in parsed:
+        unique[start] = (start, title, stop)
+    ordered = sorted(unique.values(), key=lambda item: item[0])
+    if len(ordered) < 8:
+        raise RuntimeError(f"StreamFix returned only {len(ordered)} schedule starts")
+    return ordered
+
+
+def replace_streamfix_channel(root, channel_id, *, source, clock):
+    """Fetch StreamFix's LA-date-selected schedule and reconcile verified rows."""
+    la_today = clock().astimezone(LA).date()
+    raw = source.fetch_schedule(la_today)
+    # StreamFix's den parameter is the LA date; its displayed schedule is Manila time.
+    entries = parse_streamfix_text(raw, la_today + timedelta(days=1))
+    return reconcile_source_channel(
+        root, channel_id, entries, source_name="StreamFix", clock=clock
+    )
 
 
 def purge_competing_source_rows(root, channel_id, forbidden_substrings):
@@ -1583,9 +1649,18 @@ def main():
         except Exception as exc:
             print(f"UPDATER ERROR [kapatid_tv5]: EPG.PW 464818 failed; previous guide preserved: {exc}")
 
-        # ClickTheCity is the sole source owner for these six channels. Use the
-        # user-provided /viva page for VIVA Cinema. The parser tries Reader/static
-        # HTML and then Chromium for JavaScript-rendered schedule rows.
+        # GMA 7 and GTV use StreamFix exclusively; no ClickTheCity or EPG.PW fallback.
+        for channel_id in ("gma", "gtv"):
+            try:
+                count = replace_streamfix_channel(
+                    current, channel_id, source=sources[channel_id], clock=clock
+                )
+                applied_targets.add(channel_id)
+                print(f"{channel_id}: refreshed {count} programmes from StreamFix only.")
+            except Exception as exc:
+                print(f"UPDATER ERROR [{channel_id}]: StreamFix failed; previous guide preserved: {exc}")
+
+        # ClickTheCity remains the sole source for the other configured channels.
         clickthecity_sources = tuple(
             (owner.channel_id, owner.url, owner.min_rows)
             for owner in enabled_clickthecity_owners(DEFAULT_REGISTRY)
