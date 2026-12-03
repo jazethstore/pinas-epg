@@ -138,67 +138,6 @@ class _HttpSource:
         return self._clock()
 
 
-class EpgPwSource(_HttpSource):
-    def fetch_channel(self) -> ET.Element:
-        return ET.fromstring(self.get(
-            f"https://epg.pw/api/epg.xml?channel_id={self.config.source_id}", 90
-        ))
-
-    def fetch_channel_for_date(self, schedule_date: date) -> ET.Element:
-        """Fetch EPG.PW's dated JSON starts so the next day's first listing can bound the final show.
-
-        EPG.PW's rolling XML sometimes assigns a 24-hour stop to its final row
-        while omitting the next day's first programme. The dated JSON endpoint
-        exposes programme starts; we deliberately leave stops blank here so the
-        updater can derive each stop only from the next confirmed source start.
-        """
-        date_token = schedule_date.strftime("%Y%m%d")
-        url = (
-            "https://epg.pw/api/epg.json?"
-            f"channel_id={self.config.source_id}&date={date_token}"
-        )
-        try:
-            payload = json.loads(self.get(url, 90))
-        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-            raise RuntimeError(
-                f"EPG.PW dated JSON for {self.config.source_id} on {date_token} is invalid"
-            ) from exc
-        listings = payload.get("epg_list") if isinstance(payload, dict) else None
-        if not isinstance(listings, list) or not listings:
-            raise RuntimeError(
-                f"EPG.PW dated JSON for {self.config.source_id} on {date_token} has no programme rows"
-            )
-        root = ET.Element("tv")
-        la = ZoneInfo("America/Los_Angeles")
-        parsed = []
-        for item in listings:
-            if not isinstance(item, dict):
-                continue
-            title = " ".join(str(item.get("title") or "").split())
-            raw_start = item.get("start_date")
-            if not title or not isinstance(raw_start, str):
-                continue
-            try:
-                start = datetime.fromisoformat(raw_start)
-            except ValueError:
-                continue
-            if start.tzinfo is None:
-                start = start.replace(tzinfo=timezone.utc)
-            parsed.append((start.astimezone(la), title))
-        parsed.sort(key=lambda item: item[0])
-        for start, title in parsed:
-            row = ET.SubElement(root, "programme", {
-                "channel": self.config.channel_id,
-                "start": start.strftime("%Y%m%d%H%M%S %z"),
-            })
-            ET.SubElement(row, "title").text = title
-        if not parsed:
-            raise RuntimeError(
-                f"EPG.PW dated JSON for {self.config.source_id} on {date_token} has no valid programme starts"
-            )
-        return root
-
-
 class ClickTheCitySource(_HttpSource):
     def fetch_page(self, url: str | None = None) -> str:
         return self.get(url or self.config.url, 45).decode("utf-8", errors="replace")
@@ -377,14 +316,6 @@ class FamilyFactory(Protocol):
     def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient: ...
 
 
-class PhilippineDomesticFactory:
-    """Creates EPG.PW source clients only."""
-    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
-        if config.kind != "epgpw":
-            raise ValueError(f"PhilippineDomesticFactory cannot create {config.kind!r}")
-        return EpgPwSource(config, http_get, clock)
-
-
 class CombinedPhFactory:
     def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
         if config.kind != "combined_ph":
@@ -459,7 +390,6 @@ class StreamFixFactory:
 
 
 FAMILY_FACTORIES: Mapping[str, type] = {
-    "epgpw": PhilippineDomesticFactory,
     "combined_ph": CombinedPhFactory,
     "filmtheque": FilmthequeFactory,
     "clickthecity": ClickTheCityFamilyFactory,
@@ -482,6 +412,8 @@ def build_source_registry(
     """Build exactly one concrete source client for each validated channel owner."""
     result: dict[str, SourceClient] = {}
     for key, owner in owners.items():
+        if not getattr(owner, "enabled", True):
+            continue
         config = SourceConfig(
             channel_id=owner.channel_id,
             kind=owner.kind,
