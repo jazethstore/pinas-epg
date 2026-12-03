@@ -419,12 +419,52 @@ class OnTVTonightFactory:
         return OnTVTonightSource(config, http_get, clock)
 
 
+class StreamFixSource(_HttpSource):
+    """StreamFix Philippines guide rendered as visible page text."""
+    def fetch_schedule(self, schedule_date: date) -> str:
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError as exc:
+            raise RuntimeError("Playwright is required to read StreamFix schedules") from exc
+        url = f"{self.config.url}?den={schedule_date.isoformat()}"
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            try:
+                page = browser.new_page(
+                    locale="en-PH", timezone_id="Asia/Manila",
+                    user_agent=(
+                        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                        "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                    ),
+                )
+                response = page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                try:
+                    page.wait_for_load_state("networkidle", timeout=12000)
+                except Exception:
+                    pass
+                if response is not None and response.status >= 400:
+                    raise RuntimeError(f"StreamFix returned HTTP {response.status}")
+                return page.locator("body").inner_text(timeout=15000)
+            finally:
+                browser.close()
+
+
+class StreamFixFactory:
+    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
+        if config.kind != "streamfix":
+            raise ValueError(f"StreamFixFactory cannot create {config.kind!r}")
+        if not config.url:
+            raise ValueError(f"StreamFix URL missing for {config.channel_id}")
+        return StreamFixSource(config, http_get, clock)
+
+
 FAMILY_FACTORIES: Mapping[str, type] = {
     "epgpw": PhilippineDomesticFactory,
     "combined_ph": CombinedPhFactory,
     "filmtheque": FilmthequeFactory,
     "clickthecity": ClickTheCityFamilyFactory,
     "ontvtonight": OnTVTonightFactory,
+    "streamfix": StreamFixFactory,
 }
 
 
