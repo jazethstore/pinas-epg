@@ -1043,7 +1043,7 @@ def parse_streamfix_text(raw, schedule_date):
         len(lines),
     )
     lines = lines[start_at:end_at]
-    time_re = re.compile(r"^(1[0-2]|0?[1-9]):([0-5][0-9])\\s*(AM|PM)$", re.I)
+    time_re = re.compile(r"^(1[0-2]|0?[1-9]):([0-5][0-9])\s*(AM|PM)$", re.I)
     ignored = {
         "image", "news", "drama", "variety show", "talk show", "game show",
         "reality show", "kids", "comedy", "film", "sport", "documentary",
