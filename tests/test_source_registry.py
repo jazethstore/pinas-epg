@@ -44,6 +44,10 @@ class SourceRegistryTests(unittest.TestCase):
             DEFAULT_REGISTRY["viva_cinema"].url,
             "https://www.clickthecity.com/tv/channels/viva-cinema",
         )
+        # ClickTheCity explicitly has no currently published GTV schedule;
+        # keep its last-known XML and let scheduled retries continue.
+        self.assertFalse(DEFAULT_REGISTRY["gtv"].required)
+        self.assertNotIn("gtv", required_channel_ids())
 
     def test_former_placeholder_channels_have_verified_clickthecity_owners(self):
         required = required_channel_ids()
