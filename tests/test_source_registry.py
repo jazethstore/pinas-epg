@@ -32,8 +32,8 @@ class SourceRegistryTests(unittest.TestCase):
             "kapamilya_channel": ("clickthecity", "184"),
             "solar_flix": ("clickthecity", "137"),
             "viva_cinema": ("clickthecity", "155"),
-            "gma": ("streamfix", "gma"),
-            "gtv": ("streamfix", "gtv"),
+            "gma": ("clickthecity", "2"),
+            "gtv": ("clickthecity", "143"),
             "tv5": ("clickthecity", "5"),
             "jeepney_tv": ("clickthecity", "179"),
         }
@@ -47,16 +47,16 @@ class SourceRegistryTests(unittest.TestCase):
             DEFAULT_REGISTRY["gmapinoytv_asia"].url,
             "https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg",
         )
-        for channel_id in ("gma", "gtv"):
+        for channel_id, netid in (("gma", "2"), ("gtv", "143")):
             owner = DEFAULT_REGISTRY[channel_id]
             self.assertTrue(owner.required)
-            self.assertEqual(owner.kind, "streamfix")
-            self.assertEqual(owner.source_id, channel_id)
+            self.assertEqual(owner.kind, "clickthecity")
+            self.assertEqual(owner.source_id, netid)
             self.assertEqual(
                 owner.url,
-                f"https://www.streamfix.io/en/tv-guide/philippines/{channel_id}",
+                f"https://www.clickthecity.com/tv/channels/{channel_id}",
             )
-            self.assertNotIn(owner, enabled_clickthecity_owners())
+            self.assertIn(owner, enabled_clickthecity_owners())
 
     def test_anc_singapore_is_disabled_until_regional_source_is_verified(self):
         owner = DEFAULT_REGISTRY["anc_singapore"]
