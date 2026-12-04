@@ -1377,8 +1377,7 @@ def main():
         # listings, but are not refreshed until verified replacement sources
         # are configured. No retired source is queried as a fallback.
 
-        # ClickTheCity is the sole source for every configured ClickTheCity channel,
-        # including GMA 7 (network ID 2) and GTV (network ID 143).
+        # ClickTheCity remains the sole source only for channels assigned to it.
         clickthecity_sources = tuple(
             (owner.channel_id, owner.url, owner.min_rows)
             for owner in enabled_clickthecity_owners(DEFAULT_REGISTRY)
@@ -1386,7 +1385,6 @@ def main():
         )
         if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
             for channel_id, url, minimum_rows in clickthecity_sources:
-                # Sequential requests are spaced to avoid unnecessary load on the schedule provider.
                 sleep(1)
                 try:
                     count = replace_clickthecity_channel(
@@ -1397,6 +1395,19 @@ def main():
                     print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
                 except Exception as exc:
                     print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
+
+        # GMA 7 and GTV use StreamFix as their primary and only configured source.
+        # A failed/blocked/empty StreamFix response preserves the existing XML;
+        # no automatic provider substitution is permitted.
+        for channel_id in ("gma", "gtv"):
+            try:
+                count = replace_streamfix_channel(
+                    current, channel_id, source=sources[channel_id], clock=clock
+                )
+                applied_targets.add(channel_id)
+                print(f"{channel_id}: refreshed {count} programmes from its sole StreamFix source.")
+            except Exception as exc:
+                print(f"UPDATER ERROR [{channel_id}]: StreamFix source failed; previous guide preserved: {exc}")
 
         # GMA Pinoy TV: Filmtheque is the sole source.
         try:
