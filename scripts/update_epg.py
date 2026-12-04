@@ -1396,19 +1396,6 @@ def main():
                 except Exception as exc:
                     print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
 
-        # GMA 7 and GTV use StreamFix as their primary and only configured source.
-        # A failed/blocked/empty StreamFix response preserves the existing XML;
-        # no automatic provider substitution is permitted.
-        for channel_id in ("gma", "gtv"):
-            try:
-                count = replace_streamfix_channel(
-                    current, channel_id, source=sources[channel_id], clock=clock
-                )
-                applied_targets.add(channel_id)
-                print(f"{channel_id}: refreshed {count} programmes from its sole StreamFix source.")
-            except Exception as exc:
-                print(f"UPDATER ERROR [{channel_id}]: StreamFix source failed; previous guide preserved: {exc}")
-
         # GMA Pinoy TV: Filmtheque is the sole source.
         try:
             count = refresh_filmtheque_gma_channel(
