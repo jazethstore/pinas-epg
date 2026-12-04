@@ -15,7 +15,7 @@ class SourceRegistryTests(unittest.TestCase):
         self.assertNotIn("epgpw", {owner.kind for owner in DEFAULT_REGISTRY.values()})
 
     def test_channels_without_verified_replacements_are_retained_but_disabled(self):
-        for channel_id in ("cinemaone", "tfc", "kapatid_tv5"):
+        for channel_id in ("cinemaone", "tfc"):
             with self.subTest(channel=channel_id):
                 owner = DEFAULT_REGISTRY[channel_id]
                 self.assertEqual(owner.kind, "retained")
@@ -36,6 +36,7 @@ class SourceRegistryTests(unittest.TestCase):
             "gtv": ("clickthecity", "143"),
             "tv5": ("clickthecity", "5"),
             "jeepney_tv": ("clickthecity", "179"),
+            "kapatid_tv5": ("tvpassport", "11379"),
         }
         for channel_id, expected_owner in expected.items():
             with self.subTest(channel=channel_id):
