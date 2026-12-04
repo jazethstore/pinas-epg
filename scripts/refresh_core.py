@@ -283,6 +283,78 @@ class CombinedPhSource(_HttpSource):
         return ET.fromstring(self.get(self.FEED_URL, 120))
 
 
+
+class TVPassportSource(_HttpSource):
+    """TV Passport Kapatid TV5 guide rendered and pinned to Pacific time."""
+    def fetch_day_text(self, schedule_date: date) -> str:
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError as exc:
+            raise RuntimeError("Playwright is required for TV Passport timezone selection") from exc
+        url = (
+            f"{self.config.url.rstrip('/')}/{schedule_date.isoformat()}"
+            "?tz=America%2FLos_Angeles"
+        )
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            try:
+                context = browser.new_context(
+                    locale="en-US",
+                    timezone_id="America/Los_Angeles",
+                    user_agent=(
+                        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                        "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                    ),
+                )
+                page = context.new_page()
+                response = page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                if response is not None and response.status >= 400:
+                    raise RuntimeError(f"TV Passport returned HTTP {response.status}")
+                try:
+                    page.wait_for_load_state("networkidle", timeout=12000)
+                except Exception:
+                    pass
+                # Explicitly select the Pacific zone in the site's own selector;
+                # browser timezone alone is not proof that the guide changed zones.
+                selection = page.evaluate("""() => {
+                    const selects = Array.from(document.querySelectorAll('select'));
+                    for (const select of selects) {
+                        const option = Array.from(select.options).find(o =>
+                            /America\\/Los_Angeles/i.test(o.value) ||
+                            /Pacific( Standard)? Time/i.test(o.textContent || '')
+                        );
+                        if (option) {
+                            select.value = option.value;
+                            select.dispatchEvent(new Event('input', {bubbles:true}));
+                            select.dispatchEvent(new Event('change', {bubbles:true}));
+                            return {value: option.value, label: (option.textContent || '').trim()};
+                        }
+                    }
+                    return null;
+                }""")
+                if selection is None:
+                    raise RuntimeError("TV Passport Pacific timezone option was not found; refusing unverified times")
+                page.wait_for_timeout(1800)
+                heading = page.locator("h1").inner_text(timeout=10000)
+                if "Kapatid TV5" not in heading:
+                    raise RuntimeError(f"Unexpected TV Passport station heading: {heading!r}")
+                body = page.locator("body").inner_text(timeout=15000)
+                if "Your Time Zone" not in body or len(body) < 300:
+                    raise RuntimeError("TV Passport returned an incomplete guide page")
+                return body
+            finally:
+                browser.close()
+
+
+class TVPassportFactory:
+    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
+        if config.kind != "tvpassport":
+            raise ValueError(f"TVPassportFactory cannot create {config.kind!r}")
+        if not config.url:
+            raise ValueError(f"TV Passport URL missing for {config.channel_id}")
+        return TVPassportSource(config, http_get, clock)
+
+
 class OnTVTonightSource(_HttpSource):
     """Render the selected OnTVTonight page in the XMLTV owner's local timezone."""
     def fetch_page(self) -> str:
@@ -454,6 +526,7 @@ FAMILY_FACTORIES: Mapping[str, type] = {
     "filmtheque": FilmthequeFactory,
     "clickthecity": ClickTheCityFamilyFactory,
     "ontvtonight": OnTVTonightFactory,
+    "tvpassport": TVPassportFactory,
     "streamfix": StreamFixFactory,
 }
 

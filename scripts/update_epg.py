@@ -61,6 +61,89 @@ def fmt_dt(dt):
     return dt.strftime("%Y%m%d%H%M%S %z")
 
 
+
+def parse_tvpassport_text(text, schedule_date):
+    """Parse TV Passport's visible time/title rows as Pacific-local starts."""
+    lines = [re.sub(r"\s+", " ", line).strip() for line in (text or "").splitlines()]
+    time_re = re.compile(r"^(\d{1,2}:\d{2}\s*[AP]M)$", re.I)
+    excluded = {
+        "today", "tomorrow", "your time zone", "select", "tv schedule for kapatid tv5",
+        "about tv passport", "quick links", "tv listings",
+    }
+    found = []
+    for index, line in enumerate(lines):
+        match = time_re.fullmatch(line)
+        if not match:
+            continue
+        title = next((candidate for candidate in lines[index + 1:index + 4]
+                      if candidate and candidate.casefold() not in excluded
+                      and not time_re.fullmatch(candidate)
+                      and not candidate.lower().startswith(("basketball games featuring", "newscast anchored", "a story of", "the longest", "host "))), None)
+        if not title:
+            continue
+        try:
+            clock_time = datetime.strptime(match.group(1).upper().replace(" ", ""), "%I:%M%p").time()
+        except ValueError:
+            continue
+        found.append((clock_time, title))
+    # The station's daily grid can roll past midnight. Preserve source order
+    # and advance the calendar when the clock moves backwards.
+    result = []
+    day = schedule_date
+    previous = None
+    for clock_time, title in found:
+        if previous is not None and clock_time <= previous:
+            day += timedelta(days=1)
+        start = datetime.combine(day, clock_time, LA)
+        if result and start == result[-1][0]:
+            continue
+        result.append((start, title))
+        previous = clock_time
+    # Repeated page headers and duplicate rows are not accepted as evidence.
+    unique = {}
+    for start, title in result:
+        unique[start] = title
+    return sorted(((start, title) for start, title in unique.items()), key=lambda row: row[0])
+
+
+def refresh_tvpassport_kapatid(root, *, source, clock):
+    """Refresh Kapatid TV5 International exclusively from TV Passport station 11379."""
+    today = clock().astimezone(LA).date()
+    entries = []
+    dates_ok = []
+    for offset in range(4):
+        day = today + timedelta(days=offset)
+        body = source.fetch_day_text(day)
+        rows = parse_tvpassport_text(body, day)
+        if len(rows) < 8:
+            raise RuntimeError(
+                f"TV Passport returned only {len(rows)} parseable Kapatid TV5 rows for {day}; "
+                "previous guide preserved."
+            )
+        entries.extend(rows)
+        dates_ok.append(day.isoformat())
+    entries.sort(key=lambda row: row[0])
+    deduped = {}
+    for start, title in entries:
+        if start not in deduped:
+            deduped[start] = title
+        elif deduped[start].casefold() != title.casefold():
+            raise RuntimeError(
+                f"TV Passport conflicting titles at {fmt_dt(start)}: "
+                f"{deduped[start]!r} vs {title!r}"
+            )
+    normalized = sorted(deduped.items(), key=lambda row: row[0])
+    # A stop is established only by the next independently listed start;
+    # the final row is intentionally left unbounded and quarantined.
+    if len(normalized) < 8:
+        raise RuntimeError("TV Passport did not provide enough unique Kapatid listings")
+    print("Kapatid TV5: TV Passport Pacific guide dates loaded: " + ", ".join(dates_ok))
+    return reconcile_source_channel(
+        root, "kapatid_tv5", normalized,
+        source_name="TV Passport (Pacific / America/Los_Angeles)", clock=clock
+    )
+
+
 def parse_clickthecity_json(payload, *, expected_netid=None, today=None):
     """Parse ClickTheCity JSON into verified (start, stop, title) rows.
 
@@ -570,7 +653,7 @@ def _fetch_clickthecity_browser_text(url):
                 page.wait_for_function(
                     """() => {
                         const text = document.body?.innerText || "";
-                        const rows = text.match(/\\b\\d{1,2}:\\d{2}\\s*[AP]M\\s*[–—-]\\s*\\S+/gi) || [];
+                        const rows = text.match(/\\b\d{1,2}:\d{2}\s*[AP]M\s*[–—-]\s*\\S+/gi) || [];
                         return rows.length >= 8 || /Could not load channel data/i.test(text);
                     }""",
                     timeout=15000,
@@ -1396,6 +1479,19 @@ def main():
                 except Exception as exc:
                     print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
 
+        # Kapatid TV5 International: TV Passport station 11379, Pacific time only.
+        try:
+            count = refresh_tvpassport_kapatid(
+                current, source=sources["kapatid_tv5"], clock=clock
+            )
+            applied_targets.add("kapatid_tv5")
+            print(f"kapatid_tv5: refreshed {count} programmes from TV Passport.")
+        except Exception as exc:
+            print(
+                f"UPDATER ERROR [kapatid_tv5]: TV Passport failed; "
+                f"previous guide preserved: {exc}"
+            )
+
         # GMA Pinoy TV: Filmtheque is the sole source.
         try:
             count = refresh_filmtheque_gma_channel(
@@ -1445,7 +1541,7 @@ def main():
         expected_targets = {key for key, owner in DEFAULT_REGISTRY.items() if owner.required}
         optional_targets = sorted(set(DEFAULT_REGISTRY) - expected_targets)
         missing_targets = sorted(expected_targets - applied_targets)
-        no_active_source_channels = {"cinemaone", "tfc", "kapatid_tv5"}
+        no_active_source_channels = {"cinemaone", "tfc"}
         for optional in optional_targets:
             if optional not in applied_targets:
                 if optional in no_active_source_channels:
