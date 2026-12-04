@@ -1,0 +1,32 @@
+import unittest
+from pathlib import Path
+
+from scripts.deps import DEFAULT_REGISTRY
+
+
+class PermanentSourcePolicyTests(unittest.TestCase):
+    def test_no_active_source_channels_are_disabled_and_optional(self):
+        for channel_id in ("cinemaone", "tfc", "kapatid_tv5"):
+            owner = DEFAULT_REGISTRY[channel_id]
+            with self.subTest(channel=channel_id):
+                self.assertEqual(owner.kind, "retained")
+                self.assertFalse(owner.enabled)
+                self.assertFalse(owner.required)
+
+    def test_retired_provider_is_forbidden_in_registry_and_updater_implementation(self):
+        root = Path(__file__).resolve().parents[1]
+        paths = (
+            root / "scripts" / "deps.py",
+            root / "scripts" / "update_epg.py",
+            root / "scripts" / "refresh_core.py",
+        )
+        forbidden = ("epgpw", "epg.pw", "epg-pw", "epg_pw")
+        for path in paths:
+            source = path.read_text(encoding="utf-8").casefold()
+            with self.subTest(path=path.name):
+                for token in forbidden:
+                    self.assertNotIn(token, source)
+
+
+if __name__ == "__main__":
+    unittest.main()
