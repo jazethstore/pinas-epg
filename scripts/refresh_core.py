@@ -521,6 +521,21 @@ class StreamFixFactory:
         return StreamFixSource(config, http_get, clock)
 
 
+class EpgPwSource(_HttpSource):
+    """EPG.PW XMLTV client; policy restricts this provider to TFC only."""
+    def fetch_xml(self) -> bytes:
+        return self.get(self.config.url, 45)
+
+
+class EpgPwFactory:
+    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
+        if config.kind != "epgpw" or config.channel_id != "tfc" or config.source_id != "474984":
+            raise ValueError("EPG.PW is permitted only for TFC channel 474984")
+        if not config.url.startswith("https://epg.pw/api/epg.xml?channel_id=474984"):
+            raise ValueError("Unexpected EPG.PW TFC endpoint")
+        return EpgPwSource(config, http_get, clock)
+
+
 FAMILY_FACTORIES: Mapping[str, type] = {
     "combined_ph": CombinedPhFactory,
     "filmtheque": FilmthequeFactory,
@@ -528,6 +543,7 @@ FAMILY_FACTORIES: Mapping[str, type] = {
     "ontvtonight": OnTVTonightFactory,
     "tvpassport": TVPassportFactory,
     "streamfix": StreamFixFactory,
+    "epgpw": EpgPwFactory,
 }
 
 
