@@ -30,6 +30,8 @@ class ClickTheCityProbeTests(unittest.TestCase):
             "tv5": "5",
             "jeepney_tv": "179",
             "anc_singapore": "13",
+            "gma": "2",
+            "gtv": "143",
         })
 
     def test_new_channel_pages_are_registered_without_fake_legacy_ids(self):
