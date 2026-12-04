@@ -42,19 +42,20 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           published=0
           updater_status=0
+          mkdir -p diagnostics
           for attempt in 1 2 3; do
             echo "EPG refresh attempt $attempt"
             git fetch origin "$GITHUB_REF_NAME"
             git reset --hard "origin/$GITHUB_REF_NAME"
-            python -m unittest discover -s tests -v
-            python scripts/clickthecity_probe.py
+            python -m unittest discover -s tests -v 2>&1 | tee diagnostics/tests.log
+            python scripts/clickthecity_probe.py 2>&1 | tee diagnostics/probe.log
             # Save the updater exit status, but do not discard successful sibling
             # updates if a required channel failed later in the same run.
             set +e
-            EPG_ENABLE_CLICKTHECITY_LEGACY_POST=0 python scripts/update_epg.py 2>&1 | tee updater.log
+            EPG_ENABLE_CLICKTHECITY_LEGACY_POST=0 python scripts/update_epg.py 2>&1 | tee diagnostics/updater.log
             updater_status=${PIPESTATUS[0]}
             set -e
-            python scripts/validate_epg.py pinas_epg001.xml
+            python scripts/validate_epg.py pinas_epg001.xml 2>&1 | tee diagnostics/validate.log
             if git diff --quiet -- pinas_epg001.xml; then
               echo "No EPG changes to publish."
               published=1
@@ -177,6 +178,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: updater-run-log
-          path: updater.log
+          path: diagnostics/updater.log
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Preserve test, probe, updater and validation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: epg-run-diagnostics
+          path: diagnostics/
           if-no-files-found: warn
           retention-days: 30
