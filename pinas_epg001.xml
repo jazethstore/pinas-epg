@@ -15517,6 +15517,9 @@
   <programme channel="gmapinoytv_asia" start="20261205214700 -0800" stop="20261205233200 -0800">
     <title>All-Out Sundays</title>
   </programme>
+  <programme start="20261205215000 -0800" stop="20261205230000 -0800" channel="tfc">
+    <title>An Inconvenient Love</title>
+  </programme>
   <programme channel="cinemaone" start="20261205230000 -0800" stop="20261206010000 -0800">
     <title>Ang Larawan</title>
   </programme>
