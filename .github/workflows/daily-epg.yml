@@ -124,7 +124,7 @@ jobs:
                       )
 
                   verified_counts = {}
-                  for channel_id in ("gma", "gtv"):
+                  for channel_id in ("gma", "gtv", "kapatid_tv5"):
                       expected = channel_signature(published_root, channel_id)
                       actual = channel_signature(root, channel_id)
                       if not expected:
@@ -180,7 +180,7 @@ jobs:
                   print(
                       f"WORKER VERIFIED: HTTP 200; {len(programmes)} programmes; "
                       f"{verified_counts['gma']} GMA rows and "
-                      f"{verified_counts['gtv']} GTV rows match the published repository XML; "
+                      f"{verified_counts['gtv']} GTV rows and {verified_counts['kapatid_tv5']} Kapatid TV5 rows match the published repository XML; "
                       f"{len(cinema)} Cinema One rows; zero Cinema One entries over 8 hours; "
                       "Part 1/Part 2 boundary is correct."
                   )
