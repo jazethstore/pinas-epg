@@ -32,8 +32,8 @@ class SourceRegistryTests(unittest.TestCase):
             "kapamilya_channel": ("clickthecity", "184"),
             "solar_flix": ("clickthecity", "137"),
             "viva_cinema": ("clickthecity", "155"),
-            "gma": ("streamfix", "gma"),
-            "gtv": ("streamfix", "gtv"),
+            "gma": ("clickthecity", "2"),
+            "gtv": ("clickthecity", "143"),
             "tv5": ("clickthecity", "5"),
             "jeepney_tv": ("clickthecity", "179"),
         }
@@ -47,13 +47,13 @@ class SourceRegistryTests(unittest.TestCase):
             DEFAULT_REGISTRY["gmapinoytv_asia"].url,
             "https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg",
         )
-        for channel_id in ("gma", "gtv"):
+        for channel_id, netid, slug in (("gma", "2", "gma"), ("gtv", "143", "gtv")):
             owner = DEFAULT_REGISTRY[channel_id]
             self.assertTrue(owner.required)
-            self.assertTrue(owner.url.startswith(
-                "https://www.streamfix.io/en/tv-guide/philippines/"
-            ))
-            self.assertNotIn(owner, enabled_clickthecity_owners())
+            self.assertEqual(owner.kind, "clickthecity")
+            self.assertEqual(owner.source_id, netid)
+            self.assertEqual(owner.url, f"https://www.clickthecity.com/tv/channels/{slug}")
+            self.assertIn(owner, enabled_clickthecity_owners())
 
     def test_anc_singapore_is_disabled_until_regional_source_is_verified(self):
         owner = DEFAULT_REGISTRY["anc_singapore"]
@@ -65,8 +65,8 @@ class SourceRegistryTests(unittest.TestCase):
         owners = [o for o in DEFAULT_REGISTRY.values() if o.kind == "clickthecity" and o.enabled]
         self.assertGreaterEqual(len(owners), 6)
         self.assertTrue(all(o.url.startswith("https://www.clickthecity.com/") for o in owners))
-        self.assertNotIn("gma", {o.channel_id for o in owners})
-        self.assertNotIn("gtv", {o.channel_id for o in owners})
+        self.assertIn("gma", {o.channel_id for o in owners})
+        self.assertIn("gtv", {o.channel_id for o in owners})
 
     def test_invalid_registry_is_rejected(self):
         with self.assertRaises(ValueError):
