@@ -25,9 +25,9 @@ DEFAULT_REGISTRY = {
     "kapamilya_channel": ChannelOwner("kapamilya_channel", "clickthecity", "184", "https://www.clickthecity.com/tv/channels/kapamilya-channel"),
     "solar_flix": ChannelOwner("solar_flix", "clickthecity", "137", "https://www.clickthecity.com/tv/channels/solar-flix"),
     "viva_cinema": ChannelOwner("viva_cinema", "clickthecity", "155", "https://www.clickthecity.com/tv/channels/viva-cinema"),
-    # StreamFix is the primary source for GMA 7 and GTV; investigate alternatives only if it fails.
-    "gma": ChannelOwner("gma", "streamfix", "gma", "https://www.streamfix.io/en/tv-guide/philippines/gma", 8),
-    "gtv": ChannelOwner("gtv", "streamfix", "gtv", "https://www.streamfix.io/en/tv-guide/philippines/gtv", 8),
+    # GMA 7 and GTV use ClickTheCity as their sole authoritative source.
+    "gma": ChannelOwner("gma", "clickthecity", "2", "https://www.clickthecity.com/tv/channels/gma", 8),
+    "gtv": ChannelOwner("gtv", "clickthecity", "143", "https://www.clickthecity.com/tv/channels/gtv", 8),
     "tv5": ChannelOwner("tv5", "clickthecity", "5", "https://www.clickthecity.com/tv/channels/tv5", 4),
     "jeepney_tv": ChannelOwner("jeepney_tv", "clickthecity", "179", "https://www.clickthecity.com/tv/channels/jeepney-tv", 4),
     # Netid 13 is Philippine ANC, not verified for the Singapore feed.
