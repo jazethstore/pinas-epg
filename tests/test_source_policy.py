@@ -10,7 +10,7 @@ from datetime import datetime, timezone, timedelta
 
 class PermanentSourcePolicyTests(unittest.TestCase):
     def test_no_active_source_channels_are_disabled_and_optional(self):
-        for channel_id in ("cinemaone", "tfc"):
+        for channel_id in ("cinemaone",):
             owner = DEFAULT_REGISTRY[channel_id]
             with self.subTest(channel=channel_id):
                 self.assertEqual(owner.kind, "retained")
@@ -28,13 +28,13 @@ class PermanentSourcePolicyTests(unittest.TestCase):
         self.assertIn("NO ACTIVE SOURCE [cinemaone]", report)
         self.assertIn("retained_rows=1", report)
         self.assertIn("retained_data_expired=YES", report)
-        self.assertIn("NO ACTIVE SOURCE [tfc]", report)
+        self.assertNotIn("NO ACTIVE SOURCE [tfc]", report)
         self.assertNotIn("NO ACTIVE SOURCE [kapatid_tv5]", report)
 
     def test_updater_emits_no_active_source_status_for_retained_channels(self):
         updater = (Path(__file__).resolve().parents[1] / "scripts" / "update_epg.py").read_text(encoding="utf-8")
         self.assertIn("NO ACTIVE SOURCE", updater)
-        for channel_id in ("cinemaone", "tfc"):
+        for channel_id in ("cinemaone",):
             self.assertIn(channel_id, updater)
 
     def test_kapatid_tv5_uses_tvpassport_and_not_retained_owner(self):
@@ -66,19 +66,11 @@ Host helps ordinary citizens.
         self.assertEqual(rows[0][1], "Frontline Pilipinas")
         self.assertEqual(rows[1][1], "Kusina ni Mamang")
 
-    def test_retired_provider_is_forbidden_in_registry_and_updater_implementation(self):
-        root = Path(__file__).resolve().parents[1]
-        paths = (
-            root / "scripts" / "deps.py",
-            root / "scripts" / "update_epg.py",
-            root / "scripts" / "refresh_core.py",
-        )
-        forbidden = ("epgpw", "epg.pw", "epg-pw", "epg_pw")
-        for path in paths:
-            source = path.read_text(encoding="utf-8").casefold()
-            with self.subTest(path=path.name):
-                for token in forbidden:
-                    self.assertNotIn(token, source)
+    def test_epgpw_implementation_is_restricted_to_tfc(self):
+        self.assertEqual({key for key, owner in DEFAULT_REGISTRY.items() if owner.kind == "epgpw"}, {"tfc"})
+        updater = (Path(__file__).resolve().parents[1] / "scripts" / "update_epg.py").read_text(encoding="utf-8").casefold()
+        self.assertIn("refresh_epgpw_tfc", updater)
+        self.assertNotIn("no active source [tfc]", updater)
 
 
 if __name__ == "__main__":
