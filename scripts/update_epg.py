@@ -1445,9 +1445,30 @@ def main():
         expected_targets = {key for key, owner in DEFAULT_REGISTRY.items() if owner.required}
         optional_targets = sorted(set(DEFAULT_REGISTRY) - expected_targets)
         missing_targets = sorted(expected_targets - applied_targets)
+        no_active_source_channels = {"cinemaone", "tfc", "kapatid_tv5"}
         for optional in optional_targets:
             if optional not in applied_targets:
-                print(f"UPDATER NOTE [{optional}]: optional placeholder/unverified source; retaining existing schedule.")
+                if optional in no_active_source_channels:
+                    retained = current.findall(f"programme[@channel='{optional}']")
+                    valid_stops = [
+                        parse_dt(row.get("stop"))
+                        for row in retained
+                        if parse_dt(row.get("stop")) is not None
+                    ]
+                    latest_stop = max(valid_stops) if valid_stops else None
+                    expired = latest_stop is None or latest_stop <= clock()
+                    latest_text = (
+                        latest_stop.astimezone(LA).strftime("%Y-%m-%d %I:%M %p %Z")
+                        if latest_stop else "none"
+                    )
+                    print(
+                        f"NO ACTIVE SOURCE [{optional}]: retained_rows={len(retained)}; "
+                        f"latest_retained_stop={latest_text}; "
+                        f"retained_data_expired={'YES' if expired else 'NO'}; "
+                        "no replacement is activated and no programmes are fabricated."
+                    )
+                else:
+                    print(f"UPDATER NOTE [{optional}]: optional placeholder/unverified source; retaining existing schedule.")
         if missing_targets:
             print(
                 "UPDATER ERROR: channel refresh failures/insufficient source data: "
