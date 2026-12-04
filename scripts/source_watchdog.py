@@ -6,7 +6,10 @@ from zoneinfo import ZoneInfo
 import os
 import xml.etree.ElementTree as ET
 
-from deps import DEFAULT_REGISTRY
+try:
+    from deps import DEFAULT_REGISTRY
+except ImportError:
+    from scripts.deps import DEFAULT_REGISTRY
 
 XML_PATH = Path("pinas_epg001.xml")
 WATCHED = ("cinemaone", "tfc", "kapatid_tv5")
