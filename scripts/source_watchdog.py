@@ -11,7 +11,7 @@ try:
 except ImportError:
     from scripts.deps import DEFAULT_REGISTRY
 
-XML_PATH = Path("pinas_epg001.xml")
+XML_PATH = Path(__file__).resolve().parents[1] / "pinas_epg001.xml"
 WATCHED = ("cinemaone", "tfc", "kapatid_tv5")
 LA = ZoneInfo("America/Los_Angeles")
 
