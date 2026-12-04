@@ -35,6 +35,7 @@ ALIASES = {
     "viva_cinema": ["VIVA Cinema", "Viva Cinemas"],
     "solar_flix": ["Solar Flix", "SolarFlix"],
     "gma": ["GMA 7", "GMA", "GMA-7"],
+    "gtv": ["GTV"],
     "kapamilya_channel": ["Kapamilya Channel"],
 }
 
@@ -1376,18 +1377,8 @@ def main():
         # listings, but are not refreshed until verified replacement sources
         # are configured. No retired source is queried as a fallback.
 
-        # GMA 7 and GTV use StreamFix exclusively.
-        for channel_id in ("gma", "gtv"):
-            try:
-                count = replace_streamfix_channel(
-                    current, channel_id, source=sources[channel_id], clock=clock
-                )
-                applied_targets.add(channel_id)
-                print(f"{channel_id}: refreshed {count} programmes from StreamFix only.")
-            except Exception as exc:
-                print(f"UPDATER ERROR [{channel_id}]: StreamFix failed; previous guide preserved: {exc}")
-
-        # ClickTheCity remains the sole source for the other configured channels.
+        # ClickTheCity is the sole source for every configured ClickTheCity channel,
+        # including GMA 7 (network ID 2) and GTV (network ID 143).
         clickthecity_sources = tuple(
             (owner.channel_id, owner.url, owner.min_rows)
             for owner in enabled_clickthecity_owners(DEFAULT_REGISTRY)
@@ -1395,7 +1386,7 @@ def main():
         )
         if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
             for channel_id, url, minimum_rows in clickthecity_sources:
-                # Six sequential form requests; keep at least one second between channels.
+                # Sequential requests are spaced to avoid unnecessary load on the schedule provider.
                 sleep(1)
                 try:
                     count = replace_clickthecity_channel(
