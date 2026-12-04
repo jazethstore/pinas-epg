@@ -24,5 +24,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Report channels with no active source
-        working-directory: scripts
-        run: python source_watchdog.py
+        run: python scripts/source_watchdog.py
