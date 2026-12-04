@@ -64,8 +64,8 @@ def fmt_dt(dt):
 
 def parse_tvpassport_text(text, schedule_date):
     """Parse TV Passport's visible time/title rows as Pacific-local starts."""
-    lines = [re.sub(r"\\s+", " ", line).strip() for line in (text or "").splitlines()]
-    time_re = re.compile(r"^(\\d{1,2}:\\d{2}\\s*[AP]M)$", re.I)
+    lines = [re.sub(r"\s+", " ", line).strip() for line in (text or "").splitlines()]
+    time_re = re.compile(r"^(\d{1,2}:\d{2}\s*[AP]M)$", re.I)
     excluded = {
         "today", "tomorrow", "your time zone", "select", "tv schedule for kapatid tv5",
         "about tv passport", "quick links", "tv listings",
@@ -653,7 +653,7 @@ def _fetch_clickthecity_browser_text(url):
                 page.wait_for_function(
                     """() => {
                         const text = document.body?.innerText || "";
-                        const rows = text.match(/\\b\\d{1,2}:\\d{2}\\s*[AP]M\\s*[–—-]\\s*\\S+/gi) || [];
+                        const rows = text.match(/\\b\d{1,2}:\d{2}\s*[AP]M\s*[–—-]\s*\\S+/gi) || [];
                         return rows.length >= 8 || /Could not load channel data/i.test(text);
                     }""",
                     timeout=15000,
