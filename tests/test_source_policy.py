@@ -28,9 +28,9 @@ class PermanentSourcePolicyTests(unittest.TestCase):
         self.assertIn("retained_rows=1", report)
         self.assertIn("retained_data_expired=YES", report)
         self.assertIn("NO ACTIVE SOURCE [tfc]", report)
-        self.assertIn("NO ACTIVE SOURCE [kapatid_tv5]", report)
+        self.assertNotIn("NO ACTIVE SOURCE [kapatid_tv5]", report)
 
-    def test_updater_emits_no_active_source_status_for_all_three_channels(self):
+    def test_updater_emits_no_active_source_status_for_retained_channels(self):
         updater = (Path(__file__).resolve().parents[1] / "scripts" / "update_epg.py").read_text(encoding="utf-8")
         self.assertIn("NO ACTIVE SOURCE", updater)
         for channel_id in ("cinemaone", "tfc"):
