@@ -106,6 +106,58 @@ def parse_tvpassport_text(text, schedule_date):
     return sorted(((start, title) for start, title in unique.items()), key=lambda row: row[0])
 
 
+def refresh_epgpw_tfc(root, *, source, clock):
+    """Gap-fill TFC from EPG.PW US XMLTV channel 474984, rendered in Pacific time."""
+    try:
+        feed = ET.fromstring(source.fetch_xml())
+    except ET.ParseError as exc:
+        raise RuntimeError(f"EPG.PW returned malformed XMLTV: {exc}") from exc
+    if feed.tag != "tv":
+        raise RuntimeError(f"EPG.PW returned unexpected XML root {feed.tag!r}")
+
+    matches = []
+    for channel in feed.findall("channel"):
+        names = [" ".join((node.text or "").split()) for node in channel.findall("display-name")]
+        combined = " ".join(names).casefold()
+        if channel.get("id") == "474984" or "the filipino channel" in combined or combined.strip() == "tfc":
+            matches.append((channel, names))
+    if len(matches) != 1:
+        raise RuntimeError(f"EPG.PW TFC identity check failed: expected one channel, found {len(matches)}")
+    channel, names = matches[0]
+    if channel.get("id") != "474984" or not any(
+        "the filipino channel" in name.casefold() or name.casefold() == "tfc" for name in names
+    ):
+        raise RuntimeError(f"EPG.PW channel identity mismatch: id={channel.get('id')!r}, names={names!r}")
+
+    now_utc = clock().astimezone(timezone.utc)
+    rows = []
+    for program in feed.findall("programme"):
+        if program.get("channel") != "474984":
+            continue
+        start, stop = parse_dt(program.get("start")), parse_dt(program.get("stop"))
+        title = " ".join((program.findtext("title") or "").split())
+        if not start or not stop or stop <= start or not title or stop.astimezone(timezone.utc) <= now_utc:
+            continue
+        if stop - start > timedelta(hours=8):
+            continue
+        row = ET.Element("programme", {"start": fmt_dt(start), "stop": fmt_dt(stop), "channel": "tfc"})
+        ET.SubElement(row, "title").text = title
+        rows.append(row)
+    rows.sort(key=lambda row: row.get("start", ""))
+    if len(rows) < source.config.min_rows:
+        raise RuntimeError(f"EPG.PW supplied only {len(rows)} valid current/future TFC programmes; previous guide preserved.")
+    previous_stop = None
+    for row in rows:
+        start, stop = parse_dt(row.get("start")), parse_dt(row.get("stop"))
+        if previous_stop is not None and start < previous_stop:
+            raise RuntimeError("EPG.PW TFC feed contains overlapping programme intervals")
+        previous_stop = stop
+
+    added, skipped, markers = merge_missing_programmes(root, "tfc", rows)
+    print(f"TFC: EPG.PW US channel 474984 in America/Los_Angeles supplied {len(rows)} valid rows; gap-fill added {added}, skipped {skipped}, markers replaced {markers}; existing real rows unchanged.")
+    return len(rows)
+
+
 def refresh_tvpassport_kapatid(root, *, source, clock):
     """Refresh Kapatid TV5 International exclusively from TV Passport station 11379."""
     today = clock().astimezone(LA).date()
@@ -1456,9 +1508,8 @@ def main():
 
         # Each channel has exactly one authoritative owner. No secondary feed is
         # merged into a channel already assigned to another source.
-        # Cinema One, TFC, and Kapatid TV5 retain their last-known XML
-        # listings, but are not refreshed until verified replacement sources
-        # are configured. No retired source is queried as a fallback.
+        # Cinema One retains last-known rows pending a verified source. TFC uses
+        # its single explicit EPG.PW owner; no other channel uses that provider.
 
         # ClickTheCity remains the sole source only for channels assigned to it.
         clickthecity_sources = tuple(
@@ -1478,6 +1529,14 @@ def main():
                     print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
                 except Exception as exc:
                     print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
+
+        # TFC only: EPG.PW US XMLTV channel 474984, Pacific timezone.
+        try:
+            count = refresh_epgpw_tfc(current, source=sources["tfc"], clock=clock)
+            applied_targets.add("tfc")
+            print(f"tfc: refreshed {count} programmes from EPG.PW.")
+        except Exception as exc:
+            print(f"UPDATER ERROR [tfc]: EPG.PW failed; previous guide preserved: {exc}")
 
         # Kapatid TV5 International: TV Passport station 11379, Pacific time only.
         try:
@@ -1541,7 +1600,7 @@ def main():
         expected_targets = {key for key, owner in DEFAULT_REGISTRY.items() if owner.required}
         optional_targets = sorted(set(DEFAULT_REGISTRY) - expected_targets)
         missing_targets = sorted(expected_targets - applied_targets)
-        no_active_source_channels = {"cinemaone", "tfc"}
+        no_active_source_channels = {"cinemaone"}
         for optional in optional_targets:
             if optional not in applied_targets:
                 if optional in no_active_source_channels:
