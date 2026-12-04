@@ -10,12 +10,16 @@ from scripts.deps import (
 
 
 class SourceRegistryTests(unittest.TestCase):
-    def test_registry_has_no_epgpw_owners(self):
+    def test_epgpw_is_assigned_to_tfc_only(self):
         self.assertIs(validate_registry(DEFAULT_REGISTRY), DEFAULT_REGISTRY)
-        self.assertNotIn("epgpw", {owner.kind for owner in DEFAULT_REGISTRY.values()})
+        self.assertEqual({key for key, owner in DEFAULT_REGISTRY.items() if owner.kind == "epgpw"}, {"tfc"})
+        owner = DEFAULT_REGISTRY["tfc"]
+        self.assertEqual(owner.source_id, "474984")
+        self.assertIn("timezone=QW1lcmljYS9Mb3NfQW5nZWxlcw", owner.url)
+        self.assertTrue(owner.enabled)
 
     def test_channels_without_verified_replacements_are_retained_but_disabled(self):
-        for channel_id in ("cinemaone", "tfc"):
+        for channel_id in ("cinemaone",):
             with self.subTest(channel=channel_id):
                 owner = DEFAULT_REGISTRY[channel_id]
                 self.assertEqual(owner.kind, "retained")
@@ -37,6 +41,7 @@ class SourceRegistryTests(unittest.TestCase):
             "tv5": ("clickthecity", "5"),
             "jeepney_tv": ("clickthecity", "179"),
             "kapatid_tv5": ("tvpassport", "11379"),
+            "tfc": ("epgpw", "474984"),
         }
         for channel_id, expected_owner in expected.items():
             with self.subTest(channel=channel_id):
