@@ -36,7 +36,14 @@ class PermanentSourcePolicyTests(unittest.TestCase):
         for channel_id in ("cinemaone", "tfc"):
             self.assertIn(channel_id, updater)
 
-    def test_kapatid_tv5_uses_tvpassport_and_not_retained_owner(self):\n        owner = DEFAULT_REGISTRY["kapatid_tv5"]\n        self.assertEqual(owner.kind, "tvpassport")\n        self.assertEqual(owner.source_id, "11379")\n        self.assertTrue(owner.enabled)\n        self.assertTrue(owner.required)\n\n    def test_retired_provider_is_forbidden_in_registry_and_updater_implementation(self):
+    def test_kapatid_tv5_uses_tvpassport_and_not_retained_owner(self):
+        owner = DEFAULT_REGISTRY["kapatid_tv5"]
+        self.assertEqual(owner.kind, "tvpassport")
+        self.assertEqual(owner.source_id, "11379")
+        self.assertTrue(owner.enabled)
+        self.assertTrue(owner.required)
+
+    def test_retired_provider_is_forbidden_in_registry_and_updater_implementation(self):
         root = Path(__file__).resolve().parents[1]
         paths = (
             root / "scripts" / "deps.py",
