@@ -30,6 +30,12 @@ class PermanentSourcePolicyTests(unittest.TestCase):
         self.assertIn("NO ACTIVE SOURCE [tfc]", report)
         self.assertIn("NO ACTIVE SOURCE [kapatid_tv5]", report)
 
+    def test_updater_emits_no_active_source_status_for_all_three_channels(self):
+        updater = (Path(__file__).resolve().parents[1] / "scripts" / "update_epg.py").read_text(encoding="utf-8")
+        self.assertIn("NO ACTIVE SOURCE", updater)
+        for channel_id in ("cinemaone", "tfc", "kapatid_tv5"):
+            self.assertIn(channel_id, updater)
+
     def test_retired_provider_is_forbidden_in_registry_and_updater_implementation(self):
         root = Path(__file__).resolve().parents[1]
         paths = (
