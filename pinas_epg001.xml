@@ -14840,11 +14840,20 @@
   <programme channel="cinemaone" start="20261205080000 -0800" stop="20261205100000 -0800">
     <title>Tataynic</title>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261205080700 -0800" stop="20261205084700 -0800">
+    <title>I-Witness</title>
+  </programme>
   <programme channel="tfc" start="20261205083000 -0800" stop="20261205090000 -0800">
     <title>MY Puhunan: Kaya Mo!</title>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261205084700 -0800" stop="20261205093200 -0800">
+    <title>24 Oras Weekend</title>
+  </programme>
   <programme channel="tfc" start="20261205090000 -0800" stop="20261205100000 -0800">
     <title>Tabing Ilog</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261205093200 -0800" stop="20261205101700 -0800">
+    <title>BBLGang</title>
   </programme>
   <programme channel="cinemaone" start="20261205100000 -0800" stop="20261205120000 -0800">
     <title>Kung Mawawala Ka Pa</title>
@@ -14852,13 +14861,22 @@
   <programme channel="tfc" start="20261205100000 -0800" stop="20261205110000 -0800">
     <title>Viral Scandal</title>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261205101700 -0800" stop="20261205111700 -0800">
+    <title>Pepito Manaloto, Tuloy Ang Kuwento</title>
+  </programme>
   <programme channel="tfc" start="20261205110000 -0800" stop="20261205120000 -0800">
     <title>Tulong Ko Pasa Mo</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261205111700 -0800" stop="20261205120200 -0800">
+    <title>TBATS On the Go</title>
   </programme>
   <programme channel="cinemaone" start="20261205120000 -0800" stop="20261205140000 -0800">
     <title>Ang Larawan</title>
   </programme>
   <programme channel="tfc" start="20261205120000 -0800" stop="20261205140000 -0800">
+    <title>It's Showtime</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261205120200 -0800" stop="20261205140200 -0800">
     <title>It's Showtime</title>
   </programme>
   <programme channel="cinemaone" start="20261205140000 -0800" stop="20261205150000 -0800">
@@ -14867,11 +14885,23 @@
   <programme channel="tfc" start="20261205140000 -0800" stop="20261205150000 -0800">
     <title>Kapamilya Deal or No Deal</title>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261205140200 -0800" stop="20261205150200 -0800">
+    <title>Magpakailanman</title>
+  </programme>
   <programme channel="cinemaone" start="20261205150000 -0800" stop="20261205170000 -0800">
     <title>You're Still The One</title>
   </programme>
   <programme channel="tfc" start="20261205150000 -0800" stop="20261205155000 -0800">
     <title>Matteo G Primetime</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261205150200 -0800" stop="20261205153200 -0800">
+    <title>Barangay Love Stories</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261205153200 -0800" stop="20261205154700 -0800">
+    <title>Amazing Earth</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261205154700 -0800" stop="20261205184700 -0800">
+    <title>The Master Cutter Marathon</title>
   </programme>
   <programme channel="tfc" start="20261205155000 -0800" stop="20261205162000 -0800">
     <title>Juan Conversations With Rose Eclarinal</title>
@@ -14891,11 +14921,17 @@
   <programme channel="tfc" start="20261205183000 -0800" stop="20261205190000 -0800">
     <title>Soco: Limited Crime Docu Drama</title>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261205184700 -0800" stop="20261205194700 -0800">
+    <title>Family TV Mass</title>
+  </programme>
   <programme channel="cinemaone" start="20261205190000 -0800" stop="20261205210000 -0800">
     <title>The Ghost Bride</title>
   </programme>
   <programme channel="tfc" start="20261205190000 -0800" stop="20261205200000 -0800">
     <title>Kapamilya Deal or No Deal</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261205194700 -0800" stop="20261205214700 -0800">
+    <title>GMA Pinoy Blockbuster: "Alamat ng Pitong Kilabot"</title>
   </programme>
   <programme channel="tfc" start="20261205200000 -0800" stop="20261205210000 -0800">
     <title>Matteo G Primetime</title>
@@ -14906,20 +14942,56 @@
   <programme channel="tfc" start="20261205210000 -0800" stop="20261205215000 -0800">
     <title>Nandito Pa Rin: Living With Hiv In the Philippines</title>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261205214700 -0800" stop="20261205233200 -0800">
+    <title>All-Out Sundays</title>
+  </programme>
   <programme channel="cinemaone" start="20261205230000 -0800" stop="20261206010000 -0800">
     <title>Ang Larawan</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261205233200 -0800" stop="20261206003200 -0800">
+    <title>The Atom Araullo Specials</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261206003200 -0800" stop="20261206010700 -0800">
+    <title>BBLGang</title>
   </programme>
   <programme channel="cinemaone" start="20261206010000 -0800" stop="20261206020000 -0800">
     <title>The B Side</title>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261206010700 -0800" stop="20261206014700 -0800">
+    <title>TBATS On the Go</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261206014700 -0800" stop="20261206021700 -0800">
+    <title>I-Witness</title>
+  </programme>
   <programme channel="cinemaone" start="20261206020000 -0800" stop="20261206040000 -0800">
     <title>Malaya</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261206021700 -0800" stop="20261206040200 -0800">
+    <title>Kapuso Mo Jessica Soho</title>
   </programme>
   <programme channel="cinemaone" start="20261206040000 -0800" stop="20261206060000 -0800">
     <title>She's Dating The Gangster</title>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261206040200 -0800" stop="20261206044700 -0800">
+    <title>24 Oras Weekend</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261206044700 -0800" stop="20261206050200 -0800">
+    <title>Amazing Earth</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261206050200 -0800" stop="20261206060200 -0800">
+    <title>Magpakailanman</title>
+  </programme>
   <programme channel="cinemaone" start="20261206060000 -0800" stop="20261206080000 -0800">
     <title>Lisensyado</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261206060200 -0800" stop="20261206070200 -0800">
+    <title>The Voice Kids</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261206070200 -0800" stop="20261206074700 -0800">
+    <title>Barangay Love Stories</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261206074700 -0800" stop="20261206081700 -0800">
+    <title>Tadhana</title>
   </programme>
   <programme channel="cinemaone" start="20261206080000 -0800" stop="20261206100000 -0800">
     <title>Starting Over Again</title>
