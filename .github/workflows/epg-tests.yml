@@ -1,6 +1,9 @@
 name: EPG code tests
 
 on:
+  push:
+    branches:
+      - fix/permanent-source-ban-watchdog
   pull_request:
     paths:
       - "scripts/**"
