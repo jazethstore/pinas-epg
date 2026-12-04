@@ -24,6 +24,8 @@ class ClickTheCityProbeTests(unittest.TestCase):
         }
         self.assertEqual(actual, {
             "pbo": "142",
+            "gma": "2",
+            "gtv": "143",
             "kapamilya_channel": "184",
             "solar_flix": "137",
             "viva_cinema": "155",
