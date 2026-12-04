@@ -14652,6 +14652,10 @@
     <title lang="en">Pinoy M.D</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261204160000 -0800" stop="20261204164500 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261204161500 -0800" stop="20261204171500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
     <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
@@ -14667,6 +14671,10 @@
   <programme channel="gma" start="20261204163000 -0800" stop="20261204170000 -0800">
     <title lang="en">Oscar's Oasis</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261204164500 -0800" stop="20261204174500 -0800">
+    <title lang="en">Frontline Pilipinas</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="tfc" start="20261204170000 -0800" stop="20261204173500 -0800">
     <title>Love at First Spike</title>
@@ -14706,6 +14714,10 @@
   </programme>
   <programme channel="tfc" start="20261204173500 -0800" stop="20261204175500 -0800">
     <title>TV Patrol Express</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261204174500 -0800" stop="20261204200000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="tfc" start="20261204175500 -0800" stop="20261204183000 -0800">
     <title>Astig Vegan</title>
@@ -14821,6 +14833,10 @@
     <title lang="en">Noontime Movie Hits</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261204200000 -0800" stop="20261204230000 -0800">
+    <title lang="en">Eat Bulaga</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261204203000 -0800" stop="20261204211500 -0800">
     <title lang="zh">i-Listen</title>
     <desc>Features raw, heartfelt, and intimate conversations highlighting extraordinary Filipino stories.</desc>
@@ -14909,6 +14925,10 @@
     <desc>A documentary program that provides in-depth analysis on current national issues.</desc>
     <date>2026-12-05</date>
   </programme>
+  <programme channel="kapatid_tv5" start="20261204230000 -0800" stop="20261204233000 -0800">
+    <title lang="en">Totoy Bato</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="tv5" start="20261204231000 -0800" stop="20261205010000 -0800">
     <title lang="en">Cine Cinco Hit Na Hit</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -14928,6 +14948,10 @@
   </programme>
   <programme channel="gmapinoytv_asia" start="20261204231700 -0800" stop="20261204235700 -0800">
     <title>Barangay Love Stories</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261204233000 -0800" stop="20261205010000 -0800">
+    <title lang="en">Ted Failon and DJ Chacha</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261204234500 -0800" stop="20261205001500 -0800">
     <title lang="zh">Usap-usapan: What We Know So Far</title>
@@ -14997,6 +15021,10 @@
   <programme channel="tv5" start="20261205010000 -0800" stop="20261205020000 -0800">
     <title lang="en">Frontline Pilipinas Weekend</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261205010000 -0800" stop="20261205030000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261205010700 -0800" stop="20261205020700 -0800">
     <title>Magpakailanman</title>
@@ -15085,6 +15113,10 @@
   <programme channel="pbo" start="20261205030000 -0800" stop="20261205033000 -0800">
     <title lang="en">Anong Ganap?</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261205030000 -0800" stop="20261205050000 -0800">
+    <title lang="en">To Be Announced</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261205031500 -0800" stop="20261205040000 -0800">
     <title lang="zh">Pera Paraan</title>
@@ -15180,6 +15212,10 @@
     <title lang="en">Good News</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261205050000 -0800" stop="20261205060000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261205051500 -0800" stop="20261205060000 -0800">
     <title lang="zh">Biyahe ni Drew</title>
     <desc>Let Drew Arellano be your personal tour guide every week on GMA Life TV's top travel show. Travel hacks, bucket list ideas, and tipid tips for local and international? Biyahero Drew has got you covered!</desc>
@@ -15232,6 +15268,10 @@
     <title lang="en">Tunay Na Magkaibigan Walang Iwanan Peksman</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261205060000 -0800" stop="20261205070000 -0800">
+    <title lang="en">Gen Z</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261205061500 -0800" stop="20261205064500 -0800">
     <title lang="zh">Ratsada Balita</title>
     <desc>Brings in-depth and comprehensive news from across Western Visayan region, delivered in Hiligaynon language.</desc>
@@ -15278,6 +15318,10 @@
   <programme channel="gma" start="20261205070000 -0800" stop="20261205073000 -0800">
     <title lang="en">Reporter's Notebook</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261205070000 -0800" stop="20261205100000 -0800">
+    <title lang="en">Totoy Bato Marathon</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261205072700 -0800" stop="20261205080700 -0800">
     <title>TBATS On the Go</title>
@@ -15357,14 +15401,26 @@
     <title lang="en">Bagwis Ng Lawin</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261205100000 -0800" stop="20261205103000 -0800">
+    <title lang="en">Chronicles</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261205101700 -0800" stop="20261205111700 -0800">
     <title>Pepito Manaloto, Tuloy Ang Kuwento</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261205103000 -0800" stop="20261205113000 -0800">
+    <title lang="en">Kapatid Mo, Idol Raffy Tulfo</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="tfc" start="20261205110000 -0800" stop="20261205120000 -0800">
     <title>Tulong Ko Pasa Mo</title>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261205111700 -0800" stop="20261205120200 -0800">
     <title>TBATS On the Go</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261205113000 -0800" stop="20261205143000 -0800">
+    <title lang="en">Eat Bulaga</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="cinemaone" start="20261205120000 -0800" stop="20261205140000 -0800">
     <title>Ang Larawan</title>
@@ -15383,6 +15439,10 @@
   </programme>
   <programme channel="gmapinoytv_asia" start="20261205140200 -0800" stop="20261205150200 -0800">
     <title>Magpakailanman</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261205143000 -0800" stop="20261205170000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="cinemaone" start="20261205150000 -0800" stop="20261205170000 -0800">
     <title>You're Still The One</title>
@@ -15411,8 +15471,16 @@
   <programme channel="tfc" start="20261205170000 -0800" stop="20261205173000 -0800">
     <title>Chef RV's Kitchen</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261205170000 -0800" stop="20261205180000 -0800">
+    <title lang="en">Tabi Po</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="tfc" start="20261205173000 -0800" stop="20261205183000 -0800">
     <title>TV Patrol Sabado</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261205180000 -0800" stop="20261205203000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="tfc" start="20261205183000 -0800" stop="20261205190000 -0800">
     <title>Soco: Limited Crime Docu Drama</title>
@@ -15432,11 +15500,19 @@
   <programme channel="tfc" start="20261205200000 -0800" stop="20261205210000 -0800">
     <title>Matteo G Primetime</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261205203000 -0800" stop="20261205210000 -0800">
+    <title lang="en">From Helen's Kitchen</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261205210000 -0800" stop="20261205230000 -0800">
     <title>Kung Mawawala Ka Pa</title>
   </programme>
   <programme channel="tfc" start="20261205210000 -0800" stop="20261205215000 -0800">
     <title>Nandito Pa Rin: Living With Hiv In the Philippines</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261205210000 -0800" stop="20261206000000 -0800">
+    <title lang="en">Totoy Bato Marathon</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261205214700 -0800" stop="20261205233200 -0800">
     <title>All-Out Sundays</title>
@@ -15447,11 +15523,19 @@
   <programme channel="gmapinoytv_asia" start="20261205233200 -0800" stop="20261206003200 -0800">
     <title>The Atom Araullo Specials</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261206000000 -0800" stop="20261206010000 -0800">
+    <title lang="en">Face 2 Face</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261206003200 -0800" stop="20261206010700 -0800">
     <title>BBLGang</title>
   </programme>
   <programme channel="cinemaone" start="20261206010000 -0800" stop="20261206020000 -0800">
     <title>The B Side</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261206010000 -0800" stop="20261206050000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261206010700 -0800" stop="20261206014700 -0800">
     <title>TBATS On the Go</title>
@@ -15474,14 +15558,30 @@
   <programme channel="gmapinoytv_asia" start="20261206044700 -0800" stop="20261206050200 -0800">
     <title>Amazing Earth</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261206050000 -0800" stop="20261206060000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261206050200 -0800" stop="20261206060200 -0800">
     <title>Magpakailanman</title>
   </programme>
   <programme channel="cinemaone" start="20261206060000 -0800" stop="20261206080000 -0800">
     <title>Lisensyado</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261206060000 -0800" stop="20261206063000 -0800">
+    <title lang="en">Doctor Next Door</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261206060200 -0800" stop="20261206070200 -0800">
     <title>The Voice Kids</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261206063000 -0800" stop="20261206070000 -0800">
+    <title lang="en">Chronicles</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261206070000 -0800" stop="20261206100000 -0800">
+    <title lang="en">Nina Nino</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261206070200 -0800" stop="20261206074700 -0800">
     <title>Barangay Love Stories</title>
@@ -15495,10 +15595,122 @@
   <programme channel="cinemaone" start="20261206100000 -0800" stop="20261206120000 -0800">
     <title>Mission Unstapabol: The Don Identity</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261206100000 -0800" stop="20261206110000 -0800">
+    <title lang="en">Face 2 Face</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261206110000 -0800" stop="20261206113000 -0800">
+    <title lang="en">Makilala TV</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261206113000 -0800" stop="20261206120000 -0800">
+    <title lang="en">Doctor Next Door</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261206120000 -0800" stop="20261206130000 -0800">
     <title>The B Side</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261206120000 -0800" stop="20261206130000 -0800">
+    <title lang="en">Kapatid Mo, Idol Raffy Tulfo</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261206130000 -0800" stop="20261206150000 -0800">
     <title>Otlum</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261206130000 -0800" stop="20261206133000 -0800">
+    <title lang="en">From Helen's Kitchen</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261206133000 -0800" stop="20261206143000 -0800">
+    <title lang="en">Tabi Po</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261206143000 -0800" stop="20261206170000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261206170000 -0800" stop="20261206180000 -0800">
+    <title lang="en">Gen Z</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261206180000 -0800" stop="20261206203000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261206203000 -0800" stop="20261206230000 -0800">
+    <title lang="en">Eat Bulaga</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261206230000 -0800" stop="20261207010000 -0800">
+    <title lang="en">Wanted</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207010000 -0800" stop="20261207050000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207050000 -0800" stop="20261207060000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207060000 -0800" stop="20261207070000 -0800">
+    <title lang="en">Frontline Pilipinas</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207070000 -0800" stop="20261207080000 -0800">
+    <title lang="en">Kusina ni Mamang</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207080000 -0800" stop="20261207100000 -0800">
+    <title lang="en">Wanted</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207100000 -0800" stop="20261207110000 -0800">
+    <title lang="en">One Balita Pilipinas</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207110000 -0800" stop="20261207113000 -0800">
+    <title lang="en">Totoy Bato</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207113000 -0800" stop="20261207120000 -0800">
+    <title lang="en">Nina Nino</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207120000 -0800" stop="20261207143000 -0800">
+    <title lang="en">Eat Bulaga</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207143000 -0800" stop="20261207164500 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207164500 -0800" stop="20261207174500 -0800">
+    <title lang="en">Frontline Pilipinas</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207174500 -0800" stop="20261207200000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207200000 -0800" stop="20261207203000 -0800">
+    <title lang="en">Maine Goals</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207203000 -0800" stop="20261207230000 -0800">
+    <title lang="en">Eat Bulaga</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207230000 -0800" stop="20261207233000 -0800">
+    <title lang="en">Totoy Bato</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261207233000 -0800" stop="20261208010000 -0800">
+    <title lang="en">Ted Failon and DJ Chacha</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261208010000 -0800" stop="20261208050000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
 </tv>
