@@ -9,7 +9,7 @@ from datetime import datetime, timezone, timedelta
 
 class PermanentSourcePolicyTests(unittest.TestCase):
     def test_no_active_source_channels_are_disabled_and_optional(self):
-        for channel_id in ("cinemaone", "tfc", "kapatid_tv5"):
+        for channel_id in ("cinemaone", "tfc"):
             owner = DEFAULT_REGISTRY[channel_id]
             with self.subTest(channel=channel_id):
                 self.assertEqual(owner.kind, "retained")
@@ -33,10 +33,10 @@ class PermanentSourcePolicyTests(unittest.TestCase):
     def test_updater_emits_no_active_source_status_for_all_three_channels(self):
         updater = (Path(__file__).resolve().parents[1] / "scripts" / "update_epg.py").read_text(encoding="utf-8")
         self.assertIn("NO ACTIVE SOURCE", updater)
-        for channel_id in ("cinemaone", "tfc", "kapatid_tv5"):
+        for channel_id in ("cinemaone", "tfc"):
             self.assertIn(channel_id, updater)
 
-    def test_retired_provider_is_forbidden_in_registry_and_updater_implementation(self):
+    def test_kapatid_tv5_uses_tvpassport_and_not_retained_owner(self):\n        owner = DEFAULT_REGISTRY["kapatid_tv5"]\n        self.assertEqual(owner.kind, "tvpassport")\n        self.assertEqual(owner.source_id, "11379")\n        self.assertTrue(owner.enabled)\n        self.assertTrue(owner.required)\n\n    def test_retired_provider_is_forbidden_in_registry_and_updater_implementation(self):
         root = Path(__file__).resolve().parents[1]
         paths = (
             root / "scripts" / "deps.py",
