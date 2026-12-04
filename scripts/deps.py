@@ -16,7 +16,7 @@ DEFAULT_REGISTRY = {
     "cinemaone": ChannelOwner("cinemaone", "retained", "no-verified-source", required=False, enabled=False),
     # GMA Pinoy TV is reserved for Filmtheque-only ownership.
     # EPG.PW exception is restricted to TFC only; use the US feed in Pacific time.
-    "tfc": ChannelOwner("tfc", "epgpw", "474984", "https://epg.pw/api/epg.xml?channel_id=474984&timezone=QW1lcmljYS9Mb3NfQW5nZWxlcw%3D%3D", 8, required=False, enabled=True),
+    "tfc": ChannelOwner("tfc", "epgpw", "474984", "https://epg.pw/api/epg.xml?channel_id=474984&timezone=QW1lcmljYS9Mb3NfQW5nZWxlcw%3D%3D", 8, required=True, enabled=True),
     "gmapinoytv_asia": ChannelOwner(
         "gmapinoytv_asia", "filmtheque", "gma-pinoy-tv-sg",
         "https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg", 8,
