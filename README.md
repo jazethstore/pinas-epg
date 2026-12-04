@@ -24,14 +24,14 @@ Each actively refreshed channel has one configured source owner. The source IDs 
 | GMA Pinoy TV | Filmtheque Singapore guide only; converted to Los Angeles time with the agreed +47-minute alignment |
 | GMA News TV | Combined Philippine EPG channel **491164** |
 | GMA Life TV | Combined Philippine EPG channel **491154** |
-| GMA 7 | StreamFix Philippines guide |
-| GTV | StreamFix Philippines guide |
+| GMA 7 | ClickTheCity network ID **2** |
+| GTV | ClickTheCity network ID **143** |
 | PBO | ClickTheCity network ID **142** |
 | Kapamilya Channel | ClickTheCity network ID **184** |
 | Solar Flix | ClickTheCity network ID **137** |
 | VIVA Cinema | ClickTheCity network ID **155** |
 
-GMA Pinoy TV uses only the Filmtheque Singapore guide at https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg. Its Singapore schedule is converted to Los Angeles time and shifted by the agreed 47-minute live alignment. The combined Philippine EPG is used for GMA News TV and GMA Life TV only. GMA 7 and GTV use StreamFix exclusively.
+GMA Pinoy TV uses only the Filmtheque Singapore guide at https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg. Its Singapore schedule is converted to Los Angeles time and shifted by the agreed 47-minute live alignment. The combined Philippine EPG is used for GMA News TV and GMA Life TV only. GMA 7 and GTV use their own ClickTheCity schedules (network IDs **2** and **143**).
 
 Cinema One, TFC, and Kapatid TV5 International retain their existing XML listings, but automatic refresh is disabled until reliable replacement sources are verified. ANC remains disabled until a Singapore-specific source is verified.
 
