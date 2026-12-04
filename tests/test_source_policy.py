@@ -3,6 +3,7 @@ from pathlib import Path
 
 from scripts.deps import DEFAULT_REGISTRY
 from scripts.source_watchdog import build_report
+from scripts.update_epg import parse_tvpassport_text
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
@@ -42,6 +43,28 @@ class PermanentSourcePolicyTests(unittest.TestCase):
         self.assertEqual(owner.source_id, "11379")
         self.assertTrue(owner.enabled)
         self.assertTrue(owner.required)
+
+    def test_tvpassport_parser_keeps_pacific_local_starts_and_titles(self):
+        sample = """TV Schedule for Kapatid TV5
+Friday, December 4th TV listings for Kapatid TV5
+Your Time Zone:
+Select
+9:00 AM
+Frontline Pilipinas
+Newscast anchored by journalists.
+10:00 AM
+Kusina ni Mamang
+Pokwang showcases popular dishes.
+11:00 AM
+Wanted
+Host helps ordinary citizens.
+"""
+        from datetime import date
+        rows = parse_tvpassport_text(sample, date(2026, 12, 4))
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0][0].strftime("%Y%m%d%H%M%S %z"), "20261204090000 -0800")
+        self.assertEqual(rows[0][1], "Frontline Pilipinas")
+        self.assertEqual(rows[1][1], "Kusina ni Mamang")
 
     def test_retired_provider_is_forbidden_in_registry_and_updater_implementation(self):
         root = Path(__file__).resolve().parents[1]
