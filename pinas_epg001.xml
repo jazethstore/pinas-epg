@@ -17956,6 +17956,9 @@
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261208080700 -0800" stop="20261208084700 -0800">
+    <title>Fast Talk with Boy Abunda</title>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261208081500 -0800" stop="20261208084500 -0800">
     <title lang="zh">Rescue</title>
     <desc>A gripping reality-documentary that captures real-time rescue operations and crises, showcasing modern-day heroism in the face of danger.</desc>
@@ -17971,15 +17974,24 @@
     <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261208084700 -0800" stop="20261208092200 -0800">
+    <title>Maria Clara at Ibarra</title>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261208091500 -0800" stop="20261208100000 -0800">
     <title lang="zh">Pinoy Crime Stories</title>
     <desc>The show tackled real-life crimes such as murder, trafficking, and abductions through interviews and dramatizations, offering insight into investigations.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261208092200 -0800" stop="20261208095700 -0800">
+    <title>Delivery Boi</title>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261208094500 -0800" stop="20261208104500 -0800">
     <title lang="zh">Idol sa Kusina</title>
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-12-09</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261208095700 -0800" stop="20261208103700 -0800">
+    <title>The Master Cutter</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261208100000 -0800" stop="20261208110000 -0800">
     <title lang="en">One Balita Pilipinas</title>
@@ -17995,6 +18007,9 @@
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261208103700 -0800" stop="20261208111700 -0800">
+    <title>Task Force Firewall</title>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261208104500 -0800" stop="20261208123000 -0800">
     <title lang="zh">REEL LIFE</title>
     <desc>MOVIE.</desc>
@@ -18008,6 +18023,9 @@
     <title lang="zh">Balitang Bisdak</title>
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
     <date>2026-12-09</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261208111700 -0800" stop="20261208131700 -0800">
+    <title>It's Showtime</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261208113000 -0800" stop="20261208120000 -0800">
     <title lang="en">Nina Nino</title>
@@ -18042,10 +18060,16 @@
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261208131700 -0800" stop="20261208134700 -0800">
+    <title>Usap-usapan: What We Know So Far</title>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261208133000 -0800" stop="20261208141500 -0800">
     <title lang="zh">State of the Nation</title>
     <desc>The flagship nightly news program that delivers the latest news and happenings around the country.</desc>
     <date>2026-12-09</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261208134700 -0800" stop="20261208143200 -0800">
+    <title>Saksi</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261208141500 -0800" stop="20261208144500 -0800">
     <title lang="zh">Saksi</title>
@@ -18061,6 +18085,9 @@
     <title lang="en">PBA Games</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261208143200 -0800" stop="20261208150200 -0800">
+    <title>The 700 Club Asia</title>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261208144500 -0800" stop="20261208153000 -0800">
     <title lang="zh">Pera Paraan</title>
     <desc>Offers practical tips on handling household finances and earning additional income.</desc>
@@ -18070,6 +18097,9 @@
     <title lang="zh">Pinas Sarap</title>
     <desc>A food and travel program that aims to discover the origins of our favorite Pinoy cuisines by traveling to various places in the country.</desc>
     <date>2026-12-09</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261208150200 -0800" stop="20261208155700 -0800">
+    <title>Pepito Manaloto, Tuloy Ang Kuwento</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261208153000 -0800" stop="20261208184500 -0800">
     <title lang="zh">DOBOL B TV</title>
@@ -18081,6 +18111,9 @@
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261208155700 -0800" stop="20261208164700 -0800">
+    <title>BBLGang</title>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261208161500 -0800" stop="20261208171500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
     <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
@@ -18090,19 +18123,31 @@
     <title lang="en">Frontline Pilipinas</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261208164700 -0800" stop="20261208171700 -0800">
+    <title>Maria Clara at Ibarra</title>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261208171500 -0800" stop="20261208181500 -0800">
     <title lang="zh">Balitanghali</title>
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261208171700 -0800" stop="20261208174700 -0800">
+    <title>Delivery Boi</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261208174500 -0800" stop="20261208200000 -0800">
     <title lang="en">PBA Games</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261208174700 -0800" stop="20261208181700 -0800">
+    <title>Born to Shine</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261208181500 -0800" stop="20261208190000 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
     <date>2026-12-09</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261208181700 -0800" stop="20261208204700 -0800">
+    <title>Unang Hirit</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261208184500 -0800" stop="20261208193000 -0800">
     <title lang="zh">Dokumentaryo</title>
@@ -18141,6 +18186,9 @@
     <title lang="zh">Pinoy M.D.</title>
     <desc>A health and beauty show that aims to help viewers understand various factors concerning  overall wellness.</desc>
     <date>2026-12-09</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261208204700 -0800" stop="20261208231700 -0800">
+    <title>It's Showtime</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261208210000 -0800" stop="20261208214500 -0800">
     <title lang="zh">Front Row</title>
@@ -18181,6 +18229,9 @@
     <desc>A travel and lifestyle program that explores beautiful destinations, local culture, food and inspiring stories about Filipino people.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261208231700 -0800" stop="20261209000700 -0800">
+    <title>Tiktoclock: Happy Hour Na</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261208233000 -0800" stop="20261209010000 -0800">
     <title lang="en">Ted Failon and DJ Chacha</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -18195,19 +18246,31 @@
     <desc>MOVIE.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261209000700 -0800" stop="20261209003700 -0800">
+    <title>Maria Clara at Ibarra</title>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261209001500 -0800" stop="20261209011500 -0800">
     <title lang="zh">Pickle Yard Conference League Season 2</title>
     <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261209003700 -0800" stop="20261209010700 -0800">
+    <title>Born to Shine</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261209010000 -0800" stop="20261209050000 -0800">
     <title lang="en">PBA Games</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261209010700 -0800" stop="20261209014700 -0800">
+    <title>Delivery Boi</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261209011500 -0800" stop="20261209020000 -0800">
     <title lang="zh">Dokumentaryo</title>
     <desc>A compilation of the award-winning I-Witness documentaries.</desc>
     <date>2026-12-09</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261209014700 -0800" stop="20261209022700 -0800">
+    <title>Task Force Firewall</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261209020000 -0800" stop="20261209030000 -0800">
     <title lang="zh">Balitanghali</title>
@@ -18219,6 +18282,9 @@
     <desc>A drama about childhood best friends Gina and Betsy whose friendship turns into a bitter rivalry when Gina falls in love with Betsy's boyfriend and Betsy retaliates by marrying Gina's father.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261209022700 -0800" stop="20261209030200 -0800">
+    <title>The Master Cutter</title>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261209024500 -0800" stop="20261209034500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
     <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
@@ -18229,6 +18295,12 @@
     <desc>A reality documentary program that features honest and unpretentious stories of simple people and takes an unfiltered look at various social issues.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261209030200 -0800" stop="20261209033200 -0800">
+    <title>Family Feud</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261209033200 -0800" stop="20261209040200 -0800">
+    <title>Fast Talk with Boy Abunda</title>
+  </programme>
   <programme channel="gma_life_tv_410427" start="20261209034500 -0800" stop="20261209043000 -0800">
     <title lang="zh">Idol sa Kusina</title>
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
@@ -18238,6 +18310,9 @@
     <title lang="zh">Balitang Bisdak</title>
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
     <date>2026-12-09</date>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261209040200 -0800" stop="20261209053700 -0800">
+    <title>24 Oras</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261209043000 -0800" stop="20261209051500 -0800">
     <title lang="zh">Chika Cart</title>
@@ -18267,6 +18342,9 @@
     <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261209053700 -0800" stop="20261209061700 -0800">
+    <title>The Master Cutter</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261209060000 -0800" stop="20261209070000 -0800">
     <title lang="en">Frontline Pilipinas</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -18281,14 +18359,23 @@
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261209061700 -0800" stop="20261209065700 -0800">
+    <title>Task Force Firewall</title>
+  </programme>
   <programme channel="gma_news_tv_410428" start="20261209064500 -0800" stop="20261209080000 -0800">
     <title lang="zh">Usap-usapan: What We Know So Far</title>
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-12-09</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261209065700 -0800" stop="20261209072700 -0800">
+    <title>Born to Shine</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261209070000 -0800" stop="20261209080000 -0800">
     <title lang="en">Kusina ni Mamang</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261209072700 -0800" stop="20261209080700 -0800">
+    <title>Family Feud</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261209080000 -0800" stop="20261209100000 -0800">
     <title lang="en">Wanted</title>
