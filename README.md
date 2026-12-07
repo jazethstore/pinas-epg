@@ -10,6 +10,7 @@ This repository contains the assembled XMLTV guide, its source-specific updater,
 - `scripts/fill_clickthecity_gaps.py`: legacy compatibility entry point; it does not create schedule-gap placeholders.
 - `scripts/validate_epg.py`: validates XMLTV structure, channel references, timestamps, durations, duplicates, overlaps, and reports blank intervals.
 - `.github/workflows/daily-epg.yml`: scheduled refresh and publication workflow.
+- `.github/workflows/kapatid-epg.yml`: manual compatibility workflow using the same coordinated updater.
 
 ## Authoritative source ownership
 
