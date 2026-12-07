@@ -10,45 +10,52 @@ This repository contains the assembled XMLTV guide, its source-specific updater,
 - `scripts/fill_clickthecity_gaps.py`: legacy compatibility entry point; it does not create schedule-gap placeholders.
 - `scripts/validate_epg.py`: validates XMLTV structure, channel references, timestamps, durations, duplicates, overlaps, and reports blank intervals.
 - `.github/workflows/daily-epg.yml`: scheduled refresh and publication workflow.
-- `.github/workflows/kapatid-epg.yml`: manual compatibility workflow using the same coordinated updater.
 
 ## Authoritative source ownership
 
-Each actively refreshed channel has one configured source owner. The source IDs below are centralized in `scripts/deps.py`. The previously used provider has been removed from the updater, source registry, and scheduled refresh path.
+Each actively refreshed channel has one configured source owner. Source IDs and URLs are centralized in `scripts/deps.py`.
 
 | XMLTV channel | Configured authoritative source |
 |---|---|
-| Cinema One | Retained last-known listings; refresh disabled pending a verified replacement |
-| TFC | Retained last-known listings; refresh disabled pending a verified replacement |
-| Kapatid TV5 International | Retained last-known listings; refresh disabled pending a verified replacement |
-| GMA Pinoy TV | Filmtheque Singapore guide only; converted to Los Angeles time with the agreed +47-minute alignment |
+| Cinema One | Retain last-known listings; refresh disabled pending a verified replacement |
+| TFC | EPG.PW US XMLTV channel **474984** only |
+| Kapatid TV5 | TV Passport station **11379** |
+| GMA Pinoy TV | Filmtheque Singapore guide only |
 | GMA News TV | Combined Philippine EPG channel **491164** |
 | GMA Life TV | Combined Philippine EPG channel **491154** |
-| GMA 7 | ClickTheCity network ID **2** |
-| GTV | ClickTheCity network ID **143** |
+| GMA 7 | StreamFix Philippines guide only |
+| GTV | StreamFix Philippines guide only |
 | PBO | ClickTheCity network ID **142** |
 | Kapamilya Channel | ClickTheCity network ID **184** |
 | Solar Flix | ClickTheCity network ID **137** |
 | VIVA Cinema | ClickTheCity network ID **155** |
+| TV5 | ClickTheCity network ID **5** |
+| Jeepney TV | ClickTheCity network ID **179** |
+| ANC | Disabled until a Singapore-specific source is verified |
 
-GMA Pinoy TV uses only the Filmtheque Singapore guide at https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg. Its Singapore schedule is converted to Los Angeles time and shifted by the agreed 47-minute live alignment. The combined Philippine EPG is used for GMA News TV and GMA Life TV only. GMA 7 and GTV use their own ClickTheCity schedules (network IDs **2** and **143**).
+GMA 7 and GTV use StreamFix exclusively at https://www.streamfix.io/en/tv-guide/philippines. They must not silently fall back to ClickTheCity or another provider when StreamFix is unavailable or rate-limited. StreamFix HTTP 429 responses use bounded backoff; if the source remains unavailable, the previous guide is preserved and the error is reported.
 
-Cinema One, TFC, and Kapatid TV5 International retain their existing XML listings, but automatic refresh is disabled until reliable replacement sources are verified. ANC remains disabled until a Singapore-specific source is verified.
+TFC is the sole permitted EPG.PW exception and uses US XMLTV channel 474984 in Los Angeles time. EPG.PW must not be used for GMA 7, GTV, Kapatid TV5, or other channels.
+
+GMA Pinoy TV uses only the Filmtheque Singapore guide at https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg. Its schedule is converted to Los Angeles time and shifted by the agreed 47-minute live alignment. The combined Philippine EPG is used for GMA News TV and GMA Life TV only.
+
+Cinema One retains its existing XML listings, but automatic refresh is disabled until a reliable replacement source is verified. Kapatid TV5 uses TV Passport station 11379. ANC remains disabled until a Singapore-specific source is verified.
 
 ## Refresh and gap-handling rules
 
-- The scheduled workflow polls ClickTheCity every **30 minutes**.
+- The scheduled workflow polls ClickTheCity every **30 minutes** because publication times are unpredictable.
 - ClickTheCity structured JSON is preferred; dated page text and Chromium rendering are fallbacks when the structured endpoint is unavailable.
 - ClickTheCity rows are reconciled using a **gap-only** merge. Existing real programme rows are not replaced, split, shortened, or rewritten. A partially overlapping source row is reported as a reconciliation failure and the channel is restored to its last-known-good state.
 - A ClickTheCity stop is taken from an explicit source end time or the next published listing's start. An unbounded final listing is omitted; the updater does not invent a stop time.
-- GMA News TV and GMA Life TV use incremental gap-filling. Cinema One, TFC, and Kapatid TV5 International are not automatically refreshed while replacement sources are being verified. Their last-known XML rows remain in place. GMA Pinoy TV is gap-filled from the Filmtheque Singapore guide only, with its times converted to Los Angeles time.
+- GMA News TV and GMA Life TV use incremental gap-filling. TFC and Kapatid TV5 are refreshed only from their individually assigned sources. GMA Pinoy TV is gap-filled from Filmtheque only, with its times converted to Los Angeles time.
+- GMA 7 and GTV are reconciled from StreamFix only. A StreamFix failure does not trigger a provider fallback; the previous guide is preserved and the channel error is reported.
 - If an authoritative source is unavailable, empty, stale, or insufficient, the previous guide is preserved and the updater reports the channel error.
 - Blank intervals of five minutes or more are reported. **An XML gap alone is not evidence that a provider withheld a schedule**, so no “schedule not published” marker is generated from a blank interval.
 - All timestamps are converted to `America/Los_Angeles`.
 
 ## Validation
 
-The scheduled workflow runs the complete regression suite, probes the ClickTheCity legacy endpoint without treating an empty probe as schedule data, refreshes the configured sources, validates the XMLTV file, and verifies the Cloudflare Worker feed against the published Cinema One guide on `main`. The XML is committed only when it changes.
+The scheduled workflow runs the regression suite, probes the ClickTheCity legacy endpoint without treating an empty probe as schedule data, refreshes configured sources, validates the XMLTV file, and verifies the Cloudflare Worker feed against the published XML on `main`. The XML is committed only when it changes.
 
 To validate locally:
 
