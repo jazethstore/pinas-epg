@@ -1530,6 +1530,21 @@ def main():
                 except Exception as exc:
                     print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
 
+        # GMA 7 and GTV: StreamFix is the sole source for both channels.
+        # Never route these channels through ClickTheCity or another provider.
+        for channel_id in ("gma", "gtv"):
+            try:
+                count = replace_streamfix_channel(
+                    current, channel_id, source=sources[channel_id], clock=clock
+                )
+                applied_targets.add(channel_id)
+                print(f"{channel_id}: refreshed {count} programmes from StreamFix only.")
+            except Exception as exc:
+                print(
+                    f"UPDATER ERROR [{channel_id}]: StreamFix failed; "
+                    f"previous guide preserved: {exc}"
+                )
+
         # TFC only: EPG.PW US XMLTV channel 474984, Pacific timezone.
         try:
             count = refresh_epgpw_tfc(current, source=sources["tfc"], clock=clock)
