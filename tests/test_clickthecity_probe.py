@@ -24,8 +24,6 @@ class ClickTheCityProbeTests(unittest.TestCase):
         }
         self.assertEqual(actual, {
             "pbo": "142",
-            "gma": "2",
-            "gtv": "143",
             "kapamilya_channel": "184",
             "solar_flix": "137",
             "viva_cinema": "155",
@@ -33,6 +31,9 @@ class ClickTheCityProbeTests(unittest.TestCase):
             "jeepney_tv": "179",
             "anc_singapore": "13",
         })
+        # GMA 7 and GTV are now StreamFix-only; never probe ClickTheCity for them.
+        self.assertEqual(DEFAULT_REGISTRY["gma"].kind, "streamfix")
+        self.assertEqual(DEFAULT_REGISTRY["gtv"].kind, "streamfix")
 
     def test_new_channel_pages_are_registered_without_fake_legacy_ids(self):
         for key, slug in (("tv5", "tv5"), ("jeepney_tv", "jeepney-tv"), ("anc_singapore", "anc")):
