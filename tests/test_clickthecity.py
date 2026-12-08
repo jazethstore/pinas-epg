@@ -744,5 +744,44 @@ Today's Programs
         titles = [row.findtext("title") for row in root.findall("programme")]
         self.assertEqual(titles, ["Next day's first movie"])
 
+
+    def test_page_only_clickthecity_keeps_today_when_next_day_is_not_published(self):
+        from types import SimpleNamespace
+        from zoneinfo import ZoneInfo
+
+        today = """Complete TV schedule and programming guide for November 24, 2026.
+Today's Programs
+1. 9:00 PM – Evening Movie
+2. 11:00 PM – Unbounded Final Movie
+"""
+
+        class Source:
+            config = SimpleNamespace(source_id="0")
+
+            def get(self, url, timeout=45):
+                # The page ignores requested future dates and continues to
+                # identify itself as today's schedule.
+                return today.encode()
+
+        with patch(
+            "scripts.update_epg._fetch_clickthecity_browser_text",
+            return_value=today,
+        ), patch("builtins.print"):
+            rows = clickthecity_schedule(
+                "https://www.clickthecity.com/tv/channels/cinema-one",
+                minimum_rows=2,
+                source=Source(),
+                clock=lambda: datetime(
+                    2026, 11, 24, 0, 0, tzinfo=ZoneInfo("Asia/Manila")
+                ),
+            )
+
+        self.assertEqual([row[1] for row in rows], [
+            "Evening Movie", "Unbounded Final Movie"
+        ])
+        self.assertIsNotNone(rows[0][2])
+        self.assertIsNone(rows[1][2])
+
+
 if __name__ == "__main__":
     unittest.main()

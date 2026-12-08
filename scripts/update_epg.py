@@ -842,6 +842,23 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                 except Exception as exc:
                     fetch_errors.append(f"browser {browser_url}: {exc}")
         if accepted is None:
+            # Cinema One's public page publishes only the current Manila day.
+            # Do not fail the entire channel refresh when tomorrow has not yet
+            # been published: today's verified rows still have legitimate
+            # same-day next-start boundaries, while its final row remains
+            # unbounded and is quarantined by reconcile_source_channel().
+            if (
+                netid == "0"
+                and requested_day > manila_today
+                and dated_pages
+                and dated_pages[-1][0] == manila_today
+            ):
+                print(
+                    "ClickTheCity next-day schedule is not published yet; "
+                    "refreshing today's bounded Cinema One rows only. "
+                    "The final listing remains unbounded and will be quarantined."
+                )
+                break
             if structured_api_empty and netid != "0":
                 print(
                     f"NO NEW DATA [ClickTheCity]: structured API {netid} was valid but empty "
