@@ -657,8 +657,6 @@ Today's Programs
         after = [(row.attrib.copy(), row.findtext("title")) for row in root.findall("programme")]
         self.assertEqual(after, before)
 
-if __name__ == "__main__":
-    unittest.main()
 
 
     def test_page_only_clickthecity_fetches_following_day_for_contiguous_boundary(self):
@@ -731,6 +729,7 @@ Today's Programs
         self.assertIsNone(rows[1][2])
 
     def test_explicitly_unbounded_clickthecity_row_is_not_bridged(self):
+        from scripts.update_epg import reconcile_source_channel
         now = datetime(2026, 11, 23, 7, 0, tzinfo=LA)
         root = ET.Element("tv")
         entries = [
@@ -744,3 +743,6 @@ Today's Programs
         self.assertEqual(added, 1)
         titles = [row.findtext("title") for row in root.findall("programme")]
         self.assertEqual(titles, ["Next day's first movie"])
+
+if __name__ == "__main__":
+    unittest.main()
