@@ -807,7 +807,8 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
         return list(dict.fromkeys(urls))
 
     dated_pages = []
-    for requested_day in (manila_today, manila_today + timedelta(days=1)):
+    requested_days = (manila_today, manila_today + timedelta(days=1)) if netid == "0" else (manila_today,)
+    for requested_day in requested_days:
         accepted = None
         attempted = []
         direct_candidates = []
@@ -841,8 +842,14 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                 except Exception as exc:
                     fetch_errors.append(f"browser {browser_url}: {exc}")
         if accepted is None:
+            if structured_api_empty and netid != "0":
+                print(
+                    f"NO NEW DATA [ClickTheCity]: structured API {netid} was valid but empty "
+                    "and no bounded dated page listings were available; next poll will retry."
+                )
+                return []
             detail = "; ".join(attempted[-4:])
-            preview = re.sub(r"\\s+", " ", page_text if "page_text" in locals() else "")[:180]
+            preview = re.sub(r"\s+", " ", page_text if "page_text" in locals() else "")[:180]
             raise RuntimeError(
                 f"ClickTheCity could not verify a {requested_day} schedule for "
                 f"{getattr(source_config, 'source_id', 'unknown')} (minimum "
