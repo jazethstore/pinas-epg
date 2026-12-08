@@ -53,7 +53,7 @@ class SourceRegistryTests(unittest.TestCase):
             DEFAULT_REGISTRY["gmapinoytv_asia"].url,
             "https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg",
         )
-        for channel_id, netid, slug in (("gma", "2", "gma-7"), ("gtv", "143", "gtv")):
+        for channel_id, netid, slug in (("gma", "2", "gma"), ("gtv", "143", "gtv")):
             owner = DEFAULT_REGISTRY[channel_id]
             self.assertTrue(owner.required)
             self.assertEqual(owner.kind, "clickthecity")
