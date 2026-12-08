@@ -1508,14 +1508,15 @@ def main():
 
         # Each channel has exactly one authoritative owner. No secondary feed is
         # merged into a channel already assigned to another source.
-        # Cinema One retains last-known rows pending a verified source. TFC uses
-        # its single explicit EPG.PW owner; no other channel uses that provider.
+        # Cinema One now uses the verified ClickTheCity dated page. Its source_id
+        # is "0" because no numeric network ID is assumed; clickthecity_schedule
+        # deliberately skips the JSON API and uses the page/browser fallback.
+        # TFC uses its single explicit EPG.PW owner; no other channel uses it.
 
-        # ClickTheCity remains the sole source only for channels assigned to it.
+        # Include every enabled ClickTheCity owner, including page-only sources.
         clickthecity_sources = tuple(
             (owner.channel_id, owner.url, owner.min_rows)
             for owner in enabled_clickthecity_owners(DEFAULT_REGISTRY)
-            if owner.source_id.strip() not in {"", "0"}
         )
         if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
             for channel_id, url, minimum_rows in clickthecity_sources:
