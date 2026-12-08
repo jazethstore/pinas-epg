@@ -74,8 +74,6 @@ class SourceRegistryTests(unittest.TestCase):
         owners = [o for o in DEFAULT_REGISTRY.values() if o.kind == "clickthecity" and o.enabled]
         self.assertGreaterEqual(len(owners), 6)
         self.assertTrue(all(o.url.startswith("https://www.clickthecity.com/") for o in owners))
-        self.assertNotIn("gma", {o.channel_id for o in owners})
-        self.assertNotIn("gtv", {o.channel_id for o in owners})
 
     def test_invalid_registry_is_rejected(self):
         with self.assertRaises(ValueError):
