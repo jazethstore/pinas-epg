@@ -18,14 +18,18 @@ class SourceRegistryTests(unittest.TestCase):
         self.assertIn("timezone=QW1lcmljYS9Mb3NfQW5nZWxlcw", owner.url)
         self.assertTrue(owner.enabled)
 
-    def test_channels_without_verified_replacements_are_retained_but_disabled(self):
-        for channel_id in ("cinemaone",):
-            with self.subTest(channel=channel_id):
-                owner = DEFAULT_REGISTRY[channel_id]
-                self.assertEqual(owner.kind, "retained")
-                self.assertFalse(owner.enabled)
-                self.assertFalse(owner.required)
-                self.assertNotIn(channel_id, required_channel_ids())
+    def test_cinema_one_uses_clickthecity_dated_page(self):
+        owner = DEFAULT_REGISTRY["cinemaone"]
+        self.assertEqual(owner.kind, "clickthecity")
+        self.assertEqual(owner.source_id, "0")
+        self.assertEqual(owner.url, "https://www.clickthecity.com/tv/channels/cinema-one")
+        self.assertTrue(owner.enabled)
+        self.assertTrue(owner.required)
+        self.assertIn(owner, enabled_clickthecity_owners())
+        self.assertIn("cinemaone", required_channel_ids())
+        # The "0" ID intentionally selects the dated page/browser fallback;
+        # it is not a verified numeric network ID.
+        self.assertTrue(is_placeholder_owner(owner))
 
     def test_verified_source_mappings_are_explicit(self):
         expected = {
@@ -39,7 +43,7 @@ class SourceRegistryTests(unittest.TestCase):
             "gma": ("clickthecity", "2"),
             "gtv": ("clickthecity", "143"),
             "tv5": ("clickthecity", "5"),
-            "jeepney_tv": ("clickthecity", "179"),
+            "jeepney_tv": ("clickthecity", "179),
             "kapatid_tv5": ("tvpassport", "11379"),
             "tfc": ("epgpw", "474984"),
         }
@@ -72,7 +76,7 @@ class SourceRegistryTests(unittest.TestCase):
 
     def test_clickthecity_owners_have_urls(self):
         owners = [o for o in DEFAULT_REGISTRY.values() if o.kind == "clickthecity" and o.enabled]
-        self.assertGreaterEqual(len(owners), 6)
+        self.assertGreaterEqual(len(owners), 7)
         self.assertTrue(all(o.url.startswith("https://www.clickthecity.com/") for o in owners))
 
     def test_invalid_registry_is_rejected(self):
