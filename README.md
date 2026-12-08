@@ -18,7 +18,7 @@ Each actively refreshed channel has one configured source owner. Source IDs and 
 
 | XMLTV channel | Configured authoritative source |
 |---|---|
-| Cinema One | Retain last-known listings; refresh disabled pending a verified replacement |
+| Cinema One | ClickTheCity dated channel page (`/tv/channels/cinema-one`); page/browser fallback (no numeric network ID assumed) |
 | TFC | EPG.PW US XMLTV channel **474984** only |
 | Kapatid TV5 | TV Passport station **11379** |
 | GMA Pinoy TV | Filmtheque Singapore guide only |
@@ -40,7 +40,7 @@ TFC is the sole permitted EPG.PW exception and uses US XMLTV channel 474984 in L
 
 GMA Pinoy TV uses only the Filmtheque Singapore guide at https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg. Its schedule is converted to Los Angeles time and shifted by the agreed 47-minute live alignment. The combined Philippine EPG is used for GMA News TV and GMA Life TV only.
 
-Cinema One retains its existing XML listings, but automatic refresh is disabled until a reliable replacement source is verified. Kapatid TV5 uses TV Passport station 11379. ANC remains disabled until a Singapore-specific source is verified.
+Cinema One is refreshed from ClickTheCity's dated channel page at https://www.clickthecity.com/tv/channels/cinema-one. Because no numeric network ID is assumed, the updater uses the existing page-text/browser fallback and accepts only dated, bounded schedule entries. Kapatid TV5 uses TV Passport station 11379. ANC remains disabled until a Singapore-specific source is verified.
 
 ## Refresh and gap-handling rules
 
