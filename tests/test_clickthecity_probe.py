@@ -22,8 +22,7 @@ class ClickTheCityProbeTests(unittest.TestCase):
             key: owner.source_id for key, owner in DEFAULT_REGISTRY.items()
             if owner.kind == "clickthecity" and owner.source_id != "0"
         }
-        # GMA 7 and GTV are intentionally no longer ClickTheCity
-        # owners; they are refreshed exclusively from StreamFix.
+        # GMA 7 and GTV are configured as ClickTheCity owners again.
         self.assertEqual(actual, {
             "pbo": "142",
             "kapamilya_channel": "184",
@@ -31,11 +30,12 @@ class ClickTheCityProbeTests(unittest.TestCase):
             "viva_cinema": "155",
             "tv5": "5",
             "jeepney_tv": "179",
+            "gma": "2",
+            "gtv": "143",
             "anc_singapore": "13",
         })
-        # GMA 7 and GTV are now StreamFix-only; never probe ClickTheCity for them.
-        self.assertEqual(DEFAULT_REGISTRY["gma"].kind, "streamfix")
-        self.assertEqual(DEFAULT_REGISTRY["gtv"].kind, "streamfix")
+        self.assertEqual(DEFAULT_REGISTRY["gma"].kind, "clickthecity")
+        self.assertEqual(DEFAULT_REGISTRY["gtv"].kind, "clickthecity")
 
     def test_new_channel_pages_are_registered_without_fake_legacy_ids(self):
         for key, slug in (("tv5", "tv5"), ("jeepney_tv", "jeepney-tv"), ("anc_singapore", "anc")):
