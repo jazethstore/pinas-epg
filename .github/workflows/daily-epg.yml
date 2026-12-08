@@ -9,6 +9,7 @@ on:
     # Poll ClickTheCity every 30 minutes because publication time is unpredictable.
     - cron: "*/30 * * * *"
   workflow_dispatch:
+  # Merged fixes on main also trigger the production refresh via push.
 
 permissions:
   contents: write
