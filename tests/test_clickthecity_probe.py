@@ -22,6 +22,8 @@ class ClickTheCityProbeTests(unittest.TestCase):
             key: owner.source_id for key, owner in DEFAULT_REGISTRY.items()
             if owner.kind == "clickthecity" and owner.source_id != "0"
         }
+        # GMA 7 and GTV are intentionally no longer ClickTheCity
+        # owners; they are refreshed exclusively from StreamFix.
         self.assertEqual(actual, {
             "pbo": "142",
             "kapamilya_channel": "184",
