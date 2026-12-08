@@ -12,8 +12,13 @@ class ChannelOwner:
     enabled: bool = True
 
 DEFAULT_REGISTRY = {
-    # Keep last-known listings; refresh remains disabled pending a verified replacement source.
-    "cinemaone": ChannelOwner("cinemaone", "retained", "no-verified-source", required=False, enabled=False),
+    # Cinema One uses ClickTheCity's verified dated channel page. No numeric
+    # network ID is assumed; source_id "0" selects the page/browser fallback.
+    "cinemaone": ChannelOwner(
+        "cinemaone", "clickthecity", "0",
+        "https://www.clickthecity.com/tv/channels/cinema-one", 8,
+        required=True, enabled=True,
+    ),
     # GMA Pinoy TV is reserved for Filmtheque-only ownership.
     # EPG.PW exception is restricted to TFC only; use the US feed in Pacific time.
     "tfc": ChannelOwner("tfc", "epgpw", "474984", "https://epg.pw/api/epg.xml?channel_id=474984&timezone=QW1lcmljYS9Mb3NfQW5nZWxlcw%3D%3D", 8, required=True, enabled=True),
