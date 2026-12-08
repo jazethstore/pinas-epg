@@ -43,7 +43,7 @@ class SourceRegistryTests(unittest.TestCase):
             "gma": ("clickthecity", "2"),
             "gtv": ("clickthecity", "143"),
             "tv5": ("clickthecity", "5"),
-            "jeepney_tv": ("clickthecity", "179),
+            "jeepney_tv": ("clickthecity", "179"),
             "kapatid_tv5": ("tvpassport", "11379"),
             "tfc": ("epgpw", "474984"),
         }
