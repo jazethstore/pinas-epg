@@ -9,33 +9,27 @@ from datetime import datetime, timezone, timedelta
 
 
 class PermanentSourcePolicyTests(unittest.TestCase):
-    def test_no_active_source_channels_are_disabled_and_optional(self):
-        for channel_id in ("cinemaone",):
-            owner = DEFAULT_REGISTRY[channel_id]
-            with self.subTest(channel=channel_id):
-                self.assertEqual(owner.kind, "retained")
-                self.assertFalse(owner.enabled)
-                self.assertFalse(owner.required)
+    def test_cinema_one_is_an_active_clickthecity_source(self):
+        owner = DEFAULT_REGISTRY["cinemaone"]
+        self.assertEqual(owner.kind, "clickthecity")
+        self.assertTrue(owner.enabled)
+        self.assertTrue(owner.required)
+        self.assertEqual(owner.url, "https://www.clickthecity.com/tv/channels/cinema-one")
 
-    def test_watchdog_reports_retained_rows_and_expiry_without_fabricating_data(self):
+    def test_watchdog_does_not_report_active_cinema_one_as_disabled(self):
         root = ET.Element("tv")
         ET.SubElement(root, "programme", {
             "channel": "cinemaone",
-            "start": "20261201090000 -0800",
-            "stop": "20261201100000 -0800",
+            "start": "20261208090000 -0800",
+            "stop": "20261208100000 -0800",
         })
-        report = build_report(root, datetime(2026, 12, 2, tzinfo=timezone.utc))
-        self.assertIn("NO ACTIVE SOURCE [cinemaone]", report)
-        self.assertIn("retained_rows=1", report)
-        self.assertIn("retained_data_expired=YES", report)
-        self.assertNotIn("NO ACTIVE SOURCE [tfc]", report)
-        self.assertNotIn("NO ACTIVE SOURCE [kapatid_tv5]", report)
+        report = build_report(root, datetime(2026, 12, 8, 17, tzinfo=timezone.utc))
+        self.assertNotIn("NO ACTIVE SOURCE [cinemaone]", report)
 
-    def test_updater_emits_no_active_source_status_for_retained_channels(self):
+    def test_updater_only_classifies_disabled_retained_sources_as_inactive(self):
         updater = (Path(__file__).resolve().parents[1] / "scripts" / "update_epg.py").read_text(encoding="utf-8")
-        self.assertIn("NO ACTIVE SOURCE", updater)
-        for channel_id in ("cinemaone",):
-            self.assertIn(channel_id, updater)
+        self.assertIn('owner.kind == "retained" and not owner.enabled', updater)
+        self.assertNotIn('no_active_source_channels = {"cinemaone"}', updater)
 
     def test_kapatid_tv5_uses_tvpassport_and_not_retained_owner(self):
         owner = DEFAULT_REGISTRY["kapatid_tv5"]
