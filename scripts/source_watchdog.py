@@ -12,7 +12,10 @@ except ImportError:
     from scripts.deps import DEFAULT_REGISTRY
 
 XML_PATH = Path(__file__).resolve().parents[1] / "pinas_epg001.xml"
-WATCHED = ("cinemaone",)
+WATCHED = tuple(
+    channel_id for channel_id, owner in DEFAULT_REGISTRY.items()
+    if owner.kind == "retained" and not owner.enabled
+)
 LA = ZoneInfo("America/Los_Angeles")
 
 
@@ -30,7 +33,7 @@ def build_report(root, now=None):
     now = now or datetime.now(timezone.utc)
     lines = [
         "EPG SOURCE WATCHDOG — America/Los_Angeles",
-        "These channels intentionally have no active source. Retained rows are not refreshed.",
+        "Only channels with intentionally disabled sources are listed. Retained rows are not refreshed.",
     ]
     for channel_id in WATCHED:
         owner = DEFAULT_REGISTRY[channel_id]

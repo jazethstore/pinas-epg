@@ -1603,7 +1603,10 @@ def main():
         expected_targets = {key for key, owner in DEFAULT_REGISTRY.items() if owner.required}
         optional_targets = sorted(set(DEFAULT_REGISTRY) - expected_targets)
         missing_targets = sorted(expected_targets - applied_targets)
-        no_active_source_channels = {"cinemaone"}
+        no_active_source_channels = {
+            key for key, owner in DEFAULT_REGISTRY.items()
+            if owner.kind == "retained" and not owner.enabled
+        }
         for optional in optional_targets:
             if optional not in applied_targets:
                 if optional in no_active_source_channels:
