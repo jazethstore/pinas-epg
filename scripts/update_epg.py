@@ -3,7 +3,7 @@
 from datetime import date, datetime, timedelta, timezone
 from html import unescape
 from html.parser import HTMLParser
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 from time import sleep
 from zoneinfo import ZoneInfo
 from urllib.request import Request
@@ -781,79 +781,142 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
             fetch_errors.append(f"experimental legacy POST failed: {exc}")
     else:
         fetch_errors.append("experimental legacy POST not used as schedule data")
-    candidates = [
-        "https://r.jina.ai/http://" + url.removeprefix("https://").removeprefix("http://"),
-        url,
-    ]
+    # Page-only channels (notably Cinema One, source_id="0") must fetch
+    # both today and tomorrow. A single daily page leaves its final listing
+    # unbounded, even when the following day's first listing can establish a
+    # legitimate boundary. Every requested date is verified from the page
+    # heading; query parameters that the site ignores are never trusted.
+    page_bases = [url]
     if "www.clickthecity.com" in url:
-        candidates.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
-    best = (None, [], "")
-    for candidate in candidates:
-        try:
-            req = Request(candidate, headers={
-                "User-Agent": (
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-                ),
-                "Accept": "text/plain,text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language": "en-US,en;q=0.9",
-                "Referer": "https://www.google.com/",
-            })
-            raw = source.get(candidate, 45).decode("utf-8", errors="replace")
-            day, entries, text = parse_clickthecity_text(raw)
-            if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
-                best = (day, entries, text)
-            if entries and day is not None and day >= manila_today:
-                break
-        except Exception as exc:
-            fetch_errors.append(f"{candidate}: {exc}")
-    if len(best[1]) < minimum_rows or best[0] is None or best[0] < manila_today:
-        # The production hostname can return a shell page saying channel data
-        # failed while the beta hostname serves the same schedule correctly.
-        # Try both in a real browser: the beta page may require client-side JS.
-        browser_candidates = [url]
-        if "www.clickthecity.com" in url:
-            browser_candidates.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
-        for browser_url in browser_candidates:
+        page_bases.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
+
+    def dated_urls(base_url, requested_day):
+        parts = urlsplit(base_url)
+        original_query = parse_qs(parts.query, keep_blank_values=True)
+        urls = []
+        if requested_day == manila_today:
+            urls.append(base_url)
+        for parameter in ("date", "day", "schedule_date", "optDate"):
+            query = dict(original_query)
+            query[parameter] = [requested_day.isoformat()]
+            urls.append(urlunsplit((
+                parts.scheme, parts.netloc, parts.path,
+                urlencode(query, doseq=True), parts.fragment,
+            )))
+        # Preserve order while removing duplicate URLs.
+        return list(dict.fromkeys(urls))
+
+    dated_pages = []
+    for requested_day in (manila_today, manila_today + timedelta(days=1)):
+        accepted = None
+        attempted = []
+        direct_candidates = []
+        browser_candidates = []
+        for base_url in page_bases:
+            for page_url in dated_urls(base_url, requested_day):
+                browser_candidates.append(page_url)
+                direct_candidates.extend((
+                    "https://r.jina.ai/http://" + page_url.removeprefix("https://").removeprefix("http://"),
+                    page_url,
+                ))
+        for candidate in dict.fromkeys(direct_candidates):
             try:
-                rendered = _fetch_clickthecity_browser_text(browser_url)
-                day, entries, text = parse_clickthecity_text(rendered)
-                if len(entries) > len(best[1]) or (len(entries) == len(best[1]) and day == manila_today):
-                    best = (day, entries, text)
-                if best[1] and best[0] is not None and best[0] >= manila_today:
+                raw = source.get(candidate, 45).decode("utf-8", errors="replace")
+                page_day, page_entries, page_text = parse_clickthecity_text(raw)
+                attempted.append(f"{candidate} => {page_day}, {len(page_entries)} rows")
+                if page_day == requested_day and len(page_entries) >= minimum_rows:
+                    accepted = (page_entries, page_text, candidate)
                     break
             except Exception as exc:
-                fetch_errors.append(f"browser render {browser_url}: {exc}")
-    schedule_date, entries, page_text = best
-    if not entries or schedule_date is None:
-        if structured_api_empty:
-            print(
-                f"NO NEW DATA [ClickTheCity]: structured API was valid but empty "
-                "and no bounded dated page listings were available; next poll will retry."
+                fetch_errors.append(f"{candidate}: {exc}")
+        if accepted is None:
+            for browser_url in dict.fromkeys(browser_candidates):
+                try:
+                    rendered = _fetch_clickthecity_browser_text(browser_url)
+                    page_day, page_entries, page_text = parse_clickthecity_text(rendered)
+                    attempted.append(f"browser {browser_url} => {page_day}, {len(page_entries)} rows")
+                    if page_day == requested_day and len(page_entries) >= minimum_rows:
+                        accepted = (page_entries, page_text, browser_url)
+                        break
+                except Exception as exc:
+                    fetch_errors.append(f"browser {browser_url}: {exc}")
+        if accepted is None:
+            detail = "; ".join(attempted[-4:])
+            preview = re.sub(r"\\s+", " ", page_text if "page_text" in locals() else "")[:180]
+            raise RuntimeError(
+                f"ClickTheCity could not verify a {requested_day} schedule for "
+                f"{getattr(source_config, 'source_id', 'unknown')} (minimum "
+                f"{minimum_rows} rows). Attempts: {detail}. Preview: {preview}. "
+                + "; ".join(fetch_errors[-4:])
             )
-            return []
-        preview = re.sub(r"\s+", " ", page_text)[:240]
-        raise RuntimeError(
-            f"ClickTheCity did not return a dated programme schedule "
-            f"(parsed {len(entries)} rows). {preview}. " + "; ".join(fetch_errors[-3:])
+        entries_for_day, _, accepted_url = accepted
+        print(
+            f"ClickTheCity dated page verified: {requested_day}; "
+            f"{len(entries_for_day)} rows; {accepted_url}"
         )
-    if schedule_date < manila_today:
-        raise RuntimeError(
-            f"ClickTheCity schedule is dated {schedule_date}; current Manila date "
-            f"is {manila_today}; refusing stale data."
-        )
-    # Page listings are incremental: even two dated starts can confirm one
-    # bounded programme. The final unbounded row is quarantined downstream.
+        dated_pages.append((requested_day, entries_for_day))
+
+    # Convert each dated page to Manila instants, then to LA. Within a dated
+    # page, the next listed start bounds the previous listing. At the day
+    # boundary, only infer continuity when the cross-midnight gap is no larger
+    # than the median interval observed on the preceding day's own schedule.
+    # Otherwise leave that final row explicitly unbounded for quarantine.
+    manila_zone = ZoneInfo("Asia/Manila")
+    starts_by_day = {}
+    for schedule_day, page_entries in dated_pages:
+        rows_for_day = []
+        for time_text, title in page_entries:
+            local_time = datetime.strptime(
+                time_text.upper().replace(" ", ""), "%I:%M%p"
+            ).time()
+            start_manila = datetime.combine(
+                schedule_day, local_time, tzinfo=manila_zone
+            )
+            rows_for_day.append((start_manila, title))
+        rows_for_day.sort(key=lambda item: item[0])
+        if any(b[0] <= a[0] for a, b in zip(rows_for_day, rows_for_day[1:])):
+            raise RuntimeError(
+                f"ClickTheCity returned duplicate or non-increasing starts for {schedule_day}."
+            )
+        starts_by_day[schedule_day] = rows_for_day
+
     la_entries = []
-    for time_text, title in entries:
-        local_time = datetime.strptime(time_text.upper().replace(" ", ""), "%I:%M%p").time()
-        manila = datetime.combine(schedule_date, local_time).replace(tzinfo=ZoneInfo("Asia/Manila"))
-        la_entries.append((manila.astimezone(LA), title, None))
+    for page_index, (schedule_day, day_rows) in enumerate(dated_pages):
+        rows_for_day = starts_by_day[schedule_day]
+        same_day_intervals = [
+            (rows_for_day[i + 1][0] - rows_for_day[i][0]).total_seconds()
+            for i in range(len(rows_for_day) - 1)
+        ]
+        typical_interval = (
+            sorted(same_day_intervals)[len(same_day_intervals) // 2]
+            if same_day_intervals else None
+        )
+        for index, (start_manila, title) in enumerate(rows_for_day):
+            stop_manila = None
+            if index + 1 < len(rows_for_day):
+                stop_manila = rows_for_day[index + 1][0]
+            elif page_index + 1 < len(dated_pages):
+                next_day_rows = starts_by_day[dated_pages[page_index + 1][0]]
+                if next_day_rows:
+                    candidate_stop = next_day_rows[0][0]
+                    gap_seconds = (candidate_stop - start_manila).total_seconds()
+                    if (
+                        typical_interval is not None
+                        and gap_seconds > 0
+                        and gap_seconds <= typical_interval
+                    ):
+                        stop_manila = candidate_stop
+                    else:
+                        print(
+                            f"ClickTheCity overnight boundary left unresolved for "
+                            f"{title!r}: next listing is {gap_seconds / 3600:.2f}h later "
+                            f"and does not establish continuity."
+                        )
+            la_start = start_manila.astimezone(LA)
+            la_stop = stop_manila.astimezone(LA) if stop_manila else None
+            la_entries.append((la_start, title, la_stop))
+
     la_entries.sort(key=lambda item: item[0])
-    if any(b[0] <= a[0] for a, b in zip(la_entries, la_entries[1:])):
-        raise RuntimeError("ClickTheCity returned duplicate or non-increasing programme times.")
-    # Long intervals between listed starts may be movies or special events.
-    # Their stop is assigned from the next verified programme start.
     return la_entries
 
 
@@ -1049,7 +1112,14 @@ def reconcile_source_channel(root, channel_id, entries, *, source_name, clock):
             quarantined += 1
             continue
         source_stop = entry[2] if len(entry) > 2 else None
-        if source_stop is not None:
+        if len(entry) > 2:
+            if source_stop is None:
+                quarantined += 1
+                print(
+                    f"{channel_id}: quarantined unbounded {source_name} row: "
+                    f"{title!r} at {fmt_dt(start)}; no verified continuous boundary."
+                )
+                continue
             stop = source_stop
         elif index + 1 < len(entries):
             stop = entries[index + 1][0]
