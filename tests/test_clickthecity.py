@@ -657,5 +657,92 @@ Today's Programs
         after = [(row.attrib.copy(), row.findtext("title")) for row in root.findall("programme")]
         self.assertEqual(after, before)
 
+
+
+    def test_page_only_clickthecity_fetches_following_day_for_contiguous_boundary(self):
+        from types import SimpleNamespace
+        from zoneinfo import ZoneInfo
+
+        today = """Complete TV schedule and programming guide for November 24, 2026.
+Today's Programs
+1. 9:00 PM – Evening Movie
+2. 11:00 PM – Final Movie
+"""
+        tomorrow = """Complete TV schedule and programming guide for November 25, 2026.
+Today's Programs
+1. 1:00 AM – First Next-Day Movie
+2. 3:00 AM – Second Next-Day Movie
+"""
+        class Source:
+            config = SimpleNamespace(source_id="0")
+            def __init__(self):
+                self.requested = []
+            def get(self, url, timeout=45):
+                self.requested.append(url)
+                if "date=2026-11-25" in url:
+                    return tomorrow.encode()
+                return today.encode()
+
+        source = Source()
+        rows = clickthecity_schedule(
+            "https://www.clickthecity.com/tv/channels/cinema-one",
+            minimum_rows=2,
+            source=source,
+            clock=lambda: datetime(2026, 11, 24, 0, 0, tzinfo=ZoneInfo("Asia/Manila")),
+        )
+        self.assertEqual([row[1] for row in rows], [
+            "Evening Movie", "Final Movie",
+            "First Next-Day Movie", "Second Next-Day Movie",
+        ])
+        self.assertIsNotNone(rows[1][2])
+        self.assertEqual(rows[1][2], rows[2][0])
+        self.assertIsNone(rows[-1][2])
+        self.assertTrue(any("date=2026-11-25" in url for url in source.requested))
+
+    def test_page_only_clickthecity_does_not_bridge_an_overnight_source_gap(self):
+        from types import SimpleNamespace
+        from zoneinfo import ZoneInfo
+
+        today = """Complete TV schedule and programming guide for November 24, 2026.
+Today's Programs
+1. 7:00 PM – Evening Movie
+2. 11:00 PM – Final Movie
+"""
+        tomorrow = """Complete TV schedule and programming guide for November 25, 2026.
+Today's Programs
+1. 5:00 AM – First Next-Day Movie
+2. 7:00 AM – Second Next-Day Movie
+"""
+        class Source:
+            config = SimpleNamespace(source_id="0")
+            def get(self, url, timeout=45):
+                if "date=2026-11-25" in url:
+                    return tomorrow.encode()
+                return today.encode()
+
+        rows = clickthecity_schedule(
+            "https://www.clickthecity.com/tv/channels/cinema-one",
+            minimum_rows=2,
+            source=Source(),
+            clock=lambda: datetime(2026, 11, 24, 0, 0, tzinfo=ZoneInfo("Asia/Manila")),
+        )
+        self.assertIsNone(rows[1][2])
+
+    def test_explicitly_unbounded_clickthecity_row_is_not_bridged(self):
+        from scripts.update_epg import reconcile_source_channel
+        now = datetime(2026, 11, 23, 7, 0, tzinfo=LA)
+        root = ET.Element("tv")
+        entries = [
+            (now, "Unbounded final movie", None),
+            (now + timedelta(hours=2), "Next day's first movie", now + timedelta(hours=4)),
+        ]
+        added = reconcile_source_channel(
+            root, "cinemaone", entries, source_name="ClickTheCity",
+            clock=lambda: now - timedelta(hours=1),
+        )
+        self.assertEqual(added, 1)
+        titles = [row.findtext("title") for row in root.findall("programme")]
+        self.assertEqual(titles, ["Next day's first movie"])
+
 if __name__ == "__main__":
     unittest.main()
