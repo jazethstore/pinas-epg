@@ -19709,22 +19709,23 @@
     <title lang="en">Darating Ang Umaga</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-
   <programme channel="gmapinoytv_asia" start="20261209092200 -0800" stop="20261209095700 -0800">
     <title>Delivery Boi</title>
   </programme>
-
   <programme channel="pbo" start="20261209093000 -0800" stop="20261209110000 -0800">
     <title lang="en">Negligee</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme start="20261209094000 -0800" stop="20261209102000 -0800" channel="tfc">
+  <programme start="20261209094000 -0800" stop="20261209095227 -0800" channel="tfc">
     <title lang="en">The General's Daughter</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261209094500 -0800" stop="20261209104500 -0800">
     <title lang="zh">Idol sa Kusina</title>
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-12-10</date>
+  </programme>
+  <programme start="20261209095227 -0800" stop="20261209102000 -0800" channel="tfc">
+    <title lang="en">The General's Daughter</title>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261209095700 -0800" stop="20261209103700 -0800">
     <title>The Master Cutter</title>
