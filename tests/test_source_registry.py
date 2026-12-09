@@ -18,24 +18,24 @@ class SourceRegistryTests(unittest.TestCase):
         self.assertIn("timezone=QW1lcmljYS9Mb3NfQW5nZWxlcw", owner.url)
         self.assertTrue(owner.enabled)
 
-    def test_cinema_one_uses_clickthecity_dated_page(self):
+    def test_cinema_one_uses_identity_checked_clickthecity_api(self):
         owner = DEFAULT_REGISTRY["cinemaone"]
         self.assertEqual(owner.kind, "clickthecity")
-        self.assertEqual(owner.source_id, "0")
+        self.assertEqual(owner.source_id, "82")
+        self.assertEqual(owner.min_rows, 8)
         self.assertEqual(owner.url, "https://www.clickthecity.com/tv/channels/cinema-one")
         self.assertTrue(owner.enabled)
         self.assertTrue(owner.required)
         self.assertIn(owner, enabled_clickthecity_owners())
         self.assertIn("cinemaone", required_channel_ids())
-        # The "0" ID intentionally selects the dated page/browser fallback;
-        # it is not a verified numeric network ID.
-        self.assertTrue(is_placeholder_owner(owner))
+        self.assertFalse(is_placeholder_owner(owner))
 
     def test_verified_source_mappings_are_explicit(self):
         expected = {
             "gmapinoytv_asia": ("filmtheque", "gma-pinoy-tv-sg"),
             "gma_news_tv_410428": ("combined_ph", "491164"),
             "gma_life_tv_410427": ("combined_ph", "491154"),
+            "cinemaone": ("clickthecity", "82"),
             "pbo": ("clickthecity", "142"),
             "kapamilya_channel": ("clickthecity", "184"),
             "solar_flix": ("clickthecity", "137"),
