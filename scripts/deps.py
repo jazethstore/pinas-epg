@@ -12,11 +12,11 @@ class ChannelOwner:
     enabled: bool = True
 
 DEFAULT_REGISTRY = {
-    # Cinema One's structured API identity is checked at runtime against
-    # both network_id=82 and details.name="Cinema One" before any rows are used.
+    # StreamingTVGuides currently matches the live Cinema One broadcast.
+    # Its page explicitly labels schedule times as UTC; updater converts to LA.
     "cinemaone": ChannelOwner(
-        "cinemaone", "clickthecity", "82",
-        "https://www.clickthecity.com/tv/channels/cinema-one", 8,
+        "cinemaone", "streamingtvguides", "CINEONE",
+        "https://streamingtvguides.com/Channel/CINEONE", 8,
         required=True, enabled=True,
     ),
     # GMA Pinoy TV is reserved for Filmtheque-only ownership.
@@ -50,7 +50,7 @@ def validate_registry(registry):
             raise ValueError(f"registry key {key!r} does not match channel {owner.channel_id}")
         if owner.channel_id in seen:
             raise ValueError(f"multiple source owners configured for {owner.channel_id}")
-        if owner.kind not in {"retained", "clickthecity", "combined_ph", "ontvtonight", "filmtheque", "streamfix", "tvpassport"}:
+        if owner.kind not in {"retained", "clickthecity", "combined_ph", "ontvtonight", "filmtheque", "streamfix", "tvpassport", "streamingtvguides"}:
             raise ValueError(f"unsupported source kind {owner.kind!r} for {owner.channel_id}")
         if not owner.source_id:
             raise ValueError(f"missing source id for {owner.channel_id}")
