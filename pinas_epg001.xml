@@ -19585,9 +19585,7 @@
     <title lang="en">Saksi</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme start="20261209063000 -0800" stop="20261209080000 -0800" channel="tfc">
-    <title>TV Patrol Global Edition</title>
-  </programme>
+
   <programme channel="gtv" start="20261209063000 -0800" stop="20261209070500 -0800">
     <title lang="en">Task Force Firewall</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -19643,9 +19641,7 @@
     <title lang="en">Wanted</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme start="20261209080000 -0800" stop="20261209084000 -0800" channel="tfc">
-    <title>The Iron Heart</title>
-  </programme>
+
   <programme channel="gma_life_tv_410427" start="20261209080000 -0800" stop="20261209084500 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
@@ -19675,8 +19671,8 @@
     <title lang="en">Since I Found You</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme start="20261209084000 -0800" stop="20261209092000 -0800" channel="tfc">
-    <title>The General's Daughter</title>
+  <programme start="20261209063000 -0800" stop="20261209090000 -0800" channel="tfc">
+    <title>TV Patrol</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261209084500 -0800" stop="20261209091500 -0800">
     <title lang="zh">State of the Nation</title>
