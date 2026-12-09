@@ -125,7 +125,14 @@ def parse_streamingtvguides_text(text, *, now):
     def title_after(position):
         for candidate in lines[position:position + 20]:
             candidate = candidate.strip(" #•\t")
-            if not candidate or candidate.casefold() in ignored:
+            if not candidate:
+                continue
+            normalized_candidate = candidate.casefold().strip(" .:;!?")
+            if normalized_candidate in {"movie", "movie to be announced", "tba", "to be announced"}:
+                # A placeholder belongs to this listing slot; never borrow the
+                # next card's title and accidentally label the placeholder as a real movie.
+                return ""
+            if normalized_candidate in ignored:
                 continue
             if date_only_re.fullmatch(candidate) or compact_re.fullmatch(candidate):
                 break
