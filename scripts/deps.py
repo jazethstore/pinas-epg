@@ -54,7 +54,7 @@ def validate_registry(registry):
             raise ValueError(f"unsupported source kind {owner.kind!r} for {owner.channel_id}")
         if not owner.source_id:
             raise ValueError(f"missing source id for {owner.channel_id}")
-        if owner.enabled and owner.kind in {"clickthecity", "ontvtonight", "filmtheque", "tvpassport", "epgpw"} and not owner.url:
+        if owner.enabled and owner.kind in {"clickthecity", "ontvtonight", "filmtheque", "tvpassport"} and not owner.url:
             raise ValueError(f"missing source URL for {owner.channel_id} ({owner.kind})")
         seen.add(owner.channel_id)
     return registry
