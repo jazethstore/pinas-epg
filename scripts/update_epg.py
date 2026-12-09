@@ -129,9 +129,9 @@ def parse_streamingtvguides_text(text, *, now):
                 continue
             normalized_candidate = candidate.casefold().strip(" .:;!?")
             if normalized_candidate in {"movie", "movie to be announced", "tba", "to be announced"}:
-                # A placeholder belongs to this listing slot; never borrow the
-                # next card's title and accidentally label the placeholder as a real movie.
-                return ""
+                # Keep the placeholder as a start-time boundary so the preceding
+                # real programme ends here. The refresh layer quarantines this title.
+                return "Movie to be announced"
             if normalized_candidate in ignored:
                 continue
             if date_only_re.fullmatch(candidate) or compact_re.fullmatch(candidate):
@@ -166,6 +166,9 @@ def parse_streamingtvguides_text(text, *, now):
                 continue
             clock_text = time_match.group("clock")
             is_now = bool(time_match.group("now"))
+            if (not is_now and time_index + 1 < len(lines)
+                    and lines[time_index + 1].casefold() == "now"):
+                is_now = True
             title = title_after(time_index + 1)
 
         if not title or title.casefold() in ignored:
