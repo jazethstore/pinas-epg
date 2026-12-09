@@ -20,15 +20,15 @@ class SourceRegistryTests(unittest.TestCase):
         self.assertTrue(owner.enabled)
         self.assertTrue(owner.required)
 
-    def test_cinema_one_uses_identity_checked_clickthecity_api(self):
+    def test_cinema_one_uses_streamingtvguides_as_sole_source(self):
         owner = DEFAULT_REGISTRY["cinemaone"]
-        self.assertEqual(owner.kind, "clickthecity")
-        self.assertEqual(owner.source_id, "82")
+        self.assertEqual(owner.kind, "streamingtvguides")
+        self.assertEqual(owner.source_id, "CINEONE")
         self.assertEqual(owner.min_rows, 8)
-        self.assertEqual(owner.url, "https://www.clickthecity.com/tv/channels/cinema-one")
+        self.assertEqual(owner.url, "https://streamingtvguides.com/Channel/CINEONE")
         self.assertTrue(owner.enabled)
         self.assertTrue(owner.required)
-        self.assertIn(owner, enabled_clickthecity_owners())
+        self.assertNotIn(owner, enabled_clickthecity_owners())
         self.assertIn("cinemaone", required_channel_ids())
         self.assertFalse(is_placeholder_owner(owner))
 
@@ -37,7 +37,7 @@ class SourceRegistryTests(unittest.TestCase):
             "gmapinoytv_asia": ("filmtheque", "gma-pinoy-tv-sg"),
             "gma_news_tv_410428": ("combined_ph", "491164"),
             "gma_life_tv_410427": ("combined_ph", "491154"),
-            "cinemaone": ("clickthecity", "82"),
+            "cinemaone": ("streamingtvguides", "CINEONE"),
             "pbo": ("clickthecity", "142"),
             "kapamilya_channel": ("clickthecity", "184"),
             "solar_flix": ("clickthecity", "137"),
