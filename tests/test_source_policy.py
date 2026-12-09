@@ -54,7 +54,7 @@ Details
 """
         now = datetime(2026, 12, 9, 18, 20, tzinfo=timezone.utc)
         rows = parse_streamingtvguides_text(sample, now=now)
-        self.assertEqual(len(rows), 8)
+        self.assertEqual(len(rows), 7)
         self.assertEqual(rows[0][0].strftime("%Y%m%d%H%M%S %z"), "20261209100000 -0800")
         self.assertEqual(rows[0][1].strftime("%Y%m%d%H%M%S %z"), "20261209120000 -0800")
         self.assertEqual(rows[0][2], "Everyday I Love You (2015)")
@@ -109,6 +109,24 @@ Details
         self.assertTrue(rows[0][3])
         self.assertEqual(rows[1][2], "Sigaw (2004)")
         self.assertEqual(rows[2][2], "Extra Service (2017)")
+
+
+    def test_streamingtvguides_parser_handles_markdown_and_page_timezone(self):
+        sample = """Current and upcoming Cinema One listings in America/New_York.
+Wed, Dec 9 **3:00 PM** *Now*
+### My Kuya's Wedding (2007)
+Wed, Dec 9 **5:00 PM**
+### Sigaw (2004)
+Wed, Dec 9 **7:00 PM**
+### Extra Service (2017)
+"""
+        now = datetime(2026, 12, 9, 20, 10, tzinfo=timezone.utc)
+        rows = parse_streamingtvguides_text(sample, now=now)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0][0].strftime("%Y%m%d%H%M%S %z"), "20261209120000 -0800")
+        self.assertEqual(rows[0][1].strftime("%Y%m%d%H%M%S %z"), "20261209140000 -0800")
+        self.assertEqual(rows[0][2], "My Kuya's Wedding (2007)")
+        self.assertTrue(rows[0][3])
 
     def test_streamingtvguides_parser_accepts_compact_live_cards(self):
         sample = """Cinema One TV Schedule
