@@ -64,10 +64,10 @@ def fmt_dt(dt):
 
 def parse_streamingtvguides_text(text, *, now):
     """Parse StreamingTVGuides' UTC-labelled schedule into bounded LA-local rows."""
-    lines = [re.sub(r"\\s+", " ", line).strip() for line in (text or "").splitlines()]
+    lines = [re.sub(r"\s+", " ", line).strip() for line in (text or "").splitlines()]
     date_re = re.compile(
-        r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\\s*"
-        r"([A-Za-z]{3})\\s+(\\d{1,2})\\s+(\\d{1,2}:\\d{2}\\s*[AP]M)(?:\\s+Now)?$",
+        r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*"
+        r"([A-Za-z]{3})\s+(\d{1,2})\s+(\d{1,2}:\d{2}\s*[AP]M)(?:\s+Now)?$",
         re.I,
     )
     ignored = {"now", "details", "program details", "playing right now", "upcoming schedule"}
@@ -96,7 +96,7 @@ def parse_streamingtvguides_text(text, *, now):
         )
         if not title:
             continue
-        is_now = bool(re.search(r"\\sNow$", line, re.I))
+        is_now = bool(re.search(r"\sNow$", line, re.I))
         starts.append((start_utc, title, is_now))
 
     # Keep unique starts in source order; conflicting titles at the same start
