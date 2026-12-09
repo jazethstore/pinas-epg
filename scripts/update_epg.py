@@ -461,8 +461,19 @@ def merge_verified_future_programmes(root, channel_id, rows, clock):
     for incoming in sorted(rows, key=lambda row: row.get("start", "")):
         start, stop = parse_dt(incoming.get("start")), parse_dt(incoming.get("stop"))
         title = " ".join((incoming.findtext("title") or "").split())
+        # TFC constructs the currently airing source row with start=the clock
+        # captured immediately before this merge. A second clock read can be a
+        # few milliseconds later; reject genuinely stale rows, but tolerate
+        # this tiny read-to-read skew so the authoritative active title can
+        # replace the incorrect current XML row. The old row is still split at
+        # the incoming start, preserving its elapsed history.
+        starts_in_past = (
+            start is not None
+            and start.astimezone(timezone.utc) < now
+            and now - start.astimezone(timezone.utc) > timedelta(seconds=5)
+        )
         if (
-            not start or not stop or stop <= start or start.astimezone(timezone.utc) < now
+            not start or not stop or stop <= start or starts_in_past
             or not title or is_explicit_gap_marker(incoming)
         ):
             skipped += 1
