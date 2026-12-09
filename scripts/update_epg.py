@@ -1286,7 +1286,15 @@ def refresh_streamingtvguides_cinemaone(root, *, source, clock):
     now = clock().astimezone(LA)
     parsed = parse_streamingtvguides_text(body, now=now)
     if not parsed:
-        raise RuntimeError("StreamingTVGuides returned no bounded Cinema One listings")
+        # Log a short sample of the actual rendered public schedule page so
+        # a live DOM/layout change can be diagnosed from production evidence.
+        sample_lines = [line.strip() for line in (body or "").splitlines() if line.strip()]
+        sample = " | ".join(sample_lines[:24])[:2400]
+        raise RuntimeError(
+            "StreamingTVGuides returned no bounded Cinema One listings; "
+            f"rendered_chars={len(body or '')}; rendered_lines={len(sample_lines)}; "
+            f"sample={sample!r}"
+        )
 
     active = [
         item for item in parsed
