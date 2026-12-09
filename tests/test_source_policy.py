@@ -60,6 +60,25 @@ Details
         self.assertEqual(rows[0][2], "Everyday I Love You (2015)")
         self.assertTrue(rows[0][3])
 
+    def test_streamingtvguides_parser_accepts_compact_live_cards(self):
+        sample = """Cinema One TV Schedule
+Current and upcoming Cinema One listings in UTC.
+Wed, Dec 9 6:00 PM Now Everyday I Love You (2015)
+Wed, Dec 9 8:00 PM My Kuya's Wedding (2007)
+Wed, Dec 9 10:00 PM Sigaw (2004)
+Thu, Dec 10 12:00 AM Extra Service (2017)
+Thu, Dec 10 2:00 AM The Unmarried Wife (2016)
+Thu, Dec 10 4:00 AM Everyday I Love You (2015)
+Thu, Dec 10 6:00 AM Pagpag: Siyam na Buhay (2013)
+Thu, Dec 10 8:00 AM Anak ni Janice (1991)
+Thu, Dec 10 10:00 AM Emong Salvacion (1996)
+"""
+        now = datetime(2026, 12, 9, 18, 20, tzinfo=timezone.utc)
+        rows = parse_streamingtvguides_text(sample, now=now)
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(rows[0][2], "Everyday I Love You (2015)")
+        self.assertTrue(rows[0][3])
+
     def test_watchdog_does_not_report_active_cinema_one_as_disabled(self):
         root = ET.Element("tv")
         ET.SubElement(root, "programme", {
