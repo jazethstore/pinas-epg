@@ -171,7 +171,10 @@ def parse_streamingtvguides_text(text, *, now):
                 is_now = True
             title = title_after(time_index + 1)
 
-        if not title or title.casefold() in ignored:
+        is_placeholder = title.casefold() in {
+            "movie", "movie to be announced", "tba", "to be announced"
+        }
+        if not title or (title.casefold() in ignored and not is_placeholder):
             continue
         try:
             schedule_day = resolve_day(month, day_text)
