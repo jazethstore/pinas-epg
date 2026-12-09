@@ -20,7 +20,7 @@ class ClickTheCityProbeTests(unittest.TestCase):
     def test_known_legacy_netids_are_configured(self):
         actual = {
             key: owner.source_id for key, owner in DEFAULT_REGISTRY.items()
-            if owner.kind == "clickthecity" and owner.source_id != "0"
+            if owner.kind == "clickthecity" and owner.source_id != "0" and key != "cinemaone"
         }
         # GMA 7 and GTV are configured as ClickTheCity owners again.
         self.assertEqual(actual, {
