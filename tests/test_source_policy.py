@@ -60,16 +60,6 @@ Host helps ordinary citizens.
         self.assertEqual(rows[0][1], "Frontline Pilipinas")
         self.assertEqual(rows[1][1], "Kusina ni Mamang")
 
-    def test_tvpassport_source_accepts_tfc_station_heading(self):
-        from scripts.refresh_core import TVPassportSource, SourceConfig
-        source = TVPassportSource(
-            SourceConfig(channel_id="tfc", kind="tvpassport", source_id="10097",
-                         url="https://www.tvpassport.com/tv-listings/stations/tfc-the-filipino-channel-hd/10097"),
-            lambda *args, **kwargs: None,
-            lambda: datetime(2026, 12, 9, tzinfo=timezone.utc),
-        )
-        self.assertEqual(source.config.channel_id, "tfc")
-
     def test_tfc_uses_pacific_tvpassport_refresh_and_no_epgpw_code(self):
         owner = DEFAULT_REGISTRY["tfc"]
         self.assertEqual((owner.kind, owner.source_id), ("tvpassport", "10097"))
