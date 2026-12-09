@@ -162,7 +162,7 @@ Extra Service (2017)
 Current and upcoming Cinema One listings in UTC.
 Wed, Dec 9 8:00 PM Now The B Side
 Wed, Dec 9 10:00 PM Sige Subukan Mo
-Wed, Dec 9 12:00 AM Ooops, Teka Lang... Diskarte Ko 'To!
+Thu, Dec 10 12:00 AM Ooops, Teka Lang... Diskarte Ko 'To!
 """
         now = datetime(2026, 12, 9, 20, 10, tzinfo=timezone.utc)
         rows = parse_streamingtvguides_text(sample, now=now)
