@@ -158,6 +158,40 @@ class ClickTheCitySource(_HttpSource):
         return self._http_get(request, 45).decode("utf-8", errors="replace")
 
 
+class StreamingTVGuidesSource(_HttpSource):
+    """StreamingTVGuides Cinema One page; its published schedule is UTC."""
+    def fetch_schedule_text(self) -> str:
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError as exc:
+            raise RuntimeError("Playwright is required to read StreamingTVGuides") from exc
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            try:
+                context = browser.new_context(
+                    locale="en-US",
+                    timezone_id="UTC",
+                    user_agent=(
+                        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                        "(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+                    ),
+                )
+                page = context.new_page()
+                response = page.goto(self.config.url, wait_until="domcontentloaded", timeout=60000)
+                if response is not None and response.status >= 400:
+                    raise RuntimeError(f"StreamingTVGuides returned HTTP {response.status}")
+                try:
+                    page.wait_for_load_state("networkidle", timeout=10000)
+                except Exception:
+                    pass
+                body = page.locator("body").inner_text(timeout=15000)
+                if not body.strip():
+                    raise RuntimeError("StreamingTVGuides returned an empty schedule")
+                return body
+            finally:
+                browser.close()
+
+
 class FilmthequeSource(_HttpSource):
     """Filmtheque's GMA Pinoy TV Singapore guide; output is LA-local XMLTV."""
     def _fetch_html(self, url: str) -> str:
@@ -410,6 +444,15 @@ class ClickTheCityFamilyFactory:
         return ClickTheCitySource(config, http_get, clock)
 
 
+class StreamingTVGuidesFactory:
+    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
+        if config.kind != "streamingtvguides":
+            raise ValueError(f"StreamingTVGuidesFactory cannot create {config.kind!r}")
+        if not config.url:
+            raise ValueError(f"StreamingTVGuides URL missing for {config.channel_id}")
+        return StreamingTVGuidesSource(config, http_get, clock)
+
+
 class FilmthequeFactory:
     def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
         if config.kind != "filmtheque":
@@ -534,6 +577,7 @@ FAMILY_FACTORIES: Mapping[str, type] = {
     "ontvtonight": OnTVTonightFactory,
     "tvpassport": TVPassportFactory,
     "streamfix": StreamFixFactory,
+    "streamingtvguides": StreamingTVGuidesFactory,
 }
 
 
