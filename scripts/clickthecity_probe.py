@@ -191,7 +191,7 @@ def main():
     schedule_date = datetime.now(ZoneInfo("Asia/Manila")).date()
     owners = [
         owner for owner in DEFAULT_REGISTRY.values()
-        if owner.kind == "clickthecity"
+        if owner.kind == "clickthecity" and owner.channel_id != "cinemaone"
     ]
     print(f"ClickTheCity legacy POST experiment — {schedule_date} (Asia/Manila)")
     print("Read-only: this probe never edits pinas_epg001.xml.")
