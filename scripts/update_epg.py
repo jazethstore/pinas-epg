@@ -69,19 +69,19 @@ def parse_streamingtvguides_text(text, *, now):
     cards. Accept both layouts, but only create a programme when its next
     scheduled start provides an explicit end boundary.
     """
-    lines = [re.sub(r"\\s+", " ", line).strip(" #•\\t") for line in (text or "").splitlines()]
+    lines = [re.sub(r"\s+", " ", line).strip(" #•\t") for line in (text or "").splitlines()]
     date_re = re.compile(
-        r"^(?:(?:[A-Za-z]{3,9}),?\\s+)?"
-        r"(?P<month>[A-Za-z]{3,9})\\s+(?P<day>\\d{1,2}),?\\s+"
-        r"(?P<clock>\\d{1,2}:\\d{2}\\s*[AP]M)"
-        r"(?P<now>\\s+Now)?(?:\\s+(?P<title>.+))?$",
+        r"^(?:(?:[A-Za-z]{3,9}),?\s+)?"
+        r"(?P<month>[A-Za-z]{3,9})\s+(?P<day>\d{1,2}),?\s+"
+        r"(?P<clock>\d{1,2}:\d{2}\s*[AP]M)"
+        r"(?P<now>\s+Now)?(?:\s+(?P<title>.+))?$",
         re.I,
     )
     day_month_re = re.compile(
-        r"^(?:(?:[A-Za-z]{3,9}),?\\s+)?"
-        r"(?P<day>\\d{1,2})\\s+(?P<month>[A-Za-z]{3,9}),?\\s+"
-        r"(?P<clock>\\d{1,2}:\\d{2}\\s*[AP]M)"
-        r"(?P<now>\\s+Now)?(?:\\s+(?P<title>.+))?$",
+        r"^(?:(?:[A-Za-z]{3,9}),?\s+)?"
+        r"(?P<day>\d{1,2})\s+(?P<month>[A-Za-z]{3,9}),?\s+"
+        r"(?P<clock>\d{1,2}:\d{2}\s*[AP]M)"
+        r"(?P<now>\s+Now)?(?:\s+(?P<title>.+))?$",
         re.I,
     )
     ignored = {
@@ -120,7 +120,7 @@ def parse_streamingtvguides_text(text, *, now):
         title = (match.group("title") or "").strip()
         if not title:
             for candidate in lines[index + 1:index + 8]:
-                candidate = candidate.strip(" #•\\t")
+                candidate = candidate.strip(" #•\t")
                 if not candidate or candidate.casefold() in ignored:
                     continue
                 if date_re.fullmatch(candidate) or day_month_re.fullmatch(candidate):
