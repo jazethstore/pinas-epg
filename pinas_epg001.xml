@@ -19953,11 +19953,11 @@
     <title lang="en">Biktima</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261209140000 -0800" stop="20261209160000 -0800">
+  <programme channel="cinemaone" start="20261209140000 -0800" stop="20261209143846 -0800">
     <title lang="en">Sigaw (2004)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme start="20261209140000 -0800" stop="20261209144000 -0800" channel="tfc">
+  <programme start="20261209140000 -0800" stop="20261209143944 -0800" channel="tfc">
     <title lang="en">Goin' Bulilit New</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261209141500 -0800" stop="20261209144500 -0800">
@@ -19976,6 +19976,13 @@
   </programme>
   <programme channel="gmapinoytv_asia" start="20261209143200 -0800" stop="20261209150200 -0800">
     <title>The 700 Club Asia</title>
+  </programme>
+  <programme channel="cinemaone" start="20261209143846 -0800" stop="20261209160000 -0800">
+    <title lang="en">Sigaw (2004)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme start="20261209143944 -0800" stop="20261209144000 -0800" channel="tfc">
+    <title lang="en">Goin' Bulilit New</title>
   </programme>
   <programme start="20261209144000 -0800" stop="20261209151500 -0800" channel="tfc">
     <title lang="en">La Vida Lena</title>
