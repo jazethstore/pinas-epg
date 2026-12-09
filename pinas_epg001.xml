@@ -19758,7 +19758,10 @@
   <programme start="20261209101710 -0800" stop="20261209102000 -0800" channel="tfc">
     <title lang="en">The General's Daughter</title>
   </programme>
-  <programme start="20261209102000 -0800" stop="20261209110000 -0800" channel="tfc">
+  <programme start="20261209102000 -0800" stop="20261209102536 -0800" channel="tfc">
+    <title lang="en">Got to Believe New</title>
+  </programme>
+  <programme start="20261209102536 -0800" stop="20261209110000 -0800" channel="tfc">
     <title lang="en">Got to Believe New</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261209103000 -0800" stop="20261209110000 -0800">
@@ -20920,13 +20923,13 @@
     <title lang="en">Totoy Bato</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme start="20261210110000 -0800" stop="20261210113000 -0800" channel="tfc">
-    <title lang="en">TFC Kids' Zone New</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261210110000 -0800" stop="20261210113000 -0800">
     <title lang="zh">Balitang Bisdak</title>
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
     <date>2026-12-11</date>
+  </programme>
+  <programme start="20261210110000 -0800" stop="20261210113000 -0800" channel="tfc">
+    <title lang="en">TFC Kids' Zone New</title>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261210111700 -0800" stop="20261210131700 -0800">
     <title>It's Showtime</title>
@@ -20939,25 +20942,25 @@
     <title lang="en">Vietnam Rose</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme start="20261210113000 -0800" stop="20261210120000 -0800" channel="tfc">
-    <title lang="en">Oh MY Gan! New</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261210113000 -0800" stop="20261210120000 -0800">
     <title lang="zh">One North Central Luzon</title>
     <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
     <date>2026-12-11</date>
   </programme>
+  <programme start="20261210113000 -0800" stop="20261210120000 -0800" channel="tfc">
+    <title lang="en">Oh MY Gan! New</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261210120000 -0800" stop="20261210143000 -0800">
     <title lang="en">Eat Bulaga</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
-  </programme>
-  <programme start="20261210120000 -0800" stop="20261210140000 -0800" channel="tfc">
-    <title lang="en">It's Showtime New</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261210120000 -0800" stop="20261210124500 -0800">
     <title lang="zh">One Mindanao</title>
     <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
     <date>2026-12-11</date>
+  </programme>
+  <programme start="20261210120000 -0800" stop="20261210140000 -0800" channel="tfc">
+    <title lang="en">It's Showtime New</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261210123000 -0800" stop="20261210131500 -0800">
     <title lang="zh">My Father's Wife</title>
@@ -21117,13 +21120,13 @@
     <title lang="en">Maine Goals</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme start="20261210200000 -0800" stop="20261210204000 -0800" channel="tfc">
-    <title lang="en">Sigabo</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261210200000 -0800" stop="20261210210000 -0800">
     <title lang="zh">Pickle Yard Conference League Season 2</title>
     <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
     <date>2026-12-11</date>
+  </programme>
+  <programme start="20261210200000 -0800" stop="20261210204000 -0800" channel="tfc">
+    <title lang="en">Sigabo</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261210203000 -0800" stop="20261210230000 -0800">
     <title lang="en">Eat Bulaga</title>
@@ -21153,13 +21156,13 @@
   <programme start="20261210212000 -0800" stop="20261210220000 -0800" channel="tfc">
     <title lang="en">Love at First Spike</title>
   </programme>
-  <programme start="20261210220000 -0800" stop="20261211000000 -0800" channel="tfc">
-    <title lang="en">It's Showtime</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261210220000 -0800" stop="20261210230000 -0800">
     <title lang="zh">Good News</title>
     <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
     <date>2026-12-11</date>
+  </programme>
+  <programme start="20261210220000 -0800" stop="20261211000000 -0800" channel="tfc">
+    <title lang="en">It's Showtime</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261210221500 -0800" stop="20261210231500 -0800">
     <title lang="zh">Balitanghali</title>
@@ -21192,13 +21195,13 @@
     <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
     <date>2026-12-11</date>
   </programme>
-  <programme start="20261211000000 -0800" stop="20261211013000 -0800" channel="tfc">
-    <title lang="en">Direct Response New</title>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261211000000 -0800" stop="20261211020000 -0800">
     <title lang="zh">REEL LIFE</title>
     <desc>MOVIE.</desc>
     <date>2026-12-11</date>
+  </programme>
+  <programme start="20261211000000 -0800" stop="20261211013000 -0800" channel="tfc">
+    <title lang="en">Direct Response New</title>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261211000700 -0800" stop="20261211003700 -0800">
     <title>Maria Clara at Ibarra</title>
