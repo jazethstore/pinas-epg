@@ -19856,7 +19856,7 @@
   <programme start="20261209122225 -0800" stop="20261209122534 -0800" channel="tfc">
     <title lang="en">It's Showtime New</title>
   </programme>
-  <programme start="20261209122534 -0800" stop="20261209140000 -0800" channel="tfc">
+  <programme start="20261209122534 -0800" stop="20261209123149 -0800" channel="tfc">
     <title lang="en">It's Showtime New</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261209123000 -0800" stop="20261209131500 -0800">
@@ -19871,6 +19871,9 @@
   <programme channel="tv5" start="20261209123000 -0800" stop="20261209133000 -0800">
     <title lang="en">Mga Kwentong MX3</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme start="20261209123149 -0800" stop="20261209140000 -0800" channel="tfc">
+    <title lang="en">It's Showtime New</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261209124500 -0800" stop="20261209133000 -0800">
     <title lang="zh">Ratsada Balita</title>
