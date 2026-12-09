@@ -19977,7 +19977,7 @@
   <programme channel="gmapinoytv_asia" start="20261209143200 -0800" stop="20261209150200 -0800">
     <title>The 700 Club Asia</title>
   </programme>
-  <programme channel="cinemaone" start="20261209143846 -0800" stop="20261209160000 -0800">
+  <programme channel="cinemaone" start="20261209143846 -0800" stop="20261209155708 -0800">
     <title lang="en">Sigaw (2004)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -20032,7 +20032,14 @@
     <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
     <date>2026-12-10</date>
   </programme>
-  <programme start="20261209155000 -0800" stop="20261209162500 -0800" channel="tfc">
+  <programme start="20261209155000 -0800" stop="20261209155808 -0800" channel="tfc">
+    <title lang="en">Sigabo New</title>
+  </programme>
+  <programme channel="cinemaone" start="20261209155708 -0800" stop="20261209160000 -0800">
+    <title lang="en">Sigaw (2004)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme start="20261209155808 -0800" stop="20261209162500 -0800" channel="tfc">
     <title lang="en">Sigabo New</title>
   </programme>
   <programme channel="kapamilya_channel" start="20261209160000 -0800" stop="20261209163000 -0800">
