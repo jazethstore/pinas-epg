@@ -12,10 +12,10 @@ class ChannelOwner:
     enabled: bool = True
 
 DEFAULT_REGISTRY = {
-    # Cinema One uses ClickTheCity's verified dated channel page. No numeric
-    # network ID is assumed; source_id "0" selects the page/browser fallback.
+    # Cinema One's structured API identity is checked at runtime against
+    # both network_id=82 and details.name="Cinema One" before any rows are used.
     "cinemaone": ChannelOwner(
-        "cinemaone", "clickthecity", "0",
+        "cinemaone", "clickthecity", "82",
         "https://www.clickthecity.com/tv/channels/cinema-one", 8,
         required=True, enabled=True,
     ),
