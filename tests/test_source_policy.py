@@ -3,18 +3,62 @@ from pathlib import Path
 
 from scripts.deps import DEFAULT_REGISTRY
 from scripts.source_watchdog import build_report
-from scripts.update_epg import parse_tvpassport_text
+from scripts.update_epg import parse_tvpassport_text, parse_streamingtvguides_text
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
 
 class PermanentSourcePolicyTests(unittest.TestCase):
-    def test_cinema_one_is_an_active_clickthecity_source(self):
+    def test_cinema_one_is_owned_only_by_streamingtvguides(self):
         owner = DEFAULT_REGISTRY["cinemaone"]
-        self.assertEqual(owner.kind, "clickthecity")
+        self.assertEqual(owner.kind, "streamingtvguides")
         self.assertTrue(owner.enabled)
         self.assertTrue(owner.required)
-        self.assertEqual(owner.url, "https://www.clickthecity.com/tv/channels/cinema-one")
+        self.assertEqual(owner.url, "https://streamingtvguides.com/Channel/CINEONE")
+        self.assertNotIn(owner, [item for item in DEFAULT_REGISTRY.values() if item.kind == "clickthecity"])
+
+    def test_streamingtvguides_parser_converts_utc_and_quarantines_placeholders(self):
+        sample = """Cinema One TV Schedule
+Current and upcoming Cinema One listings in UTC.
+Playing Right Now
+Wed, Dec 9 6:00 PM Now
+Everyday I Love You (2015)
+A young woman falls in love.
+Details
+Upcoming Schedule
+Wed, Dec 9 8:00 PM
+My Kuya's Wedding (2007)
+Details
+Wed, Dec 9 10:00 PM
+Sigaw (2004)
+Details
+Thu, Dec 10 12:00 AM
+Movie
+Movie to be announced.
+Details
+Thu, Dec 10 2:00 AM
+Extra Service (2017)
+Details
+Thu, Dec 10 4:00 AM
+The Unmarried Wife (2016)
+Details
+Thu, Dec 10 6:00 AM
+Pagpag: Siyam na Buhay (2013)
+Details
+Thu, Dec 10 8:00 AM
+Anak ni Janice (1991)
+Details
+Thu, Dec 10 10:00 AM
+Emong Salvacion (1996)
+Details
+"""
+        now = datetime(2026, 12, 9, 18, 20, tzinfo=timezone.utc)
+        rows = parse_streamingtvguides_text(sample, now=now)
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(rows[0][0].strftime("%Y%m%d%H%M%S %z"), "20261209100000 -0800")
+        self.assertEqual(rows[0][1].strftime("%Y%m%d%H%M%S %z"), "20261209120000 -0800")
+        self.assertEqual(rows[0][2], "Everyday I Love You (2015)")
+        self.assertTrue(rows[0][3])
 
     def test_watchdog_does_not_report_active_cinema_one_as_disabled(self):
         root = ET.Element("tv")
