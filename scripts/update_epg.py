@@ -66,7 +66,7 @@ def parse_streamingtvguides_text(text, *, now):
     """Parse StreamingTVGuides' UTC-labelled schedule into bounded LA-local rows."""
     lines = [re.sub(r"\s+", " ", line).strip() for line in (text or "").splitlines()]
     date_re = re.compile(
-        r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*"
+        r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*"
         r"([A-Za-z]{3})\s+(\d{1,2})\s+(\d{1,2}:\d{2}\s*[AP]M)(?:\s+Now)?$",
         re.I,
     )
@@ -85,7 +85,7 @@ def parse_streamingtvguides_text(text, *, now):
             continue
         if schedule_day < now_utc.date() - timedelta(days=1):
             schedule_day = datetime.strptime(f"{month} {day_text} {year + 1}", "%b %d %Y").date()
-        if schedule_day.strftime("%A").casefold() != weekday.casefold():
+        if weekday.casefold() not in {schedule_day.strftime("%A").casefold(), schedule_day.strftime("%a").casefold()}:
             raise ValueError(f"StreamingTVGuides weekday/date mismatch: {line!r}")
         clock_time = datetime.strptime(clock_text.upper().replace(" ", ""), "%I:%M%p").time()
         start_utc = datetime.combine(schedule_day, clock_time, timezone.utc)
