@@ -60,10 +60,16 @@ Host helps ordinary citizens.
         self.assertEqual(rows[0][1], "Frontline Pilipinas")
         self.assertEqual(rows[1][1], "Kusina ni Mamang")
 
-    def test_epgpw_implementation_is_restricted_to_tfc(self):
-        self.assertEqual({key for key, owner in DEFAULT_REGISTRY.items() if owner.kind == "epgpw"}, {"tfc"})
+    def test_tfc_uses_pacific_tvpassport_refresh_and_no_epgpw_code(self):
+        owner = DEFAULT_REGISTRY["tfc"]
+        self.assertEqual((owner.kind, owner.source_id), ("tvpassport", "10097"))
+        self.assertTrue(owner.enabled)
         updater = (Path(__file__).resolve().parents[1] / "scripts" / "update_epg.py").read_text(encoding="utf-8").casefold()
-        self.assertIn("refresh_epgpw_tfc", updater)
+        refresh_core = (Path(__file__).resolve().parents[1] / "scripts" / "refresh_core.py").read_text(encoding="utf-8").casefold()
+        self.assertIn("refresh_tvpassport_tfc", updater)
+        self.assertNotIn("epg.pw", updater)
+        self.assertNotIn("epgpw", refresh_core)
+        self.assertNotIn("epg.pw", updater)
         self.assertNotIn("no active source [tfc]", updater)
 
 

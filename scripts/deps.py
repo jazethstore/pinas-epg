@@ -20,8 +20,8 @@ DEFAULT_REGISTRY = {
         required=True, enabled=True,
     ),
     # GMA Pinoy TV is reserved for Filmtheque-only ownership.
-    # EPG.PW exception is restricted to TFC only; use the US feed in Pacific time.
-    "tfc": ChannelOwner("tfc", "epgpw", "474984", "https://epg.pw/api/epg.xml?channel_id=474984&timezone=QW1lcmljYS9Mb3NfQW5nZWxlcw%3D%3D", 8, required=True, enabled=True),
+    # TFC US listings use TV Passport station 10097, rendered in Pacific time.
+    "tfc": ChannelOwner("tfc", "tvpassport", "10097", "https://www.tvpassport.com/tv-listings/stations/tfc-the-filipino-channel-hd/10097", 8, required=True, enabled=True),
     "gmapinoytv_asia": ChannelOwner(
         "gmapinoytv_asia", "filmtheque", "gma-pinoy-tv-sg",
         "https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg", 8,
@@ -50,11 +50,11 @@ def validate_registry(registry):
             raise ValueError(f"registry key {key!r} does not match channel {owner.channel_id}")
         if owner.channel_id in seen:
             raise ValueError(f"multiple source owners configured for {owner.channel_id}")
-        if owner.kind not in {"retained", "clickthecity", "combined_ph", "ontvtonight", "filmtheque", "streamfix", "tvpassport", "epgpw"}:
+        if owner.kind not in {"retained", "clickthecity", "combined_ph", "ontvtonight", "filmtheque", "streamfix", "tvpassport"}:
             raise ValueError(f"unsupported source kind {owner.kind!r} for {owner.channel_id}")
         if not owner.source_id:
             raise ValueError(f"missing source id for {owner.channel_id}")
-        if owner.enabled and owner.kind in {"clickthecity", "ontvtonight", "filmtheque", "tvpassport", "epgpw"} and not owner.url:
+        if owner.enabled and owner.kind in {"clickthecity", "ontvtonight", "filmtheque", "tvpassport"} and not owner.url:
             raise ValueError(f"missing source URL for {owner.channel_id} ({owner.kind})")
         seen.add(owner.channel_id)
     return registry

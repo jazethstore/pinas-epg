@@ -79,7 +79,7 @@ jobs:
             echo "XML changes from successful channels were preserved; required channel failures remain."
             exit "$updater_status"
           fi
-      - name: Verify Cloudflare EPG feed exactly matches published GMA, GTV, Kapatid TV5 and Cinema One XML
+      - name: Verify Cloudflare EPG feed exactly matches published GMA, GTV, Kapatid TV5, Cinema One and TFC XML
         if: success() && github.ref == 'refs/heads/main'
         env:
           EPG_WORKER_URL: https://pinasepg.jazethstore.workers.dev/epg.xml
@@ -125,7 +125,7 @@ jobs:
                       )
 
                   verified_counts = {}
-                  for channel_id in ("gma", "gtv", "kapatid_tv5", "cinemaone"):
+                  for channel_id in ("gma", "gtv", "kapatid_tv5", "cinemaone", "tfc"):
                       expected = channel_signature(published_root, channel_id)
                       actual = channel_signature(root, channel_id)
                       if not expected:
@@ -181,7 +181,7 @@ jobs:
                   print(
                       f"WORKER VERIFIED: HTTP 200; {len(programmes)} programmes; "
                       f"{verified_counts['gma']} GMA rows and "
-                      f"{verified_counts['gtv']} GTV rows, {verified_counts['kapatid_tv5']} Kapatid TV5 rows and {verified_counts['cinemaone']} Cinema One rows exactly match the published repository XML; "
+                      f"{verified_counts['gtv']} GTV rows, {verified_counts['kapatid_tv5']} Kapatid TV5 rows and {verified_counts['cinemaone']} Cinema One rows exactly match the published repository XML, including TFC; "
                       f"{len(cinema)} Cinema One rows; zero Cinema One entries over 8 hours; "
                       "Part 1/Part 2 boundary is correct."
                   )
