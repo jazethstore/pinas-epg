@@ -62,6 +62,68 @@ def fmt_dt(dt):
 
 
 
+def parse_streamingtvguides_text(text, *, now):
+    """Parse StreamingTVGuides' UTC-labelled schedule into bounded LA-local rows."""
+    lines = [re.sub(r"\\s+", " ", line).strip() for line in (text or "").splitlines()]
+    date_re = re.compile(
+        r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\\s*"
+        r"([A-Za-z]{3})\\s+(\\d{1,2})\\s+(\\d{1,2}:\\d{2}\\s*[AP]M)(?:\\s+Now)?$",
+        re.I,
+    )
+    ignored = {"now", "details", "program details", "playing right now", "upcoming schedule"}
+    now_utc = now.astimezone(timezone.utc)
+    starts = []
+    for index, line in enumerate(lines):
+        match = date_re.fullmatch(line)
+        if not match:
+            continue
+        weekday, month, day_text, clock_text = match.groups()
+        year = now_utc.year
+        try:
+            schedule_day = datetime.strptime(f"{month} {day_text} {year}", "%b %d %Y").date()
+        except ValueError:
+            continue
+        if schedule_day < now_utc.date() - timedelta(days=1):
+            schedule_day = datetime.strptime(f"{month} {day_text} {year + 1}", "%b %d %Y").date()
+        if schedule_day.strftime("%A").casefold() != weekday.casefold():
+            raise ValueError(f"StreamingTVGuides weekday/date mismatch: {line!r}")
+        clock_time = datetime.strptime(clock_text.upper().replace(" ", ""), "%I:%M%p").time()
+        start_utc = datetime.combine(schedule_day, clock_time, timezone.utc)
+        title = next(
+            (candidate for candidate in lines[index + 1:]
+             if candidate and candidate.casefold() not in ignored),
+            None,
+        )
+        if not title:
+            continue
+        is_now = bool(re.search(r"\\sNow$", line, re.I))
+        starts.append((start_utc, title, is_now))
+
+    # Keep unique starts in source order; conflicting titles at the same start
+    # are rejected rather than silently choosing one.
+    unique = {}
+    for start, title, is_now in starts:
+        if start in unique and unique[start][0].casefold() != title.casefold():
+            raise ValueError(f"StreamingTVGuides has conflicting titles at {start.isoformat()}")
+        unique[start] = (title, is_now)
+    ordered = sorted(
+        ((start, value[0], value[1]) for start, value in unique.items()),
+        key=lambda row: row[0],
+    )
+    result = []
+    for index, (start_utc, title, is_now) in enumerate(ordered[:-1]):
+        stop_utc = ordered[index + 1][0]
+        if stop_utc <= start_utc or stop_utc - start_utc > timedelta(hours=8):
+            continue
+        result.append((
+            start_utc.astimezone(LA),
+            stop_utc.astimezone(LA),
+            title,
+            is_now,
+        ))
+    return result
+
+
 def parse_tvpassport_text(text, schedule_date):
     """Parse TV Passport's visible time/title rows as Pacific-local starts."""
     lines = [re.sub(r"\s+", " ", line).strip() for line in (text or "").splitlines()]
@@ -1178,6 +1240,109 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
     )
 
 
+def refresh_streamingtvguides_cinemaone(root, *, source, clock):
+    """Replace Cinema One's covered future schedule using StreamingTVGuides UTC data."""
+    body = source.fetch_schedule_text()
+    now = clock().astimezone(LA)
+    parsed = parse_streamingtvguides_text(body, now=now)
+    if not parsed:
+        raise RuntimeError("StreamingTVGuides returned no bounded Cinema One listings")
+
+    active = [
+        item for item in parsed
+        if item[3] and item[0] <= now < item[1]
+    ]
+    if len(active) != 1:
+        raise RuntimeError(
+            f"StreamingTVGuides must identify exactly one currently playing Cinema One programme; "
+            f"found {len(active)}."
+        )
+
+    coverage = []
+    new_rows = []
+    placeholders = 0
+    for start, stop, title, is_now in parsed:
+        if stop <= now:
+            continue
+        effective_start = max(start, now)
+        coverage.append((effective_start, stop))
+        normalized = " ".join(title.split())
+        if normalized.casefold() in {"movie", "movie to be announced"}:
+            placeholders += 1
+            continue
+        row = ET.Element(
+            "programme",
+            {"channel": "cinemaone", "start": fmt_dt(effective_start), "stop": fmt_dt(stop)},
+        )
+        ET.SubElement(row, "title", {"lang": "en"}).text = normalized
+        ET.SubElement(row, "desc", {"lang": "en"}).text = (
+            "Schedule source: StreamingTVGuides Cinema One; source times are UTC "
+            "and converted to America/Los_Angeles. Stop time is the next listed start."
+        )
+        new_rows.append(row)
+
+    if len(new_rows) < source.config.min_rows:
+        raise RuntimeError(
+            f"StreamingTVGuides supplied only {len(new_rows)} usable bounded Cinema One rows; "
+            f"minimum is {source.config.min_rows}. Previous guide preserved."
+        )
+    if not coverage:
+        raise RuntimeError("StreamingTVGuides supplied no current/future Cinema One coverage")
+
+    # Remove only future portions covered by the authoritative source. Unknown
+    # placeholder slots become genuine gaps instead of retaining stale titles
+    # from ClickTheCity. Elapsed history remains untouched.
+    previous = [
+        clone_element(row)
+        for row in root.findall("programme[@channel='cinemaone']")
+    ]
+    try:
+        existing = list(root.findall("programme[@channel='cinemaone']"))
+        for old in existing:
+            old_start = parse_dt(old.get("start"))
+            old_stop = parse_dt(old.get("stop"))
+            if not old_start or not old_stop or old_stop <= old_start:
+                continue
+            fragments = [(old_start, old_stop)]
+            for cover_start, cover_stop in coverage:
+                next_fragments = []
+                for frag_start, frag_stop in fragments:
+                    if cover_stop <= frag_start or cover_start >= frag_stop:
+                        next_fragments.append((frag_start, frag_stop))
+                    else:
+                        if frag_start < cover_start:
+                            next_fragments.append((frag_start, cover_start))
+                        if cover_stop < frag_stop:
+                            next_fragments.append((cover_stop, frag_stop))
+                fragments = next_fragments
+            root.remove(old)
+            for frag_start, frag_stop in fragments:
+                if frag_stop > frag_start:
+                    fragment = clone_element(old)
+                    fragment.set("start", fmt_dt(frag_start))
+                    fragment.set("stop", fmt_dt(frag_stop))
+                    root.append(fragment)
+
+        root.extend(new_rows)
+        require_future_coverage(
+            [row for row in root.findall("programme[@channel='cinemaone']")
+             if not is_explicit_gap_marker(row)],
+            clock(), hours=3, gap_minutes=5,
+        )
+    except Exception:
+        for row in list(root.findall("programme[@channel='cinemaone']")):
+            root.remove(row)
+        root.extend(previous)
+        raise
+
+    print(
+        f"cinemaone: StreamingTVGuides refreshed {len(new_rows)} bounded programmes; "
+        f"quarantined {placeholders} generic Movie placeholder(s); "
+        "UTC converted to America/Los_Angeles; covered stale ClickTheCity future rows replaced."
+    )
+    return len(new_rows)
+
+
 def reconcile_source_channel(root, channel_id, entries, *, source_name, clock, minimum_rows=None):
     """Gap-fill only bounded source intervals; preserve every existing programme."""
     if not entries:
@@ -1668,15 +1833,14 @@ def main():
 
         # Each channel has exactly one authoritative owner. No secondary feed is
         # merged into a channel already assigned to another source.
-        # Cinema One prefers the ClickTheCity structured API only after both
-        # network_id=82 and details.name="Cinema One" pass identity validation.
-        # The date-verified public page remains a fallback for thin API windows.
+        # Cinema One is owned exclusively by StreamingTVGuides (UTC-labelled schedule).
         # TFC uses its US TV Passport station guide with Pacific-local times.
 
-        # Include every enabled ClickTheCity owner, including page-only sources.
+        # Cinema One has a separate sole owner; do not request ClickTheCity for it.
         clickthecity_sources = tuple(
             (owner.channel_id, owner.url, owner.min_rows)
             for owner in enabled_clickthecity_owners(DEFAULT_REGISTRY)
+            if owner.channel_id != "cinemaone"
         )
         if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
             for channel_id, url, minimum_rows in clickthecity_sources:
@@ -1690,6 +1854,14 @@ def main():
                     print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
                 except Exception as exc:
                     print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
+
+        try:
+            count = refresh_streamingtvguides_cinemaone(
+                current, source=sources["cinemaone"], clock=clock
+            )
+            applied_targets.add("cinemaone")
+        except Exception as exc:
+            print(f"UPDATER ERROR [cinemaone]: StreamingTVGuides failed; previous guide preserved: {exc}")
 
         # GMA 7 and GTV are included in the configured ClickTheCity owner list
         # above (network IDs 2 and 143); do not fetch StreamFix for either channel.
