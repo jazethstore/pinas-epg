@@ -196,7 +196,7 @@ def refresh_tvpassport_kapatid(root, *, source, clock):
     )
 
 
-def parse_clickthecity_json(payload, *, expected_netid=None, today=None):
+def parse_clickthecity_json(payload, *, expected_netid=None, expected_name=None, today=None):
     """Parse ClickTheCity JSON into verified (start, stop, title) rows.
 
     Dates/times use Asia/Manila. Stops come only from the next listed start,
@@ -223,6 +223,12 @@ def parse_clickthecity_json(payload, *, expected_netid=None, today=None):
     if expected_netid is not None and actual_netid != str(expected_netid).strip():
         raise ValueError(
             f"ClickTheCity network_id mismatch: expected {expected_netid}, got {actual_netid}"
+        )
+    actual_name = " ".join(str(details.get("name") or "").split())
+    if expected_name is not None and actual_name.casefold() != str(expected_name).strip().casefold():
+        raise ValueError(
+            f"ClickTheCity channel identity mismatch: expected name {expected_name!r}, "
+            f"got {actual_name!r}"
         )
     sched_days = data.get("sched")
     if not isinstance(sched_days, list):
@@ -742,29 +748,43 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
         try:
             response = source.get(api_url, 45)
             payload = json.loads(response.decode("utf-8", errors="replace"))
-            parsed_rows = parse_clickthecity_json(
-                payload, expected_netid=netid, today=manila_today
+            expected_name = (
+                "Cinema One"
+                if getattr(source_config, "channel_id", "") == "cinemaone"
+                else None
             )
-            if parsed_rows:
-                api_rows = [
-                    (start.astimezone(LA), title, stop.astimezone(LA))
-                    for start, stop, title in parsed_rows
-                ]
+            parsed_rows = parse_clickthecity_json(
+                payload, expected_netid=netid, expected_name=expected_name,
+                today=manila_today,
+            )
+            api_rows = [
+                (start.astimezone(LA), title, stop.astimezone(LA))
+                for start, stop, title in parsed_rows
+            ]
+            if len(api_rows) >= minimum_rows:
                 print(
                     f"ClickTheCity structured API returned {len(api_rows)} "
-                    f"verified row(s) for network_id {netid}: "
+                    f"bounded, identity-verified row(s) for network_id {netid}: "
                     + "; ".join(
                         f"{start:%Y-%m-%d %H:%M} {title} → {stop:%H:%M} LA"
                         for start, title, stop in api_rows[:12]
                     )
                 )
                 return api_rows
-            # An empty structured response is not proof that the public channel
-            # page has no schedule. Continue through the dated page/browser fallback;
-            # only classify NO NEW DATA after every authoritative representation
-            # has been checked successfully.
+
+            # Never accept a thin API payload as a successful schedule. Try the
+            # independently date-verified channel page; if that is also short,
+            # the caller fails this channel and preserves its last-known-good XML.
             structured_api_empty = True
-            fetch_errors.append(f"structured API {netid}: valid response contained no bounded listings")
+            fetch_errors.append(
+                f"structured API {netid}: only {len(api_rows)} bounded rows; "
+                f"configured minimum is {minimum_rows}"
+            )
+            print(
+                f"ClickTheCity structured API returned only {len(api_rows)} "
+                f"bounded row(s) for network_id {netid}; minimum is {minimum_rows}. "
+                "Trying the dated page fallback without accepting this partial payload."
+            )
         except Exception as exc:
             fetch_errors.append(f"structured API {netid} failed: {exc}")
 
@@ -781,11 +801,10 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
             fetch_errors.append(f"experimental legacy POST failed: {exc}")
     else:
         fetch_errors.append("experimental legacy POST not used as schedule data")
-    # Page-only channels (notably Cinema One, source_id="0") must fetch
-    # both today and tomorrow. A single daily page leaves its final listing
-    # unbounded, even when the following day's first listing can establish a
-    # legitimate boundary. Every requested date is verified from the page
-    # heading; query parameters that the site ignores are never trusted.
+    # Page fallback fetches both today and tomorrow only for owners that have
+    # no structured network ID. Cinema One now prefers the identity-checked API;
+    # its dated page remains a fallback and every requested date is verified
+    # from the page heading before any listing is accepted.
     page_bases = [url]
     if "www.clickthecity.com" in url:
         page_bases.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
@@ -1115,11 +1134,20 @@ def audit_clickthecity_2_8am(root, channel_id, source_rows):
 
 def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, source, clock):
     """Fetch ClickTheCity starts and gap-fill only their bounded intervals."""
-    entries = clickthecity_schedule(url, minimum_rows=1, source=source, clock=clock)
-    return reconcile_source_channel(root, channel_id, entries, source_name="ClickTheCity", clock=clock)
+    entries = clickthecity_schedule(
+        url, minimum_rows=minimum_rows, source=source, clock=clock
+    )
+    # Enforce the configured usable-row floor after unbounded/invalid rows
+    # have been quarantined. This guard is intentionally channel-specific so
+    # test doubles or unrelated legacy owners cannot weaken Cinema One safety.
+    reconcile_minimum = minimum_rows if channel_id == "cinemaone" else None
+    return reconcile_source_channel(
+        root, channel_id, entries, source_name="ClickTheCity", clock=clock,
+        minimum_rows=reconcile_minimum,
+    )
 
 
-def reconcile_source_channel(root, channel_id, entries, *, source_name, clock):
+def reconcile_source_channel(root, channel_id, entries, *, source_name, clock, minimum_rows=None):
     """Gap-fill only bounded source intervals; preserve every existing programme."""
     if not entries:
         raise RuntimeError(
@@ -1178,6 +1206,13 @@ def reconcile_source_channel(root, channel_id, entries, *, source_name, clock):
             f"stop time taken from {stop_basis}."
         )
         new_rows.append(program)
+
+    if minimum_rows is not None and len(new_rows) < minimum_rows:
+        raise RuntimeError(
+            f"{channel_id}: only {len(new_rows)} bounded, usable {source_name} "
+            f"rows remain after quarantine; configured minimum is {minimum_rows}. "
+            "The existing guide is preserved and this channel is not refreshed."
+        )
 
     now_utc = clock().astimezone(timezone.utc)
     new_rows = [
@@ -1602,9 +1637,9 @@ def main():
 
         # Each channel has exactly one authoritative owner. No secondary feed is
         # merged into a channel already assigned to another source.
-        # Cinema One now uses the verified ClickTheCity dated page. Its source_id
-        # is "0" because no numeric network ID is assumed; clickthecity_schedule
-        # deliberately skips the JSON API and uses the page/browser fallback.
+        # Cinema One prefers the ClickTheCity structured API only after both
+        # network_id=82 and details.name="Cinema One" pass identity validation.
+        # The date-verified public page remains a fallback for thin API windows.
         # TFC uses its single explicit EPG.PW owner; no other channel uses it.
 
         # Include every enabled ClickTheCity owner, including page-only sources.
