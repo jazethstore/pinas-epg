@@ -228,5 +228,34 @@ Shows on GMA
         self.assertIn("Existing verified programme", titles)
         self.assertIn("Filmtheque confirmed listing 1", titles)
 
+    def test_verified_active_programme_replaces_current_title_despite_clock_read_skew(self):
+        channel = "tfc"
+        root = ET.Element("tv")
+        old_start = NOW - update_epg.timedelta(minutes=30)
+        old_stop = NOW + update_epg.timedelta(minutes=40)
+        root.append(programme(channel, old_start, old_stop, "Incorrect stale title"))
+        incoming = programme(
+            channel, NOW, old_stop, "The Iron Heart"
+        )
+        # The refresh captures NOW when constructing the active source row;
+        # the merge's independent clock read advances by one second.
+        ticks = iter((NOW + update_epg.timedelta(seconds=1),))
+        with patch("builtins.print"):
+            added, skipped, markers, replaced = update_epg.merge_verified_future_programmes(
+                root, channel, [incoming], clock=lambda: next(ticks)
+            )
+
+        self.assertEqual((added, skipped, markers, replaced), (1, 0, 0, 1))
+        rows = sorted(
+            root.findall(f"programme[@channel='{channel}']"),
+            key=lambda row: row.get("start"),
+        )
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0].findtext("title"), "Incorrect stale title")
+        self.assertEqual(update_epg.parse_dt(rows[0].get("stop")), NOW)
+        self.assertEqual(rows[1].findtext("title"), "The Iron Heart")
+        self.assertEqual(update_epg.parse_dt(rows[1].get("start")), NOW)
+        self.assertEqual(update_epg.parse_dt(rows[1].get("stop")), old_stop)
+
 if __name__ == "__main__":
     unittest.main()
