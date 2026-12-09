@@ -10,13 +10,15 @@ from scripts.deps import (
 
 
 class SourceRegistryTests(unittest.TestCase):
-    def test_epgpw_is_assigned_to_tfc_only(self):
+    def test_tfc_uses_tvpassport_and_never_epgpw(self):
         self.assertIs(validate_registry(DEFAULT_REGISTRY), DEFAULT_REGISTRY)
-        self.assertEqual({key for key, owner in DEFAULT_REGISTRY.items() if owner.kind == "epgpw"}, {"tfc"})
+        self.assertFalse(any(owner.kind == "epgpw" for owner in DEFAULT_REGISTRY.values()))
         owner = DEFAULT_REGISTRY["tfc"]
-        self.assertEqual(owner.source_id, "474984")
-        self.assertIn("timezone=QW1lcmljYS9Mb3NfQW5nZWxlcw", owner.url)
+        self.assertEqual(owner.kind, "tvpassport")
+        self.assertEqual(owner.source_id, "10097")
+        self.assertIn("/10097", owner.url)
         self.assertTrue(owner.enabled)
+        self.assertTrue(owner.required)
 
     def test_cinema_one_uses_identity_checked_clickthecity_api(self):
         owner = DEFAULT_REGISTRY["cinemaone"]
@@ -45,7 +47,7 @@ class SourceRegistryTests(unittest.TestCase):
             "tv5": ("clickthecity", "5"),
             "jeepney_tv": ("clickthecity", "179"),
             "kapatid_tv5": ("tvpassport", "11379"),
-            "tfc": ("epgpw", "474984"),
+            "tfc": ("tvpassport", "10097"),
         }
         for channel_id, expected_owner in expected.items():
             with self.subTest(channel=channel_id):
