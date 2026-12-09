@@ -54,11 +54,13 @@ Details
 """
         now = datetime(2026, 12, 9, 18, 20, tzinfo=timezone.utc)
         rows = parse_streamingtvguides_text(sample, now=now)
-        self.assertEqual(len(rows), 7)
+        self.assertEqual(len(rows), 8)
         self.assertEqual(rows[0][0].strftime("%Y%m%d%H%M%S %z"), "20261209100000 -0800")
         self.assertEqual(rows[0][1].strftime("%Y%m%d%H%M%S %z"), "20261209120000 -0800")
         self.assertEqual(rows[0][2], "Everyday I Love You (2015)")
         self.assertTrue(rows[0][3])
+        self.assertEqual(rows[3][2], "Movie to be announced")
+        self.assertEqual(rows[3][0].strftime("%Y%m%d%H%M%S %z"), "20261209160000 -0800")
 
     def test_streamingtvguides_parser_accepts_production_separate_date_time_title_lines(self):
         sample = """Cinema One TV Schedule
