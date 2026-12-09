@@ -63,44 +63,62 @@ def fmt_dt(dt):
 
 
 def parse_streamingtvguides_text(text, *, now):
-    """Parse StreamingTVGuides' UTC-labelled schedule into bounded LA-local rows."""
-    lines = [re.sub(r"\s+", " ", line).strip() for line in (text or "").splitlines()]
-    date_re = re.compile(
-        r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*"
-        r"([A-Za-z]{3})\s+(\d{1,2})\s+(\d{1,2}:\d{2}\s*[AP]M)(?:\s+Now)?$",
-        re.I,
-    )
-    ignored = {"now", "details", "program details", "playing right now", "upcoming schedule"}
+    """Parse StreamingTVGuides schedule entries (UTC) into bounded LA-local rows."""
+    lines = [re.sub(r"\\s+", " ", line).strip(" #•\\t") for line in (text or "").splitlines()]
+    date_patterns = [
+        re.compile(
+            r"^(?:[A-Za-z]+,?\\s+)?([A-Za-z]{3,9})\\s+(\\d{1,2}),?\\s+(\\d{1,2}:\\d{2}\\s*[AP]M)(?:\\s+Now)?$",
+            re.I,
+        ),
+        re.compile(
+            r"^(?:[A-Za-z]+,?\\s+)?([A-Za-z]{3,9})\\s+(\\d{1,2})\\s+(\\d{1,2}:\\d{2}\\s*[AP]M)(?:\\s+Now)?$",
+            re.I,
+        ),
+        re.compile(
+            r"^(?:[A-Za-z]+,?\\s+)?(\\d{1,2})\\s+([A-Za-z]{3,9}),?\\s+(\\d{1,2}:\\d{2}\\s*[AP]M)(?:\\s+Now)?$",
+            re.I,
+        ),
+    ]
+    ignored = {
+        "now", "details", "program details", "playing right now", "upcoming schedule",
+        "watch now", "more info", "read more",
+    }
     now_utc = now.astimezone(timezone.utc)
     starts = []
     for index, line in enumerate(lines):
-        match = date_re.fullmatch(line)
+        match = next((pattern.fullmatch(line) for pattern in date_patterns if pattern.fullmatch(line)), None)
         if not match:
             continue
-        weekday, month, day_text, clock_text = match.groups()
-        year = now_utc.year
+        groups = match.groups()
+        if groups[0].isdigit():
+            day_text, month = groups[0], groups[1]
+        else:
+            month, day_text = groups[0], groups[1]
+        clock_text = groups[2]
         try:
-            schedule_day = datetime.strptime(f"{month} {day_text} {year}", "%b %d %Y").date()
+            schedule_day = datetime.strptime(f"{month[:3]} {day_text} {now_utc.year}", "%b %d %Y").date()
         except ValueError:
             continue
         if schedule_day < now_utc.date() - timedelta(days=1):
-            schedule_day = datetime.strptime(f"{month} {day_text} {year + 1}", "%b %d %Y").date()
-        if weekday.casefold() not in {schedule_day.strftime("%A").casefold(), schedule_day.strftime("%a").casefold()}:
-            raise ValueError(f"StreamingTVGuides weekday/date mismatch: {line!r}")
+            try:
+                schedule_day = datetime.strptime(
+                    f"{month[:3]} {day_text} {now_utc.year + 1}", "%b %d %Y"
+                ).date()
+            except ValueError:
+                continue
         clock_time = datetime.strptime(clock_text.upper().replace(" ", ""), "%I:%M%p").time()
         start_utc = datetime.combine(schedule_day, clock_time, timezone.utc)
         title = next(
-            (candidate for candidate in lines[index + 1:]
-             if candidate and candidate.casefold() not in ignored),
+            (candidate for candidate in lines[index + 1:index + 5]
+             if candidate and candidate.casefold() not in ignored
+             and not any(pattern.fullmatch(candidate) for pattern in date_patterns)),
             None,
         )
         if not title:
             continue
-        is_now = bool(re.search(r"\sNow$", line, re.I))
+        is_now = bool(re.search(r"\\sNow$", line, re.I))
         starts.append((start_utc, title, is_now))
 
-    # Keep unique starts in source order; conflicting titles at the same start
-    # are rejected rather than silently choosing one.
     unique = {}
     for start, title, is_now in starts:
         if start in unique and unique[start][0].casefold() != title.casefold():
