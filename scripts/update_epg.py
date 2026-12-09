@@ -1289,39 +1289,28 @@ def refresh_streamingtvguides_cinemaone(root, *, source, clock):
     if not coverage:
         raise RuntimeError("StreamingTVGuides supplied no current/future Cinema One coverage")
 
-    # Remove only future portions covered by the authoritative source. Unknown
-    # placeholder slots become genuine gaps instead of retaining stale titles
-    # from ClickTheCity. Elapsed history remains untouched.
+    # StreamingTVGuides becomes the sole Cinema One owner. Remove all old
+    # future ClickTheCity intervals, including beyond the provider's published
+    # horizon, rather than leaving stale titles in slots the new source does not cover.
+    # Preserve only elapsed history; unknown future slots remain genuinely blank.
     previous = [
         clone_element(row)
         for row in root.findall("programme[@channel='cinemaone']")
     ]
     try:
-        existing = list(root.findall("programme[@channel='cinemaone']"))
-        for old in existing:
+        now_utc = now.astimezone(timezone.utc)
+        for old in list(root.findall("programme[@channel='cinemaone']")):
             old_start = parse_dt(old.get("start"))
             old_stop = parse_dt(old.get("stop"))
             if not old_start or not old_stop or old_stop <= old_start:
                 continue
-            fragments = [(old_start, old_stop)]
-            for cover_start, cover_stop in coverage:
-                next_fragments = []
-                for frag_start, frag_stop in fragments:
-                    if cover_stop <= frag_start or cover_start >= frag_stop:
-                        next_fragments.append((frag_start, frag_stop))
-                    else:
-                        if frag_start < cover_start:
-                            next_fragments.append((frag_start, cover_start))
-                        if cover_stop < frag_stop:
-                            next_fragments.append((cover_stop, frag_stop))
-                fragments = next_fragments
+            if old_stop <= now_utc:
+                continue
             root.remove(old)
-            for frag_start, frag_stop in fragments:
-                if frag_stop > frag_start:
-                    fragment = clone_element(old)
-                    fragment.set("start", fmt_dt(frag_start))
-                    fragment.set("stop", fmt_dt(frag_stop))
-                    root.append(fragment)
+            if old_start < now_utc:
+                elapsed = clone_element(old)
+                elapsed.set("stop", fmt_dt(now_utc.astimezone(LA)))
+                root.append(elapsed)
 
         root.extend(new_rows)
         require_future_coverage(
