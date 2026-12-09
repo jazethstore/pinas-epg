@@ -1305,6 +1305,11 @@ def audit_clickthecity_2_8am(root, channel_id, source_rows):
 
 def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, source, clock):
     """Fetch ClickTheCity starts and gap-fill only their bounded intervals."""
+    if channel_id == "cinemaone":
+        raise RuntimeError(
+            "Cinema One is exclusively owned by StreamingTVGuides; "
+            "ClickTheCity is prohibited for this channel."
+        )
     entries = clickthecity_schedule(
         url, minimum_rows=minimum_rows, source=source, clock=clock
     )
