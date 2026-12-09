@@ -102,7 +102,9 @@ Details
 """
         now = datetime(2026, 12, 9, 20, 10, tzinfo=timezone.utc)
         rows = parse_streamingtvguides_text(sample, now=now)
-        self.assertEqual(len(rows), 8)
+        # Eight source starts produce seven bounded intervals; the final
+        # listing has no verified stop and must not be fabricated.
+        self.assertEqual(len(rows), 7)
         self.assertEqual(rows[0][0].strftime("%Y%m%d%H%M%S %z"), "20261209120000 -0800")
         self.assertEqual(rows[0][1].strftime("%Y%m%d%H%M%S %z"), "20261209140000 -0800")
         self.assertEqual(rows[0][2], "My Kuya's Wedding (2007)")
