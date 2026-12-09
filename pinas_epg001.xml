@@ -19801,7 +19801,10 @@
     <title lang="en">Joaquin Bordado</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme start="20261209110000 -0800" stop="20261209113000 -0800" channel="tfc">
+  <programme start="20261209110000 -0800" stop="20261209110212 -0800" channel="tfc">
+    <title lang="en">TFC Kids' Zone New</title>
+  </programme>
+  <programme start="20261209110212 -0800" stop="20261209113000 -0800" channel="tfc">
     <title lang="en">TFC Kids' Zone New</title>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261209111700 -0800" stop="20261209131700 -0800">
