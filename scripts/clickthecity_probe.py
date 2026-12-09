@@ -124,6 +124,66 @@ def _record(channel_id, netid, initial_status, redirect_location, final_url,
     }
 
 
+def probe_structured_api(channel_id: str, netid: str) -> dict:
+    """Read-only identity probe for ClickTheCity's structured JSON schedule."""
+    endpoint = f"https://www.clickthecity.com/api/tv/channels/{netid}/schedule"
+    try:
+        request = Request(
+            endpoint,
+            headers={
+                "User-Agent": USER_AGENT,
+                "Accept": "application/json,text/plain,*/*",
+                "Cache-Control": "no-cache",
+            },
+        )
+        with urlopen(request, timeout=35) as response:
+            status = response.status
+            body = response.read()
+        payload = json.loads(body.decode("utf-8", errors="replace"))
+        data = payload.get("data") if isinstance(payload, dict) else None
+        details = data.get("details") if isinstance(data, dict) else None
+        sched = data.get("sched") if isinstance(data, dict) else None
+        actual_id = str((details or {}).get("network_id", "")).strip()
+        actual_name = " ".join(str((details or {}).get("name", "")).split())
+        item_count = sum(
+            len(day.get("sched", []))
+            for day in (sched if isinstance(sched, list) else [])
+            if isinstance(day, dict) and isinstance(day.get("sched"), list)
+        )
+        identity_ok = (
+            status == 200
+            and isinstance(payload, dict)
+            and payload.get("status") is True
+            and actual_id == str(netid)
+            and actual_name.casefold() == "cinema one"
+        )
+        return {
+            "channel": channel_id,
+            "netid": netid,
+            "url": endpoint,
+            "http_status": status,
+            "identity_verified": identity_ok,
+            "returned_network_id": actual_id,
+            "returned_name": actual_name,
+            "schedule_day_count": len(sched) if isinstance(sched, list) else 0,
+            "raw_item_count": item_count,
+            "error": "" if identity_ok else "API identity/status did not match Cinema One",
+        }
+    except Exception as exc:
+        return {
+            "channel": channel_id,
+            "netid": netid,
+            "url": endpoint,
+            "http_status": None,
+            "identity_verified": False,
+            "returned_network_id": "",
+            "returned_name": "",
+            "schedule_day_count": 0,
+            "raw_item_count": 0,
+            "error": str(exc),
+        }
+
+
 def main():
     from datetime import datetime
     from zoneinfo import ZoneInfo
@@ -131,7 +191,7 @@ def main():
     schedule_date = datetime.now(ZoneInfo("Asia/Manila")).date()
     owners = [
         owner for owner in DEFAULT_REGISTRY.values()
-        if owner.kind == "clickthecity"
+        if owner.kind == "clickthecity" and owner.channel_id != "cinemaone"
     ]
     print(f"ClickTheCity legacy POST experiment — {schedule_date} (Asia/Manila)")
     print("Read-only: this probe never edits pinas_epg001.xml.")
@@ -153,8 +213,29 @@ def main():
             f"classification={result['classification']} "
             f"error={result['error'] or '-'}"
         )
+    cinema_owner = DEFAULT_REGISTRY.get("cinemaone")
+    structured_api = (
+        probe_structured_api("cinemaone", cinema_owner.source_id)
+        if cinema_owner and cinema_owner.enabled
+        else None
+    )
+    if structured_api is not None:
+        print(
+            "Cinema One structured API: "
+            f"HTTP={structured_api['http_status']} "
+            f"identity_verified={structured_api['identity_verified']} "
+            f"network_id={structured_api['returned_network_id'] or '-'} "
+            f"name={structured_api['returned_name'] or '-'} "
+            f"days={structured_api['schedule_day_count']} "
+            f"raw_items={structured_api['raw_item_count']} "
+            f"error={structured_api['error'] or '-'}"
+        )
     with open("clickthecity-probe.json", "w", encoding="utf-8") as report:
-        json.dump({"date_manila": schedule_date.isoformat(), "results": results}, report, indent=2)
+        json.dump({
+            "date_manila": schedule_date.isoformat(),
+            "results": results,
+            "cinemaone_structured_api": structured_api,
+        }, report, indent=2)
     usable = sum(item["classification"] == "legacy_table_present" for item in results)
     print(f"Probe summary: {usable}/{len(results)} responses contain legacy programme-table rows.")
     if usable == 0:

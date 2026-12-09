@@ -783,5 +783,99 @@ Today's Programs
         self.assertIsNone(rows[1][2])
 
 
+
+    def test_clickthecity_json_checks_expected_channel_display_name(self):
+        payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "82", "name": "Not Cinema One"},
+                "sched": [],
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "channel identity mismatch"):
+            parse_clickthecity_json(
+                payload, expected_netid="82", expected_name="Cinema One",
+                today=datetime(2026, 11, 24).date(),
+            )
+
+    def test_cinemaone_two_row_api_payload_falls_back_to_complete_dated_page(self):
+        import json
+        from types import SimpleNamespace
+
+        api_payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "82", "name": "Cinema One"},
+                "sched": [{
+                    "date": "Tuesday, November 24",
+                    "sched": [
+                        {"time": "5:00 AM", "title": "API listing one"},
+                        {"time": "7:00 AM", "title": "API listing two"},
+                        {"time": "9:00 AM", "title": "API listing three"},
+                    ],
+                }],
+            },
+        }
+        page = """Complete TV schedule and programming guide for November 24, 2026.
+Today's Programs
+1. 5:00 AM – Page show 1
+2. 7:00 AM – Page show 2
+3. 9:00 AM – Page show 3
+4. 11:00 AM – Page show 4
+5. 1:00 PM – Page show 5
+6. 3:00 PM – Page show 6
+7. 5:00 PM – Page show 7
+8. 7:00 PM – Page show 8
+9. 9:00 PM – Page show 9
+10. 11:00 PM – Page show 10
+"""
+        class Source:
+            config = SimpleNamespace(source_id="82", channel_id="cinemaone")
+            def __init__(self):
+                self.urls = []
+            def get(self, url, timeout=45):
+                self.urls.append(url)
+                if "/api/tv/channels/82/schedule" in url:
+                    return json.dumps(api_payload).encode()
+                return page.encode()
+
+        source = Source()
+        rows = clickthecity_schedule(
+            "https://www.clickthecity.com/tv/channels/cinema-one",
+            minimum_rows=8,
+            source=source,
+            clock=lambda: datetime(2026, 11, 24, 0, 0, tzinfo=LA),
+        )
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(rows[0][1], "Page show 1")
+        self.assertIsNotNone(rows[0][2])
+        self.assertIsNone(rows[-1][2])
+        self.assertTrue(any("/api/tv/channels/82/schedule" in url for url in source.urls))
+
+    def test_cinemaone_reconciliation_rejects_fewer_than_eight_bounded_rows(self):
+        from types import SimpleNamespace
+
+        root = ET.Element("tv")
+        start = datetime(2026, 11, 24, 12, 0, tzinfo=LA)
+        rows = [
+            (start + timedelta(hours=index), f"Verified show {index}",
+             start + timedelta(hours=index + 1))
+            for index in range(7)
+        ]
+        source = SimpleNamespace(config=SimpleNamespace(source_id="82", channel_id="cinemaone"))
+        clock = lambda: datetime(2026, 11, 24, 10, 0, tzinfo=LA)
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=rows) as fetch:
+            with self.assertRaisesRegex(RuntimeError, "only 7 bounded, usable"):
+                replace_clickthecity_channel(
+                    root, "cinemaone",
+                    "https://www.clickthecity.com/tv/channels/cinema-one",
+                    minimum_rows=8, source=source, clock=clock,
+                )
+        fetch.assert_called_once_with(
+            "https://www.clickthecity.com/tv/channels/cinema-one",
+            minimum_rows=8, source=source, clock=clock,
+        )
+        self.assertEqual(root.findall("programme"), [])
+
 if __name__ == "__main__":
     unittest.main()
