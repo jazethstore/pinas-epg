@@ -19924,11 +19924,18 @@
     <title lang="en">Frontline Sa Umaga</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261209133933 -0800" stop="20261209140000 -0800">
+  <programme channel="cinemaone" start="20261209133933 -0800" stop="20261209134256 -0800">
     <title lang="en">My Kuya's Wedding (2007)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme start="20261209134033 -0800" stop="20261209140000 -0800" channel="tfc">
+  <programme start="20261209134033 -0800" stop="20261209134357 -0800" channel="tfc">
+    <title lang="en">It's Showtime New</title>
+  </programme>
+  <programme channel="cinemaone" start="20261209134256 -0800" stop="20261209140000 -0800">
+    <title lang="en">My Kuya's Wedding (2007)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme start="20261209134357 -0800" stop="20261209140000 -0800" channel="tfc">
     <title lang="en">It's Showtime New</title>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261209134700 -0800" stop="20261209143200 -0800">
