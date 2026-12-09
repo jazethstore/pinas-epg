@@ -60,6 +60,56 @@ Details
         self.assertEqual(rows[0][2], "Everyday I Love You (2015)")
         self.assertTrue(rows[0][3])
 
+    def test_streamingtvguides_parser_accepts_production_separate_date_time_title_lines(self):
+        sample = """Cinema One TV Schedule
+Current and upcoming Cinema One listings in UTC.
+Playing Right Now
+Wed, Dec 9
+8:00 PM
+Now
+My Kuya's Wedding (2007)
+Kat, a possessive sister, does everything she can to stop her beloved brother Jeff from marrying the wrong woman.
+Details
+Upcoming Schedule
+Wed, Dec 9
+10:00 PM
+Sigaw (2004)
+Details
+Thu, Dec 10
+12:00 AM
+Extra Service (2017)
+Details
+Thu, Dec 10
+2:00 AM
+The Unmarried Wife (2016)
+Details
+Thu, Dec 10
+4:00 AM
+Everyday I Love You (2015)
+Details
+Thu, Dec 10
+6:00 AM
+Pagpag: Siyam na Buhay (2013)
+Details
+Thu, Dec 10
+8:00 AM
+Anak ni Janice (1991)
+Details
+Thu, Dec 10
+10:00 AM
+Emong Salvacion (1996)
+Details
+"""
+        now = datetime(2026, 12, 9, 20, 10, tzinfo=timezone.utc)
+        rows = parse_streamingtvguides_text(sample, now=now)
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(rows[0][0].strftime("%Y%m%d%H%M%S %z"), "20261209120000 -0800")
+        self.assertEqual(rows[0][1].strftime("%Y%m%d%H%M%S %z"), "20261209140000 -0800")
+        self.assertEqual(rows[0][2], "My Kuya's Wedding (2007)")
+        self.assertTrue(rows[0][3])
+        self.assertEqual(rows[1][2], "Sigaw (2004)")
+        self.assertEqual(rows[2][2], "Extra Service (2017)")
+
     def test_streamingtvguides_parser_accepts_compact_live_cards(self):
         sample = """Cinema One TV Schedule
 Current and upcoming Cinema One listings in UTC.
