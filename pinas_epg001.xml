@@ -19853,7 +19853,10 @@
   <programme start="20261209120000 -0800" stop="20261209122225 -0800" channel="tfc">
     <title lang="en">It's Showtime New</title>
   </programme>
-  <programme start="20261209122225 -0800" stop="20261209140000 -0800" channel="tfc">
+  <programme start="20261209122225 -0800" stop="20261209122534 -0800" channel="tfc">
+    <title lang="en">It's Showtime New</title>
+  </programme>
+  <programme start="20261209122534 -0800" stop="20261209140000 -0800" channel="tfc">
     <title lang="en">It's Showtime New</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261209123000 -0800" stop="20261209131500 -0800">
