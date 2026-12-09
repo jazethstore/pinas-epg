@@ -20186,13 +20186,31 @@
     <title lang="en">Wanted</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261210080700 -0800" stop="20261210084700 -0800">
+    <title>Fast Talk with Boy Abunda</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210084700 -0800" stop="20261210092200 -0800">
+    <title>Maria Clara at Ibarra</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210092200 -0800" stop="20261210095700 -0800">
+    <title>Delivery Boi</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210095700 -0800" stop="20261210103700 -0800">
+    <title>The Master Cutter</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261210100000 -0800" stop="20261210110000 -0800">
     <title lang="en">One Balita Pilipinas</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261210103700 -0800" stop="20261210111700 -0800">
+    <title>Task Force Firewall</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261210110000 -0800" stop="20261210113000 -0800">
     <title lang="en">Totoy Bato</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210111700 -0800" stop="20261210131700 -0800">
+    <title>It's Showtime</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261210113000 -0800" stop="20261210120000 -0800">
     <title lang="en">Nina Nino</title>
@@ -20202,17 +20220,47 @@
     <title lang="en">Eat Bulaga</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261210131700 -0800" stop="20261210134700 -0800">
+    <title>Usap-usapan: What We Know So Far</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210134700 -0800" stop="20261210143200 -0800">
+    <title>Saksi</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261210143000 -0800" stop="20261210164500 -0800">
     <title lang="en">PBA Games</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210143200 -0800" stop="20261210150200 -0800">
+    <title>The 700 Club Asia</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210150200 -0800" stop="20261210153200 -0800">
+    <title>Reporter's Notebook</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210153200 -0800" stop="20261210161700 -0800">
+    <title>Barangay Love Stories</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210161700 -0800" stop="20261210164700 -0800">
+    <title>Resibo: Walang Lusot ang May Atraso</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261210164500 -0800" stop="20261210174500 -0800">
     <title lang="en">Frontline Pilipinas</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261210164700 -0800" stop="20261210171700 -0800">
+    <title>Maria Clara at Ibarra</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210171700 -0800" stop="20261210174700 -0800">
+    <title>Delivery Boi</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261210174500 -0800" stop="20261210200000 -0800">
     <title lang="en">PBA Games</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210174700 -0800" stop="20261210181700 -0800">
+    <title>Born to Shine</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210181700 -0800" stop="20261210204700 -0800">
+    <title>Unang Hirit</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261210200000 -0800" stop="20261210203000 -0800">
     <title lang="en">Maine Goals</title>
@@ -20222,29 +20270,71 @@
     <title lang="en">Eat Bulaga</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261210204700 -0800" stop="20261210231700 -0800">
+    <title>It's Showtime</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261210230000 -0800" stop="20261210233000 -0800">
     <title lang="en">Totoy Bato</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261210231700 -0800" stop="20261211000700 -0800">
+    <title>Tiktoclock: Happy Hour Na</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261210233000 -0800" stop="20261211010000 -0800">
     <title lang="en">Ted Failon and DJ Chacha</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261211000700 -0800" stop="20261211003700 -0800">
+    <title>Maria Clara at Ibarra</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261211003700 -0800" stop="20261211010700 -0800">
+    <title>Born to Shine</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261211010000 -0800" stop="20261211050000 -0800">
     <title lang="en">PBA Games</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261211010700 -0800" stop="20261211014700 -0800">
+    <title>Delivery Boi</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261211014700 -0800" stop="20261211022700 -0800">
+    <title>Task Force Firewall</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261211022700 -0800" stop="20261211030200 -0800">
+    <title>The Master Cutter</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261211030200 -0800" stop="20261211033200 -0800">
+    <title>Family Feud</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261211033200 -0800" stop="20261211040200 -0800">
+    <title>Fast Talk with Boy Abunda</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261211040200 -0800" stop="20261211053700 -0800">
+    <title>24 Oras</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261211050000 -0800" stop="20261211060000 -0800">
     <title lang="en">PBA Games</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261211053700 -0800" stop="20261211061700 -0800">
+    <title>The Master Cutter</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261211060000 -0800" stop="20261211070000 -0800">
     <title lang="en">Frontline Pilipinas</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261211061700 -0800" stop="20261211065700 -0800">
+    <title>Task Force Firewall</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261211065700 -0800" stop="20261211072700 -0800">
+    <title>Born to Shine</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261211070000 -0800" stop="20261211080000 -0800">
     <title lang="en">Kusina ni Mamang</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261211072700 -0800" stop="20261211080700 -0800">
+    <title>Family Feud</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261211080000 -0800" stop="20261211100000 -0800">
     <title lang="en">Wanted</title>
