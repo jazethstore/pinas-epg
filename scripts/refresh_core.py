@@ -336,8 +336,14 @@ class TVPassportSource(_HttpSource):
                     raise RuntimeError("TV Passport Pacific timezone option was not found; refusing unverified times")
                 page.wait_for_timeout(1800)
                 heading = page.locator("h1").inner_text(timeout=10000)
-                if "Kapatid TV5" not in heading:
-                    raise RuntimeError(f"Unexpected TV Passport station heading: {heading!r}")
+                expected_station = {
+                    "kapatid_tv5": "Kapatid TV5",
+                    "tfc": "TFC",
+                }.get(self.config.channel_id)
+                if not expected_station or expected_station.casefold() not in heading.casefold():
+                    raise RuntimeError(
+                        f"Unexpected TV Passport station heading for {self.config.channel_id}: {heading!r}"
+                    )
                 body = page.locator("body").inner_text(timeout=15000)
                 if "Your Time Zone" not in body or len(body) < 300:
                     raise RuntimeError("TV Passport returned an incomplete guide page")
