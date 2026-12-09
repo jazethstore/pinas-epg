@@ -19697,8 +19697,8 @@
     <title lang="en">Nakalimot Sa Pag-Ibig</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme start="20261209090000 -0800" stop="20261209092000 -0800" channel="tfc">
-    <title>The General's Daughter</title>
+  <programme start="20261209090000 -0800" stop="20261209094000 -0800" channel="tfc">
+    <title lang="en">The Iron Heart New</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261209091500 -0800" stop="20261209100000 -0800">
     <title lang="zh">Pera Paraan</title>
@@ -19709,15 +19709,11 @@
     <title lang="en">Darating Ang Umaga</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme start="20261209092000 -0800" stop="20261209092825 -0800" channel="tfc">
-    <title>Got to Believe</title>
-  </programme>
+
   <programme channel="gmapinoytv_asia" start="20261209092200 -0800" stop="20261209095700 -0800">
     <title>Delivery Boi</title>
   </programme>
-  <programme start="20261209092825 -0800" stop="20261209094000 -0800" channel="tfc">
-    <title lang="en">The Iron Heart New</title>
-  </programme>
+
   <programme channel="pbo" start="20261209093000 -0800" stop="20261209110000 -0800">
     <title lang="en">Negligee</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
