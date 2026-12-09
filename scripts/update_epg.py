@@ -901,32 +901,30 @@ def _fetch_clickthecity_browser_text(url):
 
 
 def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
-    """Fetch a dated ClickTheCity schedule, including schedules many days ahead."""
+    """Fetch a dated schedule for ClickTheCity-owned channels only."""
+    source_config = getattr(source, "config", None)
+    if getattr(source_config, "channel_id", "") == "cinemaone":
+        raise RuntimeError(
+            "Cinema One is exclusively owned by StreamingTVGuides; "
+            "ClickTheCity schedule retrieval is prohibited."
+        )
     manila_today = clock().astimezone(ZoneInfo("Asia/Manila")).date()
     # The legacy POST is experimental: the live site may return only a SPA shell.
-    # The scheduled workflow probes all six netids separately and does not use
-    # this response as schedule data unless explicitly enabled for a controlled test.
+    # The scheduled workflow probes ClickTheCity-owned channels separately and
+    # does not use this response as schedule data unless explicitly enabled.
     fetch_errors = []
     structured_api_empty = False
 
-    # Prefer ClickTheCity's structured JSON schedule whenever the channel has
-    # a verified network ID. The page-text parser remains a fallback for channels
-    # whose network ID is not yet known or whose JSON endpoint is unavailable.
-    source_config = getattr(source, "config", None)
+    # Prefer ClickTheCity's structured JSON schedule for its configured owners.
+    # The page-text parser remains a fallback if the JSON endpoint is unavailable.
     netid = str(getattr(source_config, "source_id", "") or "").strip()
     if netid and netid != "0":
         api_url = f"https://www.clickthecity.com/api/tv/channels/{netid}/schedule"
         try:
             response = source.get(api_url, 45)
             payload = json.loads(response.decode("utf-8", errors="replace"))
-            expected_name = (
-                "Cinema One"
-                if getattr(source_config, "channel_id", "") == "cinemaone"
-                else None
-            )
             parsed_rows = parse_clickthecity_json(
-                payload, expected_netid=netid, expected_name=expected_name,
-                today=manila_today,
+                payload, expected_netid=netid, today=manila_today,
             )
             api_rows = [
                 (start.astimezone(LA), title, stop.astimezone(LA))
@@ -972,10 +970,9 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
             fetch_errors.append(f"experimental legacy POST failed: {exc}")
     else:
         fetch_errors.append("experimental legacy POST not used as schedule data")
-    # Page fallback fetches both today and tomorrow only for owners that have
-    # no structured network ID. Cinema One now prefers the identity-checked API;
-    # its dated page remains a fallback and every requested date is verified
-    # from the page heading before any listing is accepted.
+    # Page fallback fetches today and tomorrow only for owners that have
+    # no structured network ID; every requested date is verified from the
+    # page heading before any listing is accepted.
     page_bases = [url]
     if "www.clickthecity.com" in url:
         page_bases.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
