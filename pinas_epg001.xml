@@ -19823,7 +19823,10 @@
     <title lang="en">Vietnam Rose</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme start="20261209113000 -0800" stop="20261209120000 -0800" channel="tfc">
+  <programme start="20261209113000 -0800" stop="20261209113843 -0800" channel="tfc">
+    <title lang="en">Oh MY Gan! New</title>
+  </programme>
+  <programme start="20261209113843 -0800" stop="20261209120000 -0800" channel="tfc">
     <title lang="en">Oh MY Gan! New</title>
   </programme>
   <programme channel="kapamilya_channel" start="20261209114500 -0800" stop="20261209133000 -0800">
