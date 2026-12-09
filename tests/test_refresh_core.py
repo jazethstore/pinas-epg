@@ -4,7 +4,7 @@ from urllib.request import Request
 import xml.etree.ElementTree as ET
 
 from scripts.refresh_core import (
-    ClickTheCityFamilyFactory, FileEpgStore, OnTVTonightFactory, OnTVTonightSource,
+    ClickTheCityFamilyFactory, FileEpgStore, OnTVTonightFactory, OnTVTonightSource, StreamingTVGuidesFactory, StreamingTVGuidesSource,
     RefreshOrchestrator, SourceConfig,
     build_source_registry, make_family,
 )
@@ -51,6 +51,18 @@ class RefreshCoreTests(unittest.TestCase):
         )
         source = OnTVTonightFactory().create(config, http, clock)
         self.assertIsInstance(source, OnTVTonightSource)
+        self.assertEqual(source.config.url, config.url)
+        self.assertEqual(http.calls, [])
+
+    def test_streamingtvguides_factory_builds_cinemaone_source(self):
+        http = FakeHttp()
+        clock = lambda: datetime(2026, 12, 9, 18, tzinfo=timezone.utc)
+        config = SourceConfig(
+            "cinemaone", "streamingtvguides", "CINEONE",
+            "https://streamingtvguides.com/Channel/CINEONE",
+        )
+        source = StreamingTVGuidesFactory().create(config, http, clock)
+        self.assertIsInstance(source, StreamingTVGuidesSource)
         self.assertEqual(source.config.url, config.url)
         self.assertEqual(http.calls, [])
 
