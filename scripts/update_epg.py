@@ -71,10 +71,10 @@ def parse_streamingtvguides_text(text, *, now):
     """
     lines = [re.sub(r"\s+", " ", line).strip(" #•\t") for line in (text or "").splitlines()]
     date_re = re.compile(
-        r"^(?:(?:[A-Za-z]{3,9}),?\s+)?"
+        r"(?:^|\s)(?:(?:[A-Za-z]{3,9}),?\s+)?"
         r"(?P<month>[A-Za-z]{3,9})\s+(?P<day>\d{1,2}),?\s+"
         r"(?P<clock>\d{1,2}:\d{2}\s*[AP]M)"
-        r"(?P<now>\s+Now)?(?:\s+(?P<title>.+))?$",
+        r"(?P<now>\s+Now)?(?:\s+(?P<title>.+))?(?:\s|$)",
         re.I,
     )
     day_month_re = re.compile(
@@ -92,7 +92,7 @@ def parse_streamingtvguides_text(text, *, now):
     now_utc = now.astimezone(timezone.utc)
     starts = []
     for index, line in enumerate(lines):
-        match = date_re.fullmatch(line) or day_month_re.fullmatch(line)
+        match = date_re.search(line) or day_month_re.search(line)
         if not match:
             continue
         month = match.group("month")
@@ -119,11 +119,11 @@ def parse_streamingtvguides_text(text, *, now):
         start_utc = datetime.combine(schedule_day, clock_time, timezone.utc)
         title = (match.group("title") or "").strip()
         if not title:
-            for candidate in lines[index + 1:index + 8]:
+            for candidate in lines[index + 1:index + 31]:
                 candidate = candidate.strip(" #•\t")
                 if not candidate or candidate.casefold() in ignored:
                     continue
-                if date_re.fullmatch(candidate) or day_month_re.fullmatch(candidate):
+                if date_re.search(candidate) or day_month_re.search(candidate):
                     break
                 # Skip page chrome and descriptions; programme titles are
                 # normally the first short, non-control line after the time.
