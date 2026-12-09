@@ -852,29 +852,20 @@ Today's Programs
         self.assertIsNone(rows[-1][2])
         self.assertTrue(any("/api/tv/channels/82/schedule" in url for url in source.urls))
 
-    def test_cinemaone_reconciliation_rejects_fewer_than_eight_bounded_rows(self):
+    def test_cinemaone_clickthecity_refresh_is_prohibited(self):
         from types import SimpleNamespace
 
         root = ET.Element("tv")
-        start = datetime(2026, 11, 24, 12, 0, tzinfo=LA)
-        rows = [
-            (start + timedelta(hours=index), f"Verified show {index}",
-             start + timedelta(hours=index + 1))
-            for index in range(7)
-        ]
         source = SimpleNamespace(config=SimpleNamespace(source_id="82", channel_id="cinemaone"))
         clock = lambda: datetime(2026, 11, 24, 10, 0, tzinfo=LA)
-        with patch("scripts.update_epg.clickthecity_schedule", return_value=rows) as fetch:
-            with self.assertRaisesRegex(RuntimeError, "only 7 bounded, usable"):
+        with patch("scripts.update_epg.clickthecity_schedule") as fetch:
+            with self.assertRaisesRegex(RuntimeError, "exclusively owned by StreamingTVGuides"):
                 replace_clickthecity_channel(
                     root, "cinemaone",
                     "https://www.clickthecity.com/tv/channels/cinema-one",
                     minimum_rows=8, source=source, clock=clock,
                 )
-        fetch.assert_called_once_with(
-            "https://www.clickthecity.com/tv/channels/cinema-one",
-            minimum_rows=8, source=source, clock=clock,
-        )
+        fetch.assert_not_called()
         self.assertEqual(root.findall("programme"), [])
 
 if __name__ == "__main__":
