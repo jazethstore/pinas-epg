@@ -63,38 +63,51 @@ def fmt_dt(dt):
 
 
 def parse_streamingtvguides_text(text, *, now):
-    """Parse StreamingTVGuides schedule text rendered in UTC into bounded LA rows.
+    """Parse StreamingTVGuides listings using the timezone named by the page.
 
-    The production page separates the date, time, and title into distinct DOM
-    text lines. Compact date/time cards are also accepted for older snapshots.
-    A stop is assigned only from the next independently listed programme.
+    Supports compact date/time cards and separate date, time, Now, and title
+    lines. Markdown emphasis/heading markers are removed before parsing.
+    Stops are derived only from the next listed programme start.
     """
-    lines = [re.sub(r"\s+", " ", line).strip(" #•\t") for line in (text or "").splitlines()]
+    raw_text = text or ""
+    zone_match = re.search(
+        r"listings in\\s+([A-Za-z_][A-Za-z0-9_+.-]*(?:/[A-Za-z0-9_+.-]+)+|UTC|GMT)\\b",
+        raw_text,
+        re.I,
+    )
+    if not zone_match:
+        raise ValueError("StreamingTVGuides page is missing its listings timezone label")
+    zone_name = zone_match.group(1)
+    try:
+        source_zone = timezone.utc if zone_name.upper() in {"UTC", "GMT"} else ZoneInfo(zone_name)
+    except Exception as exc:
+        raise ValueError(f"StreamingTVGuides has an unknown timezone: {zone_name}") from exc
+
+    # Playwright inner_text may retain Markdown-like emphasis and headings.
+    lines = [
+        re.sub(r"\\s+", " ", re.sub(r"[*#`]+", "", line)).strip(" •\\t")
+        for line in raw_text.splitlines()
+    ]
     date_only_re = re.compile(
-        r"^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?,?\s+)?"
-        r"(?P<month>[A-Za-z]{3,9})\s+(?P<day>\d{1,2}),?$",
+        r"^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?,?\\s+)?"
+        r"(?P<month>[A-Za-z]{3,9})\\s+(?P<day>\\d{1,2}),?$",
         re.I,
     )
     compact_re = re.compile(
-        r"^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?,?\s+)?"
-        r"(?P<month>[A-Za-z]{3,9})\s+(?P<day>\d{1,2}),?\s+"
-        r"(?P<clock>\d{1,2}:\d{2}\s*[AP]M)"
-        r"(?P<now>\s+Now)?(?:\s+(?P<title>.+))?$",
+        r"^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?,?\\s+)?"
+        r"(?P<month>[A-Za-z]{3,9})\\s+(?P<day>\\d{1,2}),?\\s+"
+        r"(?P<clock>\\d{1,2}:\\d{2}\\s*[AP]M)"
+        r"(?P<now>\\s+Now)?(?:\\s+(?P<title>.+))?$",
         re.I,
     )
-    clock_re = re.compile(r"^(?P<clock>\d{1,2}:\d{2}\s*[AP]M)(?:\s+(?P<now>Now))?$", re.I)
+    clock_re = re.compile(r"^(?P<clock>\\d{1,2}:\\d{2}\\s*[AP]M)(?:\\s+(?P<now>Now))?$", re.I)
     ignored = {
         "now", "details", "program details", "playing right now",
         "upcoming schedule", "watch now", "more info", "read more",
         "movie", "movie to be announced", "tba", "to be announced",
         "now playing", "showing the single most recent current program for this channel",
     }
-    # The updater deliberately renders the page in UTC (see StreamingTVGuidesSource).
-    # Reject a page that advertises a different timezone rather than silently
-    # applying the wrong conversion.
-    if re.search(r"listings in (?!UTC\b)[A-Za-z_]+/[A-Za-z_]+", text or "", re.I):
-        raise ValueError("StreamingTVGuides page timezone is not UTC as requested by the updater")
-    now_source = now.astimezone(timezone.utc)
+    now_source = now.astimezone(source_zone)
 
     def resolve_day(month, day_text):
         candidates = []
@@ -111,7 +124,7 @@ def parse_streamingtvguides_text(text, *, now):
 
     def title_after(position):
         for candidate in lines[position:position + 20]:
-            candidate = candidate.strip(" #•\t")
+            candidate = candidate.strip(" #•\\t")
             if not candidate or candidate.casefold() in ignored:
                 continue
             if date_only_re.fullmatch(candidate) or compact_re.fullmatch(candidate):
@@ -157,8 +170,8 @@ def parse_streamingtvguides_text(text, *, now):
             ).time()
         except ValueError:
             continue
-        start_utc = datetime.combine(schedule_day, clock_time, timezone.utc)
-        starts.append((start_utc, title, is_now))
+        start_source = datetime.combine(schedule_day, clock_time, source_zone)
+        starts.append((start_source, title, is_now))
 
     unique = {}
     for start, title, is_now in starts:
@@ -170,18 +183,17 @@ def parse_streamingtvguides_text(text, *, now):
         key=lambda row: row[0],
     )
     result = []
-    for index, (start_utc, title, is_now) in enumerate(ordered[:-1]):
-        stop_utc = ordered[index + 1][0]
-        if stop_utc <= start_utc or stop_utc - start_utc > timedelta(hours=8):
+    for index, (start_source, title, is_now) in enumerate(ordered[:-1]):
+        stop_source = ordered[index + 1][0]
+        if stop_source <= start_source or stop_source - start_source > timedelta(hours=8):
             continue
         result.append((
-            start_utc.astimezone(LA),
-            stop_utc.astimezone(LA),
+            start_source.astimezone(LA),
+            stop_source.astimezone(LA),
             title,
             is_now,
         ))
     return result
-
 
 def parse_tvpassport_text(text, schedule_date):
     """Parse TV Passport's visible time/title rows as Pacific-local starts."""
