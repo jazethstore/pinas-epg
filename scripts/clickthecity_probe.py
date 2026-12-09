@@ -216,7 +216,7 @@ def main():
     cinema_owner = DEFAULT_REGISTRY.get("cinemaone")
     structured_api = (
         probe_structured_api("cinemaone", cinema_owner.source_id)
-        if cinema_owner and cinema_owner.enabled
+        if cinema_owner and cinema_owner.enabled and cinema_owner.kind == "clickthecity"
         else None
     )
     if structured_api is not None:
