@@ -112,6 +112,61 @@ Details
         self.assertEqual(rows[1][2], "Sigaw (2004)")
         self.assertEqual(rows[2][2], "Extra Service (2017)")
 
+    def test_streamingtvguides_now_marker_on_following_line_is_detected(self):
+        sample = """Cinema One TV Schedule
+Current and upcoming Cinema One listings in UTC.
+Wed, Dec 9
+8:00 PM
+Now
+My Kuya's Wedding (2007)
+Wed, Dec 9
+10:00 PM
+Sigaw (2004)
+"""
+        now = datetime(2026, 12, 9, 20, 10, tzinfo=timezone.utc)
+        rows = parse_streamingtvguides_text(sample, now=now)
+        self.assertEqual(len(rows), 1)
+        self.assertTrue(rows[0][3])
+        self.assertEqual(rows[0][2], "My Kuya's Wedding (2007)")
+
+    def test_streamingtvguides_placeholder_remains_a_stop_boundary(self):
+        sample = """Cinema One TV Schedule
+Current and upcoming Cinema One listings in UTC.
+Wed, Dec 9
+8:00 PM
+Now
+My Kuya's Wedding (2007)
+Wed, Dec 9
+10:00 PM
+Sigaw (2004)
+Thu, Dec 10
+12:00 AM
+Movie to be announced
+Thu, Dec 10
+2:00 AM
+Extra Service (2017)
+"""
+        now = datetime(2026, 12, 9, 20, 10, tzinfo=timezone.utc)
+        rows = parse_streamingtvguides_text(sample, now=now)
+        self.assertEqual([row[2] for row in rows], [
+            "My Kuya's Wedding (2007)", "Sigaw (2004)",
+            "Movie to be announced",
+        ])
+        # The placeholder is not emitted as a real movie by the refresh layer,
+        # but it still ends Sigaw at its actual 12:00 AM UTC start (4:00 PM LA).
+        self.assertEqual(rows[1][1].strftime("%Y%m%d%H%M%S %z"), "20261209160000 -0800")
+        self.assertEqual(rows[2][0].strftime("%Y%m%d%H%M%S %z"), "20261209160000 -0800")
+
+    def test_streamingtvguides_handles_legitimate_title_without_year_or_description(self):
+        sample = """Cinema One TV Schedule
+Current and upcoming Cinema One listings in UTC.
+Wed, Dec 9 8:00 PM Now The B Side
+Wed, Dec 9 10:00 PM Sige Subukan Mo
+Wed, Dec 9 12:00 AM Ooops, Teka Lang... Diskarte Ko 'To!
+"""
+        now = datetime(2026, 12, 9, 20, 10, tzinfo=timezone.utc)
+        rows = parse_streamingtvguides_text(sample, now=now)
+        self.assertEqual([row[2] for row in rows], ["The B Side", "Sige Subukan Mo"])
 
     def test_streamingtvguides_parser_handles_markdown_and_page_timezone(self):
         sample = """Current and upcoming Cinema One listings in America/New_York.
