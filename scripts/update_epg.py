@@ -64,18 +64,18 @@ def fmt_dt(dt):
 
 def parse_streamingtvguides_text(text, *, now):
     """Parse StreamingTVGuides schedule entries (UTC) into bounded LA-local rows."""
-    lines = [re.sub(r"\\s+", " ", line).strip(" #•\\t") for line in (text or "").splitlines()]
+    lines = [re.sub(r"\s+", " ", line).strip(" #•\t") for line in (text or "").splitlines()]
     date_patterns = [
         re.compile(
-            r"^(?:[A-Za-z]+,?\\s+)?([A-Za-z]{3,9})\\s+(\\d{1,2}),?\\s+(\\d{1,2}:\\d{2}\\s*[AP]M)(?:\\s+Now)?$",
+            r"^(?:[A-Za-z]+,?\s+)?([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{1,2}:\d{2}\s*[AP]M)(?:\s+Now)?$",
             re.I,
         ),
         re.compile(
-            r"^(?:[A-Za-z]+,?\\s+)?([A-Za-z]{3,9})\\s+(\\d{1,2})\\s+(\\d{1,2}:\\d{2}\\s*[AP]M)(?:\\s+Now)?$",
+            r"^(?:[A-Za-z]+,?\s+)?([A-Za-z]{3,9})\s+(\d{1,2})\s+(\d{1,2}:\d{2}\s*[AP]M)(?:\s+Now)?$",
             re.I,
         ),
         re.compile(
-            r"^(?:[A-Za-z]+,?\\s+)?(\\d{1,2})\\s+([A-Za-z]{3,9}),?\\s+(\\d{1,2}:\\d{2}\\s*[AP]M)(?:\\s+Now)?$",
+            r"^(?:[A-Za-z]+,?\s+)?(\d{1,2})\s+([A-Za-z]{3,9}),?\s+(\d{1,2}:\d{2}\s*[AP]M)(?:\s+Now)?$",
             re.I,
         ),
     ]
@@ -116,7 +116,7 @@ def parse_streamingtvguides_text(text, *, now):
         )
         if not title:
             continue
-        is_now = bool(re.search(r"\\sNow$", line, re.I))
+        is_now = bool(re.search(r"\sNow$", line, re.I))
         starts.append((start_utc, title, is_now))
 
     unique = {}
