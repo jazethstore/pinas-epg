@@ -63,67 +63,89 @@ def fmt_dt(dt):
 
 
 def parse_streamingtvguides_text(text, *, now):
-    """Parse StreamingTVGuides schedule entries (UTC) into bounded LA-local rows."""
-    lines = [re.sub(r"\s+", " ", line).strip(" #•\t") for line in (text or "").splitlines()]
-    date_patterns = [
-        re.compile(
-            r"^(?:[A-Za-z]+,?\s+)?([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{1,2}:\d{2}\s*[AP]M)(?:\s+Now)?$",
-            re.I,
-        ),
-        re.compile(
-            r"^(?:[A-Za-z]+,?\s+)?([A-Za-z]{3,9})\s+(\d{1,2})\s+(\d{1,2}:\d{2}\s*[AP]M)(?:\s+Now)?$",
-            re.I,
-        ),
-        re.compile(
-            r"^(?:[A-Za-z]+,?\s+)?(\d{1,2})\s+([A-Za-z]{3,9}),?\s+(\d{1,2}:\d{2}\s*[AP]M)(?:\s+Now)?$",
-            re.I,
-        ),
-    ]
+    """Parse StreamingTVGuides UTC schedule text into bounded Los Angeles rows.
+
+    The site has used both separate date/title lines and compact single-line
+    cards. Accept both layouts, but only create a programme when its next
+    scheduled start provides an explicit end boundary.
+    """
+    lines = [re.sub(r"\\s+", " ", line).strip(" #•\\t") for line in (text or "").splitlines()]
+    date_re = re.compile(
+        r"^(?:(?:[A-Za-z]{3,9}),?\\s+)?"
+        r"(?P<month>[A-Za-z]{3,9})\\s+(?P<day>\\d{1,2}),?\\s+"
+        r"(?P<clock>\\d{1,2}:\\d{2}\\s*[AP]M)"
+        r"(?P<now>\\s+Now)?(?:\\s+(?P<title>.+))?$",
+        re.I,
+    )
+    day_month_re = re.compile(
+        r"^(?:(?:[A-Za-z]{3,9}),?\\s+)?"
+        r"(?P<day>\\d{1,2})\\s+(?P<month>[A-Za-z]{3,9}),?\\s+"
+        r"(?P<clock>\\d{1,2}:\\d{2}\\s*[AP]M)"
+        r"(?P<now>\\s+Now)?(?:\\s+(?P<title>.+))?$",
+        re.I,
+    )
     ignored = {
-        "now", "details", "program details", "playing right now", "upcoming schedule",
-        "watch now", "more info", "read more",
+        "now", "details", "program details", "playing right now",
+        "upcoming schedule", "watch now", "more info", "read more",
+        "movie", "movie to be announced", "tba", "to be announced",
     }
     now_utc = now.astimezone(timezone.utc)
     starts = []
     for index, line in enumerate(lines):
-        match = next((pattern.fullmatch(line) for pattern in date_patterns if pattern.fullmatch(line)), None)
+        match = date_re.fullmatch(line) or day_month_re.fullmatch(line)
         if not match:
             continue
-        groups = match.groups()
-        if groups[0].isdigit():
-            day_text, month = groups[0], groups[1]
-        else:
-            month, day_text = groups[0], groups[1]
-        clock_text = groups[2]
+        month = match.group("month")
+        day_text = match.group("day")
         try:
-            schedule_day = datetime.strptime(f"{month[:3]} {day_text} {now_utc.year}", "%b %d %Y").date()
+            schedule_day = datetime.strptime(
+                f"{month[:3]} {day_text} {now_utc.year}", "%b %d %Y"
+            ).date()
         except ValueError:
             continue
-        if schedule_day < now_utc.date() - timedelta(days=1):
+        # Schedules can straddle New Year. Choose the closest plausible year.
+        candidates = [schedule_day]
+        for year in (now_utc.year - 1, now_utc.year + 1):
             try:
-                schedule_day = datetime.strptime(
-                    f"{month[:3]} {day_text} {now_utc.year + 1}", "%b %d %Y"
-                ).date()
+                candidates.append(datetime.strptime(
+                    f"{month[:3]} {day_text} {year}", "%b %d %Y"
+                ).date())
             except ValueError:
-                continue
-        clock_time = datetime.strptime(clock_text.upper().replace(" ", ""), "%I:%M%p").time()
+                pass
+        schedule_day = min(candidates, key=lambda day: abs((day - now_utc.date()).days))
+        clock_time = datetime.strptime(
+            match.group("clock").upper().replace(" ", ""), "%I:%M%p"
+        ).time()
         start_utc = datetime.combine(schedule_day, clock_time, timezone.utc)
-        title = next(
-            (candidate for candidate in lines[index + 1:index + 5]
-             if candidate and candidate.casefold() not in ignored
-             and not any(pattern.fullmatch(candidate) for pattern in date_patterns)),
-            None,
-        )
+        title = (match.group("title") or "").strip()
         if not title:
+            for candidate in lines[index + 1:index + 8]:
+                candidate = candidate.strip(" #•\\t")
+                if not candidate or candidate.casefold() in ignored:
+                    continue
+                if date_re.fullmatch(candidate) or day_month_re.fullmatch(candidate):
+                    break
+                # Skip page chrome and descriptions; programme titles are
+                # normally the first short, non-control line after the time.
+                if candidate.casefold() in {
+                    "now playing", "playing right now", "upcoming schedule",
+                    "cinema one tv schedule", "current and upcoming cinema one listings in utc",
+                }:
+                    continue
+                if candidate.startswith("[") or candidate.casefold() == "button: details":
+                    continue
+                title = candidate
+                break
+        if not title or title.casefold() in ignored:
             continue
-        is_now = bool(re.search(r"\sNow$", line, re.I))
+        is_now = bool(match.group("now"))
         starts.append((start_utc, title, is_now))
 
     unique = {}
     for start, title, is_now in starts:
         if start in unique and unique[start][0].casefold() != title.casefold():
             raise ValueError(f"StreamingTVGuides has conflicting titles at {start.isoformat()}")
-        unique[start] = (title, is_now)
+        unique[start] = (title, is_now or unique.get(start, ("", False))[1])
     ordered = sorted(
         ((start, value[0], value[1]) for start, value in unique.items()),
         key=lambda row: row[0],
