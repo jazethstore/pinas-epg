@@ -71,7 +71,7 @@ def parse_streamingtvguides_text(text, *, now):
     """
     raw_text = text or ""
     zone_match = re.search(
-        r"listings in\\s+([A-Za-z_][A-Za-z0-9_+.-]*(?:/[A-Za-z0-9_+.-]+)+|UTC|GMT)\\b",
+        r"listings in\s+([A-Za-z_][A-Za-z0-9_+.-]*(?:/[A-Za-z0-9_+.-]+)+|UTC|GMT)\b",
         raw_text,
         re.I,
     )
@@ -85,22 +85,22 @@ def parse_streamingtvguides_text(text, *, now):
 
     # Playwright inner_text may retain Markdown-like emphasis and headings.
     lines = [
-        re.sub(r"\\s+", " ", re.sub(r"[*#`]+", "", line)).strip(" •\\t")
+        re.sub(r"\s+", " ", re.sub(r"[*#`]+", "", line)).strip(" •\t")
         for line in raw_text.splitlines()
     ]
     date_only_re = re.compile(
-        r"^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?,?\\s+)?"
-        r"(?P<month>[A-Za-z]{3,9})\\s+(?P<day>\\d{1,2}),?$",
+        r"^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?,?\s+)?"
+        r"(?P<month>[A-Za-z]{3,9})\s+(?P<day>\d{1,2}),?$",
         re.I,
     )
     compact_re = re.compile(
-        r"^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?,?\\s+)?"
-        r"(?P<month>[A-Za-z]{3,9})\\s+(?P<day>\\d{1,2}),?\\s+"
-        r"(?P<clock>\\d{1,2}:\\d{2}\\s*[AP]M)"
-        r"(?P<now>\\s+Now)?(?:\\s+(?P<title>.+))?$",
+        r"^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?,?\s+)?"
+        r"(?P<month>[A-Za-z]{3,9})\s+(?P<day>\d{1,2}),?\s+"
+        r"(?P<clock>\d{1,2}:\d{2}\s*[AP]M)"
+        r"(?P<now>\s+Now)?(?:\s+(?P<title>.+))?$",
         re.I,
     )
-    clock_re = re.compile(r"^(?P<clock>\\d{1,2}:\\d{2}\\s*[AP]M)(?:\\s+(?P<now>Now))?$", re.I)
+    clock_re = re.compile(r"^(?P<clock>\d{1,2}:\d{2}\s*[AP]M)(?:\s+(?P<now>Now))?$", re.I)
     ignored = {
         "now", "details", "program details", "playing right now",
         "upcoming schedule", "watch now", "more info", "read more",
@@ -124,7 +124,7 @@ def parse_streamingtvguides_text(text, *, now):
 
     def title_after(position):
         for candidate in lines[position:position + 20]:
-            candidate = candidate.strip(" #•\\t")
+            candidate = candidate.strip(" #•\t")
             if not candidate or candidate.casefold() in ignored:
                 continue
             if date_only_re.fullmatch(candidate) or compact_re.fullmatch(candidate):
