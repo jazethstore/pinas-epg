@@ -20434,11 +20434,11 @@
     <title lang="en">It's Showtime</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261210122726 -0800" stop="20261210140000 -0800">
+  <programme channel="cinemaone" start="20261210122726 -0800" stop="20261210131658 -0800">
     <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="tfc" start="20261210122729 -0800" stop="20261210140000 -0800">
+  <programme channel="tfc" start="20261210122729 -0800" stop="20261210131701 -0800">
     <title lang="en">It's Showtime</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -20465,8 +20465,16 @@
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-12-11</date>
   </programme>
+  <programme channel="cinemaone" start="20261210131658 -0800" stop="20261210140000 -0800">
+    <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
   <programme channel="gmapinoytv_asia" start="20261210131700 -0800" stop="20261210134700 -0800">
     <title>Usap-usapan: What We Know So Far</title>
+  </programme>
+  <programme channel="tfc" start="20261210131701 -0800" stop="20261210140000 -0800">
+    <title lang="en">It's Showtime</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="jeepney_tv" start="20261210132500 -0800" stop="20261210144500 -0800">
     <title lang="en">Los Bastardos</title>
@@ -22240,6 +22248,10 @@
     <title lang="en">Kapamilya Journeys of Hope with Fr. Tito Caluag</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="tfc" start="20261213090000 -0800" stop="20261213110000 -0800">
+    <title lang="en">Movie to be announced</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start. StreamingTVGuides identifies this bounded slot as a movie to be announced; no movie title has been supplied by the source.</desc>
+  </programme>
   <programme channel="kapatid_tv5" start="20261213100000 -0800" stop="20261213110000 -0800">
     <title lang="en">Face 2 Face</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -22852,6 +22864,10 @@
     <title lang="en">Direct Response</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="tfc" start="20261217013000 -0800" stop="20261217033000 -0800">
+    <title lang="en">Movie to be announced</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start. StreamingTVGuides identifies this bounded slot as a movie to be announced; no movie title has been supplied by the source.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261217020000 -0800" stop="20261217040000 -0800">
     <title lang="en">Resbak (2016)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -23003,6 +23019,10 @@
   <programme channel="tfc" start="20261218000000 -0800" stop="20261218013000 -0800">
     <title lang="en">Direct Response</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20261218013000 -0800" stop="20261218033000 -0800">
+    <title lang="en">Movie to be announced</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start. StreamingTVGuides identifies this bounded slot as a movie to be announced; no movie title has been supplied by the source.</desc>
   </programme>
   <programme channel="cinemaone" start="20261218020000 -0800" stop="20261218040000 -0800">
     <title lang="en">Dudurugin Kita ng Bala Ko (1992)</title>
@@ -23368,6 +23388,10 @@
     <title lang="en">Kapamilya Journeys of Hope with Fr. Tito Caluag</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="tfc" start="20261220090000 -0800" stop="20261220110000 -0800">
+    <title lang="en">Movie to be announced</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start. StreamingTVGuides identifies this bounded slot as a movie to be announced; no movie title has been supplied by the source.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261220100000 -0800" stop="20261220120000 -0800">
     <title lang="en">Love Child (2024)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -23620,6 +23644,10 @@
     <title lang="en">Direct Response</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="tfc" start="20261222013000 -0800" stop="20261222033000 -0800">
+    <title lang="en">Movie to be announced</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start. StreamingTVGuides identifies this bounded slot as a movie to be announced; no movie title has been supplied by the source.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261222020000 -0800" stop="20261222040000 -0800">
     <title lang="en">Riding In Tandem (2017)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -23771,6 +23799,10 @@
   <programme channel="tfc" start="20261223000000 -0800" stop="20261223013000 -0800">
     <title lang="en">Direct Response</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20261223013000 -0800" stop="20261223033000 -0800">
+    <title lang="en">Movie to be announced</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start. StreamingTVGuides identifies this bounded slot as a movie to be announced; no movie title has been supplied by the source.</desc>
   </programme>
   <programme channel="cinemaone" start="20261223020000 -0800" stop="20261223040000 -0800">
     <title lang="en">Bahala Na vs. Sputnik (1996)</title>
