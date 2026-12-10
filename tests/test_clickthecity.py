@@ -238,7 +238,7 @@ Slam Dunk
     def test_scrubbers_remove_long_and_single_character_rows_and_fix_lang(self):
         root = ET.Element("tv")
         long_row = ET.SubElement(root, "programme", {
-            "channel": "anc_singapore", "start": "20261123000000 -0800",
+            "channel": "test_channel", "start": "20261123000000 -0800",
             "stop": "20261123100000 -0800",
         })
         ET.SubElement(long_row, "title").text = "G Diaries"
