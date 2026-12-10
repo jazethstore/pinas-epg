@@ -187,6 +187,30 @@ Wed, Dec 9 **7:00 PM**
         self.assertEqual(rows[0][2], "My Kuya's Wedding (2007)")
         self.assertTrue(rows[0][3])
 
+    def test_streamingtvguides_parser_handles_sao_paulo_markdown_now_and_movie_boundary(self):
+        sample = """Current and upcoming The Filipino Channel HD listings in America/Sao_Paulo.
+Wed, Dec 9 **5:00 PM** *Now*
+### Got to Believe
+Wed, Dec 9 **7:00 PM**
+### TFC Kids' Zone
+Wed, Dec 9 **9:00 PM**
+### Movie
+Movie to be announced.
+Wed, Dec 9 **11:00 PM**
+### Sigabo
+"""
+        now = datetime(2026, 12, 9, 20, 10, tzinfo=timezone.utc)
+        rows = parse_streamingtvguides_text(sample, now=now)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0][0].strftime("%Y%m%d%H%M%S %z"), "20261209120000 -0800")
+        self.assertEqual(rows[0][1].strftime("%Y%m%d%H%M%S %z"), "20261209140000 -0800")
+        self.assertEqual(rows[0][2], "Got to Believe")
+        self.assertTrue(rows[0][3])
+        self.assertEqual(rows[1][2], "TFC Kids' Zone")
+        self.assertEqual(rows[1][1].strftime("%Y%m%d%H%M%S %z"), "20261209160000 -0800")
+        self.assertEqual(rows[2][2], "Movie to be announced")
+        self.assertEqual(rows[2][0].strftime("%Y%m%d%H%M%S %z"), "20261209160000 -0800")
+
     def test_streamingtvguides_parser_accepts_compact_live_cards(self):
         sample = """Cinema One TV Schedule
 Current and upcoming Cinema One listings in UTC.
@@ -297,7 +321,7 @@ Pamilya Talk With Tita Jing
         now = datetime(2026, 12, 10, 18, 30, tzinfo=timezone.utc)
         rows = parse_streamingtvguides_text(sample, now=now)
         self.assertGreaterEqual(len(rows), 8)
-        self.assertEqual(rows[0][0].strftime("%Y%m%d%H%M%S %z"), "20261210103000 -0800")
+        self.assertEqual(rows[0][0].strftime("%Y%m%d%H%M%S %z"), "20261210102000 -0800")
         self.assertEqual(rows[0][1].strftime("%Y%m%d%H%M%S %z"), "20261210110000 -0800")
         self.assertEqual(rows[0][2], "Got to Believe")
         self.assertTrue(rows[0][3])

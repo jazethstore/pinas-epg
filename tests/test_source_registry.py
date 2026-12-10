@@ -10,13 +10,13 @@ from scripts.deps import (
 
 
 class SourceRegistryTests(unittest.TestCase):
-    def test_tfc_uses_tvpassport_and_never_epgpw(self):
+    def test_tfc_uses_streamingtvguides_filpehd_and_never_epgpw(self):
         self.assertIs(validate_registry(DEFAULT_REGISTRY), DEFAULT_REGISTRY)
         self.assertFalse(any(owner.kind == "epgpw" for owner in DEFAULT_REGISTRY.values()))
         owner = DEFAULT_REGISTRY["tfc"]
-        self.assertEqual(owner.kind, "tvpassport")
-        self.assertEqual(owner.source_id, "10097")
-        self.assertIn("/10097", owner.url)
+        self.assertEqual(owner.kind, "streamingtvguides")
+        self.assertEqual(owner.source_id, "FILPEHD")
+        self.assertEqual(owner.url, "https://streamingtvguides.com/Channel/FILPEHD")
         self.assertTrue(owner.enabled)
         self.assertTrue(owner.required)
 
@@ -47,7 +47,7 @@ class SourceRegistryTests(unittest.TestCase):
             "tv5": ("clickthecity", "5"),
             "jeepney_tv": ("clickthecity", "179"),
             "kapatid_tv5": ("tvpassport", "11379"),
-            "tfc": ("tvpassport", "10097"),
+            "tfc": ("streamingtvguides", "FILPEHD"),
         }
         for channel_id, expected_owner in expected.items():
             with self.subTest(channel=channel_id):
