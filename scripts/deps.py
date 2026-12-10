@@ -36,9 +36,6 @@ DEFAULT_REGISTRY = {
     "gtv": ChannelOwner("gtv", "clickthecity", "143", "https://www.clickthecity.com/tv/channels/gtv", 8),
     "tv5": ChannelOwner("tv5", "clickthecity", "5", "https://www.clickthecity.com/tv/channels/tv5", 4),
     "jeepney_tv": ChannelOwner("jeepney_tv", "clickthecity", "179", "https://www.clickthecity.com/tv/channels/jeepney-tv", 4),
-    # Netid 13 is Philippine ANC, not verified for the Singapore feed.
-    # Keep documented but disabled until a Singapore-specific source is verified.
-    "anc_singapore": ChannelOwner("anc_singapore", "clickthecity", "13", "https://www.clickthecity.com/tv/channels/anc", 4, required=False, enabled=False),
     "gma_news_tv_410428": ChannelOwner("gma_news_tv_410428", "combined_ph", "491164"),
     "gma_life_tv_410427": ChannelOwner("gma_life_tv_410427", "combined_ph", "491154"),
 }
