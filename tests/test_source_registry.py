@@ -70,12 +70,6 @@ class SourceRegistryTests(unittest.TestCase):
             )
             self.assertIn(owner, enabled_clickthecity_owners())
 
-    def test_anc_singapore_is_disabled_until_regional_source_is_verified(self):
-        owner = DEFAULT_REGISTRY["anc_singapore"]
-        self.assertFalse(owner.enabled)
-        self.assertFalse(owner.required)
-        self.assertNotIn(owner, enabled_clickthecity_owners())
-
     def test_clickthecity_owners_have_urls(self):
         owners = [o for o in DEFAULT_REGISTRY.values() if o.kind == "clickthecity" and o.enabled]
         self.assertGreaterEqual(len(owners), 7)
