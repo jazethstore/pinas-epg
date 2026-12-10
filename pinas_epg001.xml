@@ -20066,7 +20066,7 @@
     <title lang="en">Starla</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261209160000 -0800" stop="20261209180000 -0800">
+  <programme channel="cinemaone" start="20261209160000 -0800" stop="20261209173057 -0800">
     <title lang="en">Extra Service (2017)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -20112,7 +20112,7 @@
     <title lang="en">Magandang Buhay</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme start="20261209170000 -0800" stop="20261209173500 -0800" channel="tfc">
+  <programme start="20261209170000 -0800" stop="20261209173157 -0800" channel="tfc">
     <title lang="en">Love at First Spike New</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261209171500 -0800" stop="20261209181500 -0800">
@@ -20130,6 +20130,13 @@
   <programme channel="gma" start="20261209173000 -0800" stop="20261209190000 -0800">
     <title lang="en">Kapuso Movie Festival</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261209173057 -0800" stop="20261209180000 -0800">
+    <title lang="en">Extra Service (2017)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme start="20261209173157 -0800" stop="20261209173500 -0800" channel="tfc">
+    <title lang="en">Love at First Spike New</title>
   </programme>
   <programme start="20261209173500 -0800" stop="20261209175500 -0800" channel="tfc">
     <title lang="en">TV Patrol Express New</title>
