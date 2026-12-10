@@ -20159,7 +20159,7 @@
     <title lang="en">May Isang Pangarap</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261209180000 -0800" stop="20261209200000 -0800">
+  <programme channel="cinemaone" start="20261209180000 -0800" stop="20261209193804 -0800">
     <title lang="en">The Unmarried Wife (2016)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -20183,7 +20183,7 @@
     <title lang="en">Frontline Express Live</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme start="20261209183000 -0800" stop="20261209200000 -0800" channel="tfc">
+  <programme start="20261209183000 -0800" stop="20261209193903 -0800" channel="tfc">
     <title lang="en">TV Patrol Global Edition</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261209184500 -0800" stop="20261209193000 -0800">
@@ -20228,6 +20228,13 @@
   <programme channel="pbo" start="20261209193000 -0800" stop="20261209211500 -0800">
     <title lang="en">Dibdiban Ang Laban</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261209193804 -0800" stop="20261209200000 -0800">
+    <title lang="en">The Unmarried Wife (2016)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme start="20261209193903 -0800" stop="20261209200000 -0800" channel="tfc">
+    <title lang="en">TV Patrol Global Edition</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261209194500 -0800" stop="20261209203000 -0800">
     <title lang="zh">Idol sa Kusina</title>
