@@ -89,6 +89,7 @@ jobs:
           import re
           import time
           import urllib.request
+          import hashlib
           import xml.etree.ElementTree as ET
           from datetime import datetime, timedelta, timezone
 
@@ -109,6 +110,15 @@ jobs:
                       payload = response.read()
                       if response.status != 200:
                           raise RuntimeError(f"Worker returned HTTP {response.status}")
+                  published_payload = open("pinas_epg001.xml", "rb").read()
+                  worker_sha256 = hashlib.sha256(payload).hexdigest()
+                  published_sha256 = hashlib.sha256(published_payload).hexdigest()
+                  if worker_sha256 != published_sha256:
+                      raise RuntimeError(
+                          "Worker full XML SHA-256 does not match the published repository file "
+                          f"(Worker={worker_sha256}, repository={published_sha256})"
+                      )
+                  print(f"WORKER FULL-FEED SHA-256 VERIFIED: {worker_sha256}")
                   root = ET.fromstring(payload)
                   programmes = root.findall("programme")
                   published_root = ET.parse("pinas_epg001.xml").getroot()
