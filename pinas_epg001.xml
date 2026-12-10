@@ -20465,14 +20465,22 @@
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-12-11</date>
   </programme>
-  <programme channel="cinemaone" start="20261210131658 -0800" stop="20261210140000 -0800">
+  <programme channel="cinemaone" start="20261210131658 -0800" stop="20261210131915 -0800">
     <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261210131700 -0800" stop="20261210134700 -0800">
     <title>Usap-usapan: What We Know So Far</title>
   </programme>
-  <programme channel="tfc" start="20261210131701 -0800" stop="20261210140000 -0800">
+  <programme channel="tfc" start="20261210131701 -0800" stop="20261210131918 -0800">
+    <title lang="en">It's Showtime</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261210131915 -0800" stop="20261210140000 -0800">
+    <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20261210131918 -0800" stop="20261210140000 -0800">
     <title lang="en">It's Showtime</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
