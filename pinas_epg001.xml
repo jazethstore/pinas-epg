@@ -20318,11 +20318,11 @@
     <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
     <date>2026-12-11</date>
   </programme>
-  <programme channel="cinemaone" start="20261210100000 -0800" stop="20261210120000 -0800">
+  <programme channel="cinemaone" start="20261210100000 -0800" stop="20261210104551 -0800">
     <title lang="en">Past Tense (2015)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme start="20261210102000 -0800" stop="20261210110000 -0800" channel="tfc">
+  <programme start="20261210102000 -0800" stop="20261210104652 -0800" channel="tfc">
     <title lang="en">Got to Believe New</title>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261210103000 -0800" stop="20261210110000 -0800">
@@ -20341,6 +20341,13 @@
     <title lang="zh">REEL LIFE</title>
     <desc>MOVIE.</desc>
     <date>2026-12-11</date>
+  </programme>
+  <programme channel="cinemaone" start="20261210104551 -0800" stop="20261210120000 -0800">
+    <title lang="en">Past Tense (2015)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme start="20261210104652 -0800" stop="20261210110000 -0800" channel="tfc">
+    <title lang="en">Got to Believe New</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261210110000 -0800" stop="20261210113000 -0800">
     <title lang="en">Totoy Bato</title>
@@ -22681,6 +22688,54 @@
   </programme>
   <programme channel="cinemaone" start="20261222120000 -0800" stop="20261222140000 -0800">
     <title lang="en">Love Me Again (2019)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261222140000 -0800" stop="20261222160000 -0800">
+    <title lang="en">Dear Other Self (2017)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261222160000 -0800" stop="20261222180000 -0800">
+    <title lang="en">Utol (1996)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261222180000 -0800" stop="20261222200000 -0800">
+    <title lang="en">The Trial (2023)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261222200000 -0800" stop="20261222220000 -0800">
+    <title lang="en">Four Sisters and a Wedding (2013)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261222220000 -0800" stop="20261223000000 -0800">
+    <title lang="en">Cinco (2014)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261223000000 -0800" stop="20261223020000 -0800">
+    <title lang="en">Bahay kubo (2007)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261223020000 -0800" stop="20261223040000 -0800">
+    <title lang="en">Bahala Na vs. Sputnik (1996)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261223040000 -0800" stop="20261223060000 -0800">
+    <title lang="en">Tasya Fantasia (1994)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261223060000 -0800" stop="20261223080000 -0800">
+    <title lang="en">Kuya Wes (2018)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261223080000 -0800" stop="20261223100000 -0800">
+    <title lang="en">Princess Dayareese (2021)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261223100000 -0800" stop="20261223120000 -0800">
+    <title lang="en">24/7 in Love (2012)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261223120000 -0800" stop="20261223140000 -0800">
+    <title lang="en">The Mistress (2024)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
 </tv>
