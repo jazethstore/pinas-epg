@@ -1351,31 +1351,56 @@ def refresh_streamingtvguides_channel(root, *, channel_id, source, clock):
 
     coverage = []
     new_rows = []
-    placeholders = 0
+    real_programmes = 0
+    placeholders_published = 0
+    placeholders_quarantined = 0
     for start, stop, title, is_now in parsed:
         if stop <= now:
             continue
         effective_start = max(start, now)
         coverage.append((effective_start, stop))
         normalized = " ".join(title.split())
-        if normalized.casefold() in {"movie", "movie to be announced", "tba", "to be announced"}:
-            placeholders += 1
+        is_placeholder = normalized.casefold() in {
+            "movie", "movie to be announced", "tba", "to be announced"
+        }
+        if is_placeholder and channel_id != "tfc":
+            # Cinema One and every other STVG channel retain the strict
+            # quarantine policy. Its source interval still counts as known
+            # coverage below, but is not published as a programme.
+            placeholders_quarantined += 1
             continue
+        if is_placeholder:
+            # FILPEHD explicitly publishes this bounded slot as a movie TBA.
+            # Preserve the source's meaning and exact boundary; never invent
+            # a film title.
+            normalized = "Movie to be announced"
+            placeholders_published += 1
+        else:
+            real_programmes += 1
+
         row = ET.Element(
             "programme",
             {"channel": channel_id, "start": fmt_dt(effective_start), "stop": fmt_dt(stop)},
         )
         ET.SubElement(row, "title", {"lang": "en"}).text = normalized
-        ET.SubElement(row, "desc", {"lang": "en"}).text = (
+        description = (
             f"Schedule source: StreamingTVGuides {channel_id}; source times are UTC "
             "and converted to America/Los_Angeles. Stop time is the next listed start."
         )
+        if is_placeholder:
+            description += (
+                " StreamingTVGuides identifies this bounded slot as a movie to be "
+                "announced; no movie title has been supplied by the source."
+            )
+        ET.SubElement(row, "desc", {"lang": "en"}).text = description
         new_rows.append(row)
 
-    if len(new_rows) < source.config.min_rows:
+    # Keep the minimum-row safety threshold tied to actual named programmes;
+    # publishing explicit TBA slots must not make a thin/broken source look healthy.
+    if real_programmes < source.config.min_rows:
         raise RuntimeError(
-            f"StreamingTVGuides supplied only {len(new_rows)} usable bounded "
-            f"{channel_id} rows; minimum is {source.config.min_rows}. Previous guide preserved."
+            f"StreamingTVGuides supplied only {real_programmes} named bounded "
+            f"{channel_id} programmes; minimum is {source.config.min_rows}. Previous guide preserved."
         )
     if not coverage:
         raise RuntimeError(f"StreamingTVGuides supplied no current/future {channel_id} coverage")
@@ -1403,10 +1428,16 @@ def refresh_streamingtvguides_channel(root, *, channel_id, source, clock):
                 root.append(elapsed)
 
         root.extend(new_rows)
+        # Coverage is about whether the authoritative source accounts for
+        # the interval, not whether every slot has a named programme. A
+        # bounded source TBA is explained coverage even when Cinema One's
+        # publication policy quarantines that placeholder from XML.
+        coverage_rows = [
+            ET.Element("programme", {"start": fmt_dt(start), "stop": fmt_dt(stop)})
+            for start, stop in coverage
+        ]
         require_future_coverage(
-            [row for row in root.findall(f"programme[@channel='{channel_id}']")
-             if not is_explicit_gap_marker(row)],
-            clock(), hours=3, gap_minutes=5,
+            coverage_rows, clock(), hours=3, gap_minutes=5,
         )
     except Exception:
         for row in list(root.findall(f"programme[@channel='{channel_id}']")):
@@ -1414,9 +1445,17 @@ def refresh_streamingtvguides_channel(root, *, channel_id, source, clock):
         root.extend(previous)
         raise
 
+    placeholder_status = (
+        f"published {placeholders_published} source-provided TBA placeholder(s); "
+        if channel_id == "tfc" else ""
+    )
+    quarantine_status = (
+        f"quarantined {placeholders_quarantined} generic placeholder(s); "
+        if placeholders_quarantined else ""
+    )
     print(
         f"{channel_id}: StreamingTVGuides refreshed {len(new_rows)} bounded programmes; "
-        f"quarantined {placeholders} generic placeholder(s); "
+        f"{placeholder_status}{quarantine_status}"
         "UTC converted to America/Los_Angeles; stale future rows replaced."
     )
     return len(new_rows)

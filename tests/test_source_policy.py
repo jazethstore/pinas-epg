@@ -3,9 +3,13 @@ from pathlib import Path
 
 from scripts.deps import DEFAULT_REGISTRY
 from scripts.source_watchdog import build_report
-from scripts.update_epg import parse_tvpassport_text, parse_streamingtvguides_text
+from scripts.update_epg import (
+    parse_tvpassport_text, parse_streamingtvguides_text,
+    refresh_streamingtvguides_channel,
+)
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
+from types import SimpleNamespace
 
 
 class PermanentSourcePolicyTests(unittest.TestCase):
@@ -288,6 +292,77 @@ Host helps ordinary citizens.
         self.assertNotIn("epg.pw", updater)
         self.assertNotIn("epgpw", refresh_core)
         self.assertNotIn("no active source [tfc]", updater)
+
+    def test_tfc_publishes_bounded_tba_but_cinema_one_still_quarantines(self):
+        sample = """Current and upcoming The Filipino Channel HD listings in UTC.
+Playing Right Now
+Thu, Dec 10 6:00 PM Now
+Current Show
+Upcoming Schedule
+Thu, Dec 10 7:00 PM
+Next Show
+Thu, Dec 10 8:00 PM
+Movie
+Movie to be announced.
+Details
+Thu, Dec 10 10:00 PM
+Next Movie
+Thu, Dec 10 11:00 PM
+Later Show
+"""
+        now = datetime(2026, 12, 10, 18, 30, tzinfo=timezone.utc)
+
+        class FakeSource:
+            config = SimpleNamespace(min_rows=2)
+
+            def fetch_schedule_text(self):
+                return sample
+
+        def clock():
+            return now
+
+        tfc_root = ET.Element("tv")
+        refresh_streamingtvguides_channel(
+            tfc_root, channel_id="tfc", source=FakeSource(), clock=clock
+        )
+        tfc_rows = tfc_root.findall("programme[@channel='tfc']")
+        tba_rows = [
+            row for row in tfc_rows
+            if row.findtext("title") == "Movie to be announced"
+        ]
+        self.assertEqual(len(tba_rows), 1)
+        self.assertEqual(tba_rows[0].get("start"), "20261210120000 -0800")
+        self.assertEqual(tba_rows[0].get("stop"), "20261210140000 -0800")
+        self.assertIn("no movie title has been supplied", tba_rows[0].findtext("desc"))
+
+        cinema_root = ET.Element("tv")
+        refresh_streamingtvguides_channel(
+            cinema_root, channel_id="cinemaone", source=FakeSource(), clock=clock
+        )
+        cinema_rows = cinema_root.findall("programme[@channel='cinemaone']")
+        self.assertEqual(len(cinema_rows), 3)
+        self.assertFalse(any(
+            row.findtext("title") == "Movie to be announced"
+            for row in cinema_rows
+        ))
+
+    def test_streamingtvguides_accepts_bounded_five_hour_showtime_listing(self):
+        sample = """Current and upcoming The Filipino Channel HD listings in UTC.
+Playing Right Now
+Thu, Dec 10 6:00 PM Now
+It's Showtime
+Upcoming Schedule
+Thu, Dec 10 11:00 PM
+Late Night Show
+Fri, Dec 11 12:00 AM
+News
+"""
+        now = datetime(2026, 12, 10, 18, 30, tzinfo=timezone.utc)
+        rows = parse_streamingtvguides_text(sample, now=now)
+        showtime = next(row for row in rows if row[2] == "It's Showtime")
+        self.assertEqual(showtime[0].strftime("%Y%m%d%H%M%S %z"), "20261210100000 -0800")
+        self.assertEqual(showtime[1].strftime("%Y%m%d%H%M%S %z"), "20261210150000 -0800")
+        self.assertEqual(showtime[1] - showtime[0], timedelta(hours=5))
 
     def test_tfc_streamingtvguides_parser_uses_utc_and_bounded_stops(self):
         sample = """Current and upcoming The Filipino Channel HD listings in UTC.
