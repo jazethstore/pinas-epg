@@ -21561,13 +21561,13 @@
     <title lang="en">Totoy Bato</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme start="20261211110000 -0800" stop="20261211113000 -0800" channel="tfc">
-    <title lang="en">TFC Kids' Zone New</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261211110000 -0800" stop="20261211113000 -0800">
     <title lang="zh">Balitang Bisdak</title>
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
     <date>2026-12-12</date>
+  </programme>
+  <programme start="20261211110000 -0800" stop="20261211113000 -0800" channel="tfc">
+    <title lang="en">TFC Kids' Zone New</title>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261211111700 -0800" stop="20261211131700 -0800">
     <title>It's Showtime</title>
@@ -21576,13 +21576,13 @@
     <title lang="en">Nina Nino</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme start="20261211113000 -0800" stop="20261211120000 -0800" channel="tfc">
-    <title lang="en">Oh MY Gan! New</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261211113000 -0800" stop="20261211120000 -0800">
     <title lang="zh">One North Central Luzon</title>
     <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
     <date>2026-12-12</date>
+  </programme>
+  <programme start="20261211113000 -0800" stop="20261211120000 -0800" channel="tfc">
+    <title lang="en">Oh MY Gan! New</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261211120000 -0800" stop="20261211143000 -0800">
     <title lang="en">Eat Bulaga</title>
@@ -21592,13 +21592,13 @@
     <title lang="en">Magandang Hatinggabi (1998)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme start="20261211120000 -0800" stop="20261211140000 -0800" channel="tfc">
-    <title lang="en">It's Showtime New</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261211120000 -0800" stop="20261211124500 -0800">
     <title lang="zh">One Mindanao</title>
     <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
     <date>2026-12-12</date>
+  </programme>
+  <programme start="20261211120000 -0800" stop="20261211140000 -0800" channel="tfc">
+    <title lang="en">It's Showtime New</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261211123000 -0800" stop="20261211131500 -0800">
     <title lang="zh">My Father's Wife</title>
@@ -21765,13 +21765,13 @@
     <title lang="en">Volta (2017)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme start="20261211200000 -0800" stop="20261211204000 -0800" channel="tfc">
-    <title lang="en">Sigabo</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261211200000 -0800" stop="20261211210000 -0800">
     <title lang="zh">Pickle Yard Conference League Season 2</title>
     <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
     <date>2026-12-12</date>
+  </programme>
+  <programme start="20261211200000 -0800" stop="20261211204000 -0800" channel="tfc">
+    <title lang="en">Sigabo</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261211203000 -0800" stop="20261211211500 -0800">
     <title lang="zh">i-Listen</title>
@@ -21934,13 +21934,13 @@
     <title lang="en">Cheetah (1994)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme start="20261212040000 -0800" stop="20261212045000 -0800" channel="tfc">
-    <title lang="en">The B Side New</title>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261212040000 -0800" stop="20261212044500 -0800">
     <title lang="zh">Balitang Bisdak</title>
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
     <date>2026-12-12</date>
+  </programme>
+  <programme start="20261212040000 -0800" stop="20261212045000 -0800" channel="tfc">
+    <title lang="en">The B Side New</title>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261212040200 -0800" stop="20261212044700 -0800">
     <title>24 Oras Weekend</title>
@@ -22182,57 +22182,196 @@
   <programme start="20261213045000 -0800" stop="20261213052000 -0800" channel="tfc">
     <title lang="en">MY Puhunan: Kaya Mo!</title>
   </programme>
+  <programme channel="kapatid_tv5" start="20261213050000 -0800" stop="20261213060000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme start="20261213052000 -0800" stop="20261213062000 -0800" channel="tfc">
+    <title lang="en">The Healing Eucharist New</title>
+  </programme>
   <programme channel="cinemaone" start="20261213060000 -0800" stop="20261213080000 -0800">
     <title lang="en">Dino... Abangan Ang Susunod Na... (1993)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213060000 -0800" stop="20261213063000 -0800">
+    <title lang="en">Doctor Next Door</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme start="20261213062000 -0800" stop="20261213070000 -0800" channel="tfc">
+    <title lang="en">Citizen Pinoy</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213063000 -0800" stop="20261213070000 -0800">
+    <title lang="en">Chronicles</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme start="20261213070000 -0800" stop="20261213073000 -0800" channel="tfc">
+    <title lang="en">So Jannelle</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213070000 -0800" stop="20261213100000 -0800">
+    <title lang="en">Nina Nino</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme start="20261213073000 -0800" stop="20261213074500 -0800" channel="tfc">
+    <title lang="en">TV Patrol Regional New</title>
+  </programme>
+  <programme start="20261213074500 -0800" stop="20261213083000 -0800" channel="tfc">
+    <title lang="en">TV Patrol Linggo New</title>
   </programme>
   <programme channel="cinemaone" start="20261213080000 -0800" stop="20261213100000 -0800">
     <title lang="en">Pangarap Ng Puso (2000)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme start="20261213083000 -0800" stop="20261213090000 -0800" channel="tfc">
+    <title lang="en">Kapamilya Journeys of Hope with Fr. Tito Caluag New</title>
+  </programme>
+  <programme start="20261213090000 -0800" stop="20261213110000 -0800" channel="tfc">
+    <title lang="en">Movie ()</title>
+  </programme>
   <programme channel="cinemaone" start="20261213100000 -0800" stop="20261213120000 -0800">
     <title lang="en">Seven Sundays (2017)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213100000 -0800" stop="20261213110000 -0800">
+    <title lang="en">Face 2 Face</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme start="20261213110000 -0800" stop="20261213120000 -0800" channel="tfc">
+    <title lang="en">Rated Korina New</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213110000 -0800" stop="20261213113000 -0800">
+    <title lang="en">Makilala TV</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213113000 -0800" stop="20261213120000 -0800">
+    <title lang="en">Doctor Next Door</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="cinemaone" start="20261213120000 -0800" stop="20261213130000 -0800">
     <title lang="en">The B Side</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme start="20261213120000 -0800" stop="20261213140000 -0800" channel="tfc">
+    <title lang="en">ASAP New</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213120000 -0800" stop="20261213130000 -0800">
+    <title lang="en">Kapatid Mo, Idol Raffy Tulfo</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261213130000 -0800" stop="20261213150000 -0800">
     <title lang="en">Ronda (2014)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213130000 -0800" stop="20261213133000 -0800">
+    <title lang="en">From Helen's Kitchen</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213133000 -0800" stop="20261213143000 -0800">
+    <title lang="en">Tabi Po</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme start="20261213140000 -0800" stop="20261213150000 -0800" channel="tfc">
+    <title lang="en">Rainbow Rumble New</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213143000 -0800" stop="20261213170000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="cinemaone" start="20261213150000 -0800" stop="20261213170000 -0800">
     <title lang="en">Ang Babae Sa Septic Tank 3: The Real Untold Story of Josephine Bracken (2019)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme start="20261213150000 -0800" stop="20261213160000 -0800" channel="tfc">
+    <title lang="en">Your Face Sounds Familiar New</title>
+  </programme>
+  <programme start="20261213160000 -0800" stop="20261213163000 -0800" channel="tfc">
+    <title lang="en">Home Away From Home New</title>
+  </programme>
+  <programme start="20261213163000 -0800" stop="20261213170000 -0800" channel="tfc">
+    <title lang="en">So Jannelle New</title>
+  </programme>
   <programme channel="cinemaone" start="20261213170000 -0800" stop="20261213190000 -0800">
     <title lang="en">Sin Island (2018)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme start="20261213170000 -0800" stop="20261213173000 -0800" channel="tfc">
+    <title lang="en">Juan Big Bite New</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213170000 -0800" stop="20261213180000 -0800">
+    <title lang="en">Gen Z</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme start="20261213173000 -0800" stop="20261213182000 -0800" channel="tfc">
+    <title lang="en">TV Patrol Linggo</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213180000 -0800" stop="20261213203000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme start="20261213182000 -0800" stop="20261213190000 -0800" channel="tfc">
+    <title lang="en">Citizen Pinoy New</title>
   </programme>
   <programme channel="cinemaone" start="20261213190000 -0800" stop="20261213200000 -0800">
     <title lang="en">The B Side</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme start="20261213190000 -0800" stop="20261213200000 -0800" channel="tfc">
+    <title lang="en">Rainbow Rumble</title>
+  </programme>
   <programme channel="cinemaone" start="20261213200000 -0800" stop="20261213220000 -0800">
     <title lang="en">Seven Sundays (2017)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme start="20261213200000 -0800" stop="20261213210000 -0800" channel="tfc">
+    <title lang="en">Your Face Sounds Familiar</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213203000 -0800" stop="20261213230000 -0800">
+    <title lang="en">Eat Bulaga</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme start="20261213210000 -0800" stop="20261213220000 -0800" channel="tfc">
+    <title lang="en">Rated Korina</title>
   </programme>
   <programme channel="cinemaone" start="20261213220000 -0800" stop="20261214000000 -0800">
     <title lang="en">Naku ha! (1984)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme start="20261213220000 -0800" stop="20261214000000 -0800" channel="tfc">
+    <title lang="en">ASAP</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261213230000 -0800" stop="20261214010000 -0800">
+    <title lang="en">Wanted</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261214000000 -0800" stop="20261214020000 -0800">
     <title lang="en">Computer Kombat (1997)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme start="20261214000000 -0800" stop="20261214013000 -0800" channel="tfc">
+    <title lang="en">Direct Response New</title>
+  </programme>
+  <programme channel="kapatid_tv5" start="20261214010000 -0800" stop="20261214050000 -0800">
+    <title lang="en">PBA Games</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme start="20261214013000 -0800" stop="20261214023000 -0800" channel="tfc">
+    <title lang="en">Maalaala Mo Kaya</title>
   </programme>
   <programme channel="cinemaone" start="20261214020000 -0800" stop="20261214040000 -0800">
     <title lang="en">Bagansya (2001)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme start="20261214023000 -0800" stop="20261214033000 -0800" channel="tfc">
+    <title lang="en">Beached</title>
+  </programme>
+  <programme start="20261214033000 -0800" stop="20261214041500 -0800" channel="tfc">
+    <title lang="en">La Vida Lena New</title>
+  </programme>
   <programme channel="cinemaone" start="20261214040000 -0800" stop="20261214060000 -0800">
     <title lang="en">The Breakup Playlist (2015)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme start="20261214041500 -0800" stop="20261214050000 -0800" channel="tfc">
+    <title lang="en">The General's Daughter New</title>
   </programme>
   <programme channel="cinemaone" start="20261214060000 -0800" stop="20261214080000 -0800">
     <title lang="en">Ang mga Kaibigan ni Mama Susan (2023)</title>
