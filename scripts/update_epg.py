@@ -1357,8 +1357,10 @@ def refresh_streamingtvguides_channel(root, *, channel_id, source, clock):
     for start, stop, title, is_now in parsed:
         if stop <= now:
             continue
-        effective_start = max(start, now)
-        coverage.append((effective_start, stop))
+        # Keep the complete source interval for an airing programme. Clipping
+        # this row to the poll time causes every refresh to split the same show.
+        effective_start = start
+        coverage.append((start, stop))
         normalized = " ".join(title.split())
         is_placeholder = normalized.casefold() in {
             "movie", "movie to be announced", "tba", "to be announced"
@@ -1405,27 +1407,47 @@ def refresh_streamingtvguides_channel(root, *, channel_id, source, clock):
     if not coverage:
         raise RuntimeError(f"StreamingTVGuides supplied no current/future {channel_id} coverage")
 
-    # This channel has a sole authoritative StreamingTVGuides owner. Remove
-    # stale future rows from the old source, preserve elapsed history, and
-    # publish only bounded listings from the new source.
+    # This channel has a sole authoritative StreamingTVGuides owner. Replace
+    # only the portions covered by the source's bounded intervals. Subtracting
+    # those intervals (rather than clipping at poll-time) removes old refresh
+    # fragments while preserving any unrelated history outside source coverage.
     previous = [
         clone_element(row)
         for row in root.findall(f"programme[@channel='{channel_id}']")
     ]
     try:
-        now_utc = now.astimezone(timezone.utc)
+        source_intervals = sorted(
+            (start.astimezone(timezone.utc), stop.astimezone(timezone.utc))
+            for start, stop in coverage
+        )
         for old in list(root.findall(f"programme[@channel='{channel_id}']")):
             old_start = parse_dt(old.get("start"))
             old_stop = parse_dt(old.get("stop"))
             if not old_start or not old_stop or old_stop <= old_start:
                 continue
-            if old_stop <= now_utc:
-                continue
-            root.remove(old)
-            if old_start < now_utc:
-                elapsed = clone_element(old)
-                elapsed.set("stop", fmt_dt(now_utc.astimezone(LA)))
-                root.append(elapsed)
+            remaining = [(old_start.astimezone(timezone.utc), old_stop.astimezone(timezone.utc))]
+            for source_start, source_stop in source_intervals:
+                next_remaining = []
+                for segment_start, segment_stop in remaining:
+                    if source_stop <= segment_start or source_start >= segment_stop:
+                        next_remaining.append((segment_start, segment_stop))
+                        continue
+                    if segment_start < source_start:
+                        next_remaining.append((segment_start, source_start))
+                    if source_stop < segment_stop:
+                        next_remaining.append((source_stop, segment_stop))
+                remaining = next_remaining
+                if not remaining:
+                    break
+            if remaining != [(old_start.astimezone(timezone.utc), old_stop.astimezone(timezone.utc))]:
+                root.remove(old)
+                for segment_start, segment_stop in remaining:
+                    if segment_stop <= segment_start:
+                        continue
+                    preserved = clone_element(old)
+                    preserved.set("start", fmt_dt(segment_start.astimezone(LA)))
+                    preserved.set("stop", fmt_dt(segment_stop.astimezone(LA)))
+                    root.append(preserved)
 
         root.extend(new_rows)
         # Coverage is about whether the authoritative source accounts for

@@ -293,6 +293,56 @@ Host helps ordinary citizens.
         self.assertNotIn("epgpw", refresh_core)
         self.assertNotIn("no active source [tfc]", updater)
 
+    def test_streamingtvguides_refresh_preserves_full_active_interval_and_clears_fragments(self):
+        sample = """Current and upcoming Cinema One listings in UTC.
+Playing Right Now
+Thu, Dec 10 8:00 PM Now
+Di Puwedeng Hindi Puwede! (1999)
+Upcoming Schedule
+Thu, Dec 10 10:00 PM
+Pagpag: Siyam na Buhay (2013)
+Thu, Dec 11 12:00 AM
+Next Movie
+"""
+        now = datetime(2026, 12, 10, 20, 25, 4, tzinfo=timezone.utc)
+
+        class FakeSource:
+            config = SimpleNamespace(min_rows=2)
+
+            def fetch_schedule_text(self):
+                return sample
+
+        root = ET.Element("tv")
+        # Simulate the poll-time fragments produced by the old implementation.
+        boundaries = [
+            datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc),
+            datetime(2026, 12, 10, 20, 25, 4, tzinfo=timezone.utc),
+            datetime(2026, 12, 10, 20, 27, 26, tzinfo=timezone.utc),
+            datetime(2026, 12, 10, 21, 16, 58, tzinfo=timezone.utc),
+            datetime(2026, 12, 10, 21, 19, 15, tzinfo=timezone.utc),
+            datetime(2026, 12, 10, 21, 49, 52, tzinfo=timezone.utc),
+            datetime(2026, 12, 10, 22, 0, tzinfo=timezone.utc),
+        ]
+        for start, stop in zip(boundaries, boundaries[1:]):
+            row = ET.SubElement(root, "programme", {
+                "channel": "cinemaone",
+                "start": start.astimezone(__import__("zoneinfo").ZoneInfo("America/Los_Angeles")).strftime("%Y%m%d%H%M%S %z"),
+                "stop": stop.astimezone(__import__("zoneinfo").ZoneInfo("America/Los_Angeles")).strftime("%Y%m%d%H%M%S %z"),
+            })
+            ET.SubElement(row, "title", {"lang": "en"}).text = "Di Puwedeng Hindi Puwede! (1999)"
+
+        refresh_streamingtvguides_channel(
+            root, channel_id="cinemaone", source=FakeSource(),
+            clock=lambda: now,
+        )
+        movie_rows = [
+            row for row in root.findall("programme[@channel='cinemaone']")
+            if row.findtext("title") == "Di Puwedeng Hindi Puwede! (1999)"
+        ]
+        self.assertEqual(len(movie_rows), 1)
+        self.assertEqual(movie_rows[0].get("start"), "20261210120000 -0800")
+        self.assertEqual(movie_rows[0].get("stop"), "20261210140000 -0800")
+
     def test_tfc_publishes_bounded_tba_but_cinema_one_still_quarantines(self):
         sample = """Current and upcoming The Filipino Channel HD listings in UTC.
 Playing Right Now
