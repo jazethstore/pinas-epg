@@ -20426,11 +20426,19 @@
   <programme start="20261210120000 -0800" stop="20261210122515 -0800" channel="tfc">
     <title lang="en">It's Showtime New</title>
   </programme>
-  <programme channel="cinemaone" start="20261210122504 -0800" stop="20261210140000 -0800">
+  <programme channel="cinemaone" start="20261210122504 -0800" stop="20261210122726 -0800">
     <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="tfc" start="20261210122515 -0800" stop="20261210140000 -0800">
+  <programme channel="tfc" start="20261210122515 -0800" stop="20261210122729 -0800">
+    <title lang="en">It's Showtime</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261210122726 -0800" stop="20261210140000 -0800">
+    <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20261210122729 -0800" stop="20261210140000 -0800">
     <title lang="en">It's Showtime</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
