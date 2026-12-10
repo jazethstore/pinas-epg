@@ -1355,11 +1355,13 @@ def coalesce_streamingtvguides_poll_fragments(root, channel_id):
             prev_stop = parse_dt(previous.get("stop"))
             prev_title = " ".join((previous.findtext("title") or "").split()).casefold()
             prev_desc = " ".join((previous.findtext("desc") or "").split()).casefold()
+            canonical_desc = desc.replace("cinema one", "cinemaone")
+            canonical_prev_desc = prev_desc.replace("cinema one", "cinemaone")
             if (
                 prev_stop == start
                 and prev_title == title
                 and prev_desc.startswith("schedule source: streamingtvguides")
-                and prev_desc == desc
+                and canonical_prev_desc == canonical_desc
                 and start.second != 0
             ):
                 previous.set("stop", row.get("stop"))
