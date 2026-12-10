@@ -20,8 +20,12 @@ DEFAULT_REGISTRY = {
         required=True, enabled=True,
     ),
     # GMA Pinoy TV is reserved for Filmtheque-only ownership.
-    # TFC US listings use TV Passport station 10097, rendered in Pacific time.
-    "tfc": ChannelOwner("tfc", "tvpassport", "10097", "https://www.tvpassport.com/tv-listings/stations/tfc-the-filipino-channel-hd/10097", 8, required=True, enabled=True),
+    # TFC US listings use StreamingTVGuides FILPEHD; page times are UTC.
+    "tfc": ChannelOwner(
+        "tfc", "streamingtvguides", "FILPEHD",
+        "https://streamingtvguides.com/Channel/FILPEHD", 8,
+        required=True, enabled=True,
+    ),
     "gmapinoytv_asia": ChannelOwner(
         "gmapinoytv_asia", "filmtheque", "gma-pinoy-tv-sg",
         "https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg", 8,
@@ -51,7 +55,7 @@ def validate_registry(registry):
             raise ValueError(f"unsupported source kind {owner.kind!r} for {owner.channel_id}")
         if not owner.source_id:
             raise ValueError(f"missing source id for {owner.channel_id}")
-        if owner.enabled and owner.kind in {"clickthecity", "ontvtonight", "filmtheque", "tvpassport"} and not owner.url:
+        if owner.enabled and owner.kind in {"clickthecity", "ontvtonight", "filmtheque", "tvpassport", "streamingtvguides"} and not owner.url:
             raise ValueError(f"missing source URL for {owner.channel_id} ({owner.kind})")
         seen.add(owner.channel_id)
     return registry

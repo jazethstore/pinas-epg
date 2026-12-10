@@ -250,17 +250,60 @@ Host helps ordinary citizens.
         self.assertEqual(rows[0][1], "Frontline Pilipinas")
         self.assertEqual(rows[1][1], "Kusina ni Mamang")
 
-    def test_tfc_uses_pacific_tvpassport_refresh_and_no_epgpw_code(self):
+    def test_tfc_uses_streamingtvguides_filpehd_and_no_legacy_fallback(self):
         owner = DEFAULT_REGISTRY["tfc"]
-        self.assertEqual((owner.kind, owner.source_id), ("tvpassport", "10097"))
+        self.assertEqual((owner.kind, owner.source_id), ("streamingtvguides", "FILPEHD"))
+        self.assertEqual(owner.url, "https://streamingtvguides.com/Channel/FILPEHD")
         self.assertTrue(owner.enabled)
+        self.assertTrue(owner.required)
         updater = (Path(__file__).resolve().parents[1] / "scripts" / "update_epg.py").read_text(encoding="utf-8").casefold()
         refresh_core = (Path(__file__).resolve().parents[1] / "scripts" / "refresh_core.py").read_text(encoding="utf-8").casefold()
-        self.assertIn("refresh_tvpassport_tfc", updater)
+        self.assertIn('channel_id="tfc"', updater)
+        self.assertIn("refresh_streamingtvguides_channel", updater)
+        self.assertNotIn("refresh_tvpassport_tfc(current", updater)
         self.assertNotIn("epg.pw", updater)
         self.assertNotIn("epgpw", refresh_core)
-        self.assertNotIn("epg.pw", updater)
         self.assertNotIn("no active source [tfc]", updater)
+
+    def test_tfc_streamingtvguides_parser_uses_utc_and_bounded_stops(self):
+        sample = """Current and upcoming The Filipino Channel HD listings in UTC.
+Playing Right Now
+Thu, Dec 10 6:20 PM Now
+Got to Believe
+Upcoming Schedule
+Thu, Dec 10 7:00 PM
+TFC Kids' Zone
+Thu, Dec 10 7:30 PM
+Oh MY Gan!
+Thu, Dec 10 8:00 PM
+It's Showtime
+Thu, Dec 10 10:00 PM
+Goin' Bulilit
+Thu, Dec 10 10:40 PM
+La Vida Lena
+Thu, Dec 10 11:15 PM
+Got to Believe
+Thu, Dec 10 11:50 PM
+Sigabo
+Fri, Dec 11 12:25 AM
+The Loyalty Game
+Fri, Dec 11 1:00 AM
+Love at First Spike
+Fri, Dec 11 1:35 AM
+TV Patrol Express
+Fri, Dec 11 1:55 AM
+Pamilya Talk With Tita Jing
+"""
+        now = datetime(2026, 12, 10, 18, 30, tzinfo=timezone.utc)
+        rows = parse_streamingtvguides_text(sample, now=now)
+        self.assertGreaterEqual(len(rows), 8)
+        self.assertEqual(rows[0][0].strftime("%Y%m%d%H%M%S %z"), "20261210103000 -0800")
+        self.assertEqual(rows[0][1].strftime("%Y%m%d%H%M%S %z"), "20261210110000 -0800")
+        self.assertEqual(rows[0][2], "Got to Believe")
+        self.assertTrue(rows[0][3])
+        self.assertEqual(rows[1][2], "TFC Kids' Zone")
+        # Last source listing has no next-start boundary, so it is not emitted.
+        self.assertNotEqual(rows[-1][2], "Pamilya Talk With Tita Jing")
 
 
 if __name__ == "__main__":

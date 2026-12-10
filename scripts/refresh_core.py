@@ -159,7 +159,7 @@ class ClickTheCitySource(_HttpSource):
 
 
 class StreamingTVGuidesSource(_HttpSource):
-    """StreamingTVGuides Cinema One page; its published schedule is UTC."""
+    """StreamingTVGuides channel page; its published schedule is UTC."""
     def fetch_schedule_text(self) -> str:
         try:
             from playwright.sync_api import sync_playwright
