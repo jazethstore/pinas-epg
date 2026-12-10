@@ -5,7 +5,7 @@ from scripts.deps import DEFAULT_REGISTRY
 from scripts.source_watchdog import build_report
 from scripts.update_epg import (
     parse_tvpassport_text, parse_streamingtvguides_text,
-    refresh_streamingtvguides_channel,
+    refresh_streamingtvguides_channel, coalesce_streamingtvguides_poll_fragments,
 )
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
