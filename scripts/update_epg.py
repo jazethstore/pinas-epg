@@ -1325,6 +1325,51 @@ def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, sourc
     )
 
 
+def coalesce_streamingtvguides_poll_fragments(root, channel_id):
+    """Join adjacent same-show STVG fragments split at poll-time seconds.
+
+    StreamingTVGuides programme starts are minute-aligned. The old updater
+    clipped an active row at each poll timestamp, creating adjacent fragments
+    with identical titles and source attribution but non-zero seconds at the
+    artificial boundary. Only those unmistakable poll-time boundaries are
+    joined; minute-aligned boundaries (which may be genuine repeat airings)
+    are left untouched.
+    """
+    rows = sorted(
+        list(root.findall(f"programme[@channel='{channel_id}']")),
+        key=lambda row: parse_dt(row.get("start")) or datetime.min.replace(tzinfo=LA),
+    )
+    merged = 0
+    previous = None
+    for row in rows:
+        start = parse_dt(row.get("start"))
+        stop = parse_dt(row.get("stop"))
+        title = " ".join((row.findtext("title") or "").split()).casefold()
+        desc = " ".join((row.findtext("desc") or "").split()).casefold()
+        if not start or not stop or stop <= start or not title or not desc.startswith(
+            "schedule source: streamingtvguides"
+        ):
+            previous = row
+            continue
+        if previous is not None:
+            prev_stop = parse_dt(previous.get("stop"))
+            prev_title = " ".join((previous.findtext("title") or "").split()).casefold()
+            prev_desc = " ".join((previous.findtext("desc") or "").split()).casefold()
+            if (
+                prev_stop == start
+                and prev_title == title
+                and prev_desc.startswith("schedule source: streamingtvguides")
+                and prev_desc == desc
+                and start.second != 0
+            ):
+                previous.set("stop", row.get("stop"))
+                root.remove(row)
+                merged += 1
+                continue
+        previous = row
+    return merged
+
+
 def refresh_streamingtvguides_channel(root, *, channel_id, source, clock):
     """Replace a channel's covered future schedule using StreamingTVGuides UTC data."""
     body = source.fetch_schedule_text()
@@ -1406,6 +1451,16 @@ def refresh_streamingtvguides_channel(root, *, channel_id, source, clock):
         )
     if not coverage:
         raise RuntimeError(f"StreamingTVGuides supplied no current/future {channel_id} coverage")
+
+    # Repair legacy rows created by the former poll-time clipping behavior.
+    # This is deliberately limited to adjacent, same-title STVG rows whose
+    # shared boundary has non-zero seconds (source starts are minute-aligned).
+    coalesced = coalesce_streamingtvguides_poll_fragments(root, channel_id)
+    if coalesced:
+        print(
+            f"{channel_id}: coalesced {coalesced} legacy StreamingTVGuides "
+            "poll-time fragment(s)."
+        )
 
     # This channel has a sole authoritative StreamingTVGuides owner. Replace
     # only the portions covered by the source's bounded intervals. Subtracting
