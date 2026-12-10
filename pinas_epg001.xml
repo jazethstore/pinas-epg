@@ -20476,11 +20476,11 @@
     <title lang="en">It's Showtime</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261210131915 -0800" stop="20261210140000 -0800">
+  <programme channel="cinemaone" start="20261210131915 -0800" stop="20261210134952 -0800">
     <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="tfc" start="20261210131918 -0800" stop="20261210140000 -0800">
+  <programme channel="tfc" start="20261210131918 -0800" stop="20261210134955 -0800">
     <title lang="en">It's Showtime</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -20515,6 +20515,14 @@
   </programme>
   <programme channel="gmapinoytv_asia" start="20261210134700 -0800" stop="20261210143200 -0800">
     <title>Saksi</title>
+  </programme>
+  <programme channel="cinemaone" start="20261210134952 -0800" stop="20261210140000 -0800">
+    <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20261210134955 -0800" stop="20261210140000 -0800">
+    <title lang="en">It's Showtime</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="kapamilya_channel" start="20261210140000 -0800" stop="20261210153000 -0800">
     <title lang="en">School Anywhere sa Kapamilya Channel</title>
