@@ -5,7 +5,7 @@ from scripts.deps import DEFAULT_REGISTRY
 from scripts.source_watchdog import build_report
 from scripts.update_epg import (
     parse_tvpassport_text, parse_streamingtvguides_text,
-    refresh_streamingtvguides_channel,
+    refresh_streamingtvguides_channel, coalesce_streamingtvguides_poll_fragments,
 )
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
@@ -292,6 +292,51 @@ Host helps ordinary citizens.
         self.assertNotIn("epg.pw", updater)
         self.assertNotIn("epgpw", refresh_core)
         self.assertNotIn("no active source [tfc]", updater)
+
+    def test_coalesces_legacy_streamingtvguides_poll_time_fragments(self):
+        root = ET.Element("tv")
+        intervals = [
+            ("20261210120000 -0800", "20261210122504 -0800"),
+            ("20261210122504 -0800", "20261210122726 -0800"),
+            ("20261210122726 -0800", "20261210131658 -0800"),
+            ("20261210131658 -0800", "20261210131915 -0800"),
+            ("20261210131915 -0800", "20261210134952 -0800"),
+            ("20261210134952 -0800", "20261210140000 -0800"),
+        ]
+        for index, (start, stop) in enumerate(intervals):
+            row = ET.SubElement(root, "programme", {
+                "channel": "cinemaone", "start": start, "stop": stop,
+            })
+            ET.SubElement(row, "title", {"lang": "en"}).text = "'Di Puwedeng Hindi Puwede! (1999)"
+            source_name = "Cinema One" if index == 0 else "cinemaone"
+            ET.SubElement(row, "desc", {"lang": "en"}).text = (
+                f"Schedule source: StreamingTVGuides {source_name}; source times are UTC "
+                "and converted to America/Los_Angeles. Stop time is the next listed start."
+            )
+
+        merged = coalesce_streamingtvguides_poll_fragments(root, "cinemaone")
+        rows = root.findall("programme[@channel='cinemaone']")
+        self.assertEqual(merged, 5)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].get("start"), "20261210120000 -0800")
+        self.assertEqual(rows[0].get("stop"), "20261210140000 -0800")
+
+    def test_does_not_merge_minute_aligned_same_title_stvg_airings(self):
+        root = ET.Element("tv")
+        for start, stop in [
+            ("20261210120000 -0800", "20261210130000 -0800"),
+            ("20261210130000 -0800", "20261210140000 -0800"),
+        ]:
+            row = ET.SubElement(root, "programme", {
+                "channel": "cinemaone", "start": start, "stop": stop,
+            })
+            ET.SubElement(row, "title", {"lang": "en"}).text = "Same Movie"
+            ET.SubElement(row, "desc", {"lang": "en"}).text = (
+                "Schedule source: StreamingTVGuides Cinema One"
+            )
+        merged = coalesce_streamingtvguides_poll_fragments(root, "cinemaone")
+        self.assertEqual(merged, 0)
+        self.assertEqual(len(root.findall("programme[@channel='cinemaone']")), 2)
 
     def test_streamingtvguides_refresh_preserves_full_active_interval_and_clears_fragments(self):
         sample = """Current and upcoming Cinema One listings in UTC.
