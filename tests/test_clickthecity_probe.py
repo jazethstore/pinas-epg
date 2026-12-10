@@ -22,7 +22,7 @@ class ClickTheCityProbeTests(unittest.TestCase):
             key: owner.source_id for key, owner in DEFAULT_REGISTRY.items()
             if owner.kind == "clickthecity" and owner.source_id != "0" and key != "cinemaone"
         }
-        # GMA 7 and GTV are configured as ClickTheCity owners again.
+        # Only active, verified ClickTheCity channel owners belong here.
         self.assertEqual(actual, {
             "pbo": "142",
             "kapamilya_channel": "184",
@@ -32,19 +32,21 @@ class ClickTheCityProbeTests(unittest.TestCase):
             "jeepney_tv": "179",
             "gma": "2",
             "gtv": "143",
-            "anc_singapore": "13",
         })
         self.assertEqual(DEFAULT_REGISTRY["gma"].kind, "clickthecity")
         self.assertEqual(DEFAULT_REGISTRY["gtv"].kind, "clickthecity")
+        self.assertNotIn("anc_singapore", DEFAULT_REGISTRY)
 
     def test_new_channel_pages_are_registered_without_fake_legacy_ids(self):
-        for key, slug in (("tv5", "tv5"), ("jeepney_tv", "jeepney-tv"), ("anc_singapore", "anc")):
+        for key, slug, expected_id in (
+            ("tv5", "tv5", "5"),
+            ("jeepney_tv", "jeepney-tv", "179"),
+        ):
             owner = DEFAULT_REGISTRY[key]
             self.assertEqual(owner.url, f"https://www.clickthecity.com/tv/channels/{slug}")
             # These are verified ClickTheCity network IDs, not placeholder
             # sentinels. The updater must query their real schedule endpoints.
-            expected_ids = {"tv5": "5", "jeepney_tv": "179", "anc_singapore": "13"}
-            self.assertEqual(owner.source_id, expected_ids[key])
+            self.assertEqual(owner.source_id, expected_id)
 
 
 if __name__ == "__main__":
