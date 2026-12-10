@@ -20342,11 +20342,18 @@
     <desc>MOVIE.</desc>
     <date>2026-12-11</date>
   </programme>
-  <programme channel="cinemaone" start="20261210104551 -0800" stop="20261210120000 -0800">
+  <programme channel="cinemaone" start="20261210104551 -0800" stop="20261210104858 -0800">
     <title lang="en">Past Tense (2015)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme start="20261210104652 -0800" stop="20261210110000 -0800" channel="tfc">
+  <programme start="20261210104652 -0800" stop="20261210104958 -0800" channel="tfc">
+    <title lang="en">Got to Believe New</title>
+  </programme>
+  <programme channel="cinemaone" start="20261210104858 -0800" stop="20261210120000 -0800">
+    <title lang="en">Past Tense (2015)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme start="20261210104958 -0800" stop="20261210110000 -0800" channel="tfc">
     <title lang="en">Got to Believe New</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261210110000 -0800" stop="20261210113000 -0800">
