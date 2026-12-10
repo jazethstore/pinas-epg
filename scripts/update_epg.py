@@ -29,7 +29,6 @@ ALIASES = {
     "tfc": ["TFC", "The Filipino Channel"],
     "cinemaone": ["Cinema One", "Cinema 1"],
     "pbo": ["PBO", "Pinoy Box Office"],
-    "anc_singapore": ["ANC", "ABS-CBN News Channel"],
     "gma_news_tv_410428": ["GMA News TV"],
     "gma_life_tv_410427": ["GMA Life TV", "GMA Life"],
     "viva_cinema": ["VIVA Cinema", "Viva Cinemas"],
