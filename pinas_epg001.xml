@@ -19248,16 +19248,12 @@
     <title lang="en">Frontline Sa Umaga</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261209133933 -0800" stop="20261209134256 -0800">
+  <programme channel="cinemaone" start="20261209133933 -0800" stop="20261209140000 -0800">
     <title lang="en">My Kuya's Wedding (2007)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme start="20261209134033 -0800" stop="20261209134357 -0800" channel="tfc">
     <title lang="en">It's Showtime New</title>
-  </programme>
-  <programme channel="cinemaone" start="20261209134256 -0800" stop="20261209140000 -0800">
-    <title lang="en">My Kuya's Wedding (2007)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme start="20261209134357 -0800" stop="20261209140000 -0800" channel="tfc">
     <title lang="en">It's Showtime New</title>
@@ -19277,7 +19273,7 @@
     <title lang="en">Biktima</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261209140000 -0800" stop="20261209143846 -0800">
+  <programme channel="cinemaone" start="20261209140000 -0800" stop="20261209160000 -0800">
     <title lang="en">Sigaw (2004)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -19300,10 +19296,6 @@
   </programme>
   <programme channel="gmapinoytv_asia" start="20261209143200 -0800" stop="20261209150200 -0800">
     <title>The 700 Club Asia</title>
-  </programme>
-  <programme channel="cinemaone" start="20261209143846 -0800" stop="20261209155708 -0800">
-    <title lang="en">Sigaw (2004)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme start="20261209143944 -0800" stop="20261209144000 -0800" channel="tfc">
     <title lang="en">Goin' Bulilit New</title>
@@ -19359,10 +19351,6 @@
   <programme start="20261209155000 -0800" stop="20261209155808 -0800" channel="tfc">
     <title lang="en">Sigabo New</title>
   </programme>
-  <programme channel="cinemaone" start="20261209155708 -0800" stop="20261209160000 -0800">
-    <title lang="en">Sigaw (2004)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme start="20261209155808 -0800" stop="20261209162500 -0800" channel="tfc">
     <title lang="en">Sigabo New</title>
   </programme>
@@ -19390,7 +19378,7 @@
     <title lang="en">Starla</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261209160000 -0800" stop="20261209173057 -0800">
+  <programme channel="cinemaone" start="20261209160000 -0800" stop="20261209180000 -0800">
     <title lang="en">Extra Service (2017)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -19455,10 +19443,6 @@
     <title lang="en">Kapuso Movie Festival</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261209173057 -0800" stop="20261209180000 -0800">
-    <title lang="en">Extra Service (2017)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme start="20261209173157 -0800" stop="20261209173500 -0800" channel="tfc">
     <title lang="en">Love at First Spike New</title>
   </programme>
@@ -19483,7 +19467,7 @@
     <title lang="en">May Isang Pangarap</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261209180000 -0800" stop="20261209193804 -0800">
+  <programme channel="cinemaone" start="20261209180000 -0800" stop="20261209200000 -0800">
     <title lang="en">The Unmarried Wife (2016)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -19553,10 +19537,6 @@
     <title lang="en">Dibdiban Ang Laban</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261209193804 -0800" stop="20261209200000 -0800">
-    <title lang="en">The Unmarried Wife (2016)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme start="20261209193903 -0800" stop="20261209200000 -0800" channel="tfc">
     <title lang="en">TV Patrol Global Edition</title>
   </programme>
@@ -19601,7 +19581,7 @@
   <programme start="20261209200000 -0800" stop="20261209204000 -0800" channel="tfc">
     <title lang="en">Sigabo</title>
   </programme>
-  <programme channel="cinemaone" start="20261209200000 -0800" stop="20261209214202 -0800">
+  <programme channel="cinemaone" start="20261209200000 -0800" stop="20261209220000 -0800">
     <title lang="en">Everyday I Love You (2015)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -19653,10 +19633,6 @@
     <title lang="en">E Novation TV</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261209214202 -0800" stop="20261209220000 -0800">
-    <title lang="en">Everyday I Love You (2015)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme start="20261209214304 -0800" stop="20261209220000 -0800" channel="tfc">
     <title lang="en">Love at First Spike</title>
   </programme>
@@ -19677,7 +19653,7 @@
     <title lang="en">May Minamahal</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261209220000 -0800" stop="20261209235558 -0800">
+  <programme channel="cinemaone" start="20261209220000 -0800" stop="20261210000000 -0800">
     <title lang="en">Pagpag: Siyam na Buhay (2013)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -19763,10 +19739,6 @@
   <programme channel="jeepney_tv" start="20261209234500 -0800" stop="20261210010000 -0800">
     <title lang="en">Vietnam Rose</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
-  </programme>
-  <programme channel="cinemaone" start="20261209235558 -0800" stop="20261210000000 -0800">
-    <title lang="en">Pagpag: Siyam na Buhay (2013)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme start="20261209235659 -0800" stop="20261210000000 -0800" channel="tfc">
     <title lang="en">It's Showtime</title>
@@ -20002,16 +19974,12 @@
     <title lang="en">Dream Dad</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261210040000 -0800" stop="20261210040811 -0800">
+  <programme channel="cinemaone" start="20261210040000 -0800" stop="20261210060000 -0800">
     <title lang="en">Sagot ng Puso (1990)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261210040200 -0800" stop="20261210053700 -0800">
     <title>24 Oras</title>
-  </programme>
-  <programme channel="cinemaone" start="20261210040811 -0800" stop="20261210060000 -0800">
-    <title lang="en">Sagot ng Puso (1990)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme start="20261210041500 -0800" stop="20261210050000 -0800" channel="tfc">
     <title lang="en">The General's Daughter New</title>
@@ -20208,11 +20176,7 @@
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
     <date>2026-12-11</date>
   </programme>
-  <programme channel="cinemaone" start="20261210080000 -0800" stop="20261210080043 -0800">
-    <title lang="en">Mamarazzi (2010)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="cinemaone" start="20261210080043 -0800" stop="20261210092712 -0800">
+  <programme channel="cinemaone" start="20261210080000 -0800" stop="20261210100000 -0800">
     <title lang="en">Mamarazzi (2010)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -20271,10 +20235,6 @@
   <programme channel="gmapinoytv_asia" start="20261210092200 -0800" stop="20261210095700 -0800">
     <title>Delivery Boi</title>
   </programme>
-  <programme channel="cinemaone" start="20261210092712 -0800" stop="20261210100000 -0800">
-    <title lang="en">Mamarazzi (2010)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme start="20261210092811 -0800" stop="20261210094000 -0800" channel="tfc">
     <title lang="en">The Iron Heart New</title>
   </programme>
@@ -20318,7 +20278,7 @@
     <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
     <date>2026-12-11</date>
   </programme>
-  <programme channel="cinemaone" start="20261210100000 -0800" stop="20261210104551 -0800">
+  <programme channel="cinemaone" start="20261210100000 -0800" stop="20261210120000 -0800">
     <title lang="en">Past Tense (2015)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -20342,23 +20302,11 @@
     <desc>MOVIE.</desc>
     <date>2026-12-11</date>
   </programme>
-  <programme channel="cinemaone" start="20261210104551 -0800" stop="20261210104858 -0800">
-    <title lang="en">Past Tense (2015)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme start="20261210104652 -0800" stop="20261210104958 -0800" channel="tfc">
     <title lang="en">Got to Believe New</title>
   </programme>
-  <programme channel="cinemaone" start="20261210104858 -0800" stop="20261210105516 -0800">
-    <title lang="en">Past Tense (2015)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme start="20261210104958 -0800" stop="20261210105616 -0800" channel="tfc">
     <title lang="en">Got to Believe New</title>
-  </programme>
-  <programme channel="cinemaone" start="20261210105516 -0800" stop="20261210120000 -0800">
-    <title lang="en">Past Tense (2015)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme start="20261210105616 -0800" stop="20261210110000 -0800" channel="tfc">
     <title lang="en">Got to Believe New</title>
@@ -20419,26 +20367,14 @@
     <title lang="en">Dodong Armado</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261210120000 -0800" stop="20261210122504 -0800">
+  <programme channel="cinemaone" start="20261210120000 -0800" stop="20261210140000 -0800">
     <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
     <desc lang="en">Schedule source: StreamingTVGuides Cinema One; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme start="20261210120000 -0800" stop="20261210122515 -0800" channel="tfc">
     <title lang="en">It's Showtime New</title>
   </programme>
-  <programme channel="cinemaone" start="20261210122504 -0800" stop="20261210122726 -0800">
-    <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="tfc" start="20261210122515 -0800" stop="20261210122729 -0800">
-    <title lang="en">It's Showtime</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="cinemaone" start="20261210122726 -0800" stop="20261210131658 -0800">
-    <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="tfc" start="20261210122729 -0800" stop="20261210131701 -0800">
+  <programme channel="tfc" start="20261210122515 -0800" stop="20261210140000 -0800">
     <title lang="en">It's Showtime</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -20465,24 +20401,8 @@
     <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
     <date>2026-12-11</date>
   </programme>
-  <programme channel="cinemaone" start="20261210131658 -0800" stop="20261210131915 -0800">
-    <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="gmapinoytv_asia" start="20261210131700 -0800" stop="20261210134700 -0800">
     <title>Usap-usapan: What We Know So Far</title>
-  </programme>
-  <programme channel="tfc" start="20261210131701 -0800" stop="20261210131918 -0800">
-    <title lang="en">It's Showtime</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="cinemaone" start="20261210131915 -0800" stop="20261210134952 -0800">
-    <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="tfc" start="20261210131918 -0800" stop="20261210134955 -0800">
-    <title lang="en">It's Showtime</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="jeepney_tv" start="20261210132500 -0800" stop="20261210144500 -0800">
     <title lang="en">Los Bastardos</title>
@@ -20516,14 +20436,6 @@
   <programme channel="gmapinoytv_asia" start="20261210134700 -0800" stop="20261210143200 -0800">
     <title>Saksi</title>
   </programme>
-  <programme channel="cinemaone" start="20261210134952 -0800" stop="20261210140000 -0800">
-    <title lang="en">'Di Puwedeng Hindi Puwede! (1999)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="tfc" start="20261210134955 -0800" stop="20261210140000 -0800">
-    <title lang="en">It's Showtime</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="kapamilya_channel" start="20261210140000 -0800" stop="20261210153000 -0800">
     <title lang="en">School Anywhere sa Kapamilya Channel</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -20536,13 +20448,13 @@
     <title lang="en">Alabang Girls</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261210140000 -0800" stop="20261210160000 -0800">
-    <title lang="en">Pagpag: Siyam na Buhay (2013)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261210140000 -0800" stop="20261210144000 -0800">
     <title lang="en">Goin' Bulilit</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261210140000 -0800" stop="20261210160000 -0800">
+    <title lang="en">Pagpag: Siyam na Buhay (2013)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261210141500 -0800" stop="20261210144500 -0800">
     <title lang="zh">Saksi</title>
