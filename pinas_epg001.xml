@@ -21349,13 +21349,13 @@
     <title lang="en">Anino Sa Dilim</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261211080000 -0800" stop="20261211100000 -0800">
-    <title lang="en">Bulong (2011)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tv5" start="20261211080000 -0800" stop="20261211150000 -0800">
     <title lang="en">Oras Ng Himala</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261211080000 -0800" stop="20261211100000 -0800">
+    <title lang="en">Bulong (2011)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261211080700 -0800" stop="20261211084700 -0800">
     <title>Fast Talk with Boy Abunda</title>
@@ -21510,10 +21510,6 @@
     <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
     <date>2026-12-12</date>
   </programme>
-  <programme channel="cinemaone" start="20261211120000 -0800" stop="20261211140000 -0800">
-    <title lang="en">Magandang Hatinggabi (1998)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="solar_flix" start="20261211120000 -0800" stop="20261211140000 -0800">
     <title lang="en">Agimat Ni Pepe</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -21521,6 +21517,10 @@
   <programme channel="viva_cinema" start="20261211120000 -0800" stop="20261211140000 -0800">
     <title lang="en">Paloma</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261211120000 -0800" stop="20261211140000 -0800">
+    <title lang="en">Magandang Hatinggabi (1998)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20261211120000 -0800" stop="20261211140000 -0800">
     <title lang="en">It's Showtime</title>
@@ -21568,10 +21568,6 @@
   <programme channel="gmapinoytv_asia" start="20261211134700 -0800" stop="20261211143200 -0800">
     <title>Saksi</title>
   </programme>
-  <programme channel="cinemaone" start="20261211140000 -0800" stop="20261211160000 -0800">
-    <title lang="en">Bahay ni Lola (2001)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="kapamilya_channel" start="20261211140000 -0800" stop="20261211141500 -0800">
     <title lang="en">LEGO</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -21587,6 +21583,10 @@
   <programme channel="gma" start="20261211140000 -0800" stop="20261211143000 -0800">
     <title lang="en">Agripreneur</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261211140000 -0800" stop="20261211160000 -0800">
+    <title lang="en">Bahay ni Lola (2001)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20261211140000 -0800" stop="20261211144000 -0800">
     <title lang="en">Goin' Bulilit</title>
@@ -21688,10 +21688,6 @@
     <title lang="en">Sigabo</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261211160000 -0800" stop="20261211180000 -0800">
-    <title lang="en">Love You to the Stars and Back (2017)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="solar_flix" start="20261211160000 -0800" stop="20261211210000 -0800">
     <title lang="en">A Kiss in The Rain</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -21711,6 +21707,10 @@
   <programme channel="jeepney_tv" start="20261211160000 -0800" stop="20261211180000 -0800">
     <title lang="en">Nathaniel</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261211160000 -0800" stop="20261211180000 -0800">
+    <title lang="en">Love You to the Stars and Back (2017)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261211161500 -0800" stop="20261211171500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
@@ -21786,10 +21786,6 @@
     <title lang="en">Astig Vegan</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261211180000 -0800" stop="20261211200000 -0800">
-    <title lang="en">Triptiko (2017)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="viva_cinema" start="20261211180000 -0800" stop="20261211200000 -0800">
     <title lang="en">Dobol Trobol</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -21801,6 +21797,10 @@
   <programme channel="jeepney_tv" start="20261211180000 -0800" stop="20261211200000 -0800">
     <title lang="en">Lastikman</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261211180000 -0800" stop="20261211200000 -0800">
+    <title lang="en">Triptiko (2017)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261211180200 -0800" stop="20261211183200 -0800">
     <title>Born to Shine</title>
@@ -21877,10 +21877,6 @@
     <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
     <date>2026-12-12</date>
   </programme>
-  <programme channel="cinemaone" start="20261211200000 -0800" stop="20261211220000 -0800">
-    <title lang="en">Volta (2017)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="kapamilya_channel" start="20261211200000 -0800" stop="20261211223000 -0800">
     <title lang="en">It's Showtime</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -21900,6 +21896,10 @@
   <programme channel="jeepney_tv" start="20261211200000 -0800" stop="20261211210000 -0800">
     <title lang="en">Home Along Da Riles</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261211200000 -0800" stop="20261211220000 -0800">
+    <title lang="en">Volta (2017)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20261211200000 -0800" stop="20261211204000 -0800">
     <title lang="en">Sigabo</title>
@@ -21948,10 +21948,6 @@
     <desc>A travel and wildlife program that features breathtaking wildlife encounters and the most extensive archive of nature footages.</desc>
     <date>2026-12-12</date>
   </programme>
-  <programme channel="cinemaone" start="20261211220000 -0800" stop="20261212000000 -0800">
-    <title lang="en">Feng Shui 2 (2014)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="viva_cinema" start="20261211220000 -0800" stop="20261212000000 -0800">
     <title lang="en">Wooly Booly 1 (Ang Classmate Kong Alien)</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -21959,6 +21955,10 @@
   <programme channel="gtv" start="20261211220000 -0800" stop="20261211234500 -0800">
     <title lang="en">Afternoon Movie Break</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261211220000 -0800" stop="20261212000000 -0800">
+    <title lang="en">Feng Shui 2 (2014)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261211221500 -0800" stop="20261211230000 -0800">
     <title lang="zh">Pinoy Crime Stories</title>
@@ -22036,13 +22036,13 @@
   <programme channel="gmapinoytv_asia" start="20261211235700 -0800" stop="20261212003700 -0800">
     <title>Tadhana</title>
   </programme>
-  <programme channel="cinemaone" start="20261212000000 -0800" stop="20261212020000 -0800">
-    <title lang="en">Starzan III (1990)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="viva_cinema" start="20261212000000 -0800" stop="20261212020000 -0800">
     <title lang="en">Wanted: Perfect Mother</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261212000000 -0800" stop="20261212020000 -0800">
+    <title lang="en">Starzan III (1990)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20261212000000 -0800" stop="20261212013000 -0800">
     <title lang="en">Direct Response</title>
@@ -22131,10 +22131,6 @@
     <title lang="en">TV Patrol Sabado</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261212020000 -0800" stop="20261212040000 -0800">
-    <title lang="en">Padre Kalibre (1997)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="solar_flix" start="20261212020000 -0800" stop="20261212040000 -0800">
     <title lang="en">Return Of The Street Fighter</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -22146,6 +22142,10 @@
   <programme channel="tv5" start="20261212020000 -0800" stop="20261212033000 -0800">
     <title lang="en">Vibe Plus</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261212020000 -0800" stop="20261212040000 -0800">
+    <title lang="en">Padre Kalibre (1997)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20261212020000 -0800" stop="20261212030000 -0800">
     <title lang="en">Maalaala Mo Kaya</title>
@@ -22222,10 +22222,6 @@
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
     <date>2026-12-12</date>
   </programme>
-  <programme channel="cinemaone" start="20261212040000 -0800" stop="20261212060000 -0800">
-    <title lang="en">Cheetah (1994)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="solar_flix" start="20261212040000 -0800" stop="20261212060000 -0800">
     <title lang="en">Expressway</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -22233,6 +22229,10 @@
   <programme channel="viva_cinema" start="20261212040000 -0800" stop="20261212060000 -0800">
     <title lang="en">Pusong Mamon</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261212040000 -0800" stop="20261212060000 -0800">
+    <title lang="en">Cheetah (1994)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20261212040000 -0800" stop="20261212045000 -0800">
     <title lang="en">The B Side</title>
@@ -22332,10 +22332,6 @@
     <desc>A magazine program that delves deep into different aspects of Filipino culture to gain better understanding of traditions, folklore, cuisine, and also demystifying old beliefs and mysteries.</desc>
     <date>2026-12-12</date>
   </programme>
-  <programme channel="cinemaone" start="20261212060000 -0800" stop="20261212080000 -0800">
-    <title lang="en">Si Malakas at Si Maganda (1990)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="solar_flix" start="20261212060000 -0800" stop="20261212080000 -0800">
     <title lang="en">Sex Ed</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -22343,6 +22339,10 @@
   <programme channel="viva_cinema" start="20261212060000 -0800" stop="20261212080000 -0800">
     <title lang="en">Anak ni Boy Negro</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261212060000 -0800" stop="20261212080000 -0800">
+    <title lang="en">Si Malakas at Si Maganda (1990)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261212061500 -0800" stop="20261212064500 -0800">
     <title lang="zh">Ratsada Balita</title>
@@ -22422,10 +22422,6 @@
     <desc>When their youngest sister moves abroad, three adult siblings must take turns caring for their aging parents - an arrangement that unravels deep family tensions after their father suffers a stroke.</desc>
     <date>2026-12-13</date>
   </programme>
-  <programme channel="cinemaone" start="20261212080000 -0800" stop="20261212100000 -0800">
-    <title lang="en">Sunshine Family (2019)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="solar_flix" start="20261212080000 -0800" stop="20261212100000 -0800">
     <title lang="en">The Operator</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -22441,6 +22437,10 @@
   <programme channel="jeepney_tv" start="20261212080000 -0800" stop="20261212093000 -0800">
     <title lang="en">ASAP Remix</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261212080000 -0800" stop="20261212100000 -0800">
+    <title lang="en">Sunshine Family (2019)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261212080700 -0800" stop="20261212084700 -0800">
     <title>I-Witness</title>
@@ -22490,10 +22490,6 @@
     <desc>A drama about childhood best friends Gina and Betsy whose friendship turns into a bitter rivalry when Gina falls in love with Betsy's boyfriend and Betsy retaliates by marrying Gina's father.</desc>
     <date>2026-12-13</date>
   </programme>
-  <programme channel="cinemaone" start="20261212100000 -0800" stop="20261212120000 -0800">
-    <title lang="en">Isusumbong Kita Sa Tatay Ko (1999)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="kapamilya_channel" start="20261212100000 -0800" stop="20261212120000 -0800">
     <title lang="en">Movie Central Presents</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
@@ -22501,6 +22497,10 @@
   <programme channel="solar_flix" start="20261212100000 -0800" stop="20261212120000 -0800">
     <title lang="en">Beep Beep Minika</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261212100000 -0800" stop="20261212120000 -0800">
+    <title lang="en">Isusumbong Kita Sa Tatay Ko (1999)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20261212100000 -0800" stop="20261212110000 -0800">
     <title lang="en">Viral Scandal</title>
