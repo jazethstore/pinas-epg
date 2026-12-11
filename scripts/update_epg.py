@@ -1384,14 +1384,18 @@ def refresh_streamingtvguides_channel(root, *, channel_id, source, clock):
             f"sample={sample!r}"
         )
 
+    # A bounded source interval that contains the current instant is
+    # sufficient evidence of the active programme. Some valid guide renders
+    # omit the decorative "Now" label, so requiring that UI marker can reject
+    # an otherwise complete schedule and block the entire channel refresh.
     active = [
         item for item in parsed
-        if item[3] and item[0] <= now < item[1]
+        if item[0] <= now < item[1]
     ]
     if len(active) != 1:
         raise RuntimeError(
-            f"StreamingTVGuides must identify exactly one currently playing "
-            f"{channel_id} programme; found {len(active)}."
+            f"StreamingTVGuides must have exactly one bounded {channel_id} "
+            f"programme covering the current time; found {len(active)}."
         )
 
     coverage = []

@@ -338,6 +338,35 @@ Host helps ordinary citizens.
         self.assertEqual(merged, 0)
         self.assertEqual(len(root.findall("programme[@channel='cinemaone']")), 2)
 
+    def test_streamingtvguides_refresh_accepts_current_interval_without_now_badge(self):
+        sample = """Current and upcoming Cinema One listings in UTC.
+Thu, Dec 10 8:00 PM
+Di Puwedeng Hindi Puwede! (1999)
+Upcoming Schedule
+Thu, Dec 10 10:00 PM
+Pagpag: Siyam na Buhay (2013)
+Thu, Dec 11 12:00 AM
+Next Movie
+"""
+        now = datetime(2026, 12, 10, 20, 25, tzinfo=timezone.utc)
+
+        class FakeSource:
+            config = SimpleNamespace(min_rows=2)
+
+            def fetch_schedule_text(self):
+                return sample
+
+        root = ET.Element("tv")
+        count = refresh_streamingtvguides_channel(
+            root, channel_id="cinemaone", source=FakeSource(),
+            clock=lambda: now,
+        )
+        rows = root.findall("programme[@channel='cinemaone']")
+        self.assertEqual(count, 2)
+        self.assertEqual(rows[0].findtext("title"), "Di Puwedeng Hindi Puwede! (1999)")
+        self.assertEqual(rows[0].get("start"), "20261210120000 -0800")
+        self.assertEqual(rows[0].get("stop"), "20261210140000 -0800")
+
     def test_streamingtvguides_refresh_preserves_full_active_interval_and_clears_fragments(self):
         sample = """Current and upcoming Cinema One listings in UTC.
 Playing Right Now
