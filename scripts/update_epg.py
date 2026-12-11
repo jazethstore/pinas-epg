@@ -975,28 +975,26 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
             fetch_errors.append(f"experimental legacy POST failed: {exc}")
     else:
         fetch_errors.append("experimental legacy POST not used as schedule data")
-    # Page fallback fetches today and tomorrow only for owners that have
-    # no structured network ID; every requested date is verified from the
-    # page heading before any listing is accepted.
+    # The structured API is the primary source. When its payload is thin,
+    # probe only the canonical dated page and one beta-host fallback. Earlier
+    # code tried five query variants on two hosts (20 direct requests plus
+    # 10 browser launches per channel), even when every rendered page showed
+    # the same short schedule. That redundant sweep made scheduled runs exceed
+    # their 30-minute budget without producing additional verified listings.
     page_bases = [url]
     if "www.clickthecity.com" in url:
         page_bases.append(url.replace("www.clickthecity.com", "beta.clickthecity.com"))
 
-    def dated_urls(base_url, requested_day):
-        parts = urlsplit(base_url)
-        original_query = parse_qs(parts.query, keep_blank_values=True)
-        urls = []
+    def dated_url(base_url, requested_day):
         if requested_day == manila_today:
-            urls.append(base_url)
-        for parameter in ("date", "day", "schedule_date", "optDate"):
-            query = dict(original_query)
-            query[parameter] = [requested_day.isoformat()]
-            urls.append(urlunsplit((
-                parts.scheme, parts.netloc, parts.path,
-                urlencode(query, doseq=True), parts.fragment,
-            )))
-        # Preserve order while removing duplicate URLs.
-        return list(dict.fromkeys(urls))
+            return base_url
+        parts = urlsplit(base_url)
+        query = parse_qs(parts.query, keep_blank_values=True)
+        query["date"] = [requested_day.isoformat()]
+        return urlunsplit((
+            parts.scheme, parts.netloc, parts.path,
+            urlencode(query, doseq=True), parts.fragment,
+        ))
 
     dated_pages = []
     requested_days = (manila_today, manila_today + timedelta(days=1)) if netid == "0" else (manila_today,)
@@ -1006,12 +1004,12 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
         direct_candidates = []
         browser_candidates = []
         for base_url in page_bases:
-            for page_url in dated_urls(base_url, requested_day):
-                browser_candidates.append(page_url)
-                direct_candidates.extend((
-                    "https://r.jina.ai/http://" + page_url.removeprefix("https://").removeprefix("http://"),
-                    page_url,
-                ))
+            page_url = dated_url(base_url, requested_day)
+            browser_candidates.append(page_url)
+            direct_candidates.extend((
+                "https://r.jina.ai/http://" + page_url.removeprefix("https://").removeprefix("http://"),
+                page_url,
+            ))
         for candidate in dict.fromkeys(direct_candidates):
             try:
                 raw = source.get(candidate, 45).decode("utf-8", errors="replace")
