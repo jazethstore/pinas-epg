@@ -21244,13 +21244,13 @@
     <title lang="en">Paano Tatakasan ang Bukas</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261211060000 -0800" stop="20261211080000 -0800">
-    <title lang="en">Loving in Tandem (2017)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261211060000 -0800" stop="20261211070000 -0800">
     <title lang="en">Tandem Ng Bayan</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261211060000 -0800" stop="20261211080000 -0800">
+    <title lang="en">Loving in Tandem (2017)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261211061500 -0800" stop="20261211064500 -0800">
     <title lang="zh">Ratsada Balita</title>
