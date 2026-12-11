@@ -33,7 +33,9 @@ class ClickTheCityBrowserFallbackTests(unittest.TestCase):
 
         self.assertGreaterEqual(len(rows), 8)
         self.assertEqual(rows[0][1], "Verified Show 0")
-        self.assertTrue(any("beta.clickthecity.com" in call.args[0] for call in browser.call_args_list))
+        self.assertEqual(browser.call_count, 2, "only canonical and beta pages should be rendered")
+        self.assertIn("https://www.clickthecity.com/tv/channels/viva", browser.call_args_list[0].args[0])
+        self.assertIn("beta.clickthecity.com", browser.call_args_list[1].args[0])
 
 
 if __name__ == "__main__":
