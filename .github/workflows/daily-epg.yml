@@ -36,6 +36,8 @@ jobs:
           python -m pip install --upgrade pip playwright
           python -m playwright install --with-deps chromium
       - name: Test, probe, refresh and publish successful channel updates
+        env:
+          PYTHONUNBUFFERED: "1"
         shell: bash
         run: |
           set -euo pipefail
