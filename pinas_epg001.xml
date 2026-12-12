@@ -22980,6 +22980,9 @@
     <desc>A travel and lifestyle program that explores beautiful destinations, local culture, food and inspiring stories about Filipino people.</desc>
     <date>2026-12-13</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261213064700 -0800" stop="20261213084700 -0800">
+    <title>Alex Eala Tourney Special</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261213070000 -0800" stop="20261213100000 -0800">
     <title lang="en">Nina Nino</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -23004,9 +23007,15 @@
     <title lang="en">Kapamilya Journeys of Hope with Fr. Tito Caluag</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261213084700 -0800" stop="20261213093200 -0800">
+    <title>24 Oras Weekend</title>
+  </programme>
   <programme channel="tfc" start="20261213090000 -0800" stop="20261213110000 -0800">
     <title lang="en">Movie to be announced</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start. StreamingTVGuides identifies this bounded slot as a movie to be announced; no movie title has been supplied by the source.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261213093200 -0800" stop="20261213110200 -0800">
+    <title>All-Out Sundays</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261213100000 -0800" stop="20261213110000 -0800">
     <title lang="en">Face 2 Face</title>
@@ -23024,6 +23033,9 @@
     <title lang="en">Rated Korina</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261213110200 -0800" stop="20261213120200 -0800">
+    <title>Magpakailanman</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261213113000 -0800" stop="20261213120000 -0800">
     <title lang="en">Doctor Next Door</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -23040,6 +23052,9 @@
     <title lang="en">ASAP</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261213120200 -0800" stop="20261213130200 -0800">
+    <title>The Voice Kids</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261213130000 -0800" stop="20261213133000 -0800">
     <title lang="en">From Helen's Kitchen</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -23047,6 +23062,9 @@
   <programme channel="cinemaone" start="20261213130000 -0800" stop="20261213150000 -0800">
     <title lang="en">Ronda (2014)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261213130200 -0800" stop="20261213150200 -0800">
+    <title>GMA Pinoy Blockbuster: "Batang Matadero"</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261213133000 -0800" stop="20261213143000 -0800">
     <title lang="en">Tabi Po</title>
@@ -23068,6 +23086,12 @@
     <title lang="en">Your Face Sounds Familiar</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261213150200 -0800" stop="20261213154700 -0800">
+    <title>TBATS On the Go</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261213154700 -0800" stop="20261213164700 -0800">
+    <title>The Voice Kids</title>
+  </programme>
   <programme channel="tfc" start="20261213160000 -0800" stop="20261213163000 -0800">
     <title lang="en">Home Away From Home</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -23075,6 +23099,9 @@
   <programme channel="tfc" start="20261213163000 -0800" stop="20261213170000 -0800">
     <title lang="en">So Jannelle</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261213164700 -0800" stop="20261213171700 -0800">
+    <title>Maria Clara at Ibarra</title>
   </programme>
   <programme channel="kapatid_tv5" start="20261213170000 -0800" stop="20261213180000 -0800">
     <title lang="en">Gen Z</title>
@@ -23088,13 +23115,22 @@
     <title lang="en">Juan Big Bite</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261213171700 -0800" stop="20261213174700 -0800">
+    <title>Delivery Boi</title>
+  </programme>
   <programme channel="tfc" start="20261213173000 -0800" stop="20261213182000 -0800">
     <title lang="en">TV Patrol Linggo</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261213174700 -0800" stop="20261213181700 -0800">
+    <title>Born to Shine</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261213180000 -0800" stop="20261213203000 -0800">
     <title lang="en">PBA Games</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261213181700 -0800" stop="20261213204700 -0800">
+    <title>Unang Hirit</title>
   </programme>
   <programme channel="tfc" start="20261213182000 -0800" stop="20261213190000 -0800">
     <title lang="en">Citizen Pinoy</title>
@@ -23120,6 +23156,9 @@
     <title lang="en">Eat Bulaga</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261213204700 -0800" stop="20261213231700 -0800">
+    <title>It's Showtime</title>
+  </programme>
   <programme channel="tfc" start="20261213210000 -0800" stop="20261213220000 -0800">
     <title lang="en">Rated Korina</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -23136,6 +23175,9 @@
     <title lang="en">Wanted</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261213231700 -0800" stop="20261214000700 -0800">
+    <title>Tiktoclock: Happy Hour Na</title>
+  </programme>
   <programme channel="cinemaone" start="20261214000000 -0800" stop="20261214020000 -0800">
     <title lang="en">Computer Kombat (1997)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -23144,29 +23186,53 @@
     <title lang="en">Direct Response</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261214000700 -0800" stop="20261214003700 -0800">
+    <title>Maria Clara at Ibarra</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261214003700 -0800" stop="20261214010700 -0800">
+    <title>Born to Shine</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261214010000 -0800" stop="20261214050000 -0800">
     <title lang="en">PBA Games</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261214010700 -0800" stop="20261214014700 -0800">
+    <title>Delivery Boi</title>
   </programme>
   <programme channel="tfc" start="20261214013000 -0800" stop="20261214023000 -0800">
     <title lang="en">Maalaala Mo Kaya</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261214014700 -0800" stop="20261214022700 -0800">
+    <title>Task Force Firewall</title>
+  </programme>
   <programme channel="cinemaone" start="20261214020000 -0800" stop="20261214040000 -0800">
     <title lang="en">Bagansya (2001)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261214022700 -0800" stop="20261214030200 -0800">
+    <title>The Master Cutter</title>
   </programme>
   <programme channel="tfc" start="20261214023000 -0800" stop="20261214033000 -0800">
     <title lang="en">Beached</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261214030200 -0800" stop="20261214033200 -0800">
+    <title>Family Feud</title>
+  </programme>
   <programme channel="tfc" start="20261214033000 -0800" stop="20261214041500 -0800">
     <title lang="en">La Vida Lena</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261214033200 -0800" stop="20261214040200 -0800">
+    <title>Fast Talk with Boy Abunda</title>
+  </programme>
   <programme channel="cinemaone" start="20261214040000 -0800" stop="20261214060000 -0800">
     <title lang="en">The Breakup Playlist (2015)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261214040200 -0800" stop="20261214053700 -0800">
+    <title>24 Oras</title>
   </programme>
   <programme channel="tfc" start="20261214041500 -0800" stop="20261214050000 -0800">
     <title lang="en">The General's Daughter</title>
@@ -23180,6 +23246,9 @@
     <title lang="en">Gising Pilipinas</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261214053700 -0800" stop="20261214061700 -0800">
+    <title>The Master Cutter</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261214060000 -0800" stop="20261214070000 -0800">
     <title lang="en">Frontline Pilipinas</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -23192,6 +23261,12 @@
     <title lang="en">Tandem Ng Bayan</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261214061700 -0800" stop="20261214065700 -0800">
+    <title>Task Force Firewall</title>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261214065700 -0800" stop="20261214072700 -0800">
+    <title>Born to Shine</title>
+  </programme>
   <programme channel="kapatid_tv5" start="20261214070000 -0800" stop="20261214080000 -0800">
     <title lang="en">Kusina ni Mamang</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -23199,6 +23274,9 @@
   <programme channel="tfc" start="20261214070000 -0800" stop="20261214073000 -0800">
     <title lang="en">Kapamilya Daily Mass</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gmapinoytv_asia" start="20261214072700 -0800" stop="20261214080700 -0800">
+    <title>Family Feud</title>
   </programme>
   <programme channel="tfc" start="20261214073000 -0800" stop="20261214090000 -0800">
     <title lang="en">TV Patrol Global Edition</title>
