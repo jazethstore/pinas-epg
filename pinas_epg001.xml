@@ -22143,13 +22143,13 @@
     <title lang="en">Vibe Plus</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261212020000 -0800" stop="20261212040000 -0800">
-    <title lang="en">Padre Kalibre (1997)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261212020000 -0800" stop="20261212030000 -0800">
     <title lang="en">Maalaala Mo Kaya</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261212020000 -0800" stop="20261212040000 -0800">
+    <title lang="en">Padre Kalibre (1997)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261212020200 -0800" stop="20261212040200 -0800">
     <title>Alex Eala Tourney Special</title>
