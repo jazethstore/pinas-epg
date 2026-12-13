@@ -23301,13 +23301,13 @@
     <title lang="en">Makuha Ka Sa Tingin</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261213040000 -0800" stop="20261213060000 -0800">
-    <title lang="en">Halik sa Hangin (2015)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261213040000 -0800" stop="20261213045000 -0800">
     <title lang="en">The B Side</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261213040000 -0800" stop="20261213060000 -0800">
+    <title lang="en">Halik sa Hangin (2015)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261213040200 -0800" stop="20261213044700 -0800">
     <title>24 Oras Weekend</title>
