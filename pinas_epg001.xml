@@ -22697,13 +22697,13 @@
     <title lang="en">Wikaharian</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261212150000 -0800" stop="20261212170000 -0800">
-    <title lang="en">Feng Shui 2 (2014)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261212150000 -0800" stop="20261212155000 -0800">
     <title lang="en">Matteo G Primetime</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261212150000 -0800" stop="20261212170000 -0800">
+    <title lang="en">Feng Shui 2 (2014)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261212150200 -0800" stop="20261212153200 -0800">
     <title>Barangay Love Stories</title>
