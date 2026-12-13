@@ -22832,13 +22832,13 @@
     <title lang="en">Wansapanataym</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261212170000 -0800" stop="20261212190000 -0800">
-    <title lang="en">Can We Still Be Friends? (2017)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261212170000 -0800" stop="20261212173000 -0800">
     <title lang="en">Chef RV's Kitchen</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261212170000 -0800" stop="20261212190000 -0800">
+    <title lang="en">Can We Still Be Friends? (2017)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gtv" start="20261212173000 -0800" stop="20261212183000 -0800">
     <title lang="en">Bakugan 3.1</title>
