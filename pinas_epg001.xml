@@ -23733,13 +23733,13 @@
     <title lang="en">S.O.N.S. (Sons of Nanay Sabel)</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261213150000 -0800" stop="20261213170000 -0800">
-    <title lang="en">Ang Babae Sa Septic Tank 3: The Real Untold Story of Josephine Bracken (2019)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261213150000 -0800" stop="20261213160000 -0800">
     <title lang="en">Your Face Sounds Familiar</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261213150000 -0800" stop="20261213170000 -0800">
+    <title lang="en">Ang Babae Sa Septic Tank 3: The Real Untold Story of Josephine Bracken (2019)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gmapinoytv_asia" start="20261213150200 -0800" stop="20261213154700 -0800">
     <title>TBATS On the Go</title>
