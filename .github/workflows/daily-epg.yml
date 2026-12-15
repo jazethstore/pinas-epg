@@ -35,7 +35,7 @@ jobs:
       - name: Install Chromium fallback for JavaScript-rendered ClickTheCity schedules
         run: |
           python -m pip install --upgrade pip playwright
-          python -m playwright install --with-deps chromium
+          python -m playwright install chromium
       - name: Test, probe, refresh and publish successful channel updates
         env:
           PYTHONUNBUFFERED: "1"
