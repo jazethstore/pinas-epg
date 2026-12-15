@@ -1,6 +1,10 @@
-name: EPG no-active-source watchdog
+name: EPG channel coverage watchdog
 
 on:
+  push:
+    branches:
+      - main
+      - fix/production-integrity-and-coverage-gates
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
@@ -9,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: epg-no-active-source-watchdog
+  group: epg-channel-coverage-watchdog-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -23,5 +27,5 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Report channels with no active source
+      - name: Report future programme coverage for all configured channels
         run: python scripts/source_watchdog.py
