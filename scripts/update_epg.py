@@ -2397,7 +2397,7 @@ def main():
     temporary_freshness = freshness_path + ".tmp"
     with open(temporary_freshness, "w", encoding="utf-8") as stream:
         json.dump(freshness_state, stream, indent=2, sort_keys=True)
-        stream.write("\\n")
+        stream.write("\n")
         stream.flush()
         os.fsync(stream.fileno())
     os.replace(temporary_freshness, freshness_path)
