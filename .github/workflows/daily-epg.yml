@@ -6,6 +6,7 @@ on:
       - main
       - fix/per-channel-incremental-refresh
       - fix/freshness-worker-and-ctc-network-diagnostics
+      - fix/production-integrity-and-coverage-gates
   schedule:
     # Poll ClickTheCity every 30 minutes because publication time is unpredictable.
     - cron: "*/30 * * * *"
@@ -96,7 +97,7 @@ jobs:
             exit 1
           fi
       - name: Enforce final future coverage for continuous ClickTheCity channels
-        if: always() && github.ref == 'refs/heads/main'
+        if: always()
         run: python scripts/validate_production_coverage.py pinas_epg001.xml
       - name: Verify Cloudflare EPG feed exactly matches published GMA, GTV, Kapatid TV5, Cinema One and TFC XML
         if: always() && github.ref == 'refs/heads/main'
