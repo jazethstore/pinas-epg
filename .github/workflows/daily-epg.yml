@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - fix/per-channel-incremental-refresh
+      - fix/freshness-worker-and-ctc-network-diagnostics
   schedule:
     # Poll ClickTheCity every 30 minutes because publication time is unpredictable.
     - cron: "*/30 * * * *"
@@ -43,43 +44,56 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          published=0
-          updater_status=0
+          updater_succeeded=0
           mkdir -p diagnostics
-          for attempt in 1 2 3; do
-            echo "EPG refresh attempt $attempt"
+          python -m unittest discover -s tests -v 2>&1 | tee diagnostics/tests.log
+          python scripts/clickthecity_probe.py 2>&1 | tee diagnostics/probe.log
+
+          # Retry source refresh failures, not just git push races. Successful
+          # sibling-channel updates are committed before each retry, then the
+          # next attempt starts from the latest remote XML. A transient upstream
+          # outage therefore cannot permanently fail the 30-minute run if a
+          # later attempt obtains valid source data.
+          for attempt in 1 2 3 4; do
+            echo "EPG source refresh attempt $attempt/4"
             git fetch origin "$GITHUB_REF_NAME"
             git reset --hard "origin/$GITHUB_REF_NAME"
-            python -m unittest discover -s tests -v 2>&1 | tee diagnostics/tests.log
-            python scripts/clickthecity_probe.py 2>&1 | tee diagnostics/probe.log
-            # Save the updater exit status, but do not discard successful sibling
-            # updates if a required channel failed later in the same run.
+
             set +e
-            EPG_ENABLE_CLICKTHECITY_LEGACY_POST=0 python scripts/update_epg.py 2>&1 | tee diagnostics/updater.log
+            EPG_ENABLE_CLICKTHECITY_LEGACY_POST=0 python scripts/update_epg.py 2>&1 | tee "diagnostics/updater-attempt-$attempt.log"
             updater_status=${PIPESTATUS[0]}
             set -e
-            python scripts/validate_epg.py pinas_epg001.xml 2>&1 | tee diagnostics/validate.log
-            if git diff --quiet -- pinas_epg001.xml; then
-              echo "No EPG changes to publish."
-              published=1
+
+            python scripts/validate_epg.py pinas_epg001.xml 2>&1 | tee "diagnostics/validate-attempt-$attempt.log"
+
+            if ! git diff --quiet -- pinas_epg001.xml; then
+              git add pinas_epg001.xml
+              git commit -m "EPG refresh (every 30 minutes, UTC)"
+              if ! git push origin HEAD:"$GITHUB_REF_NAME"; then
+                echo "Push race on attempt $attempt; the next attempt will restart from the latest remote XML."
+                sleep $((10 * attempt))
+                continue
+              fi
+              echo "Published validated updates from successful channels."
+            else
+              echo "No XML changes on attempt $attempt."
+            fi
+
+            if [ "$updater_status" -eq 0 ]; then
+              updater_succeeded=1
+              echo "All required channel refreshes succeeded on attempt $attempt."
               break
             fi
-            git add pinas_epg001.xml
-            git commit -m "EPG refresh (every 30 minutes, UTC)"
-            if git push origin HEAD:"$GITHUB_REF_NAME"; then
-              echo "Successful channel updates published."
-              published=1
-              break
+
+            echo "Attempt $attempt had one or more source failures; last-known-good channel data remains protected."
+            if [ "$attempt" -lt 4 ]; then
+              sleep $((20 * attempt))
             fi
-            echo "Push race on attempt $attempt; retrying from latest branch."
           done
-          if [ "$published" -ne 1 ]; then
-            echo "Could not publish after three attempts."
+
+          if [ "$updater_succeeded" -ne 1 ]; then
+            echo "Required source refreshes still failed after four attempts. No unverified channel data was published."
             exit 1
-          fi
-          if [ "$updater_status" -ne 0 ]; then
-            echo "XML changes from successful channels were preserved; required channel failures remain."
-            exit "$updater_status"
           fi
       - name: Verify Cloudflare EPG feed exactly matches published GMA, GTV, Kapatid TV5, Cinema One and TFC XML
         if: success() && github.ref == 'refs/heads/main'
@@ -219,7 +233,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: updater-run-log
-          path: diagnostics/updater.log
+          path: diagnostics/updater-attempt-*.log
           if-no-files-found: warn
           retention-days: 30
       - name: Preserve test, probe, updater and validation diagnostics

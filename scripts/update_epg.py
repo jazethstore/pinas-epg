@@ -478,8 +478,20 @@ def parse_clickthecity_json(payload, *, expected_netid=None, expected_name=None,
         if stop > start:
             result.append((start, stop, title))
     return result
-def require_future_coverage(rows, now, hours=3, gap_minutes=5):
-    """Reject a source window that does not cover the full near-term horizon."""
+def require_future_coverage(
+    rows, now, hours=3, gap_minutes=5, *,
+    allow_gma_daily_signon=False, allow_kapamilya_daily_signon=False,
+):
+    """Require three hours of listed programmes, with exact daily sign-on exceptions.
+
+    GMA and GTV have a verified 05:30 Asia/Manila daily start. Run #832 also
+    recorded Kapamilya Channel's first bounded listing at 02:00 Manila, with
+    the refresh occurring before that listing. These narrowly scoped
+    exceptions leave the pre-listing interval blank; they do not count it as
+    programme coverage. In every case, the first source row must be at the
+    exact configured time on the current Manila date, followed by three
+    continuous hours of real listings.
+    """
     cursor = now.astimezone(timezone.utc)
     horizon = cursor + timedelta(hours=hours)
     tolerance = timedelta(minutes=gap_minutes)
@@ -489,6 +501,47 @@ def require_future_coverage(rows, now, hours=3, gap_minutes=5):
         if start and stop and stop > start:
             intervals.append((start.astimezone(timezone.utc), stop.astimezone(timezone.utc)))
     intervals.sort()
+
+    first_future = next(
+        ((start, stop) for start, stop in intervals if stop > cursor),
+        None,
+    )
+    if first_future and first_future[0] > cursor + tolerance:
+        first_start_local = first_future[0].astimezone(ZoneInfo("Asia/Manila"))
+        now_local = now.astimezone(ZoneInfo("Asia/Manila"))
+        permitted_signons = []
+        if allow_gma_daily_signon:
+            permitted_signons.append((5, 30, "GMA/GTV"))
+        if allow_kapamilya_daily_signon:
+            permitted_signons.append((2, 0, "Kapamilya Channel"))
+        matched_signon = next(
+            (
+                label for hour, minute, label in permitted_signons
+                if first_start_local.date() == now_local.date()
+                and first_start_local.hour == hour
+                and first_start_local.minute == minute
+                and first_start_local.second == 0
+                and now_local < first_start_local
+            ),
+            None,
+        )
+        if not matched_signon:
+            raise RuntimeError(
+                f"source has a {int((first_future[0] - cursor).total_seconds() // 60)}-minute "
+                f"gap before the next listing; refusing to replace the working guide"
+            )
+        # The source has no listed programme before its 05:30 Manila daily
+        # start. Preserve that as an honest blank interval; do not fabricate a
+        # programme or count the blank interval as covered.
+        cursor = first_future[0]
+        horizon = cursor + timedelta(hours=hours)
+        print(
+            f"ClickTheCity {matched_signon} daily sign-on: first verified listing "
+            f"is {first_start_local:%H:%M} Asia/Manila; leaving the earlier "
+            f"unlisted interval blank and requiring {hours} hours of continuous "
+            "listings from sign-on."
+        )
+
     for start, stop in intervals:
         if stop <= cursor:
             continue
@@ -876,6 +929,54 @@ def _fetch_clickthecity_browser_text(url):
                     "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
                 ),
             )
+            def log_schedule_response(response):
+                try:
+                    request = response.request
+                    if request.resource_type not in {"xhr", "fetch"}:
+                        return
+                    parsed_url = urlsplit(response.url)
+                    content_type = response.headers.get("content-type", "")
+                    print(
+                        "CLICKTHECITY NETWORK RESPONSE: "
+                        f"method={request.method} path={parsed_url.path} "
+                        f"status={response.status} content_type={content_type[:80]}"
+                    )
+                    if "json" not in content_type.casefold():
+                        return
+                    payload = response.json()
+                    if not isinstance(payload, dict):
+                        print(
+                            "CLICKTHECITY NETWORK JSON SHAPE: "
+                            f"path={parsed_url.path} root_type={type(payload).__name__}"
+                        )
+                        return
+                    data = payload.get("data")
+                    details = data.get("details") if isinstance(data, dict) else None
+                    sched = data.get("sched") if isinstance(data, dict) else None
+                    row_count = sum(
+                        len(day.get("sched", []))
+                        for day in (sched if isinstance(sched, list) else [])
+                        if isinstance(day, dict) and isinstance(day.get("sched"), list)
+                    )
+                    print(
+                        "CLICKTHECITY NETWORK JSON SHAPE: "
+                        f"path={parsed_url.path} root_keys={sorted(payload.keys())[:20]} "
+                        f"data_keys={sorted(data.keys())[:20] if isinstance(data, dict) else []} "
+                        f"network_id={str((details or {}).get('network_id', ''))[:24]} "
+                        f"channel={str((details or {}).get('name', ''))[:80]} "
+                        f"schedule_days={len(sched) if isinstance(sched, list) else 0} "
+                        f"schedule_rows={row_count}"
+                    )
+                except Exception as exc:
+                    print(
+                        "CLICKTHECITY NETWORK RESPONSE DIAGNOSTIC ERROR: "
+                        f"{type(exc).__name__}: {str(exc)[:180]}"
+                    )
+
+            # Capture browser data requests as well as rendered text. The path
+            # and JSON shape reveal the live SPA contract without logging query
+            # strings, cookies, authorization headers, or raw response bodies.
+            page.on("response", log_schedule_response)
             page.goto(url, wait_until="domcontentloaded", timeout=45000)
             try:
                 page.wait_for_load_state("networkidle", timeout=12000)
@@ -935,29 +1036,40 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                 (start.astimezone(LA), title, stop.astimezone(LA))
                 for start, stop, title in parsed_rows
             ]
-            if len(api_rows) >= minimum_rows:
+            if api_rows:
                 print(
                     f"ClickTheCity structured API returned {len(api_rows)} "
-                    f"bounded, identity-verified row(s) for network_id {netid}: "
+                    f"bounded, identity-verified row(s) for network_id {netid} "
+                    f"(configured min_rows diagnostic={minimum_rows}): "
                     + "; ".join(
                         f"{start:%Y-%m-%d %H:%M} {title} → {stop:%H:%M} LA"
                         for start, title, stop in api_rows[:12]
                     )
                 )
+                # A short but identity-verified API response is still usable
+                # source evidence. Production acceptance is decided later by
+                # the source-only continuous-coverage gate, not a row-count
+                # threshold. Do not discard valid rows just because schedules
+                # are published incrementally during the day.
+                if len(api_rows) < minimum_rows:
+                    print(
+                        f"ClickTheCity network_id {netid}: {len(api_rows)} bounded "
+                        f"rows are below min_rows={minimum_rows}; retaining them "
+                        "for the production coverage gate."
+                    )
                 return api_rows
 
-            # Never accept a thin API payload as a successful schedule. Try the
-            # independently date-verified channel page; if that is also short,
-            # the caller fails this channel and preserves its last-known-good XML.
+            # Empty/invalid source data is not accepted. Try the independently
+            # date-verified page fallback; if that also fails, preserve the
+            # last-known-good channel XML.
             structured_api_empty = True
             fetch_errors.append(
-                f"structured API {netid}: only {len(api_rows)} bounded rows; "
+                f"structured API {netid}: zero bounded rows; "
                 f"configured minimum is {minimum_rows}"
             )
             print(
-                f"ClickTheCity structured API returned only {len(api_rows)} "
-                f"bounded row(s) for network_id {netid}; minimum is {minimum_rows}. "
-                "Trying the dated page fallback without accepting this partial payload."
+                f"ClickTheCity structured API returned zero bounded rows for "
+                f"network_id {netid}; trying the dated page fallback."
             )
         except Exception as exc:
             fetch_errors.append(f"structured API {netid} failed: {exc}")
@@ -1303,16 +1415,19 @@ def audit_clickthecity_2_8am(root, channel_id, source_rows):
         day += timedelta(days=1)
 
 
-def replace_clickthecity_channel(root, channel_id, url, minimum_rows=8, *, source, clock):
-    """Fetch ClickTheCity starts and gap-fill only their bounded intervals."""
+def replace_clickthecity_channel(
+    root, channel_id, url, minimum_rows=8, *, source, clock, entries=None
+):
+    """Reconcile already-fetched ClickTheCity starts, fetching only when omitted."""
     if channel_id == "cinemaone":
         raise RuntimeError(
             "Cinema One is exclusively owned by StreamingTVGuides; "
             "ClickTheCity is prohibited for this channel."
         )
-    entries = clickthecity_schedule(
-        url, minimum_rows=minimum_rows, source=source, clock=clock
-    )
+    if entries is None:
+        entries = clickthecity_schedule(
+            url, minimum_rows=minimum_rows, source=source, clock=clock
+        )
     # Enforce the configured usable-row floor after unbounded/invalid rows
     # have been quarantined. This guard is intentionally channel-specific so
     # test doubles or unrelated legacy owners cannot weaken Cinema One safety.
@@ -1692,6 +1807,70 @@ def reconcile_source_channel(root, channel_id, entries, *, source_name, clock, m
     return added
 
 
+
+def refresh_clickthecity_channel_with_coverage(
+    root, channel_id, url, minimum_rows=8, *, source, clock
+):
+    """Refresh atomically: incoming source rows and final XML must each cover 3h.
+
+    The existing XML is never allowed to mask an empty or short incoming
+    source response. Fetch once, validate a temporary source-only timeline,
+    then reconcile those same entries and validate the combined timeline.
+    """
+    previous = [
+        clone_element(row)
+        for row in root.findall(f"programme[@channel='{channel_id}']")
+    ]
+    try:
+        # Fetch exactly once so source-only validation and reconciliation use
+        # the same identity-verified snapshot.
+        entries = clickthecity_schedule(
+            url, minimum_rows=minimum_rows, source=source, clock=clock
+        )
+        if not entries:
+            raise RuntimeError(
+                f"{channel_id}: ClickTheCity returned no bounded source rows; "
+                "preserving the last-known-good guide."
+            )
+
+        allow_daily_signon = channel_id in {"gma", "gtv"}
+        allow_kapamilya_signon = channel_id == "kapamilya_channel"
+        source_only = ET.Element("tv")
+        reconcile_source_channel(
+            source_only, channel_id, entries,
+            source_name="ClickTheCity", clock=clock,
+        )
+        source_real_rows = [
+            row for row in source_only.findall(f"programme[@channel='{channel_id}']")
+            if not is_explicit_gap_marker(row)
+        ]
+        require_future_coverage(
+            source_real_rows, clock(), hours=3, gap_minutes=5,
+            allow_gma_daily_signon=allow_daily_signon,
+            allow_kapamilya_daily_signon=allow_kapamilya_signon,
+        )
+
+        # Reuse the prefetched entries; never make a second HTTP request.
+        count = replace_clickthecity_channel(
+            root, channel_id, url, minimum_rows=minimum_rows,
+            source=source, clock=clock, entries=entries,
+        )
+        combined_real_rows = [
+            row for row in root.findall(f"programme[@channel='{channel_id}']")
+            if not is_explicit_gap_marker(row)
+        ]
+        require_future_coverage(
+            combined_real_rows, clock(), hours=3, gap_minutes=5,
+            allow_gma_daily_signon=allow_daily_signon,
+            allow_kapamilya_daily_signon=allow_kapamilya_signon,
+        )
+        return count
+    except Exception:
+        for row in list(root.findall(f"programme[@channel='{channel_id}']")):
+            root.remove(row)
+        root.extend(previous)
+        raise
+
 def parse_streamfix_text(raw, schedule_date):
     """Parse StreamFix's ordered daily listings and retain their confirmed starts."""
     lines = [line.strip() for line in raw.splitlines() if line.strip()]
@@ -2051,7 +2230,7 @@ def main():
             for channel_id, url, minimum_rows in clickthecity_sources:
                 sleep(1)
                 try:
-                    count = replace_clickthecity_channel(
+                    count = refresh_clickthecity_channel_with_coverage(
                         current, channel_id, url, minimum_rows=minimum_rows,
                         source=sources[channel_id], clock=clock,
                     )

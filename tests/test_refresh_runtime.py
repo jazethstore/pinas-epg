@@ -29,6 +29,119 @@ def baseline(channel):
 
 
 class RefreshRuntimeRegressionTests(unittest.TestCase):
+    def test_production_clickthecity_refresh_rejects_short_final_coverage_and_rolls_back(self):
+        channel = "pbo"
+        root = ET.Element("tv")
+        only_row = programme(
+            channel, NOW, NOW + update_epg.timedelta(hours=1),
+            "Already present source programme",
+        )
+        root.append(only_row)
+        original = ET.tostring(only_row)
+        with patch(
+            "scripts.update_epg.clickthecity_schedule",
+            return_value=[(NOW, "Already present source programme", NOW + update_epg.timedelta(hours=1))],
+        ):
+            with self.assertRaisesRegex(RuntimeError, "source covers only until"):
+                update_epg.refresh_clickthecity_channel_with_coverage(
+                    root, channel, "https://example.test/pbo",
+                    source=object(), clock=lambda: NOW,
+                )
+        rows = root.findall(f"programme[@channel='{channel}']")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(ET.tostring(rows[0]), original)
+
+    def test_gma_gtv_daily_signon_allows_only_blank_pre_0530_manila_window(self):
+        manila = update_epg.ZoneInfo("Asia/Manila")
+        now = datetime(2026, 11, 23, 3, 0, tzinfo=manila)
+        starts = [
+            datetime(2026, 11, 23, 5, 30, tzinfo=manila),
+            datetime(2026, 11, 23, 6, 30, tzinfo=manila),
+            datetime(2026, 11, 23, 7, 30, tzinfo=manila),
+        ]
+        rows = [
+            programme("gma", starts[0], starts[1], "Verified first listing"),
+            programme("gma", starts[1], starts[2], "Verified second listing"),
+            programme(
+                "gma", starts[2],
+                datetime(2026, 11, 23, 8, 30, tzinfo=manila),
+                "Verified third listing",
+            ),
+        ]
+        with patch("builtins.print") as output:
+            update_epg.require_future_coverage(
+                rows, now, hours=3, gap_minutes=5,
+                allow_gma_daily_signon=True,
+            )
+        self.assertTrue(any(
+            "05:30 Asia/Manila" in str(call.args[0])
+            for call in output.call_args_list
+        ))
+
+    def test_kapamilya_daily_signon_allows_only_exact_0200_manila_start(self):
+        manila = update_epg.ZoneInfo("Asia/Manila")
+        now = datetime(2026, 11, 23, 0, 24, tzinfo=manila)
+        starts = [
+            datetime(2026, 11, 23, 2, 0, tzinfo=manila),
+            datetime(2026, 11, 23, 3, 0, tzinfo=manila),
+            datetime(2026, 11, 23, 4, 0, tzinfo=manila),
+        ]
+        rows = [
+            programme("kapamilya_channel", starts[0], starts[1], "Verified first listing"),
+            programme("kapamilya_channel", starts[1], starts[2], "Verified second listing"),
+            programme(
+                "kapamilya_channel", starts[2],
+                datetime(2026, 11, 23, 5, 0, tzinfo=manila),
+                "Verified third listing",
+            ),
+        ]
+        with patch("builtins.print") as output:
+            update_epg.require_future_coverage(
+                rows, now, hours=3, gap_minutes=5,
+                allow_kapamilya_daily_signon=True,
+            )
+        self.assertTrue(any(
+            "02:00 Asia/Manila" in str(call.args[0])
+            for call in output.call_args_list
+        ))
+
+    def test_kapamilya_signon_exception_rejects_non_0200_first_listing(self):
+        manila = update_epg.ZoneInfo("Asia/Manila")
+        now = datetime(2026, 11, 23, 0, 24, tzinfo=manila)
+        start = datetime(2026, 11, 23, 2, 1, tzinfo=manila)
+        stop = start + update_epg.timedelta(hours=3)
+        rows = [programme("kapamilya_channel", start, stop, "Verified listing")]
+        with self.assertRaisesRegex(RuntimeError, "gap before the next listing"):
+            update_epg.require_future_coverage(
+                rows, now, hours=3, gap_minutes=5,
+                allow_kapamilya_daily_signon=True,
+            )
+
+    def test_gma_daily_signon_exception_does_not_accept_other_initial_gaps(self):
+        manila = update_epg.ZoneInfo("Asia/Manila")
+        now = datetime(2026, 11, 23, 3, 0, tzinfo=manila)
+        start = datetime(2026, 11, 23, 5, 31, tzinfo=manila)
+        stop = start + update_epg.timedelta(hours=3)
+        rows = [programme("gma", start, stop, "Verified listing")]
+        with self.assertRaisesRegex(RuntimeError, "gap before the next listing"):
+            update_epg.require_future_coverage(
+                rows, now, hours=3, gap_minutes=5,
+                allow_gma_daily_signon=True,
+            )
+
+    def test_clickthecity_reconciliation_allows_partial_source_window_outside_production_gate(self):
+        channel = "pbo"
+        root = ET.Element("tv")
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=[
+            (NOW, "Partial source listing", NOW + update_epg.timedelta(hours=1))
+        ]):
+            added = update_epg.replace_clickthecity_channel(
+                root, channel, "https://example.test/pbo",
+                source=object(), clock=lambda: NOW,
+            )
+        self.assertEqual(added, 1)
+        self.assertEqual(len(root.findall(f"programme[@channel='{channel}']")), 1)
+
     def test_streamfix_parser_converts_manila_times_and_uses_next_day_rollover(self):
         raw = """Schedule for the whole day
 12:00 AM
@@ -256,6 +369,71 @@ Shows on GMA
         self.assertEqual(rows[1].findtext("title"), "The Iron Heart")
         self.assertEqual(update_epg.parse_dt(rows[1].get("start")), NOW)
         self.assertEqual(update_epg.parse_dt(rows[1].get("stop")), old_stop)
+
+
+    def test_thin_payload_with_three_hour_source_coverage_is_accepted(self):
+        channel = "pbo"
+        root = ET.Element("tv")
+        entries = [
+            (NOW, "Verified source programme 1", NOW + update_epg.timedelta(hours=1)),
+            (NOW + update_epg.timedelta(hours=1), "Verified source programme 2",
+             NOW + update_epg.timedelta(hours=2)),
+            (NOW + update_epg.timedelta(hours=2), "Verified source programme 3",
+             NOW + update_epg.timedelta(hours=3)),
+        ]
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=entries) as fetch:
+            with patch("builtins.print"):
+                added = update_epg.refresh_clickthecity_channel_with_coverage(
+                    root, channel, "https://example.test/pbo",
+                    minimum_rows=8, source=object(), clock=lambda: NOW,
+                )
+        self.assertEqual(added, 3)
+        self.assertEqual(fetch.call_count, 1)
+        self.assertEqual(
+            len(root.findall(f"programme[@channel='{channel}']")), 3
+        )
+
+    def test_thin_payload_without_source_coverage_rolls_back_old_four_hour_xml(self):
+        channel = "pbo"
+        root = ET.Element("tv")
+        old = programme(
+            channel, NOW, NOW + update_epg.timedelta(hours=4),
+            "Old last-known-good programme",
+        )
+        root.append(old)
+        original = ET.tostring(old)
+        entries = [
+            (NOW, "Only one hour of new source", NOW + update_epg.timedelta(hours=1))
+        ]
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=entries):
+            with self.assertRaisesRegex(RuntimeError, "source covers only until"):
+                update_epg.refresh_clickthecity_channel_with_coverage(
+                    root, channel, "https://example.test/pbo",
+                    minimum_rows=8, source=object(), clock=lambda: NOW,
+                )
+        rows = root.findall(f"programme[@channel='{channel}']")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(ET.tostring(rows[0]), original)
+
+    def test_old_xml_coverage_cannot_mask_empty_clickthecity_source(self):
+        channel = "pbo"
+        root = ET.Element("tv")
+        old = programme(
+            channel, NOW, NOW + update_epg.timedelta(hours=4),
+            "Old last-known-good programme",
+        )
+        root.append(old)
+        original = ET.tostring(old)
+        with patch("scripts.update_epg.clickthecity_schedule", return_value=[]):
+            with self.assertRaisesRegex(RuntimeError, "returned no bounded source rows"):
+                update_epg.refresh_clickthecity_channel_with_coverage(
+                    root, channel, "https://example.test/pbo",
+                    source=object(), clock=lambda: NOW,
+                )
+        rows = root.findall(f"programme[@channel='{channel}']")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(ET.tostring(rows[0]), original)
+
 
 if __name__ == "__main__":
     unittest.main()

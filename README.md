@@ -19,7 +19,7 @@ Each actively refreshed channel has one configured source owner. Source IDs and 
 | XMLTV channel | Configured authoritative source |
 |---|---|
 | Cinema One | ClickTheCity dated channel page (`/tv/channels/cinema-one`); page/browser fallback (no numeric network ID assumed) |
-| TFC | EPG.PW US XMLTV channel **474984** only |
+| TFC | StreamingTVGuides FILPEHD (UTC, converted to Los Angeles time) |
 | Kapatid TV5 | TV Passport station **11379** |
 | GMA Pinoy TV | Filmtheque Singapore guide only |
 | GMA News TV | Combined Philippine EPG channel **491164** |
@@ -36,7 +36,7 @@ Each actively refreshed channel has one configured source owner. Source IDs and 
 
 GMA 7 and GTV use StreamFix exclusively at https://www.streamfix.io/en/tv-guide/philippines. They must not silently fall back to ClickTheCity or another provider when StreamFix is unavailable or rate-limited. StreamFix HTTP 429 responses use bounded backoff; if the source remains unavailable, the previous guide is preserved and the error is reported.
 
-TFC is the sole permitted EPG.PW exception and uses US XMLTV channel 474984 in Los Angeles time. EPG.PW must not be used for GMA 7, GTV, Kapatid TV5, or other channels.
+EPG.PW is prohibited for every channel, including TFC. TFC uses only its assigned StreamingTVGuides FILPEHD source; if that source is unavailable, the last-known-good guide is retained.
 
 GMA Pinoy TV uses only the Filmtheque Singapore guide at https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg. Its schedule is converted to Los Angeles time and shifted by the agreed 47-minute live alignment. The combined Philippine EPG is used for GMA News TV and GMA Life TV only.
 
