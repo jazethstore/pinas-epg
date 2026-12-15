@@ -1870,6 +1870,7 @@ def refresh_clickthecity_channel_with_coverage(
             combined_real_rows, clock(), hours=3, gap_minutes=5,
             allow_gma_daily_signon=allow_daily_signon,
             allow_kapamilya_daily_signon=allow_kapamilya_signon,
+            allow_tv5_daily_signon=allow_tv5_signon,
         )
         return count
     except Exception:
