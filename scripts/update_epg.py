@@ -2375,6 +2375,34 @@ def main():
     failed_targets = refresh_result["failed_targets"]
 
     print(f"Successfully refreshed {len(applied_targets)} channel(s): {', '.join(sorted(applied_targets))}")
+    # Persist per-channel successful source fetches; XML horizon alone is not freshness.
+    freshness_path = "source_freshness.json"
+    try:
+        with open(freshness_path, "r", encoding="utf-8") as stream:
+            freshness_state = json.load(stream)
+    except FileNotFoundError:
+        freshness_state = {"version": 1, "channels": {}}
+    if not isinstance(freshness_state, dict) or not isinstance(freshness_state.get("channels"), dict):
+        raise RuntimeError("UPDATER ERROR: source_freshness.json is malformed; refusing to overwrite freshness history.")
+    checked_at = clock().astimezone(timezone.utc).isoformat()
+    for channel_id in sorted(applied_targets):
+        owner = DEFAULT_REGISTRY[channel_id]
+        freshness_state["channels"][channel_id] = {
+            "last_successful_fetch_utc": checked_at,
+            "source_kind": owner.kind,
+            "source_id": owner.source_id,
+        }
+    freshness_state["version"] = 1
+    freshness_state["updated_at_utc"] = checked_at
+    temporary_freshness = freshness_path + ".tmp"
+    with open(temporary_freshness, "w", encoding="utf-8") as stream:
+        json.dump(freshness_state, stream, indent=2, sort_keys=True)
+        stream.write("\\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temporary_freshness, freshness_path)
+    print("SOURCE FRESHNESS UPDATED: " + ", ".join(sorted(applied_targets)) + "; timestamp=" + checked_at)
+
     for channel in current.findall("channel"):
         channel_id = channel.get("id")
         report_channel_gaps(current, channel_id)
