@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: daily-epg-refresh
+  group: daily-epg-refresh-v2-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
       - name: Install Chromium fallback for JavaScript-rendered ClickTheCity schedules
         run: |
           python -m pip install --upgrade pip playwright
-          python -m playwright install --with-deps chromium
+          python -m playwright install chromium
       - name: Run EPG regression tests
         run: python -m unittest discover -s tests -v
       - name: Refresh latest XML and retry safely if another updater pushes
