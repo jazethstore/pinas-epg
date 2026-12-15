@@ -62,8 +62,13 @@ def build_report(root, freshness_state, now=None):
         record = channels_state.get(channel_id, {}) if isinstance(channels_state, dict) else {}
         fetched = parse_timestamp(record.get("last_successful_fetch_utc")) if isinstance(record, dict) else None
         if fetched is None:
-            freshness_status, age_text = "NEVER VERIFIED", "unknown"
-            failed = True
+            bootstrap_started = parse_timestamp(freshness_state.get("bootstrap_started_at_utc")) if isinstance(freshness_state, dict) else None
+            bootstrap_age = (now - bootstrap_started).total_seconds() / 3600 if bootstrap_started else None
+            if not record and bootstrap_age is not None and 0 <= bootstrap_age <= MAX_FRESHNESS_AGE_HOURS:
+                freshness_status, age_text = "BOOTSTRAP PENDING", f"{bootstrap_age:.2f}h since monitoring enabled"
+            else:
+                freshness_status, age_text = "NEVER VERIFIED", "unknown"
+                failed = True
         else:
             age_hours = (now - fetched).total_seconds() / 3600
             if age_hours < -0.05:
