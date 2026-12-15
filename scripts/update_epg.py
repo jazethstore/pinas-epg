@@ -481,11 +481,14 @@ def parse_clickthecity_json(payload, *, expected_netid=None, expected_name=None,
 def require_future_coverage(
     rows, now, hours=3, gap_minutes=5, *,
     allow_gma_daily_signon=False, allow_kapamilya_daily_signon=False,
+    allow_tv5_daily_signon=False,
 ):
     """Require three hours of listed programmes, with exact daily sign-on exceptions.
 
     GMA and GTV have a verified 05:30 Asia/Manila daily start. Run #832 also
-    recorded Kapamilya Channel's first bounded listing at 02:00 Manila, with
+    recorded Kapamilya Channel's first bounded listing at 02:00 Manila, and
+    production run #839 repeatedly observed TV5's first listing at 04:30 Manila.
+    These channel-specific daily sign-ons are allowed only at the exact times,
     the refresh occurring before that listing. These narrowly scoped
     exceptions leave the pre-listing interval blank; they do not count it as
     programme coverage. In every case, the first source row must be at the
@@ -514,6 +517,8 @@ def require_future_coverage(
             permitted_signons.append((5, 30, "GMA/GTV"))
         if allow_kapamilya_daily_signon:
             permitted_signons.append((2, 0, "Kapamilya Channel"))
+        if allow_tv5_daily_signon:
+            permitted_signons.append((4, 30, "TV5"))
         matched_signon = next(
             (
                 label for hour, minute, label in permitted_signons
@@ -1835,6 +1840,7 @@ def refresh_clickthecity_channel_with_coverage(
 
         allow_daily_signon = channel_id in {"gma", "gtv"}
         allow_kapamilya_signon = channel_id == "kapamilya_channel"
+        allow_tv5_signon = channel_id == "tv5"
         source_only = ET.Element("tv")
         reconcile_source_channel(
             source_only, channel_id, entries,
@@ -1848,6 +1854,7 @@ def refresh_clickthecity_channel_with_coverage(
             source_real_rows, clock(), hours=3, gap_minutes=5,
             allow_gma_daily_signon=allow_daily_signon,
             allow_kapamilya_daily_signon=allow_kapamilya_signon,
+            allow_tv5_daily_signon=allow_tv5_signon,
         )
 
         # Reuse the prefetched entries; never make a second HTTP request.
