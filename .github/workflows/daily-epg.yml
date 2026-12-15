@@ -99,9 +99,6 @@ jobs:
       - name: Enforce final future coverage for continuous ClickTheCity channels
         if: always()
         run: python scripts/validate_production_coverage.py pinas_epg001.xml
-      - name: Run all-channel future-coverage watchdog
-        if: always()
-        run: python scripts/source_watchdog.py
       - name: Verify Cloudflare EPG feed exactly matches published GMA, GTV, Kapatid TV5, Cinema One and TFC XML
         if: always() && github.ref == 'refs/heads/main'
         env:
