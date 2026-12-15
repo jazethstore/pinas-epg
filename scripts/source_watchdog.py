@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""Report current programme horizons for every configured EPG channel.
-
-This measures schedule horizon, not source-fetch freshness: XML currently
-contains no per-channel successful-fetch timestamps.
-"""
+"""Check both XML programme horizon and authoritative source-fetch freshness."""
 from datetime import datetime, timezone
 from pathlib import Path
+import json
 import os
 import xml.etree.ElementTree as ET
 
@@ -14,7 +11,10 @@ try:
 except ImportError:
     from scripts.deps import DEFAULT_REGISTRY
 
-XML_PATH = Path(__file__).resolve().parents[1] / "pinas_epg001.xml"
+ROOT = Path(__file__).resolve().parents[1]
+XML_PATH = ROOT / "pinas_epg001.xml"
+FRESHNESS_PATH = ROOT / "source_freshness.json"
+MAX_FRESHNESS_AGE_HOURS = 3
 
 
 def parse_xmltv(value):
@@ -27,44 +27,82 @@ def parse_xmltv(value):
         return None
 
 
-def build_report(root, now=None):
+def parse_timestamp(value):
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            return None
+        return parsed.astimezone(timezone.utc)
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
+def build_report(root, freshness_state, now=None):
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    channels_state = freshness_state.get("channels", {}) if isinstance(freshness_state, dict) else {}
     lines = [
-        "EPG CHANNEL COVERAGE WATCHDOG",
-        "Latest valid programme stop for every configured channel (UTC).",
-        "This is a schedule-horizon check, not a source-fetch freshness measurement.",
+        "EPG CHANNEL COVERAGE AND SOURCE FRESHNESS WATCHDOG",
+        f"Maximum allowed age since successful authoritative fetch: {MAX_FRESHNESS_AGE_HOURS} hours.",
+        "A future XML schedule does not count as proof that its source is still updating.",
     ]
     failed = False
-    for channel_id in DEFAULT_REGISTRY:
+    for channel_id, owner in DEFAULT_REGISTRY.items():
         rows = root.findall(f"programme[@channel='{channel_id}']")
         stops = [stop for row in rows if (stop := parse_xmltv(row.get("stop"))) is not None]
         latest = max(stops) if stops else None
         if latest is None:
-            status, horizon = "NO VALID PROGRAMME DATA", "none"
+            horizon_status, horizon = "NO VALID PROGRAMME DATA", "none"
             failed = True
         else:
             remaining = (latest - now).total_seconds()
-            status = "EXPIRED" if remaining <= 0 else "FUTURE COVERAGE"
+            horizon_status = "EXPIRED" if remaining <= 0 else "FUTURE COVERAGE"
             horizon = f"{max(0, remaining) / 3600:.2f}h"
             failed = failed or remaining <= 0
-        latest_text = latest.isoformat() if latest else "none"
+
+        record = channels_state.get(channel_id, {}) if isinstance(channels_state, dict) else {}
+        fetched = parse_timestamp(record.get("last_successful_fetch_utc")) if isinstance(record, dict) else None
+        if fetched is None:
+            freshness_status, age_text = "NEVER VERIFIED", "unknown"
+            failed = True
+        else:
+            age_hours = (now - fetched).total_seconds() / 3600
+            if age_hours < -0.05:
+                freshness_status, age_text = "INVALID FUTURE TIMESTAMP", f"{age_hours:.2f}h"
+                failed = True
+            elif age_hours > MAX_FRESHNESS_AGE_HOURS:
+                freshness_status, age_text = "STALE SOURCE", f"{age_hours:.2f}h"
+                failed = True
+            else:
+                freshness_status, age_text = "FRESH SOURCE", f"{max(0, age_hours):.2f}h old"
+
+        if isinstance(record, dict) and record:
+            if record.get("source_kind") != owner.kind or str(record.get("source_id")) != str(owner.source_id):
+                freshness_status = "SOURCE IDENTITY MISMATCH"
+                failed = True
+
         lines.append(
-            f"{status} [{channel_id}]: rows={len(rows)}; "
-            f"latest_stop={latest_text}; future_horizon={horizon}."
+            f"{freshness_status} [{channel_id}]: last_success={fetched.isoformat() if fetched else 'none'}; "
+            f"age={age_text}; {horizon_status.lower()} horizon={horizon}; rows={len(rows)}; "
+            f"source={owner.kind}/{owner.source_id}; latest_stop={latest.isoformat() if latest else 'none'}."
         )
     return "\n".join(lines), failed
 
 
 def main():
     root = ET.parse(XML_PATH).getroot()
-    report, failed = build_report(root)
+    try:
+        with FRESHNESS_PATH.open("r", encoding="utf-8") as stream:
+            freshness_state = json.load(stream)
+    except FileNotFoundError:
+        freshness_state = {"version": 1, "channels": {}}
+    report, failed = build_report(root, freshness_state)
     print(report)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as stream:
             stream.write(report + "\n")
     if failed:
-        raise SystemExit("One or more configured channels have no future programme coverage.")
+        raise SystemExit("One or more channels have stale/unverified source fetches or no future programme coverage.")
 
 
 if __name__ == "__main__":
