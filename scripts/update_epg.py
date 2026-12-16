@@ -1126,7 +1126,7 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                 raw = source.get(candidate, 45).decode("utf-8", errors="replace")
                 page_day, page_entries, page_text = parse_clickthecity_text(raw)
                 attempted.append(f"{candidate} => {page_day}, {len(page_entries)} rows")
-                if page_day == requested_day and len(page_entries) >= minimum_rows:
+                if page_day == requested_day and page_entries:
                     accepted = (page_entries, page_text, candidate)
                     break
             except Exception as exc:

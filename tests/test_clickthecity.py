@@ -497,6 +497,29 @@ Today's Programs
         ])
         self.assertIsNone(rows[-1][2])
 
+    def test_dated_page_fallback_does_not_reject_verified_rows_below_diagnostic_minimum(self):
+        from types import SimpleNamespace
+        page = """Complete TV schedule and programming guide for November 29, 2026.
+Today's Programs
+1. 6:00 PM – Verified show one
+2. 7:00 PM – Verified show two
+3. 8:00 PM – Verified show three
+"""
+        class Source:
+            config = SimpleNamespace(source_id="142")
+            def get(self, url, timeout=45):
+                return page.encode("utf-8")
+
+        now = datetime(2026, 11, 29, 0, 0, tzinfo=LA)
+        rows = clickthecity_schedule(
+            "https://www.clickthecity.com/tv/channels/pbo",
+            minimum_rows=8, source=Source(), clock=lambda: now,
+        )
+        self.assertEqual([row[1] for row in rows], [
+            "Verified show one", "Verified show two", "Verified show three",
+        ])
+        self.assertIsNone(rows[-1][2])
+
     def test_empty_structured_api_falls_back_to_current_dated_channel_page(self):
         import json
         from types import SimpleNamespace
