@@ -58,7 +58,7 @@ class PermanentSourcePolicyTests(unittest.TestCase):
         self.assertFalse(failed, report)
         self.assertIn("VERIFIED OFF-AIR [gma]", report)
         self.assertIn("VERIFIED OFF-AIR [gtv]", report)
-        self.assertIn("VERIFIED DAILY OFF-AIR", report)
+        self.assertIn("verified daily off-air horizon", report)
 
     def test_production_gate_allows_only_recently_verified_gma_gtv_offair(self):
         now = datetime(2026, 12, 16, 16, 15, tzinfo=timezone.utc)
@@ -66,7 +66,7 @@ class PermanentSourcePolicyTests(unittest.TestCase):
         for channel_id in ("pbo", "kapamilya_channel", "solar_flix", "viva_cinema", "tv5", "jeepney_tv"):
             row = ET.SubElement(root, "programme", {
                 "channel": channel_id,
-                "start": "20261216100000 -0800",
+                "start": "20261216080000 -0800",
                 "stop": "20261216150000 -0800",
             })
             ET.SubElement(row, "title").text = "Verified test listing"
