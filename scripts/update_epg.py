@@ -6,6 +6,10 @@ from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 from time import sleep
 from zoneinfo import ZoneInfo
+try:
+    from source_schedule_policy import is_gma_gtv_daily_off_air_window
+except ImportError:
+    from scripts.source_schedule_policy import is_gma_gtv_daily_off_air_window
 from urllib.request import Request
 try:
     from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element
@@ -2196,6 +2200,7 @@ def main():
     sources = build_source_registry(DEFAULT_REGISTRY, http_get, clock)
     orchestrator = RefreshOrchestrator(store, http_get, clock, sources)
     refresh_result = {}
+    expected_off_air_targets = set()
 
     def refresh_all(current, sources, clock):
 
@@ -2246,7 +2251,22 @@ def main():
                     applied_targets.add(channel_id)
                     print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
                 except Exception as exc:
-                    print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
+                    message = str(exc)
+                    if (
+                        channel_id in {"gma", "gtv"}
+                        and is_gma_gtv_daily_off_air_window(clock())
+                        and "no schedul" in message.casefold()
+                        and "could not verify" in message.casefold()
+                    ):
+                        expected_off_air_targets.add(channel_id)
+                        print(
+                            f"VERIFIED DAILY OFF-AIR [{channel_id}]: ClickTheCity explicitly "
+                            "reported 'No schedule' during the configured 23:30–05:30 Manila "
+                            "off-air window; retaining last-known-good rows without marking "
+                            "the source as a successful programme refresh."
+                        )
+                    else:
+                        print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
 
         try:
             count = refresh_streamingtvguides_cinemaone(
@@ -2330,7 +2350,7 @@ def main():
         # all successful gap-fill additions via a transaction-wide rollback.
         expected_targets = {key for key, owner in DEFAULT_REGISTRY.items() if owner.required}
         optional_targets = sorted(set(DEFAULT_REGISTRY) - expected_targets)
-        missing_targets = sorted(expected_targets - applied_targets)
+        missing_targets = sorted(expected_targets - applied_targets - expected_off_air_targets)
         no_active_source_channels = {
             key for key, owner in DEFAULT_REGISTRY.items()
             if owner.kind == "retained" and not owner.enabled
@@ -2393,6 +2413,15 @@ def main():
             "source_kind": owner.kind,
             "source_id": owner.source_id,
         }
+        freshness_state["channels"][channel_id].pop("last_verified_off_air_utc", None)
+    for channel_id in sorted(expected_off_air_targets):
+        owner = DEFAULT_REGISTRY[channel_id]
+        record = freshness_state["channels"].setdefault(channel_id, {})
+        record.update({
+            "last_verified_off_air_utc": checked_at,
+            "source_kind": owner.kind,
+            "source_id": owner.source_id,
+        })
     freshness_state["version"] = 1
     freshness_state["updated_at_utc"] = checked_at
     temporary_freshness = freshness_path + ".tmp"
