@@ -1025,6 +1025,7 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
     # does not use this response as schedule data unless explicitly enabled.
     fetch_errors = []
     structured_api_empty = False
+    api_rows = []
 
     # Prefer ClickTheCity's structured JSON schedule for its configured owners.
     # The page-text parser remains a fallback if the JSON endpoint is unavailable.
