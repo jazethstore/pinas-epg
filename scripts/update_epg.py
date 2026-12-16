@@ -1051,31 +1051,24 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                         for start, title, stop in api_rows[:12]
                     )
                 )
-                # A short but identity-verified API response is still usable
-                # source evidence. Production acceptance is decided later by
-                # the source-only continuous-coverage gate, not a row-count
-                # threshold. Do not discard valid rows just because schedules
-                # are published incrementally during the day.
-                if len(api_rows) < minimum_rows:
-                    print(
-                        f"ClickTheCity network_id {netid}: {len(api_rows)} bounded "
-                        f"rows are below min_rows={minimum_rows}; retaining them "
-                        "for the production coverage gate."
-                    )
-                return api_rows
-
-            # Empty/invalid source data is not accepted. Try the independently
-            # date-verified page fallback; if that also fails, preserve the
-            # last-known-good channel XML.
-            structured_api_empty = True
-            fetch_errors.append(
-                f"structured API {netid}: zero bounded rows; "
-                f"configured minimum is {minimum_rows}"
-            )
-            print(
-                f"ClickTheCity structured API returned zero bounded rows for "
-                f"network_id {netid}; trying the dated page fallback."
-            )
+                # A nonempty response is not proof of a usable schedule.
+                # Always probe the independently dated page as well: the API
+                # can return a small fragment that cannot satisfy production
+                # horizon/continuity validation. Never lower that gate.
+                print(
+                    f"ClickTheCity network_id {netid}: checking dated-page "
+                    "fallback even though the structured API returned rows."
+                )
+            else:
+                structured_api_empty = True
+                fetch_errors.append(
+                    f"structured API {netid}: zero bounded rows; "
+                    f"configured minimum is {minimum_rows}"
+                )
+                print(
+                    f"ClickTheCity structured API returned zero bounded rows for "
+                    f"network_id {netid}; trying the dated page fallback."
+                )
         except Exception as exc:
             fetch_errors.append(f"structured API {netid} failed: {exc}")
 
@@ -1166,6 +1159,13 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                     "The final listing remains unbounded and will be quarantined."
                 )
                 break
+            if api_rows:
+                print(
+                    f"ClickTheCity network_id {netid}: dated-page fallback did not "
+                    "produce a verified schedule; retaining structured API rows "
+                    "for the unchanged production coverage gate."
+                )
+                return api_rows
             if structured_api_empty and netid != "0":
                 print(
                     f"NO NEW DATA [ClickTheCity]: structured API {netid} was valid but empty "
