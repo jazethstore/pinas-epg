@@ -2414,6 +2414,19 @@ def main():
             "source_id": owner.source_id,
         }
         freshness_state["channels"][channel_id].pop("last_verified_off_air_utc", None)
+        freshness_state["channels"][channel_id].pop("last_refresh_failure_utc", None)
+        freshness_state["channels"][channel_id].pop("last_refresh_status", None)
+    # Record failed attempts without advancing the successful-fetch timestamp.
+    # This lets downstream gates distinguish a recent source outage from fresh data.
+    for channel_id in sorted(failed_targets):
+        owner = DEFAULT_REGISTRY[channel_id]
+        record = freshness_state["channels"].setdefault(channel_id, {})
+        record.update({
+            "source_kind": owner.kind,
+            "source_id": owner.source_id,
+            "last_refresh_failure_utc": checked_at,
+            "last_refresh_status": "incomplete",
+        })
     for channel_id in sorted(expected_off_air_targets):
         owner = DEFAULT_REGISTRY[channel_id]
         record = freshness_state["channels"].setdefault(channel_id, {})
@@ -2437,10 +2450,55 @@ def main():
         channel_id = channel.get("id")
         report_channel_gaps(current, channel_id)
 
-    if failed_targets:
+    # A failed ClickTheCity poll may temporarily retain last-known-good rows.
+    # Defer only while the same authoritative source was successfully fetched
+    # within the watchdog's three-hour freshness window and the retained guide
+    # still has a future stop. The watchdog remains the hard expiry boundary.
+    fatal_targets = []
+    now_utc = clock().astimezone(timezone.utc)
+    for channel_id in failed_targets:
+        owner = DEFAULT_REGISTRY[channel_id]
+        record = freshness_state["channels"].get(channel_id, {})
+        fetched_value = record.get("last_successful_fetch_utc")
+        fetched_at = None
+        if isinstance(fetched_value, str):
+            try:
+                fetched_at = datetime.fromisoformat(fetched_value.replace("Z", "+00:00"))
+                if fetched_at.tzinfo is not None:
+                    fetched_at = fetched_at.astimezone(timezone.utc)
+                else:
+                    fetched_at = None
+            except ValueError:
+                fetched_at = None
+        age_hours = (
+            (now_utc - fetched_at).total_seconds() / 3600
+            if fetched_at is not None else None
+        )
+        future_stops = [
+            parse_dt(row.get("stop"))
+            for row in current.findall(f"programme[@channel='{channel_id}']")
+            if parse_dt(row.get("stop")) is not None
+        ]
+        has_future_lkg = bool(future_stops) and max(future_stops) > now_utc
+        if (
+            owner.kind == "clickthecity"
+            and age_hours is not None
+            and 0 <= age_hours <= 3
+            and has_future_lkg
+        ):
+            print(
+                f"DEFERRED CTC SOURCE GAP [{channel_id}]: retaining last-known-good "
+                f"schedule; last successful authoritative fetch is {age_hours:.2f}h old. "
+                "The three-hour watchdog remains the expiry gate."
+            )
+        else:
+            fatal_targets.append(channel_id)
+
+    if fatal_targets:
         raise RuntimeError(
-            "UPDATER ERROR: required channel owners did not refresh; "
-            "successful sibling updates were saved: " + ", ".join(failed_targets)
+            "UPDATER ERROR: required channel owners did not refresh and no recent "
+            "last-known-good grace applies; successful sibling updates were saved: "
+            + ", ".join(fatal_targets)
         )
 
 

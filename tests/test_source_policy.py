@@ -599,5 +599,60 @@ Pamilya Talk With Tita Jing
         self.assertNotEqual(rows[-1][2], "Pamilya Talk With Tita Jing")
 
 
+
+    def test_production_gate_defers_recent_incomplete_clickthecity_to_future_lkg(self):
+        now = datetime(2026, 12, 16, 16, 15, tzinfo=timezone.utc)
+        root = ET.Element("tv")
+        for channel_id in ("pbo", "kapamilya_channel", "solar_flix", "viva_cinema", "tv5", "jeepney_tv"):
+            row = ET.SubElement(root, "programme", {
+                "channel": channel_id,
+                "start": "20261216100000 +0000",
+                "stop": "20261216180000 +0000",
+            })
+            ET.SubElement(row, "title").text = "Verified retained listing"
+        channels = {}
+        for channel_id in ("pbo", "kapamilya_channel", "solar_flix", "viva_cinema", "tv5", "jeepney_tv"):
+            owner = DEFAULT_REGISTRY[channel_id]
+            channels[channel_id] = {
+                "source_kind": owner.kind,
+                "source_id": owner.source_id,
+                "last_successful_fetch_utc": "2026-12-16T15:00:00+00:00",
+                "last_refresh_failure_utc": "2026-12-16T16:10:00+00:00",
+                "last_refresh_status": "incomplete",
+            }
+        channels["gma"] = {
+            "source_kind": "clickthecity", "source_id": "2",
+            "last_verified_off_air_utc": "2026-12-16T16:10:00+00:00",
+        }
+        channels["gtv"] = {
+            "source_kind": "clickthecity", "source_id": "143",
+            "last_verified_off_air_utc": "2026-12-16T16:10:00+00:00",
+        }
+        freshness = {"channels": channels}
+        validate_production_coverage(root, now=now, freshness_state=freshness)
+
+    def test_production_gate_does_not_defer_expired_or_stale_clickthecity_lkg(self):
+        now = datetime(2026, 12, 16, 16, 15, tzinfo=timezone.utc)
+        root = ET.Element("tv")
+        for channel_id in ("pbo", "kapamilya_channel", "solar_flix", "viva_cinema", "tv5", "jeepney_tv"):
+            row = ET.SubElement(root, "programme", {
+                "channel": channel_id,
+                "start": "20261216100000 +0000",
+                "stop": "20261216150000 +0000",
+            })
+            ET.SubElement(row, "title").text = "Expired retained listing"
+        channels = {}
+        for channel_id in ("pbo", "kapamilya_channel", "solar_flix", "viva_cinema", "tv5", "jeepney_tv"):
+            owner = DEFAULT_REGISTRY[channel_id]
+            channels[channel_id] = {
+                "source_kind": owner.kind,
+                "source_id": owner.source_id,
+                "last_successful_fetch_utc": "2026-12-16T12:00:00+00:00",
+                "last_refresh_failure_utc": "2026-12-16T16:10:00+00:00",
+                "last_refresh_status": "incomplete",
+            }
+        with self.assertRaisesRegex(RuntimeError, "Future coverage validation failed"):
+            validate_production_coverage(root, now=now, freshness_state={"channels": channels})
+
 if __name__ == "__main__":
     unittest.main()
