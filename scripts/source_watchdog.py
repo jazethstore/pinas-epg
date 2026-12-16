@@ -5,6 +5,10 @@ from pathlib import Path
 import json
 import os
 import xml.etree.ElementTree as ET
+try:
+    from source_schedule_policy import has_recent_verified_gma_gtv_off_air
+except ImportError:
+    from scripts.source_schedule_policy import has_recent_verified_gma_gtv_off_air
 
 try:
     from deps import DEFAULT_REGISTRY
@@ -48,9 +52,13 @@ def build_report(root, freshness_state, now=None):
     failed = False
     for channel_id, owner in DEFAULT_REGISTRY.items():
         rows = root.findall(f"programme[@channel='{channel_id}']")
+        record = channels_state.get(channel_id, {}) if isinstance(channels_state, dict) else {}
+        verified_off_air = has_recent_verified_gma_gtv_off_air(channel_id, record, now)
         stops = [stop for row in rows if (stop := parse_xmltv(row.get("stop"))) is not None]
         latest = max(stops) if stops else None
-        if latest is None:
+        if verified_off_air:
+            horizon_status, horizon = "VERIFIED DAILY OFF-AIR", "not scheduled before 05:30 Manila"
+        elif latest is None:
             horizon_status, horizon = "NO VALID PROGRAMME DATA", "none"
             failed = True
         else:
@@ -59,9 +67,10 @@ def build_report(root, freshness_state, now=None):
             horizon = f"{max(0, remaining) / 3600:.2f}h"
             failed = failed or remaining <= 0
 
-        record = channels_state.get(channel_id, {}) if isinstance(channels_state, dict) else {}
         fetched = parse_timestamp(record.get("last_successful_fetch_utc")) if isinstance(record, dict) else None
-        if fetched is None:
+        if verified_off_air:
+            freshness_status, age_text = "VERIFIED OFF-AIR", "explicit ClickTheCity No schedule response within 3h"
+        elif fetched is None:
             bootstrap_started = parse_timestamp(freshness_state.get("bootstrap_started_at_utc")) if isinstance(freshness_state, dict) else None
             bootstrap_age = (now - bootstrap_started).total_seconds() / 3600 if bootstrap_started else None
             if not record and bootstrap_age is not None and 0 <= bootstrap_age <= MAX_FRESHNESS_AGE_HOURS:
