@@ -451,6 +451,52 @@ Slam Dunk
         self.assertEqual(news_rows[0].findtext("title"), "Late listing")
         self.assertEqual(len(root.findall("programme[@channel='gma_life_tv_410427']")), 3)
 
+    def test_nonempty_incomplete_structured_api_still_tries_dated_page_fallback(self):
+        import json
+        from types import SimpleNamespace
+        payload = {
+            "status": True,
+            "data": {
+                "details": {"network_id": "142", "name": "PBO"},
+                "sched": [{
+                    "date": "November 29",
+                    "sched": [
+                        {"time": "6:00 PM", "title": "API fragment one"},
+                        {"time": "7:00 PM", "title": "API fragment two"},
+                    ],
+                }],
+            },
+        }
+        page = """Complete TV schedule and programming guide for November 29, 2026.
+Today's Programs
+1. 6:00 PM – First verified page show
+2. 7:00 PM – Second verified page show
+3. 8:00 PM – Third verified page show
+"""
+        class Source:
+            config = SimpleNamespace(source_id="142")
+            def __init__(self):
+                self.page_requested = False
+            def get(self, url, timeout=45):
+                if "/api/tv/channels/142/schedule" in url:
+                    return json.dumps(payload).encode("utf-8")
+                self.page_requested = True
+                return page.encode("utf-8")
+
+        source = Source()
+        now = datetime(2026, 11, 29, 0, 0, tzinfo=LA)
+        rows = clickthecity_schedule(
+            "https://www.clickthecity.com/tv/channels/pbo",
+            minimum_rows=1, source=source, clock=lambda: now,
+        )
+        self.assertTrue(source.page_requested)
+        self.assertEqual([row[1] for row in rows], [
+            "First verified page show",
+            "Second verified page show",
+            "Third verified page show",
+        ])
+        self.assertIsNone(rows[-1][2])
+
     def test_empty_structured_api_falls_back_to_current_dated_channel_page(self):
         import json
         from types import SimpleNamespace
