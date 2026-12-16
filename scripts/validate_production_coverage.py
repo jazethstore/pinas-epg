@@ -5,15 +5,17 @@ from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
 import json
+
+try:
+    from deps import DEFAULT_REGISTRY
+    from update_epg import is_explicit_gap_marker, require_future_coverage, parse_dt
+except ImportError:
+    from scripts.deps import DEFAULT_REGISTRY
+    from scripts.update_epg import is_explicit_gap_marker, require_future_coverage, parse_dt
 try:
     from source_schedule_policy import has_recent_verified_gma_gtv_off_air
 except ImportError:
     from scripts.source_schedule_policy import has_recent_verified_gma_gtv_off_air
-
-try:
-    from update_epg import is_explicit_gap_marker, require_future_coverage
-except ImportError:
-    from scripts.update_epg import is_explicit_gap_marker, require_future_coverage
 
 XML_PATH = Path(__file__).resolve().parents[1] / "pinas_epg001.xml"
 # Eight active ClickTheCity owners. Other source families retain their own
@@ -48,6 +50,49 @@ def validate(root, now=None, freshness_state=None):
             if is_explicit_gap_marker(row):
                 continue
             rows.append({"start": row.get("start"), "stop": row.get("stop")})
+
+        # Narrow overnight recovery path: only a recorded incomplete ClickTheCity
+        # attempt may use LKG, and only while its last successful fetch is <3h old
+        # and the retained XML still has at least some future programme data.
+        owner = DEFAULT_REGISTRY[channel_id]
+        fetched = record.get("last_successful_fetch_utc") if isinstance(record, dict) else None
+        failed_at = record.get("last_refresh_failure_utc") if isinstance(record, dict) else None
+        fetched_dt = failed_dt = None
+        try:
+            fetched_dt = datetime.fromisoformat(fetched.replace("Z", "+00:00")) if isinstance(fetched, str) else None
+            failed_dt = datetime.fromisoformat(failed_at.replace("Z", "+00:00")) if isinstance(failed_at, str) else None
+            if fetched_dt is not None and fetched_dt.tzinfo is None:
+                fetched_dt = None
+            if failed_dt is not None and failed_dt.tzinfo is None:
+                failed_dt = None
+        except ValueError:
+            fetched_dt = failed_dt = None
+        if fetched_dt is not None:
+            fetched_dt = fetched_dt.astimezone(timezone.utc)
+        if failed_dt is not None:
+            failed_dt = failed_dt.astimezone(timezone.utc)
+        now_utc = now.astimezone(timezone.utc)
+        fetch_age = (now_utc - fetched_dt).total_seconds() / 3600 if fetched_dt else None
+        failure_age = (now_utc - failed_dt).total_seconds() / 3600 if failed_dt else None
+        latest_stop = max(
+            (stop for row in root.findall(f"programme[@channel='{channel_id}]")
+             if (stop := parse_dt(row.get("stop"))) is not None),
+            default=None,
+        )
+        if (
+            owner.kind == "clickthecity"
+            and record.get("last_refresh_status") == "incomplete"
+            and record.get("source_kind") == owner.kind
+            and str(record.get("source_id")) == str(owner.source_id)
+            and fetch_age is not None and 0 <= fetch_age <= 3
+            and failure_age is not None and 0 <= failure_age <= 3
+            and latest_stop is not None and latest_stop > now
+        ):
+            print(
+                f"DEFERRED {channel_id}: recent ClickTheCity refresh was incomplete; "
+                f"retaining verified last-known-good rows ({fetch_age:.2f}h since last success)."
+            )
+            continue
         try:
             require_future_coverage(rows, now, hours=3, gap_minutes=5, **signon)
             print(f"COVERED {channel_id}: 3 hours of real programme data")
