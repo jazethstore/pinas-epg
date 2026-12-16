@@ -3,6 +3,7 @@ from pathlib import Path
 
 from scripts.deps import DEFAULT_REGISTRY
 from scripts.source_watchdog import build_report
+from scripts.validate_production_coverage import validate as validate_production_coverage
 from scripts.update_epg import (
     parse_tvpassport_text, parse_streamingtvguides_text,
     refresh_streamingtvguides_channel, coalesce_streamingtvguides_poll_fragments,
@@ -13,6 +14,75 @@ from types import SimpleNamespace
 
 
 class PermanentSourcePolicyTests(unittest.TestCase):
+    def test_gma_gtv_verified_offair_is_accepted_only_in_manila_blackout_window(self):
+        from scripts.source_schedule_policy import has_recent_verified_gma_gtv_off_air
+        now = datetime(2026, 12, 16, 16, 15, tzinfo=timezone.utc)  # 00:15 Manila
+        record = {
+            "source_kind": "clickthecity",
+            "source_id": "2",
+            "last_verified_off_air_utc": "2026-12-16T16:10:00+00:00",
+        }
+        self.assertTrue(has_recent_verified_gma_gtv_off_air("gma", record, now))
+        self.assertFalse(has_recent_verified_gma_gtv_off_air("gtv", record, now))
+        self.assertFalse(has_recent_verified_gma_gtv_off_air(
+            "gma", record, datetime(2026, 12, 16, 22, 0, tzinfo=timezone.utc)
+        ))
+        stale = dict(record, last_verified_off_air_utc="2026-12-16T12:00:00+00:00")
+        self.assertFalse(has_recent_verified_gma_gtv_off_air("gma", stale, now))
+
+    def test_watchdog_accepts_verified_gma_gtv_offair_without_faking_programme_horizon(self):
+        now = datetime(2026, 12, 16, 16, 15, tzinfo=timezone.utc)
+        root = ET.Element("tv")
+        channels = {}
+        for channel_id, owner in DEFAULT_REGISTRY.items():
+            channels[channel_id] = {
+                "last_successful_fetch_utc": now.isoformat(),
+                "source_kind": owner.kind,
+                "source_id": owner.source_id,
+            }
+            if channel_id not in {"gma", "gtv"}:
+                row = ET.SubElement(root, "programme", {
+                    "channel": channel_id,
+                    "start": "20261216100000 -0800",
+                    "stop": "20261216150000 -0800",
+                })
+                ET.SubElement(row, "title").text = "Verified test listing"
+        for channel_id, source_id in (("gma", "2"), ("gtv", "143")):
+            channels[channel_id] = {
+                "last_successful_fetch_utc": "2026-12-16T11:00:00+00:00",
+                "last_verified_off_air_utc": "2026-12-16T16:10:00+00:00",
+                "source_kind": "clickthecity",
+                "source_id": source_id,
+            }
+        report, failed = build_report(root, {"channels": channels}, now=now)
+        self.assertFalse(failed, report)
+        self.assertIn("VERIFIED OFF-AIR [gma]", report)
+        self.assertIn("VERIFIED OFF-AIR [gtv]", report)
+        self.assertIn("verified daily off-air horizon", report)
+
+    def test_production_gate_allows_only_recently_verified_gma_gtv_offair(self):
+        now = datetime(2026, 12, 16, 16, 15, tzinfo=timezone.utc)
+        root = ET.Element("tv")
+        for channel_id in ("pbo", "kapamilya_channel", "solar_flix", "viva_cinema", "tv5", "jeepney_tv"):
+            row = ET.SubElement(root, "programme", {
+                "channel": channel_id,
+                "start": "20261216080000 -0800",
+                "stop": "20261216150000 -0800",
+            })
+            ET.SubElement(row, "title").text = "Verified test listing"
+        freshness = {"channels": {
+            "gma": {
+                "source_kind": "clickthecity", "source_id": "2",
+                "last_verified_off_air_utc": "2026-12-16T16:10:00+00:00",
+            },
+            "gtv": {
+                "source_kind": "clickthecity", "source_id": "143",
+                "last_verified_off_air_utc": "2026-12-16T16:10:00+00:00",
+            },
+        }}
+        validate_production_coverage(root, now=now, freshness_state=freshness)
+
+
     def test_cinema_one_is_owned_only_by_streamingtvguides(self):
         owner = DEFAULT_REGISTRY["cinemaone"]
         self.assertEqual(owner.kind, "streamingtvguides")
