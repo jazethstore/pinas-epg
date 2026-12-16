@@ -26494,13 +26494,13 @@
     <title lang="en">Suntok Sa Buwan</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261216000000 -0800" stop="20261216020000 -0800">
-    <title lang="en">MY Juan En Only</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261216000000 -0800" stop="20261216013000 -0800">
     <title lang="en">Direct Response</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261216000000 -0800" stop="20261216020000 -0800">
+    <title lang="en">MY Juan En Only</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma" start="20261216000500 -0800" stop="20261216003000 -0800">
     <title lang="en">Fast Talk with Boy Abunda</title>
@@ -28318,25 +28318,25 @@
     <title lang="en">Bro. Eddie Classics</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261219060000 -0800" stop="20261219080000 -0800">
-    <title lang="en">Yamashita: The Tiger's Treasure (2001)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="kapatid_tv5" start="20261219060000 -0800" stop="20261219070000 -0800">
     <title lang="en">Gen Z</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261219060000 -0800" stop="20261219080000 -0800">
+    <title lang="en">Yamashita: The Tiger's Treasure (2001)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20261219062000 -0800" stop="20261219070000 -0800">
     <title lang="en">Pamilya Talk With Tita Jing</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="tfc" start="20261219070000 -0800" stop="20261219073000 -0800">
-    <title lang="en">Kapamilya Daily Mass</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="kapatid_tv5" start="20261219070000 -0800" stop="20261219100000 -0800">
     <title lang="en">Totoy Bato Marathon</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tfc" start="20261219070000 -0800" stop="20261219073000 -0800">
+    <title lang="en">Kapamilya Daily Mass</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20261219073000 -0800" stop="20261219083000 -0800">
     <title lang="en">TV Patrol Sabado</title>
@@ -28354,6 +28354,10 @@
     <title lang="en">Tulong Ko Pasa Mo</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261219100000 -0800" stop="20261219103000 -0800">
+    <title lang="en">Chronicles</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261219100000 -0800" stop="20261219120000 -0800">
     <title lang="en">Daddy O! Baby O! (2000)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -28361,10 +28365,6 @@
   <programme channel="tfc" start="20261219100000 -0800" stop="20261219110000 -0800">
     <title lang="en">Tabing Ilog</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261219100000 -0800" stop="20261219103000 -0800">
-    <title lang="en">Chronicles</title>
-    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="kapatid_tv5" start="20261219103000 -0800" stop="20261219113000 -0800">
     <title lang="en">Kapatid Mo, Idol Raffy Tulfo</title>
@@ -28410,6 +28410,10 @@
     <title lang="en">The B Side</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261219170000 -0800" stop="20261219180000 -0800">
+    <title lang="en">Tabi Po</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261219170000 -0800" stop="20261219190000 -0800">
     <title lang="en">Corazon: Ang Unang Aswang (2012)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -28417,10 +28421,6 @@
   <programme channel="tfc" start="20261219170000 -0800" stop="20261219173000 -0800">
     <title lang="en">Chef RV's Kitchen</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261219170000 -0800" stop="20261219180000 -0800">
-    <title lang="en">Tabi Po</title>
-    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="tfc" start="20261219173000 -0800" stop="20261219183000 -0800">
     <title lang="en">TV Patrol Sabado</title>
@@ -28450,6 +28450,10 @@
     <title lang="en">From Helen's Kitchen</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261219210000 -0800" stop="20261220000000 -0800">
+    <title lang="en">Totoy Bato Marathon</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261219210000 -0800" stop="20261219230000 -0800">
     <title lang="en">Daddy O! Baby O! (2000)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -28457,10 +28461,6 @@
   <programme channel="tfc" start="20261219210000 -0800" stop="20261219213000 -0800">
     <title lang="en">Juan Conversations With Rose Eclarinal</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261219210000 -0800" stop="20261220000000 -0800">
-    <title lang="en">Totoy Bato Marathon</title>
-    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="tfc" start="20261219213000 -0800" stop="20261219220000 -0800">
     <title lang="en">Love Scam, Actually</title>
@@ -28478,6 +28478,10 @@
     <title lang="en">Maalaala Mo Kaya</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20261220000000 -0800" stop="20261220010000 -0800">
+    <title lang="en">Face 2 Face</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20261220000000 -0800" stop="20261220020000 -0800">
     <title lang="en">The B Side</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -28485,10 +28489,6 @@
   <programme channel="tfc" start="20261220000000 -0800" stop="20261220013000 -0800">
     <title lang="en">Direct Response</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="kapatid_tv5" start="20261220000000 -0800" stop="20261220010000 -0800">
-    <title lang="en">Face 2 Face</title>
-    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="kapatid_tv5" start="20261220010000 -0800" stop="20261220050000 -0800">
     <title lang="en">PBA Games</title>
