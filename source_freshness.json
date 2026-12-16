@@ -2,76 +2,76 @@
   "bootstrap_started_at_utc": "2026-12-15T23:10:00+00:00",
   "channels": {
     "cinemaone": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "CINEONE",
       "source_kind": "streamingtvguides"
     },
     "gma": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "2",
       "source_kind": "clickthecity"
     },
     "gma_life_tv_410427": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "491154",
       "source_kind": "combined_ph"
     },
     "gma_news_tv_410428": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "491164",
       "source_kind": "combined_ph"
     },
     "gmapinoytv_asia": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "gma-pinoy-tv-sg",
       "source_kind": "filmtheque"
     },
     "gtv": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "143",
       "source_kind": "clickthecity"
     },
     "jeepney_tv": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "179",
       "source_kind": "clickthecity"
     },
     "kapamilya_channel": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "184",
       "source_kind": "clickthecity"
     },
     "kapatid_tv5": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "11379",
       "source_kind": "tvpassport"
     },
     "pbo": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "142",
       "source_kind": "clickthecity"
     },
     "solar_flix": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "137",
       "source_kind": "clickthecity"
     },
     "tfc": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "FILPEHD",
       "source_kind": "streamingtvguides"
     },
     "tv5": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "5",
       "source_kind": "clickthecity"
     },
     "viva_cinema": {
-      "last_successful_fetch_utc": "2026-12-16T19:22:31.726712+00:00",
+      "last_successful_fetch_utc": "2026-12-16T20:07:47.870875+00:00",
       "source_id": "155",
       "source_kind": "clickthecity"
     }
   },
-  "updated_at_utc": "2026-12-16T19:22:31.726712+00:00",
+  "updated_at_utc": "2026-12-16T20:07:47.870875+00:00",
   "version": 1
 }
