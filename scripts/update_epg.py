@@ -64,6 +64,23 @@ def fmt_dt(dt):
     return dt.strftime("%Y%m%d%H%M%S %z")
 
 
+def should_refresh_clickthecity(now):
+    """Throttle ClickTheCity to even-hour checks overnight in Los Angeles.
+
+    Normal cadence remains every 30 minutes from 09:00 through 21:00.
+    Between 21:00 and 09:00, refresh at 22:00, 00:00, 02:00, 04:00,
+    06:00, and 08:00 local time. ZoneInfo handles PST/PDT transitions.
+    """
+    local_now = now.astimezone(LA)
+    local_time = local_now.time().replace(tzinfo=None)
+    overnight = local_time > datetime.strptime("21:00", "%H:%M").time() or (
+        local_time < datetime.strptime("09:00", "%H:%M").time()
+    )
+    if not overnight:
+        return True
+    return local_now.minute == 0 and local_now.hour % 2 == 0
+
+
 
 def parse_streamingtvguides_text(text, *, now):
     """Parse StreamingTVGuides listings using the timezone named by the page.
@@ -2241,32 +2258,44 @@ def main():
             if owner.channel_id != "cinemaone"
         )
         if os.environ.get("EPG_SKIP_CLICKTHECITY") != "1":
-            for channel_id, url, minimum_rows in clickthecity_sources:
-                sleep(1)
-                try:
-                    count = refresh_clickthecity_channel_with_coverage(
-                        current, channel_id, url, minimum_rows=minimum_rows,
-                        source=sources[channel_id], clock=clock,
-                    )
-                    applied_targets.add(channel_id)
-                    print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
-                except Exception as exc:
-                    message = str(exc)
-                    if (
-                        channel_id in {"gma", "gtv"}
-                        and is_gma_gtv_daily_off_air_window(clock())
-                        and "no schedul" in message.casefold()
-                        and "could not verify" in message.casefold()
-                    ):
-                        expected_off_air_targets.add(channel_id)
-                        print(
-                            f"VERIFIED DAILY OFF-AIR [{channel_id}]: ClickTheCity explicitly "
-                            "reported 'No schedule' during the configured 23:30–05:30 Manila "
-                            "off-air window; retaining last-known-good rows without marking "
-                            "the source as a successful programme refresh."
+            ctc_due = should_refresh_clickthecity(clock())
+            if not ctc_due:
+                deferred_clickthecity_targets = {channel_id for channel_id, _, _ in clickthecity_sources}
+                print(
+                    "OVERNIGHT CTC THROTTLE: retaining last-known-good ClickTheCity "
+                    "listings; next scheduled source check is on the next even hour "
+                    "in America/Los_Angeles."
+                )
+            else:
+                deferred_clickthecity_targets = set()
+                for channel_id, url, minimum_rows in clickthecity_sources:
+                    sleep(1)
+                    try:
+                        count = refresh_clickthecity_channel_with_coverage(
+                            current, channel_id, url, minimum_rows=minimum_rows,
+                            source=sources[channel_id], clock=clock,
                         )
-                    else:
-                        print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
+                        applied_targets.add(channel_id)
+                        print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
+                    except Exception as exc:
+                        message = str(exc)
+                        if (
+                            channel_id in {"gma", "gtv"}
+                            and is_gma_gtv_daily_off_air_window(clock())
+                            and "no schedul" in message.casefold()
+                            and "could not verify" in message.casefold()
+                        ):
+                            expected_off_air_targets.add(channel_id)
+                            print(
+                                f"VERIFIED DAILY OFF-AIR [{channel_id}]: ClickTheCity explicitly "
+                                "reported 'No schedule' during the configured 23:30–05:30 Manila "
+                                "off-air window; retaining last-known-good rows without marking "
+                                "the source as a successful programme refresh."
+                            )
+                        else:
+                            print(f"UPDATER ERROR [{channel_id}]: ClickTheCity source failed; previous guide preserved: {exc}")
+        else:
+            deferred_clickthecity_targets = set()
 
         try:
             count = refresh_streamingtvguides_cinemaone(
@@ -2350,7 +2379,7 @@ def main():
         # all successful gap-fill additions via a transaction-wide rollback.
         expected_targets = {key for key, owner in DEFAULT_REGISTRY.items() if owner.required}
         optional_targets = sorted(set(DEFAULT_REGISTRY) - expected_targets)
-        missing_targets = sorted(expected_targets - applied_targets - expected_off_air_targets)
+        missing_targets = sorted(expected_targets - applied_targets - expected_off_air_targets - deferred_clickthecity_targets)
         no_active_source_channels = {
             key for key, owner in DEFAULT_REGISTRY.items()
             if owner.kind == "retained" and not owner.enabled
