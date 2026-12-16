@@ -39,6 +39,8 @@ def validate(root, now=None, freshness_state=None):
     failures = []
     for channel_id, signon in POLICY.items():
         record = channels_state.get(channel_id, {}) if isinstance(channels_state, dict) else {}
+        if not isinstance(record, dict):
+            record = {}
         if has_recent_verified_gma_gtv_off_air(channel_id, record, now):
             print(
                 f"EXPECTED OFF-AIR {channel_id}: ClickTheCity explicitly reported no schedule "
