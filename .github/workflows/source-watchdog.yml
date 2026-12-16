@@ -1,19 +1,22 @@
 name: EPG channel coverage watchdog
 
 on:
-  push:
+  # Evaluate freshness only after the production refresh has finished. This
+  # avoids racing the updater and reading the previous source_freshness.json.
+  workflow_run:
+    workflows:
+      - Philippines EPG refresh
+    types:
+      - completed
     branches:
       - main
-      - fix/production-integrity-and-coverage-gates
-  schedule:
-    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: epg-channel-coverage-watchdog-${{ github.ref }}
+  group: epg-channel-coverage-watchdog-main
   cancel-in-progress: false
 
 jobs:
@@ -23,6 +26,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
