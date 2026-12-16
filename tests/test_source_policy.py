@@ -620,6 +620,14 @@ Pamilya Talk With Tita Jing
                 "last_refresh_failure_utc": "2026-12-16T16:10:00+00:00",
                 "last_refresh_status": "incomplete",
             }
+        channels["gma"] = {
+            "source_kind": "clickthecity", "source_id": "2",
+            "last_verified_off_air_utc": "2026-12-16T16:10:00+00:00",
+        }
+        channels["gtv"] = {
+            "source_kind": "clickthecity", "source_id": "143",
+            "last_verified_off_air_utc": "2026-12-16T16:10:00+00:00",
+        }
         freshness = {"channels": channels}
         validate_production_coverage(root, now=now, freshness_state=freshness)
 
