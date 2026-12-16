@@ -77,7 +77,7 @@ def validate(root, now=None, freshness_state=None):
         fetch_age = (now_utc - fetched_dt).total_seconds() / 3600 if fetched_dt else None
         failure_age = (now_utc - failed_dt).total_seconds() / 3600 if failed_dt else None
         latest_stop = max(
-            (stop for row in root.findall(f"programme[@channel='{channel_id}]")
+            (stop for row in root.findall(f"programme[@channel='{channel_id}']")
              if (stop := parse_dt(row.get("stop"))) is not None),
             default=None,
         )
