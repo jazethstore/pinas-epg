@@ -28342,13 +28342,13 @@
     <title lang="en">Ex-Rebel</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261217140000 -0800" stop="20261217160000 -0800">
-    <title lang="en">A Mother's Story (2011)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261217140000 -0800" stop="20261217144000 -0800">
     <title lang="en">Goin' Bulilit</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261217140000 -0800" stop="20261217160000 -0800">
+    <title lang="en">A Mother's Story (2011)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261217141500 -0800" stop="20261217144500 -0800">
     <title lang="zh">Saksi</title>
