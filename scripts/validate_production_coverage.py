@@ -21,7 +21,7 @@ XML_PATH = Path(__file__).resolve().parents[1] / "pinas_epg001.xml"
 # Eight active ClickTheCity owners. Other source families retain their own
 # source-specific validation and are deliberately not assigned this generic gate.
 POLICY = {
-    "pbo": {},
+    "pbo": {"allow_pbo_daily_signon": True},
     "kapamilya_channel": {"allow_kapamilya_daily_signon": True},
     "solar_flix": {},
     "viva_cinema": {},
