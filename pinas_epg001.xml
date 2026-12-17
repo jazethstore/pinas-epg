@@ -27978,13 +27978,13 @@
     <title lang="en">Vietnam Rose</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261217060000 -0800" stop="20261217080000 -0800">
-    <title lang="en">Tora Tora Bang Bang Bang (1990)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261217060000 -0800" stop="20261217070000 -0800">
     <title lang="en">Tandem Ng Bayan</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261217060000 -0800" stop="20261217080000 -0800">
+    <title lang="en">Tora Tora Bang Bang Bang (1990)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261217061500 -0800" stop="20261217064500 -0800">
     <title lang="zh">Ratsada Balita</title>
