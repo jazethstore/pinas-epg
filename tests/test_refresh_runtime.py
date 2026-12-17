@@ -105,6 +105,45 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
             for call in output.call_args_list
         ))
 
+    def test_pbo_daily_signon_allows_only_blank_pre_0130_manila_window(self):
+        manila = update_epg.ZoneInfo("Asia/Manila")
+        now = datetime(2026, 12, 18, 1, 4, tzinfo=manila)
+        starts = [
+            datetime(2026, 12, 18, 1, 30, tzinfo=manila),
+            datetime(2026, 12, 18, 2, 30, tzinfo=manila),
+            datetime(2026, 12, 18, 3, 30, tzinfo=manila),
+        ]
+        rows = [
+            programme("pbo", starts[0], starts[1], "Verified first listing"),
+            programme("pbo", starts[1], starts[2], "Verified second listing"),
+            programme(
+                "pbo", starts[2],
+                datetime(2026, 12, 18, 4, 30, tzinfo=manila),
+                "Verified third listing",
+            ),
+        ]
+        with patch("builtins.print") as output:
+            update_epg.require_future_coverage(
+                rows, now, hours=3, gap_minutes=5,
+                allow_pbo_daily_signon=True,
+            )
+        self.assertTrue(any(
+            "01:30 Asia/Manila" in str(call.args[0])
+            for call in output.call_args_list
+        ))
+
+    def test_pbo_signon_exception_rejects_non_0130_first_listing(self):
+        manila = update_epg.ZoneInfo("Asia/Manila")
+        now = datetime(2026, 12, 18, 1, 4, tzinfo=manila)
+        start = datetime(2026, 12, 18, 1, 31, tzinfo=manila)
+        stop = start + update_epg.timedelta(hours=3)
+        rows = [programme("pbo", start, stop, "Verified listing")]
+        with self.assertRaisesRegex(RuntimeError, "gap before the next listing"):
+            update_epg.require_future_coverage(
+                rows, now, hours=3, gap_minutes=5,
+                allow_pbo_daily_signon=True,
+            )
+
     def test_tv5_daily_signon_allows_only_blank_pre_0430_manila_window(self):
         manila = update_epg.ZoneInfo("Asia/Manila")
         now = datetime(2026, 12, 16, 1, 18, tzinfo=manila)
