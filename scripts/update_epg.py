@@ -506,7 +506,7 @@ def parse_clickthecity_json(payload, *, expected_netid=None, expected_name=None,
 def require_future_coverage(
     rows, now, hours=3, gap_minutes=5, *,
     allow_gma_daily_signon=False, allow_kapamilya_daily_signon=False,
-    allow_tv5_daily_signon=False,
+    allow_tv5_daily_signon=False, allow_pbo_daily_signon=False,
 ):
     """Require three hours of listed programmes, with exact daily sign-on exceptions.
 
@@ -544,6 +544,8 @@ def require_future_coverage(
             permitted_signons.append((2, 0, "Kapamilya Channel"))
         if allow_tv5_daily_signon:
             permitted_signons.append((4, 30, "TV5"))
+        if allow_pbo_daily_signon:
+            permitted_signons.append((1, 30, "PBO"))
         matched_signon = next(
             (
                 label for hour, minute, label in permitted_signons
@@ -1867,6 +1869,7 @@ def refresh_clickthecity_channel_with_coverage(
         allow_daily_signon = channel_id in {"gma", "gtv"}
         allow_kapamilya_signon = channel_id == "kapamilya_channel"
         allow_tv5_signon = channel_id == "tv5"
+        allow_pbo_signon = channel_id == "pbo"
         source_only = ET.Element("tv")
         reconcile_source_channel(
             source_only, channel_id, entries,
@@ -1881,6 +1884,7 @@ def refresh_clickthecity_channel_with_coverage(
             allow_gma_daily_signon=allow_daily_signon,
             allow_kapamilya_daily_signon=allow_kapamilya_signon,
             allow_tv5_daily_signon=allow_tv5_signon,
+            allow_pbo_daily_signon=allow_pbo_signon,
         )
 
         # Reuse the prefetched entries; never make a second HTTP request.
@@ -1897,6 +1901,7 @@ def refresh_clickthecity_channel_with_coverage(
             allow_gma_daily_signon=allow_daily_signon,
             allow_kapamilya_daily_signon=allow_kapamilya_signon,
             allow_tv5_daily_signon=allow_tv5_signon,
+            allow_pbo_daily_signon=allow_pbo_signon,
         )
         return count
     except Exception:
