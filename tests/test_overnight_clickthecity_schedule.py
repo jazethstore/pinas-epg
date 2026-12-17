@@ -23,9 +23,14 @@ class OvernightClickTheCityScheduleTests(unittest.TestCase):
             with self.subTest(hour=hour):
                 self.assertTrue(should_refresh_clickthecity(la_time(hour, 0)))
 
-    def test_overnight_skips_half_hours_and_odd_hours(self):
-        for hour, minute in ((21, 30), (22, 30), (23, 0), (0, 30), (1, 0),
-                              (3, 0), (5, 0), (7, 0), (8, 30)):
+    def test_overnight_accepts_github_actions_startup_jitter(self):
+        for hour, minute in ((22, 1), (22, 7), (0, 12), (2, 20), (4, 5), (6, 18), (8, 20)):
+            with self.subTest(hour=hour, minute=minute):
+                self.assertTrue(should_refresh_clickthecity(la_time(hour, minute)))
+
+    def test_overnight_skips_late_half_hour_and_odd_hours(self):
+        for hour, minute in ((21, 30), (22, 21), (22, 30), (23, 0), (0, 21), (0, 30), (1, 0),
+                              (3, 0), (5, 0), (7, 0), (8, 21), (8, 30)):
             with self.subTest(hour=hour, minute=minute):
                 self.assertFalse(should_refresh_clickthecity(la_time(hour, minute)))
 
