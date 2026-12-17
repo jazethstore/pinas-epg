@@ -28634,14 +28634,14 @@
     <title lang="en">Wanted</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261218080000 -0800" stop="20261218100000 -0800">
-    <title lang="en">Kusina Kings (2018)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261218080000 -0800" stop="20261218084500 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
     <date>2026-12-19</date>
+  </programme>
+  <programme channel="cinemaone" start="20261218080000 -0800" stop="20261218100000 -0800">
+    <title lang="en">Kusina Kings (2018)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261218081500 -0800" stop="20261218084500 -0800">
     <title lang="zh">Agripreneur</title>
@@ -28680,14 +28680,14 @@
     <title lang="en">One Balita Pilipinas</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261218100000 -0800" stop="20261218120000 -0800">
-    <title lang="en">Super Noypi (2006)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261218100000 -0800" stop="20261218103000 -0800">
     <title lang="zh">Saksi</title>
     <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
     <date>2026-12-19</date>
+  </programme>
+  <programme channel="cinemaone" start="20261218100000 -0800" stop="20261218120000 -0800">
+    <title lang="en">Super Noypi (2006)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20261218102000 -0800" stop="20261218110000 -0800">
     <title lang="en">Got to Believe</title>
@@ -28707,31 +28707,36 @@
     <title lang="en">Totoy Bato</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="tfc" start="20261218110000 -0800" stop="20261218113000 -0800">
-    <title lang="en">TFC Kids' Zone</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="gma_news_tv_410428" start="20261218110000 -0800" stop="20261218113000 -0800">
     <title lang="zh">Balitang Bisdak</title>
     <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
     <date>2026-12-19</date>
   </programme>
+  <programme channel="tfc" start="20261218110000 -0800" stop="20261218113000 -0800">
+    <title lang="en">TFC Kids' Zone</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
   <programme channel="kapatid_tv5" start="20261218113000 -0800" stop="20261218120000 -0800">
     <title lang="en">Nina Nino</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
-  </programme>
-  <programme channel="tfc" start="20261218113000 -0800" stop="20261218120000 -0800">
-    <title lang="en">Oh MY Gan!</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261218113000 -0800" stop="20261218120000 -0800">
     <title lang="zh">One North Central Luzon</title>
     <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
     <date>2026-12-19</date>
   </programme>
+  <programme channel="tfc" start="20261218113000 -0800" stop="20261218120000 -0800">
+    <title lang="en">Oh MY Gan!</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
   <programme channel="kapatid_tv5" start="20261218120000 -0800" stop="20261218143000 -0800">
     <title lang="en">Eat Bulaga</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20261218120000 -0800" stop="20261218124500 -0800">
+    <title lang="zh">One Mindanao</title>
+    <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
+    <date>2026-12-19</date>
   </programme>
   <programme channel="cinemaone" start="20261218120000 -0800" stop="20261218140000 -0800">
     <title lang="en">Nandito Ako Nagmamahal Sa'Yo (2009)</title>
@@ -28740,11 +28745,6 @@
   <programme channel="tfc" start="20261218120000 -0800" stop="20261218140000 -0800">
     <title lang="en">It's Showtime</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="gma_news_tv_410428" start="20261218120000 -0800" stop="20261218124500 -0800">
-    <title lang="zh">One Mindanao</title>
-    <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
-    <date>2026-12-19</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261218123000 -0800" stop="20261218131500 -0800">
     <title lang="zh">My Father's Wife</title>
@@ -28895,6 +28895,11 @@
     <title lang="en">Eat Bulaga</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261218200000 -0800" stop="20261218210000 -0800">
+    <title lang="zh">Pickle Yard Conference League Season 2</title>
+    <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
+    <date>2026-12-19</date>
+  </programme>
   <programme channel="cinemaone" start="20261218200000 -0800" stop="20261218220000 -0800">
     <title lang="en">Super Noypi (2006)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -28902,11 +28907,6 @@
   <programme channel="tfc" start="20261218200000 -0800" stop="20261218204000 -0800">
     <title lang="en">Sigabo</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="gma_news_tv_410428" start="20261218200000 -0800" stop="20261218210000 -0800">
-    <title lang="zh">Pickle Yard Conference League Season 2</title>
-    <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
-    <date>2026-12-19</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261218203000 -0800" stop="20261218211500 -0800">
     <title lang="zh">i-Listen</title>
@@ -29054,6 +29054,11 @@
     <desc>A fantasy-anthology series where Lola Goreng and her grandchildren share magical stories that teach values and life lessons to children and families.</desc>
     <date>2026-12-19</date>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20261219040000 -0800" stop="20261219044500 -0800">
+    <title lang="zh">Balitang Bisdak</title>
+    <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
+    <date>2026-12-19</date>
+  </programme>
   <programme channel="cinemaone" start="20261219040000 -0800" stop="20261219060000 -0800">
     <title lang="en">Pinulot ka Lang sa Lupa (1987)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -29061,11 +29066,6 @@
   <programme channel="tfc" start="20261219040000 -0800" stop="20261219045000 -0800">
     <title lang="en">The B Side</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="gma_news_tv_410428" start="20261219040000 -0800" stop="20261219044500 -0800">
-    <title lang="zh">Balitang Bisdak</title>
-    <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
-    <date>2026-12-19</date>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261219043000 -0800" stop="20261219051500 -0800">
     <title lang="zh">Wish Ko Lang</title>
@@ -29103,14 +29103,14 @@
     <title lang="en">Gen Z</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261219060000 -0800" stop="20261219080000 -0800">
-    <title lang="en">Yamashita: The Tiger's Treasure (2001)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261219060000 -0800" stop="20261219064500 -0800">
     <title lang="zh">I Juander</title>
     <desc>A magazine program that delves deep into different aspects of Filipino culture to gain better understanding of traditions, folklore, cuisine, and also demystifying old beliefs and mysteries.</desc>
     <date>2026-12-19</date>
+  </programme>
+  <programme channel="cinemaone" start="20261219060000 -0800" stop="20261219080000 -0800">
+    <title lang="en">Yamashita: The Tiger's Treasure (2001)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261219061500 -0800" stop="20261219064500 -0800">
     <title lang="zh">Ratsada Balita</title>
