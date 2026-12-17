@@ -78,11 +78,11 @@ def should_refresh_clickthecity(now):
     )
     if not overnight:
         return True
-    # GitHub Actions scheduled jobs commonly start several minutes after
-    # the cron boundary. Accept the first 20 minutes of an even-hour window;
-    # requiring minute == 0 silently skipped every overnight poll when the
-    # runner started at :03, :07, etc., allowing the 3-hour watchdog to expire.
-    return local_now.minute <= 20 and local_now.hour % 2 == 0
+    # The workflow runs every 30 minutes. Overnight, only the :30 cron
+    # invocation is the designated two-hour poll; GitHub runners often start
+    # it around :40-:45. The :00 invocation must remain skipped to avoid
+    # duplicate polls. Accept any delayed start in the second half-hour.
+    return local_now.minute >= 30 and local_now.hour % 2 == 0
 
 
 
