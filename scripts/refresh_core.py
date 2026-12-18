@@ -20,6 +20,9 @@ from typing import Callable, Mapping, Protocol
 from zoneinfo import ZoneInfo
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
+from urllib.error import HTTPError, URLError
+from email.utils import parsedate_to_datetime
+from time import sleep
 import xml.etree.ElementTree as ET
 
 
@@ -101,9 +104,63 @@ class FileEpgStore:
             raise
 
 
+def _retry_after_seconds(error: HTTPError) -> float | None:
+    """Parse Retry-After as seconds or an HTTP date; return None if absent/invalid."""
+    value = error.headers.get("Retry-After") if error.headers else None
+    if not value:
+        return None
+    try:
+        return max(0.0, float(value.strip()))
+    except (TypeError, ValueError):
+        try:
+            retry_at = parsedate_to_datetime(value)
+            if retry_at.tzinfo is None:
+                retry_at = retry_at.replace(tzinfo=timezone.utc)
+            return max(0.0, (retry_at - datetime.now(timezone.utc)).total_seconds())
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+
 def urllib_http_get(request: Request, timeout: int) -> bytes:
-    with urlopen(request, timeout=timeout) as response:
-        return response.read()
+    """Fetch with bounded transient-error retries and provider Retry-After support.
+
+    Permanent HTTP errors are never retried. A provider asking for a long cooldown
+    is deferred to the next scheduled run instead of being hammered or blocking a
+    GitHub Actions runner for several minutes.
+    """
+    retryable_statuses = {408, 425, 429, 500, 502, 503, 504}
+    backoff_seconds = (1.0, 3.0)
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                return response.read()
+        except HTTPError as exc:
+            if exc.code not in retryable_statuses or attempt == 2:
+                raise
+            retry_after = _retry_after_seconds(exc)
+            if retry_after is not None and retry_after > 60:
+                exc.close()
+                raise RuntimeError(
+                    f"Source returned HTTP {exc.code} with Retry-After={retry_after:.0f}s; "
+                    "deferring this source to the next scheduled refresh."
+                ) from exc
+            delay = max(backoff_seconds[attempt], retry_after or 0.0)
+            exc.close()
+            print(
+                f"Transient source HTTP {exc.code}; retry {attempt + 2}/3 "
+                f"after {delay:.1f}s."
+            )
+            sleep(delay)
+        except (URLError, TimeoutError, OSError) as exc:
+            if attempt == 2:
+                raise
+            delay = backoff_seconds[attempt]
+            print(
+                f"Transient source network error ({exc}); retry {attempt + 2}/3 "
+                f"after {delay:.1f}s."
+            )
+            sleep(delay)
+    raise RuntimeError("Source request exhausted its bounded retry policy.")
 
 
 def utc_clock() -> datetime:

@@ -36,6 +36,35 @@ class MemoryStore:
 
 
 class RefreshCoreTests(unittest.TestCase):
+    def test_http_get_retries_transient_server_error_then_succeeds(self):
+        from io import BytesIO
+        from urllib.error import HTTPError
+        from unittest.mock import patch
+        from scripts.refresh_core import urllib_http_get
+
+        error = HTTPError("https://example.test/feed", 503, "Unavailable", {}, None)
+        response = BytesIO(b"verified feed")
+        response.status = 200
+        with patch("scripts.refresh_core.urlopen", side_effect=[error, response]) as get:
+            with patch("scripts.refresh_core.sleep") as pause:
+                payload = urllib_http_get(Request("https://example.test/feed"), 10)
+        self.assertEqual(payload, b"verified feed")
+        self.assertEqual(get.call_count, 2)
+        pause.assert_called_once_with(1.0)
+
+    def test_http_get_does_not_retry_permanent_client_error(self):
+        from urllib.error import HTTPError
+        from unittest.mock import patch
+        from scripts.refresh_core import urllib_http_get
+
+        error = HTTPError("https://example.test/feed", 404, "Not Found", {}, None)
+        with patch("scripts.refresh_core.urlopen", side_effect=error) as get:
+            with patch("scripts.refresh_core.sleep") as pause:
+                with self.assertRaises(HTTPError):
+                    urllib_http_get(Request("https://example.test/feed"), 10)
+        get.assert_called_once()
+        pause.assert_not_called()
+
     def test_factory_rejects_unknown_family(self):
         http = FakeHttp()
         clock = lambda: datetime(2026, 1, 1, tzinfo=timezone.utc)
