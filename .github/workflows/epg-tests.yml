@@ -9,6 +9,7 @@ on:
       - "scripts/**"
       - "tests/**"
       - ".github/workflows/epg-tests.yml"
+      - ".github/workflows/daily-epg.yml"
 
 permissions:
   contents: read
