@@ -8,8 +8,8 @@ on:
       - fix/freshness-worker-and-ctc-network-diagnostics
       - fix/production-integrity-and-coverage-gates
   schedule:
-    # Poll ClickTheCity every 30 minutes because publication time is unpredictable.
-    - cron: "*/30 * * * *"
+    # Keep the 30-minute cadence, offset from the top of the hour to reduce GitHub schedule congestion.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
   # Merged fixes on main also trigger the production refresh via push.
 
