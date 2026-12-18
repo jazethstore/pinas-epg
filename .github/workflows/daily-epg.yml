@@ -51,12 +51,12 @@ jobs:
               output.write(f"active={str(active).lower()}\n")
           PY
       - name: Install Chromium fallback for JavaScript-rendered ClickTheCity schedules
-        if: github.event_name != 'schedule' || steps.refresh_window.outputs.active == 'true'
+        if: github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true'
         run: |
           python -m pip install --upgrade pip playwright
           python -m playwright install chromium
       - name: Test, probe, refresh and publish successful channel updates
-        if: github.event_name != 'schedule' || steps.refresh_window.outputs.active == 'true'
+        if: github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true'
         env:
           PYTHONUNBUFFERED: "1"
         shell: bash
@@ -116,10 +116,10 @@ jobs:
             exit 1
           fi
       - name: Enforce final future coverage for continuous ClickTheCity channels
-        if: always() && (github.event_name != 'schedule' || steps.refresh_window.outputs.active == 'true')
+        if: always() && (github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true')
         run: python scripts/validate_production_coverage.py pinas_epg001.xml
       - name: Verify Cloudflare EPG feed exactly matches published GMA, GTV, Kapatid TV5, Cinema One and TFC XML
-        if: always() && github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || steps.refresh_window.outputs.active == 'true')
+        if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true')
         env:
           EPG_WORKER_URL: https://pinasepg.jazethstore.workers.dev/epg.xml
         run: |
@@ -228,7 +228,7 @@ jobs:
               raise SystemExit(f"Cloudflare EPG Worker verification failed: {last_error}")
           PY
       - name: Preserve ClickTheCity probe report
-        if: always() && (github.event_name != 'schedule' || steps.refresh_window.outputs.active == 'true')
+        if: always() && (github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true')
         uses: actions/upload-artifact@v4
         with:
           name: clickthecity-legacy-probe
@@ -236,7 +236,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Preserve updater success/error log
-        if: always() && (github.event_name != 'schedule' || steps.refresh_window.outputs.active == 'true')
+        if: always() && (github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true')
         uses: actions/upload-artifact@v4
         with:
           name: updater-run-log
@@ -244,7 +244,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Preserve test, probe, updater and validation diagnostics
-        if: always() && (github.event_name != 'schedule' || steps.refresh_window.outputs.active == 'true')
+        if: always() && (github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true')
         uses: actions/upload-artifact@v4
         with:
           name: epg-run-diagnostics
