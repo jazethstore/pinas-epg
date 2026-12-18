@@ -45,9 +45,9 @@ class RefreshCoreTests(unittest.TestCase):
         error = HTTPError("https://example.test/feed", 503, "Unavailable", {}, None)
         response = BytesIO(b"verified feed")
         response.status = 200
-        with patch("scripts.refresh_core.urlopen", side_effect=[error, response]) as get, \\
-             patch("scripts.refresh_core.sleep") as pause:
-            payload = urllib_http_get(Request("https://example.test/feed"), 10)
+        with patch("scripts.refresh_core.urlopen", side_effect=[error, response]) as get:
+            with patch("scripts.refresh_core.sleep") as pause:
+                payload = urllib_http_get(Request("https://example.test/feed"), 10)
         self.assertEqual(payload, b"verified feed")
         self.assertEqual(get.call_count, 2)
         pause.assert_called_once_with(1.0)
@@ -58,10 +58,10 @@ class RefreshCoreTests(unittest.TestCase):
         from scripts.refresh_core import urllib_http_get
 
         error = HTTPError("https://example.test/feed", 404, "Not Found", {}, None)
-        with patch("scripts.refresh_core.urlopen", side_effect=error) as get, \\
-             patch("scripts.refresh_core.sleep") as pause:
-            with self.assertRaises(HTTPError):
-                urllib_http_get(Request("https://example.test/feed"), 10)
+        with patch("scripts.refresh_core.urlopen", side_effect=error) as get:
+            with patch("scripts.refresh_core.sleep") as pause:
+                with self.assertRaises(HTTPError):
+                    urllib_http_get(Request("https://example.test/feed"), 10)
         get.assert_called_once()
         pause.assert_not_called()
 
