@@ -35,24 +35,25 @@ jobs:
           python-version: "3.12"
       - name: Determine Los Angeles monitoring window
         id: refresh_window
-        if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'schedule'
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.event != 'workflow_dispatch'
         env:
           REFRESH_TRIGGERED_AT: ${{ github.event.workflow_run.created_at }}
         run: |
           python - <<'PY'
           import os
           from datetime import datetime
+          from zoneinfo import ZoneInfo
           from scripts.schedule_window import is_active_refresh_window
 
           triggered_at = datetime.fromisoformat(
               os.environ["REFRESH_TRIGGERED_AT"].replace("Z", "+00:00")
           )
           active = is_active_refresh_window(triggered_at)
-          print(f"Scheduled refresh trigger time in Los Angeles: {triggered_at.astimezone().isoformat()}")
+          print(f"Scheduled refresh trigger time in Los Angeles: {triggered_at.astimezone(ZoneInfo(\"America/Los_Angeles\")):%Y-%m-%d %H:%M %Z}")
           print("Scheduled monitoring window: 09:00-21:00 America/Los_Angeles")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"active={str(active).lower()}\n")
           PY
       - name: Report future programme coverage for all configured channels
-        if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'schedule' || steps.refresh_window.outputs.active == 'true'
+        if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true'
         run: python scripts/source_watchdog.py
