@@ -48,7 +48,7 @@ jobs:
           print(f"Los Angeles local time: {now:%Y-%m-%d %H:%M %Z}")
           print("Scheduled monitoring window: 09:00-21:00 America/Los_Angeles")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"active={str(active).lower()}\\n")
+              output.write(f"active={str(active).lower()}\n")
           PY
       - name: Report future programme coverage for all configured channels
         if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'schedule' || steps.refresh_window.outputs.active == 'true'
