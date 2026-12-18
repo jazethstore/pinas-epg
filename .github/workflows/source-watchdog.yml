@@ -41,9 +41,10 @@ jobs:
           import os
           from datetime import datetime
           from zoneinfo import ZoneInfo
+          from scripts.schedule_window import is_active_refresh_window
 
           now = datetime.now(ZoneInfo("America/Los_Angeles"))
-          active = 9 <= now.hour < 21
+          active = is_active_refresh_window(now)
           print(f"Los Angeles local time: {now:%Y-%m-%d %H:%M %Z}")
           print("Scheduled monitoring window: 09:00-21:00 America/Los_Angeles")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
