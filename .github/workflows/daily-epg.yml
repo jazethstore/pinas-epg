@@ -48,7 +48,7 @@ jobs:
           print("Scheduled refresh window: 09:00-21:00 America/Los_Angeles")
           print(f"Refresh active: {active}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"active={str(active).lower()}\\n")
+              output.write(f"active={str(active).lower()}\n")
           PY
       - name: Install Chromium fallback for JavaScript-rendered ClickTheCity schedules
         if: github.event_name != 'schedule' || steps.refresh_window.outputs.active == 'true'
