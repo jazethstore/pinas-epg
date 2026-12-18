@@ -138,9 +138,11 @@ jobs:
           fi
           echo "All required channel refreshes succeeded."
       - name: Enforce final future coverage for continuous ClickTheCity channels
+        id: coverage
         if: always() && (github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true')
         run: python scripts/validate_production_coverage.py pinas_epg001.xml
       - name: Verify Cloudflare EPG feed exactly matches published GMA, GTV, Kapatid TV5, Cinema One and TFC XML
+        id: worker
         if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true')
         env:
           EPG_WORKER_URL: https://pinasepg.jazethstore.workers.dev/epg.xml
