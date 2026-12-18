@@ -4,11 +4,13 @@ on:
   push:
     branches:
       - fix/permanent-source-ban-watchdog
+      - fix/git-transport-retries-and-run-outcomes
   pull_request:
     paths:
       - "scripts/**"
       - "tests/**"
       - ".github/workflows/epg-tests.yml"
+      - ".github/workflows/daily-epg.yml"
 
 permissions:
   contents: read

@@ -72,39 +72,61 @@ jobs:
           python -m pip install --upgrade pip playwright
           python -m playwright install chromium
       - name: Test, probe, refresh and publish successful channel updates
+        id: refresh
         if: github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true'
         env:
           PYTHONUNBUFFERED: "1"
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p diagnostics
+          echo "xml_changed=false" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          updater_succeeded=0
-          mkdir -p diagnostics
+
+          retry_git() {
+            label="$1"
+            shift
+            for attempt in 1 2 3; do
+              if "$@"; then
+                echo "${label} succeeded on attempt ${attempt}/3."
+                return 0
+              else
+                status=$?
+                echo "::warning title=Transient Git transport failure::${label} attempt ${attempt}/3 failed with exit code ${status}."
+                if [ "$attempt" -eq 3 ]; then
+                  echo "::error title=Git transport unavailable::${label} failed after three bounded attempts."
+                  return "$status"
+                fi
+                sleep $((attempt * 10))
+              fi
+            done
+          }
+
           python -m unittest discover -s tests -v 2>&1 | tee diagnostics/tests.log
           python scripts/clickthecity_probe.py 2>&1 | tee diagnostics/probe.log
 
-          # Run the coordinated refresh once. Transport-level retries live in
-          # the shared HTTP adapter and apply only to the failing request. Re-running
-          # the entire updater four times re-fetches healthy providers and can amplify
-          # upstream throttling; failed channels retain last-known-good XML and are
-          # retried on the next scheduled poll.
-          git fetch origin "$GITHUB_REF_NAME"
+          # Retry GitHub transport operations independently. A temporary GitHub
+          # fetch outage must not abort the entire refresh after a single timeout.
+          retry_git "Git fetch" git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 fetch --no-tags origin "$GITHUB_REF_NAME"
           git reset --hard "origin/$GITHUB_REF_NAME"
 
+          # Run the coordinated updater once. Bounded retries are request-scoped
+          # in the shared HTTP adapter; healthy providers are not re-fetched.
           set +e
           EPG_ENABLE_CLICKTHECITY_LEGACY_POST=0 python scripts/update_epg.py 2>&1 | tee diagnostics/updater.log
           updater_status=${PIPESTATUS[0]}
           set -e
 
-          # Validate and publish any successful sibling-channel updates even when
-          # another provider failed. Never weaken validation or publish malformed XML.
+          # Validate XML even when one provider failed so valid sibling-channel
+          # updates can be safely published. The production coverage gate remains
+          # a separate mandatory step and is never weakened.
           python scripts/validate_epg.py pinas_epg001.xml 2>&1 | tee diagnostics/validate.log
           if ! git diff --quiet -- pinas_epg001.xml source_freshness.json; then
             git add pinas_epg001.xml source_freshness.json
             git commit -m "EPG refresh and source freshness (every 30 minutes, UTC)"
-            git push origin HEAD:"$GITHUB_REF_NAME"
+            retry_git "Git push" git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 push origin HEAD:"$GITHUB_REF_NAME"
+            echo "xml_changed=true" >> "$GITHUB_OUTPUT"
             echo "Published validated updates from successful channels."
           else
             echo "No XML or source-freshness changes on this run."
@@ -227,6 +249,94 @@ jobs:
           else:
               raise SystemExit(f"Cloudflare EPG Worker verification failed: {last_error}")
           PY
+      - name: Write durable EPG run outcome
+        id: run_outcome
+        if: always()
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          HEAD_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+          REFRESH_WINDOW_ACTIVE: ${{ steps.refresh_window.outputs.active }}
+          REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
+          REFRESH_XML_CHANGED: ${{ steps.refresh.outputs.xml_changed }}
+          COVERAGE_OUTCOME: ${{ steps.coverage.outcome }}
+          WORKER_OUTCOME: ${{ steps.worker.outcome }}
+          IS_MAIN: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+
+          event = os.environ["EVENT_NAME"]
+          active = os.environ.get("REFRESH_WINDOW_ACTIVE", "").lower() == "true"
+          manual = event == "workflow_dispatch"
+          refresh_ran = manual or active
+          refresh = os.environ.get("REFRESH_OUTCOME") or "skipped"
+          coverage = os.environ.get("COVERAGE_OUTCOME") or "skipped"
+          worker = os.environ.get("WORKER_OUTCOME") or "skipped"
+          is_main = os.environ.get("IS_MAIN", "").lower() == "true"
+
+          if not refresh_ran:
+              outcome = "skipped_outside_window"
+          elif refresh != "success":
+              outcome = "refresh_failed"
+          elif coverage != "success":
+              outcome = "coverage_failed"
+          elif is_main and worker != "success":
+              outcome = "worker_verification_failed"
+          else:
+              outcome = "refresh_succeeded"
+
+          now = datetime.now(timezone.utc)
+          local = now.astimezone(ZoneInfo("America/Los_Angeles"))
+          report = {
+              "outcome": outcome,
+              "event": event,
+              "run_id": int(os.environ["RUN_ID"]),
+              "run_attempt": int(os.environ["RUN_ATTEMPT"]),
+              "ref": os.environ["REF_NAME"],
+              "head_sha": os.environ["HEAD_SHA"],
+              "created_at_utc": now.isoformat(),
+              "created_at_los_angeles": local.isoformat(),
+              "refresh_window_active": active,
+              "refresh_attempted": refresh_ran,
+              "xml_changed": os.environ.get("REFRESH_XML_CHANGED", "").lower() == "true",
+              "steps": {
+                  "refresh": refresh,
+                  "coverage": coverage,
+                  "worker_verification": worker if is_main else "not_required_non_main_ref"
+              },
+              "policy": {
+                  "coverage_gate_hours": 3,
+                  "last_known_good_preserved": True,
+                  "fabricated_programmes_allowed": False
+              }
+          }
+          os.makedirs("diagnostics", exist_ok=True)
+          with open("diagnostics/run_outcome.json", "w", encoding="utf-8") as stream:
+              json.dump(report, stream, indent=2)
+              stream.write("\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## EPG run outcome\n\n")
+              summary.write(f"- **Outcome:** `{outcome}`\n")
+              summary.write(f"- Refresh attempted: `{refresh_ran}`\n")
+              summary.write(f"- XML changed: `{report['xml_changed']}`\n")
+              summary.write(f"- Refresh / coverage / Worker: `{refresh}` / `{coverage}` / `{worker}`\n")
+              summary.write("- Overnight skips are recorded as skips, never as successful refreshes.\n")
+          print(json.dumps(report, indent=2))
+          PY
+      - name: Preserve EPG run outcome
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: epg-run-outcome
+          path: diagnostics/run_outcome.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Preserve ClickTheCity probe report
         if: always() && (github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true')
         uses: actions/upload-artifact@v4
@@ -240,7 +350,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: updater-run-log
-          path: diagnostics/updater-attempt-*.log
+          path: diagnostics/updater.log
           if-no-files-found: warn
           retention-days: 30
       - name: Preserve test, probe, updater and validation diagnostics
