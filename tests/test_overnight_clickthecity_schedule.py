@@ -12,26 +12,12 @@ def la_time(hour, minute=0):
     return datetime(2026, 12, 16, hour, minute, tzinfo=LA).astimezone(timezone.utc)
 
 
-class OvernightClickTheCityScheduleTests(unittest.TestCase):
-    def test_daytime_uses_normal_thirty_minute_cadence(self):
-        for hour, minute in ((9, 0), (12, 30), (20, 30), (21, 0)):
+class ClickTheCityManualRefreshTests(unittest.TestCase):
+    def test_manual_and_push_refreshes_are_not_time_throttled(self):
+        for hour, minute in ((0, 30), (6, 45), (8, 59), (9, 0),
+                             (20, 59), (21, 0), (23, 30)):
             with self.subTest(hour=hour, minute=minute):
                 self.assertTrue(should_refresh_clickthecity(la_time(hour, minute)))
-
-    def test_overnight_accepts_delayed_second_half_hour_invocation(self):
-        # Workflow cron is */30. Overnight, the :00 invocation is skipped
-        # and the :30 invocation is accepted despite runner startup delay.
-        for hour, minute in ((22, 30), (22, 42), (22, 50), (0, 31), (0, 59),
-                             (2, 42), (4, 45), (6, 50), (8, 59)):
-            with self.subTest(hour=hour, minute=minute):
-                self.assertTrue(should_refresh_clickthecity(la_time(hour, minute)))
-
-    def test_overnight_skips_top_of_hour_early_and_odd_hours(self):
-        for hour, minute in ((22, 0), (22, 12), (22, 29), (23, 42),
-                             (0, 0), (0, 12), (1, 42), (3, 42), (5, 42),
-                             (7, 42), (8, 0), (8, 12), (8, 29)):
-            with self.subTest(hour=hour, minute=minute):
-                self.assertFalse(should_refresh_clickthecity(la_time(hour, minute)))
 
 
 if __name__ == "__main__":
