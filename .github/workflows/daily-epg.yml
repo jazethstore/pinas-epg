@@ -50,6 +50,22 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"active={str(active).lower()}\n")
           PY
+      - name: Explain intentional overnight skip
+        if: github.event_name != 'workflow_dispatch' && steps.refresh_window.outputs.active != 'true'
+        run: |
+          {
+            echo "## EPG refresh intentionally paused"
+            echo
+            echo "This scheduled/push run did not refresh or publish XML because the Los Angeles local time is outside the configured 09:00-21:00 refresh window."
+            echo
+            echo "- Local timezone: America/Los_Angeles"
+            echo "- Automatic refresh window: 09:00 inclusive to 21:00 exclusive"
+            echo "- No channel data was changed by this run."
+            echo "- A manual workflow dispatch remains available at any hour."
+            echo
+            echo "This is an intentional pause, not a successful data refresh. Check the next in-window run for actual refresh, validation, publication, and Worker verification."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=EPG refresh paused::Outside 09:00-21:00 America/Los_Angeles; refresh and publish steps were intentionally skipped."
       - name: Install Chromium fallback for JavaScript-rendered ClickTheCity schedules
         if: github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true'
         run: |
