@@ -29202,6 +29202,10 @@
   <programme channel="gmapinoytv_asia" start="20261218072700 -0800" stop="20261218080700 -0800">
     <title>Family Feud</title>
   </programme>
+  <programme channel="pbo" start="20261218073000 -0800" stop="20261218093000 -0800">
+    <title lang="en">Nokturno</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
+  </programme>
   <programme channel="tfc" start="20261218073000 -0800" stop="20261218090000 -0800">
     <title lang="en">TV Patrol Global Edition</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -29255,6 +29259,10 @@
   </programme>
   <programme channel="gmapinoytv_asia" start="20261218092200 -0800" stop="20261218095700 -0800">
     <title>Delivery Boi</title>
+  </programme>
+  <programme channel="pbo" start="20261218093000 -0800" stop="20261218114500 -0800">
+    <title lang="en">Lastikman: Unang Banat</title>
+    <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
   <programme channel="tfc" start="20261218094000 -0800" stop="20261218102000 -0800">
     <title lang="en">The General's Daughter</title>
