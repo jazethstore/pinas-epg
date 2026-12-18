@@ -65,24 +65,13 @@ def fmt_dt(dt):
 
 
 def should_refresh_clickthecity(now):
-    """Throttle ClickTheCity to even-hour checks overnight in Los Angeles.
+    """Allow explicit/manual runs to refresh at any time.
 
-    Normal cadence remains every 30 minutes from 09:00 through 21:00.
-    Between 21:00 and 09:00, refresh at 22:00, 00:00, 02:00, 04:00,
-    06:00, and 08:00 local time. ZoneInfo handles PST/PDT transitions.
+    Scheduled production runs are paused by the GitHub Actions workflow from
+    21:00 through 08:59 America/Los_Angeles. Keeping this function permissive
+    prevents a manual dispatch or a code push from silently skipping CTC.
     """
-    local_now = now.astimezone(LA)
-    local_time = local_now.time().replace(tzinfo=None)
-    overnight = local_time > datetime.strptime("21:00", "%H:%M").time() or (
-        local_time < datetime.strptime("09:00", "%H:%M").time()
-    )
-    if not overnight:
-        return True
-    # The workflow runs every 30 minutes. Overnight, only the :30 cron
-    # invocation is the designated two-hour poll; GitHub runners often start
-    # it around :40-:45. The :00 invocation must remain skipped to avoid
-    # duplicate polls. Accept any delayed start in the second half-hour.
-    return local_now.minute >= 30 and local_now.hour % 2 == 0
+    return True
 
 
 
