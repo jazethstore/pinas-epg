@@ -49,7 +49,7 @@ jobs:
               os.environ["REFRESH_TRIGGERED_AT"].replace("Z", "+00:00")
           )
           active = is_active_refresh_window(triggered_at)
-          print(f"Scheduled refresh trigger time in Los Angeles: {triggered_at.astimezone(ZoneInfo(\"America/Los_Angeles\")):%Y-%m-%d %H:%M %Z}")
+          print(f"Scheduled refresh trigger time in Los Angeles: {triggered_at.astimezone(ZoneInfo('America/Los_Angeles')):%Y-%m-%d %H:%M %Z}")
           print("Scheduled monitoring window: 09:00-21:00 America/Los_Angeles")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"active={str(active).lower()}\n")
