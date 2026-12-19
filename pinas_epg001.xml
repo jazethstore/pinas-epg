@@ -30374,13 +30374,13 @@
     <title lang="en">Imortal</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261219100000 -0800" stop="20261219120000 -0800">
-    <title lang="en">Daddy O! Baby O! (2000)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261219100000 -0800" stop="20261219110000 -0800">
     <title lang="en">Viral Scandal</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261219100000 -0800" stop="20261219120000 -0800">
+    <title lang="en">Daddy O! Baby O! (2000)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="viva_cinema" start="20261219101500 -0800" stop="20261219120000 -0800">
     <title lang="en">Starlet</title>
