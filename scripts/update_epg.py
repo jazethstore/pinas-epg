@@ -496,6 +496,7 @@ def require_future_coverage(
     rows, now, hours=3, gap_minutes=5, *,
     allow_gma_daily_signon=False, allow_kapamilya_daily_signon=False,
     allow_tv5_daily_signon=False, allow_pbo_daily_signon=False,
+    allow_gtv_0600_daily_signon=False,
 ):
     """Require three hours of listed programmes, with exact daily sign-on exceptions.
 
@@ -529,6 +530,8 @@ def require_future_coverage(
         permitted_signons = []
         if allow_gma_daily_signon:
             permitted_signons.append((5, 30, "GMA/GTV"))
+        if allow_gtv_0600_daily_signon:
+            permitted_signons.append((6, 0, "GTV 06:00"))
         if allow_kapamilya_daily_signon:
             permitted_signons.append((2, 0, "Kapamilya Channel"))
         if allow_tv5_daily_signon:
@@ -1856,6 +1859,7 @@ def refresh_clickthecity_channel_with_coverage(
             )
 
         allow_daily_signon = channel_id in {"gma", "gtv"}
+        allow_gtv_0600_signon = channel_id == "gtv"
         allow_kapamilya_signon = channel_id == "kapamilya_channel"
         allow_tv5_signon = channel_id == "tv5"
         allow_pbo_signon = channel_id == "pbo"
@@ -1871,6 +1875,7 @@ def refresh_clickthecity_channel_with_coverage(
         require_future_coverage(
             source_real_rows, clock(), hours=3, gap_minutes=5,
             allow_gma_daily_signon=allow_daily_signon,
+            allow_gtv_0600_daily_signon=allow_gtv_0600_signon,
             allow_kapamilya_daily_signon=allow_kapamilya_signon,
             allow_tv5_daily_signon=allow_tv5_signon,
             allow_pbo_daily_signon=allow_pbo_signon,
@@ -1888,6 +1893,7 @@ def refresh_clickthecity_channel_with_coverage(
         require_future_coverage(
             combined_real_rows, clock(), hours=3, gap_minutes=5,
             allow_gma_daily_signon=allow_daily_signon,
+            allow_gtv_0600_daily_signon=allow_gtv_0600_signon,
             allow_kapamilya_daily_signon=allow_kapamilya_signon,
             allow_tv5_daily_signon=allow_tv5_signon,
             allow_pbo_daily_signon=allow_pbo_signon,

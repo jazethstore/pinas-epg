@@ -78,6 +78,47 @@ class RefreshRuntimeRegressionTests(unittest.TestCase):
             for call in output.call_args_list
         ))
 
+    def test_gtv_daily_signon_allows_only_exact_0600_manila_start(self):
+        manila = update_epg.ZoneInfo("Asia/Manila")
+        now = datetime(2026, 12, 19, 5, 39, tzinfo=manila)
+        starts = [
+            datetime(2026, 12, 19, 6, 0, tzinfo=manila),
+            datetime(2026, 12, 19, 7, 0, tzinfo=manila),
+            datetime(2026, 12, 19, 8, 0, tzinfo=manila),
+        ]
+        rows = [
+            programme("gtv", starts[0], starts[1], "Verified first listing"),
+            programme("gtv", starts[1], starts[2], "Verified second listing"),
+            programme(
+                "gtv", starts[2],
+                datetime(2026, 12, 19, 9, 0, tzinfo=manila),
+                "Verified third listing",
+            ),
+        ]
+        with patch("builtins.print") as output:
+            update_epg.require_future_coverage(
+                rows, now, hours=3, gap_minutes=5,
+                allow_gtv_0600_daily_signon=True,
+            )
+        self.assertTrue(any(
+            "06:00 Asia/Manila" in str(call.args[0])
+            for call in output.call_args_list
+        ))
+
+    def test_gtv_0600_signon_rejects_non_exact_start(self):
+        manila = update_epg.ZoneInfo("Asia/Manila")
+        now = datetime(2026, 12, 19, 5, 39, tzinfo=manila)
+        start = datetime(2026, 12, 19, 6, 1, tzinfo=manila)
+        rows = [programme(
+            "gtv", start, start + update_epg.timedelta(hours=3),
+            "Unverified later listing",
+        )]
+        with self.assertRaisesRegex(RuntimeError, "gap before the next listing"):
+            update_epg.require_future_coverage(
+                rows, now, hours=3, gap_minutes=5,
+                allow_gtv_0600_daily_signon=True,
+            )
+
     def test_kapamilya_daily_signon_allows_only_exact_0200_manila_start(self):
         manila = update_epg.ZoneInfo("Asia/Manila")
         now = datetime(2026, 11, 23, 0, 24, tzinfo=manila)

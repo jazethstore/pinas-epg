@@ -26,7 +26,10 @@ POLICY = {
     "solar_flix": {},
     "viva_cinema": {},
     "gma": {"allow_gma_daily_signon": True},
-    "gtv": {"allow_gma_daily_signon": True},
+    "gtv": {
+        "allow_gma_daily_signon": True,
+        "allow_gtv_0600_daily_signon": True,
+    },
     "tv5": {"allow_tv5_daily_signon": True},
     "jeepney_tv": {},
 }
