@@ -31619,13 +31619,13 @@
     <desc>The show features scientific experiments and explores different scientific facts and theories surrounding everyday events presented in magical manner. The show also features some cosplay pictures by different cosplayers.</desc>
     <date>2026-12-21</date>
   </programme>
-  <programme channel="cinemaone" start="20261220150000 -0800" stop="20261220170000 -0800">
-    <title lang="en">Open (2025)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261220150000 -0800" stop="20261220160000 -0800">
     <title lang="en">The B Side</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261220150000 -0800" stop="20261220170000 -0800">
+    <title lang="en">Open (2025)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261220153000 -0800" stop="20261220184500 -0800">
     <title lang="zh">DOBOL B TV</title>
