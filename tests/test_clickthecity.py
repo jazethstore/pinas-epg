@@ -451,7 +451,7 @@ Slam Dunk
         self.assertEqual(news_rows[0].findtext("title"), "Late listing")
         self.assertEqual(len(root.findall("programme[@channel='gma_life_tv_410427']")), 3)
 
-    def test_nonempty_incomplete_structured_api_still_tries_dated_page_fallback(self):
+    def test_nonempty_structured_api_is_authoritative_even_when_shorter_than_page(self):
         import json
         from types import SimpleNamespace
         payload = {
@@ -489,13 +489,9 @@ Today's Programs
             "https://www.clickthecity.com/tv/channels/pbo",
             minimum_rows=1, source=source, clock=lambda: now,
         )
-        self.assertTrue(source.page_requested)
-        self.assertEqual([row[1] for row in rows], [
-            "First verified page show",
-            "Second verified page show",
-            "Third verified page show",
-        ])
-        self.assertIsNone(rows[-1][2])
+        self.assertFalse(source.page_requested)
+        self.assertEqual([row[1] for row in rows], ["API fragment one"])
+        self.assertIsNotNone(rows[0][2])
 
     def test_dated_page_fallback_does_not_reject_verified_rows_below_diagnostic_minimum(self):
         from types import SimpleNamespace
@@ -520,7 +516,7 @@ Today's Programs
         ])
         self.assertIsNone(rows[-1][2])
 
-    def test_empty_structured_api_falls_back_to_current_dated_channel_page(self):
+    def test_empty_structured_api_does_not_use_unreliable_page_fallback(self):
         import json
         from types import SimpleNamespace
         payload = {"status": True, "data": {"details": {"network_id": "142"}, "sched": []}}
@@ -541,10 +537,7 @@ Today's Programs
             "https://www.clickthecity.com/tv/channels/pbo",
             minimum_rows=1, source=Source(), clock=lambda: now,
         )
-        self.assertEqual(len(rows), 3)
-        self.assertEqual(rows[0][1], "First verified show")
-        self.assertEqual(rows[1][1], "Second verified show")
-        self.assertIsNone(rows[2][2])
+        self.assertEqual(rows, [])
 
 
     def test_clickthecity_api_payload_shape_and_timezone_for_all_six_netids(self):
