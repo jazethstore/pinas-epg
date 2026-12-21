@@ -7,6 +7,7 @@ on:
       - fix/per-channel-incremental-refresh
       - fix/freshness-worker-and-ctc-network-diagnostics
       - fix/production-integrity-and-coverage-gates
+      - fix/clickthecity-complete-day-fetch
   schedule:
     # Keep the 30-minute cadence, offset from the top of the hour to reduce GitHub schedule congestion.
     - cron: "7,37 * * * *"
