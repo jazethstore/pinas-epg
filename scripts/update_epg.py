@@ -1046,8 +1046,8 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
     structured_api_empty = False
     api_rows = []
 
-    # Prefer ClickTheCity's structured JSON schedule for its configured owners.
-    # The page-text parser remains a fallback if the JSON endpoint is unavailable.
+    # Configured ClickTheCity network IDs use the structured JSON schedule only.
+    # HTML/browser parsing is not an authorized fallback for these source owners.
     netid = str(getattr(source_config, "source_id", "") or "").strip()
     if netid and netid != "0":
         api_url = f"https://www.clickthecity.com/api/tv/channels/{netid}/schedule"
@@ -1071,14 +1071,8 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                         for start, title, stop in api_rows[:12]
                     )
                 )
-                # A nonempty response is not proof of a usable schedule.
-                # Always probe the independently dated page as well: the API
-                # can return a small fragment that cannot satisfy production
-                # horizon/continuity validation. Never lower that gate.
-                print(
-                    f"ClickTheCity network_id {netid}: checking dated-page "
-                    "fallback even though the structured API returned rows."
-                )
+                # The production source-only and combined 3-hour coverage gates
+                # validate these rows. Do not consult the less reliable public page.
             else:
                 structured_api_empty = True
                 fetch_errors.append(
@@ -1087,7 +1081,8 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                 )
                 print(
                     f"ClickTheCity structured API returned zero bounded rows for "
-                    f"network_id {netid}; trying the dated page fallback."
+                    f"network_id {netid}; no HTML/browser fallback is permitted, "
+                    "so the last-known-good guide will be preserved."
                 )
         except Exception as exc:
             fetch_errors.append(f"structured API {netid} failed: {exc}")

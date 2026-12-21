@@ -344,8 +344,8 @@ class FilmthequeSource(_HttpSource):
             stop = datetime.combine(schedule_date, stop_time, tzinfo=singapore)
             if stop <= start:
                 stop += timedelta(days=1)
-            # Agreed live alignment: shift Filmtheque's converted schedule by +47 minutes.
-            adjustment = timedelta(minutes=47)
+            # Agreed live alignment: shift Filmtheque's converted schedule 30 minutes earlier.
+            adjustment = timedelta(minutes=-30)
             start = (start + adjustment).astimezone(los_angeles)
             stop = (stop + adjustment).astimezone(los_angeles)
             if stop <= start:

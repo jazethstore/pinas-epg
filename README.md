@@ -7,10 +7,11 @@ This repository contains the assembled XMLTV guide, its source-specific updater,
 - `pinas_epg001.xml`: XMLTV guide for IPTV players.
 - `scripts/update_epg.py`: the coordinated refresh for all configured channel owners.
 - `scripts/update_kapatid.py`: legacy compatibility entry point; delegates to the coordinated refresh.
+- `.github/workflows/kapatid-epg.yml`: deprecated, read-only no-op; use the main production workflow for manual refreshes.
 - `scripts/fill_clickthecity_gaps.py`: legacy compatibility entry point; it does not create schedule-gap placeholders.
 - `scripts/validate_epg.py`: validates XMLTV structure, channel references, timestamps, durations, duplicates, overlaps, and reports blank intervals.
 - `.github/workflows/daily-epg.yml`: scheduled refresh and publication workflow.
-- `.github/workflows/kapatid-epg.yml`: manual compatibility workflow using the same coordinated updater.
+- `.github/workflows/kapatid-epg.yml`: deprecated read-only no-op; manual refreshes must use `.github/workflows/daily-epg.yml` so all production gates run.
 
 ## Authoritative source ownership
 
@@ -37,14 +38,14 @@ GMA 7 and GTV use their configured ClickTheCity network IDs **2** and **143**, r
 
 EPG.PW is prohibited for every channel, including TFC. TFC uses only its assigned StreamingTVGuides FILPEHD source; if that source is unavailable, the last-known-good guide is retained.
 
-GMA Pinoy TV uses only the Filmtheque Singapore guide at https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg. Its schedule is converted to Los Angeles time and shifted by the agreed 47-minute live alignment. The combined Philippine EPG is used for GMA News TV and GMA Life TV only.
+GMA Pinoy TV uses only the Filmtheque Singapore guide at https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg. Its schedule is converted to Los Angeles time and shifted 30 minutes earlier for the agreed live alignment. The combined Philippine EPG is used for GMA News TV and GMA Life TV only.
 
 Cinema One is refreshed exclusively from StreamingTVGuides CINEONE. Kapatid TV5 uses TV Passport station 11379.
 
 ## Refresh and gap-handling rules
 
 - The scheduled workflow polls ClickTheCity every **30 minutes** because publication times are unpredictable.
-- ClickTheCity structured JSON is preferred; dated page text and Chromium rendering are fallbacks when the structured endpoint is unavailable.
+- For every configured ClickTheCity network ID, the structured schedule API is the sole authoritative source. Public page text and Chromium output are diagnostic only and are never substituted when the API is empty or unavailable.
 - ClickTheCity rows are reconciled using a **gap-only** merge. Existing real programme rows are not replaced, split, shortened, or rewritten. A partially overlapping source row is reported as a reconciliation failure and the channel is restored to its last-known-good state.
 - A ClickTheCity stop is taken from an explicit source end time or the next published listing's start. An unbounded final listing is omitted; the updater does not invent a stop time.
 - GMA News TV and GMA Life TV use incremental gap-filling. TFC and Kapatid TV5 are refreshed only from their individually assigned sources. GMA Pinoy TV is gap-filled from Filmtheque only, with its times converted to Los Angeles time.
