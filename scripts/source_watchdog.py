@@ -12,8 +12,12 @@ except ImportError:
 
 try:
     from deps import DEFAULT_REGISTRY
+    from validate_epg import validate_structure
+    from validate_production_coverage import validate as validate_production_coverage
 except ImportError:
     from scripts.deps import DEFAULT_REGISTRY
+    from scripts.validate_epg import validate_structure
+    from scripts.validate_production_coverage import validate as validate_production_coverage
 
 ROOT = Path(__file__).resolve().parents[1]
 XML_PATH = ROOT / "pinas_epg001.xml"
@@ -109,7 +113,14 @@ def main():
             freshness_state = json.load(stream)
     except FileNotFoundError:
         freshness_state = {"version": 1, "channels": {}}
-    report, failed = build_report(root, freshness_state)
+
+    # The independent watchdog must enforce the same hard production gates as
+    # the publisher, not merely check that each channel has some future row.
+    now = datetime.now(timezone.utc)
+    validate_structure(root)
+    validate_production_coverage(root, now=now, freshness_state=freshness_state)
+
+    report, failed = build_report(root, freshness_state, now=now)
     print(report)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
