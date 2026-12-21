@@ -56,7 +56,7 @@ Cinema One is refreshed exclusively from StreamingTVGuides CINEONE. Kapatid TV5 
 
 ## Validation
 
-The scheduled workflow runs the regression suite, probes the ClickTheCity legacy endpoint without treating an empty probe as schedule data, refreshes configured sources, validates the XMLTV file, and verifies the Cloudflare Worker feed against the published XML on `main`. The XML is committed only when it changes.
+The scheduled workflow runs the regression suite, refreshes configured sources, validates the XMLTV file, and verifies the Cloudflare Worker feed against the published XML on `main`. The obsolete ClickTheCity legacy POST probe is available only on manual dispatch and never supplies schedule data. The XML is committed only when it changes.
 
 To validate locally:
 
