@@ -12,6 +12,7 @@ on:
       - "pinas_epg001.xml"
       - ".github/workflows/epg-tests.yml"
       - ".github/workflows/daily-epg.yml"
+      - ".github/workflows/source-watchdog.yml"
 
 permissions:
   contents: read
