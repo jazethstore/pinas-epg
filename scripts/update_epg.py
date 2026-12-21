@@ -1219,7 +1219,7 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                 )
                 return []
             detail = "; ".join(attempted[-4:])
-                        preview = re.sub(r"\s+", " ", page_text if "page_text" in locals() else "")[:180]
+            preview = re.sub(r"\s+", " ", page_text if "page_text" in locals() else "")[:180]
             raise RuntimeError(
                 f"ClickTheCity could not verify a {requested_day} schedule for "
                 f"{getattr(source_config, 'source_id', 'unknown')} (minimum "
