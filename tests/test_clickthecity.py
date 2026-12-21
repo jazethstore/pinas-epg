@@ -502,7 +502,7 @@ Today's Programs
 3. 8:00 PM – Verified show three
 """
         class Source:
-            config = SimpleNamespace(source_id="142")
+            config = SimpleNamespace(source_id="0")
             def get(self, url, timeout=45):
                 return page.encode("utf-8")
 
@@ -912,7 +912,7 @@ Today's Programs
 """
 
         class Source:
-            config = SimpleNamespace(source_id="2")
+            config = SimpleNamespace(source_id="0")
             def get(self, url, timeout=45):
                 if "/api/tv/channels/2/schedule" in url:
                     return b"not-json"
@@ -949,7 +949,7 @@ Today's Programs
 """
 
         class Source:
-            config = SimpleNamespace(source_id="2")
+            config = SimpleNamespace(source_id="0")
             def get(self, url, timeout=45):
                 if "/api/tv/channels/2/schedule" in url:
                     return b"not-json"
