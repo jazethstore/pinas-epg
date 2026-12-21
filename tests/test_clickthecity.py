@@ -899,5 +899,83 @@ Today's Programs
         fetch.assert_not_called()
         self.assertEqual(root.findall("programme"), [])
 
+    def test_clickthecity_short_reader_fragment_uses_full_browser_page_and_next_day(self):
+        from types import SimpleNamespace
+        from zoneinfo import ZoneInfo
+
+        today_short = """Complete TV schedule and programming guide for November 24, 2026.
+Today's Programs
+1. 11:00 PM – Fragment Only
+"""
+        today_full = """Complete TV schedule and programming guide for November 24, 2026.
+Today's Programs
+1. 9:00 PM – Evening Movie
+2. 11:00 PM – Final Movie
+"""
+        tomorrow = """Complete TV schedule and programming guide for November 25, 2026.
+Today's Programs
+1. 1:00 AM – First Next-Day Movie
+2. 3:00 AM – Second Next-Day Movie
+"""
+
+        class Source:
+            config = SimpleNamespace(source_id="2")
+            def get(self, url, timeout=45):
+                if "/api/tv/channels/2/schedule" in url:
+                    return b"not-json"
+                if "date=2026-11-25" in url:
+                    return tomorrow.encode()
+                return today_short.encode()
+
+        with patch(
+            "scripts.update_epg._fetch_clickthecity_browser_text",
+            side_effect=lambda url: today_full,
+        ) as browser_fetch:
+            rows = clickthecity_schedule(
+                "https://www.clickthecity.com/tv/channels/gma",
+                minimum_rows=2,
+                source=Source(),
+                clock=lambda: datetime(2026, 11, 24, 0, 0, tzinfo=ZoneInfo("Asia/Manila")),
+            )
+
+        self.assertGreaterEqual(browser_fetch.call_count, 1)
+        self.assertEqual([row[1] for row in rows], [
+            "Evening Movie", "Final Movie",
+            "First Next-Day Movie", "Second Next-Day Movie",
+        ])
+        self.assertEqual(rows[1][2], rows[2][0])
+
+    def test_clickthecity_channel_keeps_today_when_next_day_is_not_published(self):
+        from types import SimpleNamespace
+        from zoneinfo import ZoneInfo
+
+        today = """Complete TV schedule and programming guide for November 24, 2026.
+Today's Programs
+1. 9:00 PM – Evening Movie
+2. 11:00 PM – Final Movie
+"""
+
+        class Source:
+            config = SimpleNamespace(source_id="2")
+            def get(self, url, timeout=45):
+                if "/api/tv/channels/2/schedule" in url:
+                    return b"not-json"
+                return today.encode()
+
+        with patch(
+            "scripts.update_epg._fetch_clickthecity_browser_text",
+            return_value=today,
+        ):
+            rows = clickthecity_schedule(
+                "https://www.clickthecity.com/tv/channels/gma",
+                minimum_rows=2,
+                source=Source(),
+                clock=lambda: datetime(2026, 11, 24, 0, 0, tzinfo=ZoneInfo("Asia/Manila")),
+            )
+
+        self.assertEqual([row[1] for row in rows], ["Evening Movie", "Final Movie"])
+        self.assertIsNotNone(rows[0][2])
+        self.assertIsNone(rows[-1][2])
+
 if __name__ == "__main__":
     unittest.main()

@@ -1127,56 +1127,87 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
         ))
 
     dated_pages = []
-    requested_days = (manila_today, manila_today + timedelta(days=1)) if netid == "0" else (manila_today,)
+    # Fetch tomorrow for every ClickTheCity owner so a next-day first start can
+    # establish today's final boundary when continuity is verified.
+    requested_days = (manila_today, manila_today + timedelta(days=1))
     for requested_day in requested_days:
         accepted = None
+        best_direct = None
+        best_browser = None
         attempted = []
         direct_candidates = []
         browser_candidates = []
-        for base_url in page_bases:
-            page_url = dated_url(base_url, requested_day)
-            browser_candidates.append(page_url)
-            direct_candidates.extend((
-                "https://r.jina.ai/http://" + page_url.removeprefix("https://").removeprefix("http://"),
-                page_url,
-            ))
+        if requested_day == manila_today:
+            for base_url in page_bases:
+                page_url = dated_url(base_url, requested_day)
+                browser_candidates.append(page_url)
+                direct_candidates.extend((
+                    "https://r.jina.ai/http://" + page_url.removeprefix("https://").removeprefix("http://"),
+                    page_url,
+                ))
+        else:
+            # Tomorrow is only a boundary check, not a second full scrape.
+            # One canonical dated-page request keeps the refresh bounded.
+            direct_candidates.append(dated_url(url, requested_day))
         for candidate in dict.fromkeys(direct_candidates):
             try:
                 raw = source.get(candidate, 45).decode("utf-8", errors="replace")
                 page_day, page_entries, page_text = parse_clickthecity_text(raw)
                 attempted.append(f"{candidate} => {page_day}, {len(page_entries)} rows")
-                if page_day == requested_day and page_entries:
-                    accepted = (page_entries, page_text, candidate)
-                    break
+                if page_day == requested_day:
+                    candidate_data = (page_entries, page_text, candidate)
+                    if len(page_entries) >= minimum_rows:
+                        accepted = candidate_data
+                        break
+                    # A one-row fragment cannot bound any programme. Keep a
+                    # multi-row direct result as a fallback, but continue to
+                    # Chromium for today's fuller rendered schedule.
+                    if len(page_entries) >= 2 and (
+                        best_direct is None or len(page_entries) > len(best_direct[0])
+                    ):
+                        best_direct = candidate_data
             except Exception as exc:
                 fetch_errors.append(f"{candidate}: {exc}")
-        if accepted is None:
+
+        # Chromium is the expensive fallback. Use it for today's page only;
+        # tomorrow's page is used solely when its dated direct response is
+        # independently verifiable. If tomorrow is not published, do not
+        # manufacture a boundary.
+        if accepted is None and requested_day == manila_today:
             for browser_url in dict.fromkeys(browser_candidates):
                 try:
                     rendered = _fetch_clickthecity_browser_text(browser_url)
                     page_day, page_entries, page_text = parse_clickthecity_text(rendered)
                     attempted.append(f"browser {browser_url} => {page_day}, {len(page_entries)} rows")
-                    if page_day == requested_day and len(page_entries) >= minimum_rows:
-                        accepted = (page_entries, page_text, browser_url)
-                        break
+                    if page_day == requested_day:
+                        candidate_data = (page_entries, page_text, browser_url)
+                        if len(page_entries) >= minimum_rows:
+                            accepted = candidate_data
+                            break
+                        if len(page_entries) >= 2 and (
+                            best_browser is None or len(page_entries) > len(best_browser[0])
+                        ):
+                            best_browser = candidate_data
                 except Exception as exc:
                     fetch_errors.append(f"browser {browser_url}: {exc}")
+
         if accepted is None:
-            # Cinema One's public page publishes only the current Manila day.
-            # Do not fail the entire channel refresh when tomorrow has not yet
-            # been published: today's verified rows still have legitimate
-            # same-day next-start boundaries, while its final row remains
-            # unbounded and is quarantined by reconcile_source_channel().
+            candidates = [candidate for candidate in (best_direct, best_browser) if candidate]
+            if candidates:
+                accepted = max(candidates, key=lambda candidate: len(candidate[0]))
+
+        if accepted is None:
+            # Some ClickTheCity channels publish only today's schedule. Keep
+            # today's verified page when tomorrow is not available; its final
+            # row remains unbounded and is quarantined rather than guessed.
             if (
-                netid == "0"
-                and requested_day > manila_today
+                requested_day > manila_today
                 and dated_pages
                 and dated_pages[-1][0] == manila_today
             ):
                 print(
-                    "ClickTheCity next-day schedule is not published yet; "
-                    "refreshing today's bounded Cinema One rows only. "
-                    "The final listing remains unbounded and will be quarantined."
+                    f"ClickTheCity next-day schedule is not published yet for "
+                    f"network_id {netid or 'page-only'}; retaining today's verified listings."
                 )
                 break
             if api_rows:
@@ -1189,7 +1220,7 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
             if structured_api_empty and netid != "0":
                 print(
                     f"NO NEW DATA [ClickTheCity]: structured API {netid} was valid but empty "
-                    "and no bounded dated page listings were available; next poll will retry."
+                    f"and no bounded dated page listings were available; next poll will retry."
                 )
                 return []
             detail = "; ".join(attempted[-4:])
