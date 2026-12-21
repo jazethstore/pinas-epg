@@ -45,8 +45,10 @@ class FilmthequeSourceTests(unittest.TestCase):
         self.assertEqual(len(rows), 8)
         self.assertEqual(rows[0].findtext("title"), "Maria Clara at Ibarra")
         self.assertEqual(rows[0].get("start"), "20261202073000 -0800")
+        self.assertEqual(rows[0].get("stop"), "20261202080500 -0800")
         self.assertEqual(rows[1].findtext("title"), "Delivery Boi")
         self.assertEqual(rows[1].get("start"), "20261202080500 -0800")
+        self.assertEqual(rows[1].get("stop"), "20261202084000 -0800")
         self.assertIn("?day=2026-12-03", http.requested[0])
         request = http.requests[0]
         self.assertIn("Chrome/", request.get_header("User-agent"))
