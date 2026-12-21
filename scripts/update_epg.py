@@ -1092,6 +1092,34 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
         except Exception as exc:
             fetch_errors.append(f"structured API {netid} failed: {exc}")
 
+    # Configured ClickTheCity network IDs have an authoritative structured
+    # schedule endpoint. Its rows contain starts/titles only; the parser
+    # derives stops from the next independently listed start and drops the
+    # final unbounded row. Do not replace these verified rows with the public
+    # HTML/browser fallback: that page can be unavailable or expose a
+    # truncated/one-day fragment, and its date parameter is not reliable.
+    # The production 3-hour coverage gate decides whether these real bounded
+    # rows are sufficient; if not, reconciliation preserves last-known-good.
+    if netid and netid != "0":
+        if api_rows:
+            print(
+                f"ClickTheCity network_id {netid}: using {len(api_rows)} "
+                "bounded structured-API rows as the sole authoritative schedule; "
+                "unbounded final listing remains excluded."
+            )
+            return api_rows
+        if structured_api_empty:
+            print(
+                f"NO NEW DATA [ClickTheCity]: authoritative structured API "
+                f"{netid} returned no bounded rows; preserving last-known-good."
+            )
+            return []
+        raise RuntimeError(
+            f"ClickTheCity authoritative structured API {netid} failed; "
+            "refusing unreliable HTML/browser fallback. "
+            + "; ".join(fetch_errors[-4:])
+        )
+
     if os.environ.get("EPG_ENABLE_CLICKTHECITY_LEGACY_POST") == "1" and hasattr(source, "fetch_schedule"):
         try:
             legacy_html = source.fetch_schedule(manila_today)
