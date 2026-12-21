@@ -9,6 +9,7 @@ on:
     paths:
       - "scripts/**"
       - "tests/**"
+      - "pinas_epg001.xml"
       - ".github/workflows/epg-tests.yml"
       - ".github/workflows/daily-epg.yml"
 
@@ -29,3 +30,5 @@ jobs:
         run: python -m compileall -q scripts tests
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+      - name: Validate committed XMLTV feed
+        run: python scripts/validate_epg.py pinas_epg001.xml
