@@ -1127,7 +1127,9 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
         ))
 
     dated_pages = []
-    requested_days = (manila_today, manila_today + timedelta(days=1)) if netid == "0" else (manila_today,)
+    # Fetch tomorrow for every ClickTheCity owner so a next-day first start can
+    # establish today's final boundary when continuity is verified.
+    requested_days = (manila_today, manila_today + timedelta(days=1))
     for requested_day in requested_days:
         accepted = None
         attempted = []
@@ -1145,7 +1147,7 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                 raw = source.get(candidate, 45).decode("utf-8", errors="replace")
                 page_day, page_entries, page_text = parse_clickthecity_text(raw)
                 attempted.append(f"{candidate} => {page_day}, {len(page_entries)} rows")
-                if page_day == requested_day and page_entries:
+                if page_day == requested_day and len(page_entries) >= minimum_rows:
                     accepted = (page_entries, page_text, candidate)
                     break
             except Exception as exc:
@@ -1162,21 +1164,17 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                 except Exception as exc:
                     fetch_errors.append(f"browser {browser_url}: {exc}")
         if accepted is None:
-            # Cinema One's public page publishes only the current Manila day.
-            # Do not fail the entire channel refresh when tomorrow has not yet
-            # been published: today's verified rows still have legitimate
-            # same-day next-start boundaries, while its final row remains
-            # unbounded and is quarantined by reconcile_source_channel().
+            # Some ClickTheCity channels publish only today's schedule. Keep
+            # today's verified page when tomorrow is not available; its final
+            # row remains unbounded and is quarantined rather than guessed.
             if (
-                netid == "0"
-                and requested_day > manila_today
+                requested_day > manila_today
                 and dated_pages
                 and dated_pages[-1][0] == manila_today
             ):
                 print(
-                    "ClickTheCity next-day schedule is not published yet; "
-                    "refreshing today's bounded Cinema One rows only. "
-                    "The final listing remains unbounded and will be quarantined."
+                    f"ClickTheCity next-day schedule is not published yet for "
+                    f"network_id {netid or 'page-only'}; retaining today's verified listings."
                 )
                 break
             if api_rows:
