@@ -1137,13 +1137,18 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
         attempted = []
         direct_candidates = []
         browser_candidates = []
-        for base_url in page_bases:
-            page_url = dated_url(base_url, requested_day)
-            browser_candidates.append(page_url)
-            direct_candidates.extend((
-                "https://r.jina.ai/http://" + page_url.removeprefix("https://").removeprefix("http://"),
-                page_url,
-            ))
+        if requested_day == manila_today:
+            for base_url in page_bases:
+                page_url = dated_url(base_url, requested_day)
+                browser_candidates.append(page_url)
+                direct_candidates.extend((
+                    "https://r.jina.ai/http://" + page_url.removeprefix("https://").removeprefix("http://"),
+                    page_url,
+                ))
+        else:
+            # Tomorrow is only a boundary check, not a second full scrape.
+            # One canonical dated-page request keeps the refresh bounded.
+            direct_candidates.append(dated_url(url, requested_day))
         for candidate in dict.fromkeys(direct_candidates):
             try:
                 raw = source.get(candidate, 45).decode("utf-8", errors="replace")
