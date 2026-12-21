@@ -35871,7 +35871,7 @@
     <title lang="en">The Loyalty Game</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="tfc" start="20270101212000 -0800" stop="20270102000000 -0800">
+  <programme channel="tfc" start="20270101212000 -0800" stop="20270101220000 -0800">
     <title lang="en">The Ghosting (2019)</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
@@ -35879,25 +35879,17 @@
     <title lang="en">Hello, Love, Goodbye (2019)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="tfc" start="20270101220000 -0800" stop="20270102030000 -0800">
+    <title lang="en">It's Showtime</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20270102000000 -0800" stop="20270102020000 -0800">
     <title lang="en">A Moment in Time (2013)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="tfc" start="20270102000000 -0800" stop="20270102013000 -0800">
-    <title lang="en">Direct Response</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="tfc" start="20270102013000 -0800" stop="20270102020000 -0800">
-    <title lang="en">Philippines' Most Shocking Stories</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="cinemaone" start="20270102020000 -0800" stop="20270102040000 -0800">
     <title lang="en">Bakit 'Di Totohanin (2001)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="tfc" start="20270102020000 -0800" stop="20270102030000 -0800">
-    <title lang="en">Maalaala Mo Kaya</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20270102030000 -0800" stop="20270102033000 -0800">
     <title lang="en">Chef RV's Kitchen</title>
@@ -35976,6 +35968,146 @@
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20270102140000 -0800" stop="20270102150000 -0800">
+    <title lang="en">Rainbow Rumble</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20270102150000 -0800" stop="20270102170000 -0800">
+    <title lang="en">The Girl in the Orange Dress (2018)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102150000 -0800" stop="20270102160000 -0800">
+    <title lang="en">Your Face Sounds Familiar</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102160000 -0800" stop="20270102170000 -0800">
+    <title lang="en">The B Side</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20270102170000 -0800" stop="20270102190000 -0800">
+    <title lang="en">And Ai, Thank You! (2019)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102170000 -0800" stop="20270102173000 -0800">
+    <title lang="en">Chef RV's Kitchen</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102173000 -0800" stop="20270102183000 -0800">
+    <title lang="en">TV Patrol Sabado</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102183000 -0800" stop="20270102190000 -0800">
+    <title lang="en">Soco: Limited Crime Docu Drama</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20270102190000 -0800" stop="20270102210000 -0800">
+    <title lang="en">Ang Tanging Pamilya (2009)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102190000 -0800" stop="20270102200000 -0800">
+    <title lang="en">Rainbow Rumble</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102200000 -0800" stop="20270102210000 -0800">
+    <title lang="en">Your Face Sounds Familiar</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20270102210000 -0800" stop="20270102230000 -0800">
+    <title lang="en">Kung Mangarap Ka't Magising (1977)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102210000 -0800" stop="20270102213000 -0800">
+    <title lang="en">Juan Conversations With Rose Eclarinal</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102213000 -0800" stop="20270102220000 -0800">
+    <title lang="en">Love Scam, Actually</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102220000 -0800" stop="20270102230000 -0800">
+    <title lang="en">Love in 40 Days</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20270102230000 -0800" stop="20270103000000 -0800">
+    <title lang="en">Lorna (2014)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102230000 -0800" stop="20270103000000 -0800">
+    <title lang="en">Maalaala Mo Kaya</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20270103000000 -0800" stop="20270103020000 -0800">
+    <title lang="en">The B Side</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103000000 -0800" stop="20270103013000 -0800">
+    <title lang="en">Direct Response</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103013000 -0800" stop="20270103020000 -0800">
+    <title lang="en">Juan Conversations With Rose Eclarinal</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20270103020000 -0800" stop="20270103040000 -0800">
+    <title lang="en">Movie (2007)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103020000 -0800" stop="20270103030000 -0800">
+    <title lang="en">Mars Ravelo's Darna</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103030000 -0800" stop="20270103040000 -0800">
+    <title lang="en">Tulong Ko Pasa Mo</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20270103040000 -0800" stop="20270103070000 -0800">
+    <title lang="en">Movie (2007)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103040000 -0800" stop="20270103045000 -0800">
+    <title lang="en">The B Side</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103045000 -0800" stop="20270103052000 -0800">
+    <title lang="en">MY Puhunan: Kaya Mo!</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103052000 -0800" stop="20270103062000 -0800">
+    <title lang="en">The Healing Eucharist</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103062000 -0800" stop="20270103070000 -0800">
+    <title lang="en">Citizen Pinoy</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103070000 -0800" stop="20270103073000 -0800">
+    <title lang="en">So Jannelle</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103073000 -0800" stop="20270103074500 -0800">
+    <title lang="en">TV Patrol Regional</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103074500 -0800" stop="20270103083000 -0800">
+    <title lang="en">TV Patrol Linggo</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103083000 -0800" stop="20270103090000 -0800">
+    <title lang="en">Kapamilya Journeys of Hope with Fr. Tito Caluag</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103090000 -0800" stop="20270103110000 -0800">
+    <title lang="en">Movie to be announced</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start. StreamingTVGuides identifies this bounded slot as a movie to be announced; no movie title has been supplied by the source.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103110000 -0800" stop="20270103120000 -0800">
+    <title lang="en">Rated Korina</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103120000 -0800" stop="20270103140000 -0800">
+    <title lang="en">ASAP</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103140000 -0800" stop="20270103150000 -0800">
     <title lang="en">Rainbow Rumble</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
