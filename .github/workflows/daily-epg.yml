@@ -130,7 +130,33 @@ jobs:
           if ! git diff --quiet -- pinas_epg001.xml source_freshness.json; then
             git add pinas_epg001.xml source_freshness.json
             git commit -m "EPG refresh and source freshness (every 30 minutes, UTC)"
-            retry_git "Git push" git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 push origin HEAD:"$GITHUB_REF_NAME"
+
+            # A PR merge or other main-branch update can land while this refresh
+            # is running. Retrying the same non-fast-forward push cannot work.
+            # Fetch and rebase our refresh commit onto the new branch tip before
+            # retrying. If the XML itself conflicts, abort safely; never force-push
+            # or overwrite the newer production feed.
+            push_refresh_commit() {
+              for attempt in 1 2 3; do
+                if git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 push origin HEAD:"$GITHUB_REF_NAME"; then
+                  echo "Git push succeeded on attempt ${attempt}/3."
+                  return 0
+                fi
+                if [ "$attempt" -eq 3 ]; then
+                  echo "::error title=Git push failed::Refresh commit could not be published after three attempts."
+                  return 1
+                fi
+                echo "::warning title=Git branch advanced::Fetching the latest branch and rebasing the refresh commit before retry."
+                retry_git "Git fetch after push rejection" git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 fetch --no-tags origin "$GITHUB_REF_NAME"
+                if ! git rebase "origin/$GITHUB_REF_NAME"; then
+                  git rebase --abort || true
+                  echo "::error title=Refresh commit conflict::The branch changed the same XML or freshness files. Nothing was force-pushed; the next scheduled run will refresh from the latest main."
+                  return 1
+                fi
+              done
+            }
+
+            push_refresh_commit
             echo "xml_changed=true" >> "$GITHUB_OUTPUT"
             echo "Published validated updates from successful channels."
           else
