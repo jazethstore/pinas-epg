@@ -6,6 +6,11 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 import json
+
+try:
+    from schedule_window import is_active_refresh_window
+except ImportError:
+    from scripts.schedule_window import is_active_refresh_window
 import os
 
 try:
@@ -78,7 +83,12 @@ def next_refresh_is_imminent(local_now, grace_minutes=5):
     minute_of_hour = local_now.minute
     next_minute = 30 if minute_of_hour < 30 else 60
     minutes = next_minute - minute_of_hour - local_now.second / 60
-    return 0 <= minutes <= grace_minutes
+    if next_minute == 60:
+        next_tick = local_now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+    else:
+        next_tick = local_now.replace(minute=30, second=0, microsecond=0)
+    # Do not defer recovery to a cron tick that the production window will skip.
+    return is_active_refresh_window(next_tick) and 0 <= minutes <= grace_minutes
 
 
 def request_json(url, token):
