@@ -104,12 +104,13 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
 
     def test_next_normal_trigger_within_five_minutes_is_deferred(self):
         la = ZoneInfo("America/Los_Angeles")
-        self.assertTrue(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 35, tzinfo=la)))
-        self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 44, tzinfo=la)))
+        self.assertTrue(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 27, tzinfo=la)))
+        self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 24, tzinfo=la)))
 
-    def test_next_refresh_tick_after_minute_37_is_next_hour_minute_07(self):
+    def test_next_refresh_tick_after_minute_30_is_next_hour_minute_00(self):
         la = ZoneInfo("America/Los_Angeles")
-        self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 59, tzinfo=la)))
+        self.assertTrue(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 59, tzinfo=la)))
+        self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 54, tzinfo=la)))
 
 
 if __name__ == "__main__":

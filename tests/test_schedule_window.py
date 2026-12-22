@@ -9,9 +9,11 @@ LA = ZoneInfo("America/Los_Angeles")
 
 
 class ScheduleWindowTests(unittest.TestCase):
-    def test_refresh_window_includes_nine_am_and_excludes_nine_pm(self):
+    def test_refresh_window_includes_eight_thirty_and_excludes_nine_pm(self):
         cases = (
-            (8, 59, False),
+            (8, 29, False),
+            (8, 30, True),
+            (8, 59, True),
             (9, 0, True),
             (12, 30, True),
             (20, 59, True),
@@ -25,10 +27,10 @@ class ScheduleWindowTests(unittest.TestCase):
                 self.assertEqual(is_active_refresh_window(now), expected)
 
     def test_utc_instants_are_converted_to_los_angeles_time(self):
-        before_nine = datetime(2026, 12, 16, 16, 59, tzinfo=ZoneInfo("UTC"))
-        at_nine = datetime(2026, 12, 16, 17, 0, tzinfo=ZoneInfo("UTC"))
-        self.assertFalse(is_active_refresh_window(before_nine))
-        self.assertTrue(is_active_refresh_window(at_nine))
+        before_eight_thirty = datetime(2026, 12, 16, 16, 29, tzinfo=ZoneInfo("UTC"))
+        at_eight_thirty = datetime(2026, 12, 16, 16, 30, tzinfo=ZoneInfo("UTC"))
+        self.assertFalse(is_active_refresh_window(before_eight_thirty))
+        self.assertTrue(is_active_refresh_window(at_eight_thirty))
 
 
 if __name__ == "__main__":
