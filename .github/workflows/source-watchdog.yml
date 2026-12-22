@@ -56,13 +56,13 @@ jobs:
               triggered_at = datetime.now(timezone.utc)
           active = is_active_refresh_window(triggered_at)
           print(f"Monitoring reference time in Los Angeles: {triggered_at.astimezone(ZoneInfo('America/Los_Angeles')):%Y-%m-%d %H:%M %Z}")
-          print("Monitoring window: 09:00-21:00 America/Los_Angeles")
+          print("Monitoring window: 08:30-21:00 America/Los_Angeles")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"active={str(active).lower()}\n")
           PY
       # A scheduled GitHub cron can be delayed or missed. If source freshness is
       # stale and no recent production run exists, dispatch one recovery refresh.
-      # Near the next normal :07/:37 trigger, defer instead of creating a duplicate.
+      # Near the next normal :00/:30 trigger, defer instead of creating a duplicate.
       - name: Recover a missed scheduled production refresh
         id: recovery
         if: github.event_name == 'schedule' && steps.refresh_window.outputs.active == 'true'
