@@ -74,6 +74,34 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
         }
         self.assertFalse(freshness_is_stale(state, NOW, REGISTRY))
 
+    def test_recent_gma_off_air_observation_is_not_fresh_after_blackout_window(self):
+        # 06:00 Manila: the 23:30-05:30 Manila off-air window has ended.
+        now = datetime(2026, 12, 22, 22, 0, tzinfo=timezone.utc)
+        state = {
+            "channels": {
+                "gma": {
+                    "source_kind": "clickthecity",
+                    "source_id": "2",
+                    "last_verified_off_air_utc": (now - timedelta(minutes=5)).isoformat(),
+                },
+                "pbo": record(REGISTRY["pbo"], now - timedelta(minutes=10)),
+            }
+        }
+        self.assertTrue(freshness_is_stale(state, now, REGISTRY))
+
+    def test_gma_off_air_observation_with_wrong_source_identity_is_not_fresh(self):
+        state = {
+            "channels": {
+                "gma": {
+                    "source_kind": "clickthecity",
+                    "source_id": "wrong-id",
+                    "last_verified_off_air_utc": (NOW - timedelta(minutes=5)).isoformat(),
+                },
+                "pbo": record(REGISTRY["pbo"], NOW - timedelta(minutes=10)),
+            }
+        }
+        self.assertTrue(freshness_is_stale(state, NOW, REGISTRY))
+
     def test_next_normal_trigger_within_five_minutes_is_deferred(self):
         la = ZoneInfo("America/Los_Angeles")
         self.assertTrue(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 35, tzinfo=la)))

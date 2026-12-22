@@ -13,6 +13,11 @@ try:
 except ImportError:
     from scripts.deps import DEFAULT_REGISTRY
 
+try:
+    from source_schedule_policy import has_recent_verified_gma_gtv_off_air
+except ImportError:
+    from scripts.source_schedule_policy import has_recent_verified_gma_gtv_off_air
+
 ROOT = Path(__file__).resolve().parents[1]
 FRESHNESS_PATH = ROOT / "source_freshness.json"
 LA = ZoneInfo("America/Los_Angeles")
@@ -54,9 +59,9 @@ def freshness_is_stale(state, now, registry=DEFAULT_REGISTRY):
             return True
 
         checked_at = parse_time(record.get("last_successful_fetch_utc"))
-        # GMA/GTV can be legitimately off-air; a recent explicit source response
-        # is a valid check even though it is not a successful programme fetch.
-        if channel_id in {"gma", "gtv"}:
+        # Count an off-air observation only when the shared policy confirms
+        # the Manila blackout window, recency, and registered source identity.
+        if has_recent_verified_gma_gtv_off_air(channel_id, record, now_utc):
             off_air_at = parse_time(record.get("last_verified_off_air_utc"))
             if off_air_at is not None and (checked_at is None or off_air_at > checked_at):
                 checked_at = off_air_at
