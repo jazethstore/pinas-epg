@@ -71,5 +71,5 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python scripts/recover_stale_refresh.py
       - name: Report future programme coverage for all configured channels
-        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run' || steps.refresh_window.outputs.active == 'true') && steps.recovery.outputs.action != 'dispatched' && steps.recovery.outputs.action != 'deferred'
+        if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch') || steps.refresh_window.outputs.active == 'true') && steps.recovery.outputs.action != 'dispatched' && steps.recovery.outputs.action != 'deferred'
         run: python scripts/source_watchdog.py
