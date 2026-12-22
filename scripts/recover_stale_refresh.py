@@ -7,7 +7,11 @@ from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 import json
 import os
-import sys
+
+try:
+    from deps import DEFAULT_REGISTRY
+except ImportError:
+    from scripts.deps import DEFAULT_REGISTRY
 
 ROOT = Path(__file__).resolve().parents[1]
 FRESHNESS_PATH = ROOT / "source_freshness.json"
@@ -30,12 +34,39 @@ def parse_time(value):
         return None
 
 
-def freshness_is_stale(state, now):
-    updated = parse_time(state.get("updated_at_utc")) if isinstance(state, dict) else None
-    if updated is None:
+def freshness_is_stale(state, now, registry=DEFAULT_REGISTRY):
+    """Check each required source independently; the aggregate timestamp is diagnostic only."""
+    if not isinstance(state, dict) or not isinstance(state.get("channels"), dict):
         return True
-    age = now.astimezone(timezone.utc) - updated
-    return age < timedelta(0) or age > STALE_AFTER
+
+    channels = state["channels"]
+    now_utc = now.astimezone(timezone.utc)
+    for channel_id, owner in registry.items():
+        if not owner.required or not owner.enabled:
+            continue
+        record = channels.get(channel_id)
+        if not isinstance(record, dict):
+            return True
+        if (
+            record.get("source_kind") != owner.kind
+            or str(record.get("source_id", "")) != str(owner.source_id)
+        ):
+            return True
+
+        checked_at = parse_time(record.get("last_successful_fetch_utc"))
+        # GMA/GTV can be legitimately off-air; a recent explicit source response
+        # is a valid check even though it is not a successful programme fetch.
+        if channel_id in {"gma", "gtv"}:
+            off_air_at = parse_time(record.get("last_verified_off_air_utc"))
+            if off_air_at is not None and (checked_at is None or off_air_at > checked_at):
+                checked_at = off_air_at
+
+        if checked_at is None:
+            return True
+        age = now_utc - checked_at
+        if age < timedelta(0) or age > STALE_AFTER:
+            return True
+    return False
 
 
 def next_refresh_is_imminent(local_now, grace_minutes=5):
@@ -69,7 +100,7 @@ def recover(now=None):
         return "error", f"Cannot safely inspect source freshness: {exc}"
 
     if not freshness_is_stale(state, now):
-        return "not_needed", "Source freshness metadata is within the 45-minute recovery threshold."
+        return "not_needed", "Every required channel has a correctly identified successful source check within 45 minutes."
 
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
@@ -115,8 +146,9 @@ def recover(now=None):
             if response.status not in (201, 204):
                 raise RuntimeError(f"GitHub dispatch returned HTTP {response.status}")
         return "dispatched", (
-            "Source freshness exceeded 45 minutes and no recent production run existed; "
-            "dispatched a recovery refresh. Coverage validation is deferred to its workflow_run watchdog."
+            "At least one required channel's authoritative source check exceeded 45 minutes "
+            "or was missing/invalid; dispatched a recovery refresh. Coverage validation is deferred "
+            "to its workflow_run watchdog."
         )
     except (HTTPError, URLError, OSError, RuntimeError, ValueError) as exc:
         return "error", f"Could not safely dispatch recovery refresh: {exc}"
