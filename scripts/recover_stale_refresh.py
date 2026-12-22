@@ -91,6 +91,27 @@ def next_refresh_is_imminent(local_now, grace_minutes=5):
     return is_active_refresh_window(next_tick) and 0 <= minutes <= grace_minutes
 
 
+def find_active_recent_refresh(runs, now):
+    """Return the newest recent run that is still capable of completing.
+
+    Completed failures/cancellations must never suppress recovery dispatch.
+    A completed success is not treated as active either: if freshness remains
+    stale, the next recovery check must be allowed to repair it.
+    """
+    active_statuses = {"queued", "in_progress", "requested", "waiting", "pending"}
+    recent_active = []
+    for run in runs:
+        created = parse_time(run.get("created_at"))
+        status = str(run.get("status") or "").casefold()
+        if (
+            created is not None
+            and timedelta(0) <= now - created <= RECENT_RUN_WINDOW
+            and status in active_statuses
+        ):
+            recent_active.append(run)
+    return max(recent_active, key=lambda run: run.get("created_at", "")) if recent_active else None
+
+
 def request_json(url, token):
     request = Request(url, headers={
         "Accept": "application/vnd.github+json",
@@ -125,17 +146,12 @@ def recover(now=None):
     try:
         runs_url = f"{API}/repos/{repository}/actions/workflows/{REFRESH_WORKFLOW}/runs?branch=main&per_page=10"
         runs = request_json(runs_url, token).get("workflow_runs", [])
-        recent = []
-        for run in runs:
-            created = parse_time(run.get("created_at"))
-            if created and timedelta(0) <= now - created <= RECENT_RUN_WINDOW:
-                recent.append(run)
-        if recent:
-            latest = max(recent, key=lambda run: run.get("created_at", ""))
+        latest = find_active_recent_refresh(runs, now)
+        if latest is not None:
             return "deferred", (
-                "A production refresh was already created within the last 45 minutes "
-                f"(run {latest.get('run_number')}, status={latest.get('status')}, "
-                f"conclusion={latest.get('conclusion')}); waiting for its workflow_run watchdog."
+                "A production refresh is still active within the last 45 minutes "
+                f"(run {latest.get('run_number')}, status={latest.get('status')}); "
+                "avoiding a duplicate dispatch while it finishes."
             )
 
         if next_refresh_is_imminent(local_now):
