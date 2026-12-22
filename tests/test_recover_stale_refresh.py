@@ -25,7 +25,7 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
 
     def test_next_refresh_tick_after_minute_37_is_next_hour_minute_07(self):
         la = ZoneInfo("America/Los_Angeles")
-        self.assertTrue(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 59, tzinfo=la)))
+        self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 59, tzinfo=la)))
 
 
 if __name__ == "__main__":
