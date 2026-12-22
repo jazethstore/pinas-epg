@@ -607,7 +607,8 @@ Pamilya Talk With Tita Jing
             row = ET.SubElement(root, "programme", {
                 "channel": channel_id,
                 "start": "20261216100000 +0000",
-                "stop": "20261216180000 +0000",
+                # Retained LKG must independently cover >=3h beyond now.
+                "stop": "20261216200000 +0000",
             })
             ET.SubElement(row, "title").text = "Verified retained listing"
         channels = {}
