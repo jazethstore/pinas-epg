@@ -1,22 +1,78 @@
 import unittest
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 from scripts.recover_stale_refresh import freshness_is_stale, next_refresh_is_imminent, parse_time
 
 
-class StaleRefreshRecoveryTests(unittest.TestCase):
-    def test_freshness_threshold_is_45_minutes(self):
-        now = datetime(2026, 12, 22, 18, 0, tzinfo=timezone.utc)
-        fresh = {"updated_at_utc": (now - timedelta(minutes=44)).isoformat()}
-        stale = {"updated_at_utc": (now - timedelta(minutes=46)).isoformat()}
-        self.assertFalse(freshness_is_stale(fresh, now))
-        self.assertTrue(freshness_is_stale(stale, now))
+NOW = datetime(2026, 12, 22, 18, 0, tzinfo=timezone.utc)
+REGISTRY = {
+    "gma": SimpleNamespace(required=True, enabled=True, kind="clickthecity", source_id="2"),
+    "pbo": SimpleNamespace(required=True, enabled=True, kind="clickthecity", source_id="142"),
+}
 
-    def test_missing_or_invalid_timestamp_is_stale(self):
-        now = datetime(2026, 12, 22, 18, 0, tzinfo=timezone.utc)
-        self.assertTrue(freshness_is_stale({}, now))
-        self.assertTrue(freshness_is_stale({"updated_at_utc": "not-a-time"}, now))
+
+def record(owner, checked_at):
+    return {
+        "source_kind": owner.kind,
+        "source_id": owner.source_id,
+        "last_successful_fetch_utc": checked_at.isoformat(),
+    }
+
+
+class StaleRefreshRecoveryTests(unittest.TestCase):
+    def test_each_required_channel_must_be_fresh(self):
+        fresh = {
+            "updated_at_utc": NOW.isoformat(),
+            "channels": {
+                "gma": record(REGISTRY["gma"], NOW - timedelta(minutes=10)),
+                "pbo": record(REGISTRY["pbo"], NOW - timedelta(minutes=44)),
+            },
+        }
+        stale_channel_but_recent_global_timestamp = {
+            "updated_at_utc": NOW.isoformat(),
+            "channels": {
+                "gma": record(REGISTRY["gma"], NOW - timedelta(minutes=10)),
+                "pbo": record(REGISTRY["pbo"], NOW - timedelta(minutes=46)),
+            },
+        }
+        self.assertFalse(freshness_is_stale(fresh, NOW, REGISTRY))
+        self.assertTrue(freshness_is_stale(stale_channel_but_recent_global_timestamp, NOW, REGISTRY))
+
+    def test_missing_channel_record_or_invalid_timestamp_is_stale(self):
+        self.assertTrue(freshness_is_stale({}, NOW, REGISTRY))
+        missing = {"channels": {"gma": record(REGISTRY["gma"], NOW)}}
+        self.assertTrue(freshness_is_stale(missing, NOW, REGISTRY))
+        invalid = {
+            "channels": {
+                "gma": record(REGISTRY["gma"], NOW),
+                "pbo": {**record(REGISTRY["pbo"], NOW), "last_successful_fetch_utc": "not-a-time"},
+            }
+        }
+        self.assertTrue(freshness_is_stale(invalid, NOW, REGISTRY))
+
+    def test_source_identity_mismatch_is_stale(self):
+        state = {
+            "channels": {
+                "gma": record(REGISTRY["gma"], NOW),
+                "pbo": {**record(REGISTRY["pbo"], NOW), "source_id": "wrong-id"},
+            }
+        }
+        self.assertTrue(freshness_is_stale(state, NOW, REGISTRY))
+
+    def test_recent_verified_gma_off_air_check_counts_as_source_check(self):
+        state = {
+            "channels": {
+                "gma": {
+                    "source_kind": "clickthecity",
+                    "source_id": "2",
+                    "last_verified_off_air_utc": (NOW - timedelta(minutes=5)).isoformat(),
+                },
+                "pbo": record(REGISTRY["pbo"], NOW - timedelta(minutes=10)),
+            }
+        }
+        self.assertFalse(freshness_is_stale(state, NOW, REGISTRY))
 
     def test_next_normal_trigger_within_five_minutes_is_deferred(self):
         la = ZoneInfo("America/Los_Angeles")
