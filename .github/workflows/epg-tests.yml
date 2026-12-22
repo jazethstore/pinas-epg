@@ -5,6 +5,7 @@ on:
     branches:
       - fix/permanent-source-ban-watchdog
       - fix/git-transport-retries-and-run-outcomes
+      - fix/watchdog-self-healing-stale-refresh
   pull_request:
     paths:
       - "scripts/**"

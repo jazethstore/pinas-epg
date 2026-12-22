@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: epg-channel-coverage-watchdog-main
@@ -59,6 +60,16 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"active={str(active).lower()}\n")
           PY
+      # A scheduled GitHub cron can be delayed or missed. If source freshness is
+      # stale and no recent production run exists, dispatch one recovery refresh.
+      # Near the next normal :07/:37 trigger, defer instead of creating a duplicate.
+      - name: Recover a missed scheduled production refresh
+        id: recovery
+        if: github.event_name == 'schedule' && steps.refresh_window.outputs.active == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/recover_stale_refresh.py
       - name: Report future programme coverage for all configured channels
-        if: github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true'
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run' || steps.refresh_window.outputs.active == 'true') && steps.recovery.outputs.action != 'dispatched' && steps.recovery.outputs.action != 'deferred'
         run: python scripts/source_watchdog.py
