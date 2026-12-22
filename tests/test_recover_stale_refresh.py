@@ -112,6 +112,11 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
         self.assertTrue(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 59, tzinfo=la)))
         self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 54, tzinfo=la)))
 
+    def test_does_not_defer_to_nine_pm_tick_outside_refresh_window(self):
+        la = ZoneInfo("America/Los_Angeles")
+        self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 20, 55, tzinfo=la)))
+        self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 20, 59, tzinfo=la)))
+
 
 if __name__ == "__main__":
     unittest.main()
