@@ -102,6 +102,46 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
         }
         self.assertTrue(freshness_is_stale(state, NOW, REGISTRY))
 
+    def test_recent_in_progress_refresh_blocks_duplicate_recovery(self):
+        from scripts.recover_stale_refresh import find_active_recent_refresh
+        runs = [{
+            "run_number": 123,
+            "created_at": (NOW - timedelta(minutes=10)).isoformat(),
+            "status": "in_progress",
+            "conclusion": None,
+        }]
+        self.assertEqual(find_active_recent_refresh(runs, NOW), runs[0])
+
+    def test_recent_completed_failure_does_not_block_recovery(self):
+        from scripts.recover_stale_refresh import find_active_recent_refresh
+        runs = [{
+            "run_number": 124,
+            "created_at": (NOW - timedelta(minutes=10)).isoformat(),
+            "status": "completed",
+            "conclusion": "failure",
+        }]
+        self.assertIsNone(find_active_recent_refresh(runs, NOW))
+
+    def test_recent_completed_success_does_not_block_recovery_when_state_is_stale(self):
+        from scripts.recover_stale_refresh import find_active_recent_refresh
+        runs = [{
+            "run_number": 125,
+            "created_at": (NOW - timedelta(minutes=10)).isoformat(),
+            "status": "completed",
+            "conclusion": "success",
+        }]
+        self.assertIsNone(find_active_recent_refresh(runs, NOW))
+
+    def test_old_in_progress_refresh_does_not_block_recovery(self):
+        from scripts.recover_stale_refresh import find_active_recent_refresh
+        runs = [{
+            "run_number": 126,
+            "created_at": (NOW - timedelta(hours=1)).isoformat(),
+            "status": "in_progress",
+            "conclusion": None,
+        }]
+        self.assertIsNone(find_active_recent_refresh(runs, NOW))
+
     def test_next_normal_trigger_within_five_minutes_is_deferred(self):
         la = ZoneInfo("America/Los_Angeles")
         self.assertTrue(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 27, tzinfo=la)))
