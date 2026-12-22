@@ -76,7 +76,7 @@ def freshness_is_stale(state, now, registry=DEFAULT_REGISTRY):
 
 def next_refresh_is_imminent(local_now, grace_minutes=5):
     minute_of_hour = local_now.minute
-    next_minute = 7 if minute_of_hour < 7 else 37 if minute_of_hour < 37 else 67
+    next_minute = 30 if minute_of_hour < 30 else 60
     minutes = next_minute - minute_of_hour - local_now.second / 60
     return 0 <= minutes <= grace_minutes
 
@@ -95,8 +95,8 @@ def request_json(url, token):
 def recover(now=None):
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     local_now = now.astimezone(LA)
-    if not (9 <= local_now.hour < 21):
-        return "outside_window", "Automatic refresh is outside the existing 09:00-21:00 LA window."
+    if not ((local_now.hour > 8 or (local_now.hour == 8 and local_now.minute >= 30)) and local_now.hour < 21):
+        return "outside_window", "Automatic refresh is outside the configured 08:30-21:00 LA window."
 
     try:
         with FRESHNESS_PATH.open("r", encoding="utf-8") as stream:
