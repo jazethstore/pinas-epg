@@ -11,9 +11,9 @@ on:
     branches:
       - main
   workflow_dispatch:
-  # Independent hourly check catches missed, cancelled, or stalled refreshes.
+  # Independent 15-minute checks catch missed, cancelled, or stalled refreshes.
   schedule:
-    - cron: "17 * * * *"
+    - cron: "*/15 * * * *"
 
 permissions:
   contents: read

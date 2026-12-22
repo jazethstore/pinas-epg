@@ -1,9 +1,10 @@
 import unittest
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from scripts.recover_stale_refresh import freshness_is_stale, next_refresh_is_imminent, parse_time
+from scripts.recover_stale_refresh import coverage_is_stale, freshness_is_stale, next_refresh_is_imminent, parse_time
 
 
 NOW = datetime(2026, 12, 22, 18, 0, tzinfo=timezone.utc)
@@ -156,6 +157,40 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
         la = ZoneInfo("America/Los_Angeles")
         self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 20, 55, tzinfo=la)))
         self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 20, 59, tzinfo=la)))
+
+
+
+    def test_fresh_source_timestamps_do_not_hide_short_three_hour_guide_coverage(self):
+        from scripts.deps import DEFAULT_REGISTRY
+        from scripts.validate_production_coverage import POLICY
+
+        root = ET.Element("tv")
+        start = NOW - timedelta(minutes=5)
+        stop = NOW + timedelta(hours=3, minutes=5)
+        for channel_id in POLICY:
+            row = ET.SubElement(root, "programme", {
+                "channel": channel_id,
+                "start": start.strftime("%Y%m%d%H%M%S %z"),
+                "stop": stop.strftime("%Y%m%d%H%M%S %z"),
+            })
+            ET.SubElement(row, "title").text = "Verified test programme"
+        state = {"channels": {
+            channel_id: {
+                "source_kind": DEFAULT_REGISTRY[channel_id].kind,
+                "source_id": DEFAULT_REGISTRY[channel_id].source_id,
+                "last_successful_fetch_utc": NOW.isoformat(),
+            }
+            for channel_id in POLICY
+        }}
+        self.assertFalse(coverage_is_stale(root, state, NOW))
+
+        pbo = root.find("programme[@channel='pbo']")
+        pbo.set("stop", (NOW + timedelta(hours=1)).strftime("%Y%m%d%H%M%S %z"))
+        self.assertTrue(coverage_is_stale(root, state, NOW))
+
+    def test_empty_or_missing_programme_coverage_triggers_recovery(self):
+        root = ET.Element("tv")
+        self.assertTrue(coverage_is_stale(root, {"channels": {}}, NOW))
 
 
 if __name__ == "__main__":

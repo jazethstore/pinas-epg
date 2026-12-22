@@ -6,6 +6,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 import json
+import xml.etree.ElementTree as ET
 
 try:
     from schedule_window import is_active_refresh_window
@@ -20,11 +21,14 @@ except ImportError:
 
 try:
     from source_schedule_policy import has_recent_verified_gma_gtv_off_air
+    from validate_production_coverage import validate as validate_production_coverage
 except ImportError:
     from scripts.source_schedule_policy import has_recent_verified_gma_gtv_off_air
+    from scripts.validate_production_coverage import validate as validate_production_coverage
 
 ROOT = Path(__file__).resolve().parents[1]
 FRESHNESS_PATH = ROOT / "source_freshness.json"
+XML_PATH = ROOT / "pinas_epg001.xml"
 LA = ZoneInfo("America/Los_Angeles")
 STALE_AFTER = timedelta(minutes=45)
 RECENT_RUN_WINDOW = timedelta(minutes=45)
@@ -76,6 +80,15 @@ def freshness_is_stale(state, now, registry=DEFAULT_REGISTRY):
         age = now_utc - checked_at
         if age < timedelta(0) or age > STALE_AFTER:
             return True
+    return False
+
+
+def coverage_is_stale(root, state, now):
+    """Return True when the published XML fails the mandatory 3-hour CTC gate."""
+    try:
+        validate_production_coverage(root, now=now, freshness_state=state)
+    except (RuntimeError, SystemExit, ValueError):
+        return True
     return False
 
 
@@ -135,8 +148,21 @@ def recover(now=None):
     except (OSError, json.JSONDecodeError) as exc:
         return "error", f"Cannot safely inspect source freshness: {exc}"
 
-    if not freshness_is_stale(state, now):
-        return "not_needed", "Every required channel has a correctly identified successful source check within 45 minutes."
+    source_stale = freshness_is_stale(state, now)
+    try:
+        xml_root = ET.parse(XML_PATH).getroot()
+        guide_coverage_stale = coverage_is_stale(xml_root, state, now)
+    except (OSError, ET.ParseError) as exc:
+        guide_coverage_stale = True
+        coverage_error = f"Published XML could not be checked ({exc})"
+    else:
+        coverage_error = (
+            "The published XML fails the mandatory three-hour ClickTheCity coverage gate"
+            if guide_coverage_stale else ""
+        )
+
+    if not source_stale and not guide_coverage_stale:
+        return "not_needed", "Every required source is fresh and the published guide passes the mandatory three-hour coverage gate."
 
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
@@ -176,10 +202,16 @@ def recover(now=None):
         with urlopen(request, timeout=20) as response:
             if response.status not in (201, 204):
                 raise RuntimeError(f"GitHub dispatch returned HTTP {response.status}")
+        reasons = []
+        if source_stale:
+            reasons.append(
+                "at least one required authoritative source check is missing, invalid, or older than 45 minutes"
+            )
+        if guide_coverage_stale:
+            reasons.append(coverage_error)
         return "dispatched", (
-            "At least one required channel's authoritative source check exceeded 45 minutes "
-            "or was missing/invalid; dispatched a recovery refresh. Coverage validation is deferred "
-            "to its workflow_run watchdog."
+            "Recovery refresh dispatched because " + " and ".join(reasons) +
+            ". The normal production coverage and Worker verification gates remain mandatory."
         )
     except (HTTPError, URLError, OSError, RuntimeError, ValueError) as exc:
         return "error", f"Could not safely dispatch recovery refresh: {exc}"
