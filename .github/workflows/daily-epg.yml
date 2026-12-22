@@ -127,6 +127,12 @@ jobs:
           # updates can be safely published. The production coverage gate remains
           # a separate mandatory step and is never weakened.
           python scripts/validate_epg.py pinas_epg001.xml 2>&1 | tee diagnostics/validate.log
+
+          # Never publish a structurally valid but production-incomplete feed.
+          # This gate must run before the commit/push below; the independent
+          # post-refresh coverage step remains as a second verification.
+          python scripts/validate_production_coverage.py pinas_epg001.xml 2>&1 | tee diagnostics/prepublish-coverage.log
+
           if ! git diff --quiet -- pinas_epg001.xml source_freshness.json; then
             git add pinas_epg001.xml source_freshness.json
             git commit -m "EPG refresh and source freshness (every 30 minutes, UTC)"
