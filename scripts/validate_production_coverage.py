@@ -79,11 +79,11 @@ def validate(root, now=None, freshness_state=None):
         now_utc = now.astimezone(timezone.utc)
         fetch_age = (now_utc - fetched_dt).total_seconds() / 3600 if fetched_dt else None
         failure_age = (now_utc - failed_dt).total_seconds() / 3600 if failed_dt else None
-        latest_stop = max(
-            (stop for row in root.findall(f"programme[@channel='{channel_id}']")
-             if (stop := parse_dt(row.get("stop"))) is not None),
-            default=None,
-        )
+        # A recent failed poll may use last-known-good data only if that
+        # retained data independently satisfies the complete three-hour
+        # production coverage rule (including only the channel's explicit
+        # daily sign-on exception). Merely having any future stop is unsafe.
+        lkg_covers_required_horizon = False
         if (
             owner.kind == "clickthecity"
             and record.get("last_refresh_status") == "incomplete"
@@ -91,11 +91,19 @@ def validate(root, now=None, freshness_state=None):
             and str(record.get("source_id")) == str(owner.source_id)
             and fetch_age is not None and 0 <= fetch_age <= 3
             and failure_age is not None and 0 <= failure_age <= 3
-            and latest_stop is not None and latest_stop > now
         ):
+            try:
+                require_future_coverage(rows, now, hours=3, gap_minutes=5, **signon)
+                lkg_covers_required_horizon = True
+            except Exception:
+                # Fall through to the normal gate below, which reports the
+                # precise uncovered interval and fails closed.
+                pass
+        if lkg_covers_required_horizon:
             print(
                 f"DEFERRED {channel_id}: recent ClickTheCity refresh was incomplete; "
-                f"retaining verified last-known-good rows ({fetch_age:.2f}h since last success)."
+                f"retaining last-known-good rows with verified three-hour coverage "
+                f"({fetch_age:.2f}h since last successful fetch)."
             )
             continue
         try:

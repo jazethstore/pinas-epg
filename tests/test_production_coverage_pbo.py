@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import unittest
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
@@ -35,6 +35,41 @@ class PboProductionCoverageTests(unittest.TestCase):
         with patch.dict(production.__dict__, {"POLICY": {"pbo": production.POLICY["pbo"]}}):
             with self.assertRaisesRegex(RuntimeError, "7-minute gap"):
                 production.validate(_pbo_root("20261217093700 -0800"), now=now)
+
+    def test_recent_incomplete_fetch_cannot_defer_lkg_with_only_one_hour_future(self):
+        now = datetime(2026, 12, 17, 17, 0, tzinfo=timezone.utc)
+        root = ET.Element("tv")
+        ET.SubElement(root, "programme", {
+            "channel": "pbo",
+            "start": "20261217090000 -0800",
+            "stop": "20261217100000 -0800",
+        })
+        state = {"channels": {"pbo": {
+            "source_kind": "clickthecity",
+            "source_id": "142",
+            "last_successful_fetch_utc": (now - timedelta(hours=1)).isoformat(),
+            "last_refresh_failure_utc": (now - timedelta(minutes=5)).isoformat(),
+            "last_refresh_status": "incomplete",
+        }}}
+        with patch.dict(production.__dict__, {"POLICY": {"pbo": production.POLICY["pbo"]}}):
+            with self.assertRaisesRegex(RuntimeError, "Future coverage validation failed"):
+                production.validate(root, now=now, freshness_state=state)
+
+    def test_recent_incomplete_fetch_may_defer_only_when_lkg_covers_three_hours(self):
+        now = datetime(2026, 12, 17, 17, 0, tzinfo=timezone.utc)
+        state = {"channels": {"pbo": {
+            "source_kind": "clickthecity",
+            "source_id": "142",
+            "last_successful_fetch_utc": (now - timedelta(hours=1)).isoformat(),
+            "last_refresh_failure_utc": (now - timedelta(minutes=5)).isoformat(),
+            "last_refresh_status": "incomplete",
+        }}}
+        with patch.dict(production.__dict__, {"POLICY": {"pbo": production.POLICY["pbo"]}}):
+            production.validate(
+                _pbo_root("20261217093000 -0800"),
+                now=now,
+                freshness_state=state,
+            )
 
 
 if __name__ == "__main__":
