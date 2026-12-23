@@ -121,7 +121,9 @@ jobs:
           # the earlier checkout tests alone are not sufficient after this reset.
           python -m unittest discover -s tests -v 2>&1 | tee diagnostics/tests-current-main.log
           python scripts/validate_epg.py pinas_epg001.xml 2>&1 | tee diagnostics/validate-current-main.log
-          python scripts/validate_production_coverage.py pinas_epg001.xml 2>&1 | tee diagnostics/coverage-current-main.log
+          # Do not require the old committed feed to pass the post-refresh coverage gate here.
+          # The updater must be allowed to repair stale/short coverage; the mandatory
+          # production coverage gate still runs immediately after the updater, before publish.
 
           # Run the coordinated updater once. Bounded retries are request-scoped
           # in the shared HTTP adapter; healthy providers are not re-fetched.
