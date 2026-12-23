@@ -116,6 +116,15 @@ jobs:
           retry_git "Git fetch" git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 fetch --no-tags origin "$GITHUB_REF_NAME"
           git reset --hard "origin/$GITHUB_REF_NAME"
 
+          # The branch may have advanced after checkout while dependencies were
+          # installing. Re-test the exact source tree that will run in production;
+          # the earlier checkout tests alone are not sufficient after this reset.
+          python -m unittest discover -s tests -v 2>&1 | tee diagnostics/tests-current-main.log
+          python scripts/validate_epg.py pinas_epg001.xml 2>&1 | tee diagnostics/validate-current-main.log
+          # Do not require the old committed feed to pass the post-refresh coverage gate here.
+          # The updater must be allowed to repair stale/short coverage; the mandatory
+          # production coverage gate still runs immediately after the updater, before publish.
+
           # Run the coordinated updater once. Bounded retries are request-scoped
           # in the shared HTTP adapter; healthy providers are not re-fetched.
           set +e
@@ -154,9 +163,8 @@ jobs:
                 fi
                 echo "::warning title=Git branch advanced::Fetching the latest branch and rebasing the refresh commit before retry."
                 retry_git "Git fetch after push rejection" git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 fetch --no-tags origin "$GITHUB_REF_NAME"
-                if ! git rebase "origin/$GITHUB_REF_NAME"; then
-                  git rebase --abort || true
-                  echo "::error title=Refresh commit conflict::The branch changed the same XML or freshness files. Nothing was force-pushed; the next scheduled run will refresh from the latest main."
+                if ! git merge-base --is-ancestor "origin/$GITHUB_REF_NAME" HEAD; then
+                  echo "::error title=Production source changed during refresh::The main branch advanced after the updater generated this XML. Refusing to rebase and publish data produced by an older source tree; the next run must restart from the new main revision."
                   return 1
                 fi
               done
