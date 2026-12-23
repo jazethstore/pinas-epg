@@ -192,6 +192,21 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
         root = ET.Element("tv")
         self.assertTrue(coverage_is_stale(root, {"channels": {}}, NOW))
 
+    def test_missing_or_corrupt_freshness_file_is_treated_as_unknown_state(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from scripts.recover_stale_refresh import load_freshness_state
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "source_freshness.json"
+            state, error = load_freshness_state(path)
+            self.assertEqual(state, {"channels": {}})
+            self.assertIsNotNone(error)
+            path.write_text("{not-json", encoding="utf-8")
+            state, error = load_freshness_state(path)
+            self.assertEqual(state, {"channels": {}})
+            self.assertIsNotNone(error)
+
     def test_malformed_freshness_state_triggers_recovery_instead_of_crashing(self):
         root = ET.Element("tv")
         for state in ([], ["bad"], {"channels": []}, {"channels": "bad"}):
