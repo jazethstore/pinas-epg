@@ -13,7 +13,7 @@ def load_freshness_state(path):
     because its previous contents cannot be trusted.
     """
     path = Path(path)
-    empty = {"version": 1, "channels": {}}
+    empty = {"channels": {}}
     try:
         with path.open("r", encoding="utf-8") as stream:
             state = json.load(stream)
