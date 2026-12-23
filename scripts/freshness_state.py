@@ -19,7 +19,7 @@ def load_freshness_state(path):
             state = json.load(stream)
     except FileNotFoundError:
         return empty, "freshness file is missing"
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         return empty, f"freshness file is unreadable or invalid ({exc})"
 
     if not isinstance(state, dict):
