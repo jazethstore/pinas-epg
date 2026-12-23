@@ -28,14 +28,14 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
             "updated_at_utc": NOW.isoformat(),
             "channels": {
                 "gma": record(REGISTRY["gma"], NOW - timedelta(minutes=10)),
-                "pbo": record(REGISTRY["pbo"], NOW - timedelta(minutes=44)),
+                "pbo": record(REGISTRY["pbo"], NOW - timedelta(minutes=34)),
             },
         }
         stale_channel_but_recent_global_timestamp = {
             "updated_at_utc": NOW.isoformat(),
             "channels": {
                 "gma": record(REGISTRY["gma"], NOW - timedelta(minutes=10)),
-                "pbo": record(REGISTRY["pbo"], NOW - timedelta(minutes=46)),
+                "pbo": record(REGISTRY["pbo"], NOW - timedelta(minutes=36)),
             },
         }
         self.assertFalse(freshness_is_stale(fresh, NOW, REGISTRY))
@@ -212,6 +212,19 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
         for state in ([], ["bad"], {"channels": []}, {"channels": "bad"}):
             with self.subTest(state=state):
                 self.assertTrue(coverage_is_stale(root, state, NOW))
+
+
+    def test_recovery_freshness_boundary_is_35_minutes(self):
+        fresh = {"channels": {
+            "gma": record(REGISTRY["gma"], NOW - timedelta(minutes=35)),
+            "pbo": record(REGISTRY["pbo"], NOW - timedelta(minutes=35)),
+        }}
+        stale = {"channels": {
+            "gma": record(REGISTRY["gma"], NOW - timedelta(minutes=35, seconds=1)),
+            "pbo": record(REGISTRY["pbo"], NOW - timedelta(minutes=10)),
+        }}
+        self.assertFalse(freshness_is_stale(fresh, NOW, REGISTRY))
+        self.assertTrue(freshness_is_stale(stale, NOW, REGISTRY))
 
 
 if __name__ == "__main__":
