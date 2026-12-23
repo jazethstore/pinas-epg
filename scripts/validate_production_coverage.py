@@ -124,10 +124,12 @@ def main():
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else XML_PATH
     freshness_path = Path(__file__).resolve().parents[1] / "source_freshness.json"
     try:
-        with freshness_path.open("r", encoding="utf-8") as stream:
-            freshness_state = json.load(stream)
-    except FileNotFoundError:
-        freshness_state = {"version": 1, "channels": {}}
+        from freshness_state import load_freshness_state
+    except ImportError:
+        from scripts.freshness_state import load_freshness_state
+    freshness_state, freshness_warning = load_freshness_state(freshness_path)
+    if freshness_warning:
+        print("WARNING: freshness metadata is incomplete; unknown records will not qualify for LKG deferral: " + freshness_warning)
     validate(ET.parse(path).getroot(), freshness_state=freshness_state)
 
 
