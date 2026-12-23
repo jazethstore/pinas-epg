@@ -192,6 +192,12 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
         root = ET.Element("tv")
         self.assertTrue(coverage_is_stale(root, {"channels": {}}, NOW))
 
+    def test_malformed_freshness_state_triggers_recovery_instead_of_crashing(self):
+        root = ET.Element("tv")
+        for state in ([], ["bad"], {"channels": []}, {"channels": "bad"}):
+            with self.subTest(state=state):
+                self.assertTrue(coverage_is_stale(root, state, NOW))
+
 
 if __name__ == "__main__":
     unittest.main()
