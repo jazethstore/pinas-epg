@@ -136,18 +136,23 @@ def request_json(url, token):
         return json.loads(response.read().decode("utf-8"))
 
 
+def load_freshness_state(path=FRESHNESS_PATH):
+    """Load freshness metadata; missing/corrupt files become unknown/stale state."""
+    try:
+        with path.open("r", encoding="utf-8") as stream:
+            return json.load(stream), None
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"channels": {}}, str(exc)
+
+
 def recover(now=None):
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     local_now = now.astimezone(LA)
     if not ((local_now.hour > 8 or (local_now.hour == 8 and local_now.minute >= 30)) and local_now.hour < 21):
         return "outside_window", "Automatic refresh is outside the configured 08:30-21:00 LA window."
 
-    try:
-        with FRESHNESS_PATH.open("r", encoding="utf-8") as stream:
-            state = json.load(stream)
-    except (OSError, json.JSONDecodeError) as exc:
-        return "error", f"Cannot safely inspect source freshness: {exc}"
-
+    freshness_state_error = None
+    state, freshness_state_error = load_freshness_state()
     source_stale = freshness_is_stale(state, now)
     try:
         xml_root = ET.parse(XML_PATH).getroot()
@@ -203,7 +208,9 @@ def recover(now=None):
             if response.status not in (201, 204):
                 raise RuntimeError(f"GitHub dispatch returned HTTP {response.status}")
         reasons = []
-        if source_stale:
+        if freshness_state_error:
+            reasons.append(f"source freshness metadata is unavailable or corrupt ({freshness_state_error})")
+        elif source_stale:
             reasons.append(
                 "at least one required authoritative source check is missing, invalid, or older than 45 minutes"
             )
