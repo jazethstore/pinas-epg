@@ -29,9 +29,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Determine Los Angeles refresh window
@@ -370,7 +370,7 @@ jobs:
           PY
       - name: Preserve EPG run outcome
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: epg-run-outcome
           path: diagnostics/run_outcome.json
@@ -378,7 +378,7 @@ jobs:
           retention-days: 90
       - name: Preserve ClickTheCity probe report
         if: always() && github.event_name == 'workflow_dispatch' && (github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: clickthecity-legacy-probe
           path: clickthecity-probe.json
@@ -386,7 +386,7 @@ jobs:
           retention-days: 14
       - name: Preserve updater success/error log
         if: always() && (github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: updater-run-log
           path: diagnostics/updater.log
@@ -394,7 +394,7 @@ jobs:
           retention-days: 30
       - name: Preserve test, probe, updater and validation diagnostics
         if: always() && (github.event_name == 'workflow_dispatch' || steps.refresh_window.outputs.active == 'true')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: epg-run-diagnostics
           path: diagnostics/
