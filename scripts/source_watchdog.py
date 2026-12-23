@@ -109,10 +109,12 @@ def build_report(root, freshness_state, now=None):
 def main():
     root = ET.parse(XML_PATH).getroot()
     try:
-        with FRESHNESS_PATH.open("r", encoding="utf-8") as stream:
-            freshness_state = json.load(stream)
-    except FileNotFoundError:
-        freshness_state = {"version": 1, "channels": {}}
+        from freshness_state import load_freshness_state
+    except ImportError:
+        from scripts.freshness_state import load_freshness_state
+    freshness_state, freshness_warning = load_freshness_state(FRESHNESS_PATH)
+    if freshness_warning:
+        print("WARNING: freshness metadata is incomplete; treating unknown records as stale: " + freshness_warning)
 
     # The independent watchdog must enforce the same hard production gates as
     # the publisher, not merely check that each channel has some future row.

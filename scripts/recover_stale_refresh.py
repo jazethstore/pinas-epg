@@ -139,10 +139,10 @@ def request_json(url, token):
 def load_freshness_state(path=FRESHNESS_PATH):
     """Load freshness metadata; missing/corrupt files become unknown/stale state."""
     try:
-        with path.open("r", encoding="utf-8") as stream:
-            return json.load(stream), None
-    except (OSError, json.JSONDecodeError) as exc:
-        return {"channels": {}}, str(exc)
+        from freshness_state import load_freshness_state as load
+    except ImportError:
+        from scripts.freshness_state import load_freshness_state as load
+    return load(path)
 
 
 def recover(now=None):

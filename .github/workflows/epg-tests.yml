@@ -6,6 +6,7 @@ on:
       - fix/permanent-source-ban-watchdog
       - fix/git-transport-retries-and-run-outcomes
       - fix/watchdog-self-healing-stale-refresh
+      - fix/freshness-metadata-recovery-all-paths
   pull_request:
     paths:
       - "scripts/**"
