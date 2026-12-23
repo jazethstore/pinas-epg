@@ -12,8 +12,9 @@ on:
       - main
   workflow_dispatch:
   # Independent 15-minute checks catch missed, cancelled, or stalled refreshes.
+  # Offset from :00/:15/:30/:45 to avoid synchronizing with common cron boundaries.
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7,22,37,52 * * * *"
 
 permissions:
   contents: read
