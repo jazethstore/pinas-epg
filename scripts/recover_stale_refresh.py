@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FRESHNESS_PATH = ROOT / "source_freshness.json"
 XML_PATH = ROOT / "pinas_epg001.xml"
 LA = ZoneInfo("America/Los_Angeles")
-STALE_AFTER = timedelta(minutes=45)
+STALE_AFTER = timedelta(minutes=35)
 RECENT_RUN_WINDOW = timedelta(minutes=45)
 REFRESH_WORKFLOW = "daily-epg.yml"
 API = "https://api.github.com"
@@ -212,7 +212,7 @@ def recover(now=None):
             reasons.append(f"source freshness metadata is unavailable or corrupt ({freshness_state_error})")
         elif source_stale:
             reasons.append(
-                "at least one required authoritative source check is missing, invalid, or older than 45 minutes"
+                "at least one required authoritative source check is missing, invalid, or older than 35 minutes"
             )
         if guide_coverage_stale:
             reasons.append(coverage_error)
