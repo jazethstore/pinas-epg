@@ -37,8 +37,13 @@ POLICY = {
 
 def validate(root, now=None, freshness_state=None):
     now = now or datetime.now(timezone.utc)
-    freshness_state = freshness_state or {"channels": {}}
+    # Treat malformed but valid JSON state as missing state. Recovery must fail
+    # closed on coverage, not crash before it can request a safe refresh.
+    if not isinstance(freshness_state, dict):
+        freshness_state = {"channels": {}}
     channels_state = freshness_state.get("channels", {})
+    if not isinstance(channels_state, dict):
+        channels_state = {}
     failures = []
     for channel_id, signon in POLICY.items():
         record = channels_state.get(channel_id, {}) if isinstance(channels_state, dict) else {}
