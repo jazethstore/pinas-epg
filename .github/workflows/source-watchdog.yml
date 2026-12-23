@@ -66,7 +66,7 @@ jobs:
       # Near the next normal :00/:30 trigger, defer instead of creating a duplicate.
       - name: Recover a missed scheduled production refresh
         id: recovery
-        if: github.event_name == 'schedule' && steps.refresh_window.outputs.active == 'true'
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success')) && steps.refresh_window.outputs.active == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
