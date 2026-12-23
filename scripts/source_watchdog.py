@@ -22,7 +22,7 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[1]
 XML_PATH = ROOT / "pinas_epg001.xml"
 FRESHNESS_PATH = ROOT / "source_freshness.json"
-MAX_FRESHNESS_AGE_HOURS = 3
+MAX_FRESHNESS_AGE_MINUTES = 35
 
 
 def parse_xmltv(value):
@@ -50,7 +50,7 @@ def build_report(root, freshness_state, now=None):
     channels_state = freshness_state.get("channels", {}) if isinstance(freshness_state, dict) else {}
     lines = [
         "EPG CHANNEL COVERAGE AND SOURCE FRESHNESS WATCHDOG",
-        f"Maximum allowed age since successful authoritative fetch: {MAX_FRESHNESS_AGE_HOURS} hours.",
+        f"Maximum allowed age since successful authoritative fetch: {MAX_FRESHNESS_AGE_MINUTES} minutes.",
         "A future XML schedule does not count as proof that its source is still updating.",
     ]
     failed = False
@@ -87,7 +87,7 @@ def build_report(root, freshness_state, now=None):
             if age_hours < -0.05:
                 freshness_status, age_text = "INVALID FUTURE TIMESTAMP", f"{age_hours:.2f}h"
                 failed = True
-            elif age_hours > MAX_FRESHNESS_AGE_HOURS:
+            elif age_hours * 60 > MAX_FRESHNESS_AGE_MINUTES:
                 freshness_status, age_text = "STALE SOURCE", f"{age_hours:.2f}h"
                 failed = True
             else:
