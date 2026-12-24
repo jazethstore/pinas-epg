@@ -36591,14 +36591,14 @@
     <title lang="en">Wanted</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261225080000 -0800" stop="20261225100000 -0800">
-    <title lang="en">Maybe This Time (2014)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261225080000 -0800" stop="20261225084500 -0800">
     <title lang="zh">Chika Cart</title>
     <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
     <date>2026-12-26</date>
+  </programme>
+  <programme channel="cinemaone" start="20261225080000 -0800" stop="20261225100000 -0800">
+    <title lang="en">Maybe This Time (2014)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261225084500 -0800" stop="20261225094500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
@@ -36920,14 +36920,14 @@
     <title lang="en">Gen Z</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261226060000 -0800" stop="20261226080000 -0800">
-    <title lang="en">Home Sic Home (1995)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="gma_life_tv_410427" start="20261226060000 -0800" stop="20261226064500 -0800">
     <title lang="zh">I Juander</title>
     <desc>A magazine program that delves deep into different aspects of Filipino culture to gain better understanding of traditions, folklore, cuisine, and also demystifying old beliefs and mysteries.</desc>
     <date>2026-12-26</date>
+  </programme>
+  <programme channel="cinemaone" start="20261226060000 -0800" stop="20261226080000 -0800">
+    <title lang="en">Home Sic Home (1995)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20261226062000 -0800" stop="20261226070000 -0800">
     <title lang="en">Pamilya Talk With Tita Jing</title>
