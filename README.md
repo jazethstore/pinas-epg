@@ -44,19 +44,23 @@ Cinema One is refreshed exclusively from StreamingTVGuides CINEONE. Kapatid TV5 
 
 ## Refresh and gap-handling rules
 
-- The scheduled workflow polls ClickTheCity every **30 minutes** because publication times are unpredictable.
+- The scheduled workflow polls ClickTheCity every **30 minutes**, within the 08:30–21:00 America/Los_Angeles automatic refresh window. Manual user dispatch remains available outside the window; watchdog recovery honors the window even if its job starts late.
 - For every configured ClickTheCity network ID, the structured schedule API is the sole authoritative source. Public page text and Chromium output are diagnostic only and are never substituted when the API is empty or unavailable.
 - ClickTheCity rows are reconciled using a **gap-only** merge. Existing real programme rows are not replaced, split, shortened, or rewritten. A partially overlapping source row is reported as a reconciliation failure and the channel is restored to its last-known-good state.
 - A ClickTheCity stop is taken from an explicit source end time or the next published listing's start. An unbounded final listing is omitted; the updater does not invent a stop time.
 - GMA News TV and GMA Life TV use incremental gap-filling. TFC and Kapatid TV5 are refreshed only from their individually assigned sources. GMA Pinoy TV is gap-filled from Filmtheque only, with its times converted to Los Angeles time.
 - GMA 7 and GTV are reconciled from their configured ClickTheCity channel IDs only; source failures preserve the previous guide and are reported.
-- If an authoritative source is unavailable, empty, stale, or insufficient, the previous guide is preserved and the updater reports the channel error.
+- If an authoritative source is unavailable, empty, stale, or insufficient, the previous guide is preserved and the updater reports the channel error. Filmtheque must identify the configured GMA Pinoy TV channel and the requested Singapore date; explicit no-schedule pages never supply programme rows.
 - Blank intervals of five minutes or more are reported. **An XML gap alone is not evidence that a provider withheld a schedule**, so no “schedule not published” marker is generated from a blank interval.
 - All timestamps are converted to `America/Los_Angeles`.
 
 ## Validation
 
 The scheduled workflow runs the regression suite, refreshes configured sources, validates the XMLTV file, and verifies the Cloudflare Worker feed against the published XML on `main`. The obsolete ClickTheCity legacy POST probe is available only on manual dispatch and never supplies schedule data. The XML is committed only when it changes.
+
+A successful GitHub Actions job can be an intentional overnight skip: check the durable run outcome and the per-channel source freshness rather than the green icon alone. The watchdog reports stale coverage even when recovery has been dispatched or deferred; failed dispatched refreshes have a 15-minute cooldown before another watchdog retry.
+
+Independent CI checks code and workflow changes on main and pull requests, without running the production updater.
 
 To validate locally:
 

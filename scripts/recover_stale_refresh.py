@@ -32,6 +32,7 @@ XML_PATH = ROOT / "pinas_epg001.xml"
 LA = ZoneInfo("America/Los_Angeles")
 STALE_AFTER = timedelta(minutes=35)
 RECENT_RUN_WINDOW = timedelta(minutes=45)
+RECOVERY_COOLDOWN = timedelta(minutes=15)
 REFRESH_WORKFLOW = "daily-epg.yml"
 API = "https://api.github.com"
 
@@ -125,6 +126,19 @@ def find_active_recent_refresh(runs, now):
     return max(recent_active, key=lambda run: run.get("created_at", "")) if recent_active else None
 
 
+def find_recent_failed_dispatch(runs, now):
+    """Avoid a failed watchdog-triggered dispatch immediately triggering another."""
+    for run in runs:
+        if run.get("event") != "workflow_dispatch" or run.get("status") != "completed":
+            continue
+        if run.get("conclusion") not in {"failure", "cancelled", "timed_out"}:
+            continue
+        completed = parse_time(run.get("updated_at")) or parse_time(run.get("created_at"))
+        if completed is not None and timedelta(0) <= now - completed < RECOVERY_COOLDOWN:
+            return run
+    return None
+
+
 def request_json(url, token):
     request = Request(url, headers={
         "Accept": "application/vnd.github+json",
@@ -148,7 +162,7 @@ def load_freshness_state(path=FRESHNESS_PATH):
 def recover(now=None):
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     local_now = now.astimezone(LA)
-    if not ((local_now.hour > 8 or (local_now.hour == 8 and local_now.minute >= 30)) and local_now.hour < 21):
+    if not is_active_refresh_window(local_now):
         return "outside_window", "Automatic refresh is outside the configured 08:30-21:00 LA window."
 
     freshness_state_error = None
@@ -185,6 +199,12 @@ def recover(now=None):
                 "avoiding a duplicate dispatch while it finishes."
             )
 
+        if find_recent_failed_dispatch(runs, now) is not None:
+            return "cooldown", (
+                "A dispatched refresh recently failed; waiting at least 15 minutes "
+                "before dispatching another. Source freshness remains unverified."
+            )
+
         if next_refresh_is_imminent(local_now):
             return "deferred", (
                 "The next normal 30-minute production trigger is due within five minutes; "
@@ -194,7 +214,7 @@ def recover(now=None):
         dispatch_url = f"{API}/repos/{repository}/actions/workflows/{REFRESH_WORKFLOW}/dispatches"
         request = Request(
             dispatch_url,
-            data=json.dumps({"ref": "main"}).encode("utf-8"),
+            data=json.dumps({"ref": "main", "inputs": {"recovery": "true"}}).encode("utf-8"),
             headers={
                 "Accept": "application/vnd.github+json",
                 "Authorization": f"Bearer {token}",

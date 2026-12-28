@@ -50,5 +50,14 @@ class SourceWatchdogFreshnessTests(unittest.TestCase):
         self.assertFalse(failed, report)
 
 
+    def test_missing_channel_with_bootstrap_metadata_fails_without_crashing(self):
+        state = fixture_state(timedelta(minutes=5))
+        state["bootstrap_started_at_utc"] = NOW.isoformat()
+        del state["channels"]["pbo"]
+        report, failed = build_report(fixture_xml(), state, now=NOW)
+        self.assertTrue(failed)
+        self.assertIn("NEVER VERIFIED [pbo]", report)
+
+
 if __name__ == "__main__":
     unittest.main()

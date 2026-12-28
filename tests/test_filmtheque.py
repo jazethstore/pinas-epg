@@ -58,5 +58,55 @@ class FilmthequeSourceTests(unittest.TestCase):
         )
 
 
+    def source(self, html):
+        config = SourceConfig(
+            channel_id="gmapinoytv_asia", kind="filmtheque",
+            source_id="gma-pinoy-tv-sg",
+            url="https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg",
+            min_rows=1,
+        )
+        return FilmthequeSource(config, FakeHttp(html), lambda: None)
+
+    def test_explicit_unavailable_guide_does_not_parse_other_channel_rows(self):
+        html = """
+        <h1>GMA Pinoy TV TV schedule</h1>
+        <h2>Schedule for Mon 28 Dec (Singapore time)</h2>
+        <p>There is no current schedule for this channel right now.</p>
+        <h2>More channels in Singapore</h2><p>10:00–11:00 Other channel</p>
+        """
+        with self.assertRaisesRegex(RuntimeError, "explicitly reports no current schedule"):
+            self.source(html).fetch_channel_for_date(date(2026, 12, 28))
+
+    def test_wrong_date_is_rejected_instead_of_relabeling_old_listings(self):
+        html = """
+        <h1>GMA Pinoy TV TV schedule</h1>
+        <h2>Schedule for Mon 28 Dec (Singapore time)</h2>
+        <p>10:00–11:00 A real but wrong-day listing</p>
+        """
+        with self.assertRaisesRegex(RuntimeError, "wrong schedule date"):
+            self.source(html).fetch_channel_for_date(date(2026, 12, 29))
+
+    def test_wrong_channel_is_rejected(self):
+        html = """
+        <h1>Different TV schedule</h1>
+        <h2>Schedule for Mon 28 Dec (Singapore time)</h2>
+        <p>10:00–11:00 Not GMA Pinoy TV</p>
+        """
+        with self.assertRaisesRegex(RuntimeError, "does not identify"):
+            self.source(html).fetch_channel_for_date(date(2026, 12, 28))
+
+    def test_ignores_scripts_recommendations_and_equal_start_stop(self):
+        html = """
+        <h1>GMA Pinoy TV TV schedule</h1>
+        <h2>Schedule for Mon 28 Dec (Singapore time)</h2>
+        <script>const example = '08:00–09:00 Example';</script>
+        <li>10:00–11:00 Confirmed listing</li>
+        <li>11:00–11:00 Unbounded listing</li>
+        <h2>More channels in Singapore</h2><p>11:00–12:00 Other channel</p>
+        """
+        rows = self.source(html).fetch_channel_for_date(date(2026, 12, 28)).findall("programme")
+        self.assertEqual([row.findtext("title") for row in rows], ["Confirmed listing"])
+
+
 if __name__ == "__main__":
     unittest.main()
