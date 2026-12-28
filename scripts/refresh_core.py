@@ -310,21 +310,71 @@ class FilmthequeSource(_HttpSource):
         url = f"{self.config.url}?day={schedule_date.isoformat()}"
         html = self._fetch_html(url)
 
-        class TextOnly(HTMLParser):
+        class ScheduleText(HTMLParser):
+            """Read only the identified guide section, never sidebar recommendations."""
             def __init__(self):
                 super().__init__()
+                self.heading = None
+                self.heading_parts = []
+                self.channel_headings = []
+                self.schedule_heading = None
+                self.in_schedule = False
                 self.parts = []
+                self.hidden = None
+
+            def handle_starttag(self, tag, attrs):
+                if tag in {"script", "style", "template"}:
+                    self.hidden = tag
+                if self.hidden:
+                    return
+                if tag in {"h1", "h2"}:
+                    self.in_schedule = False
+                    self.heading = tag
+                    self.heading_parts = []
+
+            def handle_endtag(self, tag):
+                if self.hidden:
+                    if tag == self.hidden:
+                        self.hidden = None
+                    return
+                if tag != self.heading:
+                    return
+                heading = " ".join(self.heading_parts)
+                if tag == "h1":
+                    self.channel_headings.append(heading)
+                elif heading.casefold().startswith("schedule for "):
+                    if self.schedule_heading is not None:
+                        raise RuntimeError("Filmtheque returned multiple daily schedule headings")
+                    self.schedule_heading = heading
+                    self.in_schedule = True
+                self.heading = None
+
             def handle_data(self, data):
+                if self.hidden:
+                    return
                 value = " ".join(data.split())
                 if value:
-                    self.parts.append(value)
+                    if self.heading:
+                        self.heading_parts.append(value)
+                    elif self.in_schedule:
+                        self.parts.append(value)
 
-        parser = TextOnly()
+        parser = ScheduleText()
         parser.feed(html)
+        if [h.casefold() for h in parser.channel_headings] != ["gma pinoy tv tv schedule"]:
+            raise RuntimeError("Filmtheque response does not identify the configured GMA Pinoy TV guide")
+        heading = parser.schedule_heading or ""
+        match = re.fullmatch(r"Schedule for (\w{3}) (\d{1,2}) (\w{3})(?: (\d{4}))? \(Singapore time\)", heading, re.I)
+        if not match:
+            raise RuntimeError(f"Filmtheque has no verified Singapore schedule heading for {schedule_date}")
+        weekday, day, month, year = match.groups()
+        expected = (schedule_date.strftime("%a").casefold(), schedule_date.day, schedule_date.strftime("%b").casefold())
+        if (weekday.casefold(), int(day), month.casefold()) != expected or (year and int(year) != schedule_date.year):
+            raise RuntimeError(f"Filmtheque returned the wrong schedule date for {schedule_date}: {heading}")
         text = " ".join(parser.parts)
-        # Filmtheque displays explicit Singapore-local start and stop times.
-        # Ignore the recommendation cards after the actual daily schedule.
-        text = text.split("Movies and series coming up", 1)[0]
+        if "no current schedule for this channel" in text.casefold():
+            raise RuntimeError(f"Filmtheque explicitly reports no current schedule for {schedule_date}")
+        # Only verified same-channel, same-day schedule text can supply rows.
         pattern = re.compile(
             r"(\d{2}:\d{2})\s*[–—-]\s*(\d{2}:\d{2})\s+"
             r"(.+?)(?=\s+(?:\d+\.\s*)?\d{2}:\d{2}\s*[–—-]\s*\d{2}:\d{2}|$)"
@@ -342,7 +392,9 @@ class FilmthequeSource(_HttpSource):
             stop_time = datetime.strptime(stop_text, "%H:%M").time()
             start = datetime.combine(schedule_date, start_time, tzinfo=singapore)
             stop = datetime.combine(schedule_date, stop_time, tzinfo=singapore)
-            if stop <= start:
+            if stop == start:
+                continue  # An equal timestamp is not evidence of a 24-hour programme.
+            if stop < start:
                 stop += timedelta(days=1)
             # Agreed live alignment: shift Filmtheque's converted schedule 30 minutes earlier.
             adjustment = timedelta(minutes=-30)

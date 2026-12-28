@@ -75,13 +75,9 @@ def build_report(root, freshness_state, now=None):
         if verified_off_air:
             freshness_status, age_text = "VERIFIED OFF-AIR", "explicit ClickTheCity No schedule response within 3h"
         elif fetched is None:
-            bootstrap_started = parse_timestamp(freshness_state.get("bootstrap_started_at_utc")) if isinstance(freshness_state, dict) else None
-            bootstrap_age = (now - bootstrap_started).total_seconds() / 3600 if bootstrap_started else None
-            if not record and bootstrap_age is not None and 0 <= bootstrap_age <= MAX_FRESHNESS_AGE_HOURS:
-                freshness_status, age_text = "BOOTSTRAP PENDING", f"{bootstrap_age:.2f}h since monitoring enabled"
-            else:
-                freshness_status, age_text = "NEVER VERIFIED", "unknown"
-                failed = True
+            # Unknown metadata must fail closed, including newly added channels.
+            freshness_status, age_text = "NEVER VERIFIED", "unknown"
+            failed = True
         else:
             age_hours = (now - fetched).total_seconds() / 3600
             if age_hours < -0.05:

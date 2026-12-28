@@ -71,6 +71,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python scripts/recover_stale_refresh.py
+      - name: Explain intentionally paused monitoring
+        if: steps.refresh_window.outputs.active == 'false' && !(github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch')
+        run: |
+          echo "## Monitoring paused outside the Los Angeles refresh window" >> "$GITHUB_STEP_SUMMARY"
+          echo "No source freshness or coverage check was performed." >> "$GITHUB_STEP_SUMMARY"
       - name: Report future programme coverage for all configured channels
-        if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch') || steps.refresh_window.outputs.active == 'true') && steps.recovery.outputs.action != 'dispatched' && steps.recovery.outputs.action != 'deferred'
+        if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch') || steps.refresh_window.outputs.active == 'true')
         run: python scripts/source_watchdog.py

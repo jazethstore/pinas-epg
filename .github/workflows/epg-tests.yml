@@ -3,18 +3,14 @@ name: EPG code tests
 on:
   push:
     branches:
-      - fix/permanent-source-ban-watchdog
-      - fix/git-transport-retries-and-run-outcomes
-      - fix/watchdog-self-healing-stale-refresh
-      - fix/freshness-metadata-recovery-all-paths
-  pull_request:
+      - main
+      - "fix/**"
     paths:
       - "scripts/**"
       - "tests/**"
-      - "pinas_epg001.xml"
-      - ".github/workflows/epg-tests.yml"
-      - ".github/workflows/daily-epg.yml"
-      - ".github/workflows/source-watchdog.yml"
+      - ".github/workflows/**"
+  pull_request:
+    # Always report the required CI check, including XML-only changes.
 
 permissions:
   contents: read

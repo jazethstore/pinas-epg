@@ -227,5 +227,18 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
         self.assertTrue(freshness_is_stale(stale, NOW, REGISTRY))
 
 
+    def test_recent_failed_dispatch_cools_down_but_scheduled_failures_do_not(self):
+        from scripts.recover_stale_refresh import find_recent_failed_dispatch
+        recent = {
+            "created_at": (NOW - timedelta(minutes=7)).isoformat(),
+            "updated_at": (NOW - timedelta(minutes=3)).isoformat(),
+            "event": "workflow_dispatch", "status": "completed", "conclusion": "failure",
+        }
+        self.assertEqual(find_recent_failed_dispatch([recent], NOW), recent)
+        self.assertIsNone(find_recent_failed_dispatch([{**recent, "event": "schedule"}], NOW))
+        self.assertIsNone(find_recent_failed_dispatch([recent], NOW + timedelta(minutes=12)))
+        self.assertIsNone(find_recent_failed_dispatch([{**recent, "conclusion": "success"}], NOW))
+
+
 if __name__ == "__main__":
     unittest.main()
