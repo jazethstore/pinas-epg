@@ -1,5 +1,5 @@
 """Shared source-specific real programme coverage checks."""
-from datetime import timezone
+from datetime import datetime, timedelta, timezone
 
 try:
     from validate_epg import parse_stamp
@@ -36,3 +36,38 @@ def has_current_programme(rows, now):
 
 def latest_verified_stop(rows):
     return max((stop for _, stop in verified_intervals(rows)), default=None)
+
+
+GMA_PINOY_RETAINED_STATUS = "retained_verified_coverage"
+GMA_PINOY_RETENTION_MAX_AGE = timedelta(hours=3)
+GMA_PINOY_RETENTION_MIN_COVERAGE = timedelta(hours=3)
+
+
+def gma_pinoy_retention_allowed(rows, record, now):
+    """Bounded grace: approved last-success identity, actual continuous guide, no fabricated freshness."""
+    if not isinstance(record, dict):
+        return False
+    if (record.get("source_kind"), str(record.get("source_id"))) not in {
+        ("filmtheque", "gma-pinoy-tv-sg"), ("epg_pw", "491168")
+    }:
+        return False
+    try:
+        fetched = datetime.fromisoformat(record["last_successful_fetch_utc"].replace("Z", "+00:00"))
+        if fetched.tzinfo is None:
+            return False
+        now = now.astimezone(timezone.utc)
+        age = now - fetched.astimezone(timezone.utc)
+    except (KeyError, AttributeError, TypeError, ValueError):
+        return False
+    if not timedelta(0) <= age <= GMA_PINOY_RETENTION_MAX_AGE:
+        return False
+    cursor = now
+    for start, stop in sorted(verified_intervals(rows)):
+        if stop <= cursor:
+            continue
+        if start > cursor:
+            break
+        cursor = stop
+        if cursor >= now + GMA_PINOY_RETENTION_MIN_COVERAGE:
+            return True
+    return False

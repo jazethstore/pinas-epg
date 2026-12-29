@@ -249,6 +249,10 @@ class StreamingTVGuidesSource(_HttpSource):
                 browser.close()
 
 
+class FilmthequeNoSchedule(RuntimeError):
+    """The identified Singapore guide explicitly has no published schedule."""
+
+
 class FilmthequeSource(_HttpSource):
     """Filmtheque's GMA Pinoy TV Singapore guide; output is LA-local XMLTV."""
     def _fetch_html(self, url: str) -> str:
@@ -373,7 +377,7 @@ class FilmthequeSource(_HttpSource):
             raise RuntimeError(f"Filmtheque returned the wrong schedule date for {schedule_date}: {heading}")
         text = " ".join(parser.parts)
         if "no current schedule for this channel" in text.casefold():
-            raise RuntimeError(f"Filmtheque explicitly reports no current schedule for {schedule_date}")
+            raise FilmthequeNoSchedule(f"Filmtheque explicitly reports no current schedule for {schedule_date}")
         # Only verified same-channel, same-day schedule text can supply rows.
         pattern = re.compile(
             r"(\d{2}:\d{2})\s*[–—-]\s*(\d{2}:\d{2})\s+"

@@ -13,12 +13,12 @@ except ImportError:
 try:
     from deps import DEFAULT_REGISTRY, source_identity_matches
     from validate_epg import validate_structure
-    from source_coverage import has_current_programme, latest_verified_stop
+    from source_coverage import has_current_programme, latest_verified_stop, gma_pinoy_retention_allowed, GMA_PINOY_RETAINED_STATUS
     from validate_production_coverage import validate as validate_production_coverage
 except ImportError:
     from scripts.deps import DEFAULT_REGISTRY, source_identity_matches
     from scripts.validate_epg import validate_structure
-    from scripts.source_coverage import has_current_programme, latest_verified_stop
+    from scripts.source_coverage import has_current_programme, latest_verified_stop, gma_pinoy_retention_allowed, GMA_PINOY_RETAINED_STATUS
     from scripts.validate_production_coverage import validate as validate_production_coverage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,6 +86,13 @@ def build_report(root, freshness_state, now=None):
             age_hours = (now - fetched).total_seconds() / 3600
             if age_hours < -0.05:
                 freshness_status, age_text = "INVALID FUTURE TIMESTAMP", f"{age_hours:.2f}h"
+                failed = True
+            elif (channel_id == "gmapinoytv_asia"
+                  and record.get("last_refresh_status") == GMA_PINOY_RETAINED_STATUS
+                  and gma_pinoy_retention_allowed(rows, record, now)):
+                freshness_status, age_text = "RETAINED VERIFIED COVERAGE (not refreshed)", f"{age_hours:.2f}h since last success"
+            elif record.get("last_refresh_status") == GMA_PINOY_RETAINED_STATUS and channel_id == "gmapinoytv_asia":
+                freshness_status, age_text = "RETAINED COVERAGE GRACE EXPIRED", f"{age_hours:.2f}h"
                 failed = True
             elif age_hours * 60 > MAX_FRESHNESS_AGE_MINUTES:
                 freshness_status, age_text = "STALE SOURCE", f"{age_hours:.2f}h"

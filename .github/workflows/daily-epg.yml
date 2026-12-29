@@ -84,6 +84,7 @@ jobs:
           set -euo pipefail
           mkdir -p diagnostics
           echo "xml_changed=false" >> "$GITHUB_OUTPUT"
+          echo "gma_pinoy_retained=false" >> "$GITHUB_OUTPUT"
           echo "source_revision=unavailable" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -187,7 +188,12 @@ jobs:
             echo "One or more authoritative sources failed. Their last-known-good data was preserved; the next scheduled poll will retry them."
             exit 1
           fi
-          echo "All required channel refreshes succeeded."
+          if grep -q '^GMA_PINOY_RETENTION_ACTIVE:' diagnostics/updater.log; then
+            echo "gma_pinoy_retained=true" >> "$GITHUB_OUTPUT"
+            echo "::warning title=GMA Pinoy TV retained::No new Filmtheque listing and transient backup timeout; verified last-known-good coverage retained, not a fresh source fetch."
+          else
+            echo "All required channel refreshes succeeded."
+          fi
       - name: Enforce final future coverage for continuous ClickTheCity channels
         id: coverage
         if: always() && ((github.event_name == 'workflow_dispatch' && github.event.inputs.recovery != 'true') || steps.refresh_window.outputs.active == 'true')
@@ -321,6 +327,7 @@ jobs:
           REFRESH_WINDOW_ACTIVE: ${{ steps.refresh_window.outputs.active }}
           REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
           REFRESH_XML_CHANGED: ${{ steps.refresh.outputs.xml_changed }}
+          GMA_PINOY_RETAINED: ${{ steps.refresh.outputs.gma_pinoy_retained }}
           COVERAGE_OUTCOME: ${{ steps.coverage.outcome }}
           WORKER_OUTCOME: ${{ steps.worker.outcome }}
           IS_MAIN: ${{ github.ref == 'refs/heads/main' }}
@@ -351,6 +358,8 @@ jobs:
               outcome = "coverage_failed"
           elif is_main and worker != "success":
               outcome = "worker_verification_failed"
+          elif os.environ.get("GMA_PINOY_RETAINED") == "true":
+              outcome = "refresh_succeeded_with_retained_gma_pinoy"
           else:
               outcome = "refresh_succeeded"
 
