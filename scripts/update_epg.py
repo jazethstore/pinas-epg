@@ -8,15 +8,16 @@ from time import sleep
 from zoneinfo import ZoneInfo
 try:
     from source_schedule_policy import is_gma_gtv_daily_off_air_window
-    from source_coverage import is_explicit_gap_marker, has_current_programme
+    from source_coverage import is_explicit_gap_marker, has_current_programme, gma_pinoy_retention_allowed, GMA_PINOY_RETAINED_STATUS
 except ImportError:
     from scripts.source_schedule_policy import is_gma_gtv_daily_off_air_window
-    from scripts.source_coverage import is_explicit_gap_marker, has_current_programme
+    from scripts.source_coverage import is_explicit_gap_marker, has_current_programme, gma_pinoy_retention_allowed, GMA_PINOY_RETAINED_STATUS
 from urllib.request import Request
+from urllib.error import HTTPError, URLError
 try:
-    from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element, GmaPinoyBackupSource, SourceConfig
+    from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element, GmaPinoyBackupSource, SourceConfig, FilmthequeNoSchedule
 except ImportError:
-    from scripts.refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element, GmaPinoyBackupSource, SourceConfig
+    from scripts.refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element, GmaPinoyBackupSource, SourceConfig, FilmthequeNoSchedule
 import base64
 import gzip
 import json
@@ -2175,12 +2176,21 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
     return counts
 
 
+class GmaPinoyNoUpdate(RuntimeError):
+    """Filmtheque explicitly has no schedule for every queried day."""
+
+
+class GmaPinoyTemporaryUnavailable(RuntimeError):
+    """No primary update and a temporary backup transport failure."""
+
+
 def refresh_filmtheque_gma_channel(root, *, source, clock):
     """Gap-fill GMA Pinoy TV from Filmtheque only; existing programme rows are immutable."""
     now_local = clock().astimezone(LA)
     singapore_today = now_local.astimezone(ZoneInfo("Asia/Singapore")).date()
     rows = []
     source_days = []
+    explicit_no_schedule_days = 0
     # Filmtheque is polled by Singapore calendar day. A day with no published
     # listing is simply skipped; it must not invalidate confirmed rows from
     # adjacent days.
@@ -2192,6 +2202,9 @@ def refresh_filmtheque_gma_channel(root, *, source, clock):
             if day_rows:
                 rows.extend(day_rows)
                 source_days.append(schedule_date.isoformat())
+        except FilmthequeNoSchedule as exc:
+            explicit_no_schedule_days += 1
+            print(f"GMA Pinoy TV: no new Filmtheque schedule for {schedule_date}: {exc}")
         except Exception as exc:
             print(f"GMA Pinoy TV: Filmtheque has no usable listing for {schedule_date}: {exc}")
 
@@ -2203,7 +2216,8 @@ def refresh_filmtheque_gma_channel(root, *, source, clock):
             parse_dt(row.get("stop")).astimezone(timezone.utc) > now_utc)
     ]
     if len(rows) < 8:
-        raise RuntimeError(
+        error_type = GmaPinoyNoUpdate if explicit_no_schedule_days == 4 else RuntimeError
+        raise error_type(
             f"Filmtheque supplied only {len(rows)} current/future GMA Pinoy TV programmes; "
             "the existing guide was preserved."
         )
@@ -2244,7 +2258,15 @@ def refresh_gma_pinoy_with_backup(root, *, source, backup, clock):
             if len(rows) < DEFAULT_REGISTRY["gmapinoytv_asia"].min_rows or not has_current_programme(rows, clock()):
                 raise RuntimeError("approved backup lacks the minimum real rows or a currently airing programme")
         except Exception as backup_error:
-            raise RuntimeError(
+            retryable = (
+                backup_error.code in {408, 425, 429, 500, 502, 503, 504}
+                if isinstance(backup_error, HTTPError)
+                else isinstance(backup_error, (URLError, TimeoutError, OSError))
+            )
+            error_type = (GmaPinoyTemporaryUnavailable
+                          if isinstance(primary_error, GmaPinoyNoUpdate) and retryable
+                          else RuntimeError)
+            raise error_type(
                 f"Filmtheque failed ({primary_error}); approved backup failed ({backup_error})"
             ) from backup_error
         added, skipped, markers_replaced = merge_missing_programmes(root, "gmapinoytv_asia", rows)
@@ -2299,6 +2321,7 @@ def main():
     refresh_result = {}
     expected_off_air_targets = set()
     actual_sources = {}
+    temporary_pinoy_unavailable = set()
     pinoy_backup = GmaPinoyBackupSource(
         SourceConfig("gmapinoytv_asia", GMA_PINOY_BACKUP_KIND, GMA_PINOY_BACKUP_ID,
                      GMA_PINOY_BACKUP_URL, DEFAULT_REGISTRY["gmapinoytv_asia"].min_rows),
@@ -2423,6 +2446,9 @@ def main():
                 current, source=sources["gmapinoytv_asia"], backup=pinoy_backup, clock=clock
             )
             applied_targets.add("gmapinoytv_asia")
+        except GmaPinoyTemporaryUnavailable as exc:
+            temporary_pinoy_unavailable.add("gmapinoytv_asia")
+            print(f"GMA Pinoy TV: no update, temporary backup transport failure; checking retained verified coverage: {exc}")
         except Exception as exc:
             print(
                 f"UPDATER ERROR [gmapinoytv_asia]: both approved sources failed; "
@@ -2495,7 +2521,7 @@ def main():
                     print(f"UPDATER NOTE [{optional}]: optional placeholder/unverified source; retaining existing schedule.")
         if missing_targets:
             print(
-                "UPDATER ERROR: channel refresh failures/insufficient source data: "
+                "UPDATER STATUS: channels not freshly verified; evaluating retained coverage: "
                 + ", ".join(missing_targets)
             )
         else:
@@ -2536,6 +2562,11 @@ def main():
         freshness_state["channels"][channel_id].pop("last_verified_off_air_utc", None)
         freshness_state["channels"][channel_id].pop("last_refresh_failure_utc", None)
         freshness_state["channels"][channel_id].pop("last_refresh_status", None)
+    # Only the explicit no-schedule + transient transport case can use GMA
+    # retained grace. Validate actual continuous coverage and approved source age.
+    retained_pinoy = {channel_id for channel_id in temporary_pinoy_unavailable
+        if gma_pinoy_retention_allowed(current.findall(f"programme[@channel='{channel_id}']"),
+            freshness_state["channels"].get(channel_id), clock())}
     # Record failed attempts without advancing the successful-fetch timestamp.
     # This lets downstream gates distinguish a recent source outage from fresh data.
     for channel_id in sorted(failed_targets):
@@ -2546,7 +2577,7 @@ def main():
         record.setdefault("source_id", owner.source_id)
         record.update({
             "last_refresh_failure_utc": checked_at,
-            "last_refresh_status": "incomplete",
+            "last_refresh_status": GMA_PINOY_RETAINED_STATUS if channel_id in retained_pinoy else "incomplete",
         })
     for channel_id in sorted(expected_off_air_targets):
         owner = DEFAULT_REGISTRY[channel_id]
@@ -2578,6 +2609,12 @@ def main():
     fatal_targets = []
     now_utc = clock().astimezone(timezone.utc)
     for channel_id in failed_targets:
+        if channel_id in retained_pinoy and gma_pinoy_retention_allowed(
+            current.findall(f"programme[@channel='{channel_id}']"),
+            freshness_state["channels"].get(channel_id), now_utc,
+        ):
+            print("GMA_PINOY_RETENTION_ACTIVE: no new Filmtheque schedule; retaining verified continuous three-hour coverage temporarily; successful-fetch timestamp unchanged.")
+            continue
         owner = DEFAULT_REGISTRY[channel_id]
         record = freshness_state["channels"].get(channel_id, {})
         fetched_value = record.get("last_successful_fetch_utc")
