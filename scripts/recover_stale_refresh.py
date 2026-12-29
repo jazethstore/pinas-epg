@@ -15,9 +15,9 @@ except ImportError:
 import os
 
 try:
-    from deps import DEFAULT_REGISTRY
+    from deps import DEFAULT_REGISTRY, source_identity_matches
 except ImportError:
-    from scripts.deps import DEFAULT_REGISTRY
+    from scripts.deps import DEFAULT_REGISTRY, source_identity_matches
 
 try:
     from source_schedule_policy import has_recent_verified_gma_gtv_off_air
@@ -62,10 +62,7 @@ def freshness_is_stale(state, now, registry=DEFAULT_REGISTRY):
         record = channels.get(channel_id)
         if not isinstance(record, dict):
             return True
-        if (
-            record.get("source_kind") != owner.kind
-            or str(record.get("source_id", "")) != str(owner.source_id)
-        ):
+        if not source_identity_matches(channel_id, owner, record):
             return True
 
         checked_at = parse_time(record.get("last_successful_fetch_utc"))

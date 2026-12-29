@@ -11,11 +11,11 @@ except ImportError:
     from scripts.source_schedule_policy import has_recent_verified_gma_gtv_off_air
 
 try:
-    from deps import DEFAULT_REGISTRY
+    from deps import DEFAULT_REGISTRY, source_identity_matches
     from validate_epg import validate_structure
     from validate_production_coverage import validate as validate_production_coverage
 except ImportError:
-    from scripts.deps import DEFAULT_REGISTRY
+    from scripts.deps import DEFAULT_REGISTRY, source_identity_matches
     from scripts.validate_epg import validate_structure
     from scripts.validate_production_coverage import validate as validate_production_coverage
 
@@ -90,14 +90,15 @@ def build_report(root, freshness_state, now=None):
                 freshness_status, age_text = "FRESH SOURCE", f"{max(0, age_hours):.2f}h old"
 
         if isinstance(record, dict) and record:
-            if record.get("source_kind") != owner.kind or str(record.get("source_id")) != str(owner.source_id):
+            if not source_identity_matches(channel_id, owner, record):
                 freshness_status = "SOURCE IDENTITY MISMATCH"
                 failed = True
 
         lines.append(
             f"{freshness_status} [{channel_id}]: last_success={fetched.isoformat() if fetched else 'none'}; "
             f"age={age_text}; {horizon_status.lower()} horizon={horizon}; rows={len(rows)}; "
-            f"source={owner.kind}/{owner.source_id}; latest_stop={latest.isoformat() if latest else 'none'}."
+            f"source={record.get('source_kind', owner.kind) if isinstance(record, dict) else owner.kind}/"
+            f"{record.get('source_id', owner.source_id) if isinstance(record, dict) else owner.source_id}; latest_stop={latest.isoformat() if latest else 'none'}."
         )
     return "\n".join(lines), failed
 

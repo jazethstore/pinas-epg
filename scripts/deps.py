@@ -19,7 +19,7 @@ DEFAULT_REGISTRY = {
         "https://streamingtvguides.com/Channel/CINEONE", 8,
         required=True, enabled=True,
     ),
-    # GMA Pinoy TV is reserved for Filmtheque-only ownership.
+    # GMA Pinoy TV retains Filmtheque as primary; only its approved fallback is allowed.
     # TFC US listings use StreamingTVGuides FILPEHD; page times are UTC.
     "tfc": ChannelOwner(
         "tfc", "streamingtvguides", "FILPEHD",
@@ -73,3 +73,18 @@ def enabled_clickthecity_owners(registry=DEFAULT_REGISTRY):
 def is_placeholder_owner(owner):
     """True when source ID is a known placeholder rather than a verified ID."""
     return owner.source_id.strip() in {"", "0"}
+
+# Explicitly approved Singapore feed, not a second owner or a generic failover.
+GMA_PINOY_BACKUP_KIND = "epg_pw"
+GMA_PINOY_BACKUP_ID = "491168"
+GMA_PINOY_BACKUP_URL = "https://epg.pw/api/epg.xml?channel_id=491168"
+
+
+def source_identity_matches(channel_id, owner, record):
+    """Only the registered owner or the explicitly approved GMA Asia backup."""
+    identity = (record.get("source_kind"), str(record.get("source_id", "")))
+    return identity == (owner.kind, str(owner.source_id)) or (
+        channel_id == "gmapinoytv_asia"
+        and (owner.kind, str(owner.source_id)) == ("filmtheque", "gma-pinoy-tv-sg")
+        and identity == (GMA_PINOY_BACKUP_KIND, GMA_PINOY_BACKUP_ID)
+    )
