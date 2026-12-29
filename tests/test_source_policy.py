@@ -43,7 +43,7 @@ class PermanentSourcePolicyTests(unittest.TestCase):
             if channel_id not in {"gma", "gtv"}:
                 row = ET.SubElement(root, "programme", {
                     "channel": channel_id,
-                    "start": "20261216100000 -0800",
+                    "start": "20261216080000 -0800" if channel_id == "gmapinoytv_asia" else "20261216100000 -0800",
                     "stop": "20261216150000 -0800",
                 })
                 ET.SubElement(row, "title").text = "Verified test listing"

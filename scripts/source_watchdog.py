@@ -13,10 +13,12 @@ except ImportError:
 try:
     from deps import DEFAULT_REGISTRY, source_identity_matches
     from validate_epg import validate_structure
+    from source_coverage import has_current_programme, latest_verified_stop
     from validate_production_coverage import validate as validate_production_coverage
 except ImportError:
     from scripts.deps import DEFAULT_REGISTRY, source_identity_matches
     from scripts.validate_epg import validate_structure
+    from scripts.source_coverage import has_current_programme, latest_verified_stop
     from scripts.validate_production_coverage import validate as validate_production_coverage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,8 +60,7 @@ def build_report(root, freshness_state, now=None):
         rows = root.findall(f"programme[@channel='{channel_id}']")
         record = channels_state.get(channel_id, {}) if isinstance(channels_state, dict) else {}
         verified_off_air = has_recent_verified_gma_gtv_off_air(channel_id, record, now)
-        stops = [stop for row in rows if (stop := parse_xmltv(row.get("stop"))) is not None]
-        latest = max(stops) if stops else None
+        latest = latest_verified_stop(rows)
         if verified_off_air:
             horizon_status, horizon = "VERIFIED DAILY OFF-AIR", "not scheduled before 05:30 Manila"
         elif latest is None:
@@ -70,6 +71,9 @@ def build_report(root, freshness_state, now=None):
             horizon_status = "EXPIRED" if remaining <= 0 else "FUTURE COVERAGE"
             horizon = f"{max(0, remaining) / 3600:.2f}h"
             failed = failed or remaining <= 0
+            if channel_id == "gmapinoytv_asia" and remaining > 0 and not has_current_programme(rows, now):
+                horizon_status = "CURRENT PROGRAMME GAP"
+                failed = True
 
         fetched = parse_timestamp(record.get("last_successful_fetch_utc")) if isinstance(record, dict) else None
         if verified_off_air:
