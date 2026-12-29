@@ -197,6 +197,7 @@ jobs:
         if: always() && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && github.event.inputs.recovery != 'true') || steps.refresh_window.outputs.active == 'true')
         env:
           EPG_WORKER_URL: https://pinasepg.jazethstore.workers.dev/epg.xml
+          REFRESH_RESULT_FOR_WORKER: ${{ steps.refresh.outcome }}
         run: |
           python - <<'PY'
           import os
@@ -207,7 +208,12 @@ jobs:
           import xml.etree.ElementTree as ET
           from datetime import datetime, timedelta, timezone
 
+          from scripts.worker_reference import published_reference
+
           base = os.environ["EPG_WORKER_URL"]
+          published_payload, reference_scope = published_reference(os.environ["REFRESH_RESULT_FOR_WORKER"])
+          print(f"Worker verification reference: {reference_scope}")
+          published_root = ET.fromstring(published_payload)
           last_error = None
           for attempt in range(1, 4):
               try:
@@ -224,7 +230,6 @@ jobs:
                       payload = response.read()
                       if response.status != 200:
                           raise RuntimeError(f"Worker returned HTTP {response.status}")
-                  published_payload = open("pinas_epg001.xml", "rb").read()
                   worker_sha256 = hashlib.sha256(payload).hexdigest()
                   published_sha256 = hashlib.sha256(published_payload).hexdigest()
                   if worker_sha256 != published_sha256:
@@ -235,7 +240,6 @@ jobs:
                   print(f"WORKER FULL-FEED SHA-256 VERIFIED: {worker_sha256}")
                   root = ET.fromstring(payload)
                   programmes = root.findall("programme")
-                  published_root = ET.parse("pinas_epg001.xml").getroot()
 
                   def channel_signature(xml_root, channel_id):
                       return sorted(
