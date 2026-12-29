@@ -8,8 +8,10 @@ from time import sleep
 from zoneinfo import ZoneInfo
 try:
     from source_schedule_policy import is_gma_gtv_daily_off_air_window
+    from source_coverage import is_explicit_gap_marker, has_current_programme
 except ImportError:
     from scripts.source_schedule_policy import is_gma_gtv_daily_off_air_window
+    from scripts.source_coverage import is_explicit_gap_marker, has_current_programme
 from urllib.request import Request
 try:
     from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element, GmaPinoyBackupSource, SourceConfig
@@ -581,17 +583,6 @@ def require_future_coverage(
         f"source covers only until {cursor.isoformat()}, not the next {hours} hours; "
         "refusing to replace the working guide"
     )
-
-def is_explicit_gap_marker(program):
-    """Return True for display-only schedule-gap annotations, never real shows."""
-    title = " ".join((program.findtext("title") or "").split()).casefold()
-    description = " ".join((program.findtext("desc") or "").split()).casefold()
-    return (
-        title.startswith("schedule information not published")
-        or "explicit gap marker" in description
-        or "this marker is not a claimed programme title" in description
-    )
-
 
 def merge_missing_programmes(root, channel_id, rows):
     """Fill uncovered slices of source intervals without editing real existing shows.
@@ -2208,7 +2199,7 @@ def refresh_filmtheque_gma_channel(root, *, source, clock):
     now_utc = clock().astimezone(timezone.utc)
     rows = [
         row for row in rows
-        if (parse_dt(row.get("stop")) and
+        if (not is_explicit_gap_marker(row) and parse_dt(row.get("stop")) and
             parse_dt(row.get("stop")).astimezone(timezone.utc) > now_utc)
     ]
     if len(rows) < 8:
@@ -2216,6 +2207,12 @@ def refresh_filmtheque_gma_channel(root, *, source, clock):
             f"Filmtheque supplied only {len(rows)} current/future GMA Pinoy TV programmes; "
             "the existing guide was preserved."
         )
+
+    # A future-only source batch must not mask a hole in the currently airing
+    # schedule. Existing verified real rows may cover now; no row is rewritten.
+    existing_rows = root.findall("programme[@channel='gmapinoytv_asia']")
+    if not has_current_programme(existing_rows + rows, now_utc):
+        raise RuntimeError("Filmtheque and retained XML have no currently airing GMA Pinoy TV programme")
 
     # Do not reject a valid source batch just because its next confirmed listing
     # starts more than five minutes from 'now'. That interval may already be
@@ -2242,7 +2239,10 @@ def refresh_gma_pinoy_with_backup(root, *, source, backup, clock):
     except Exception as primary_error:
         print(f"GMA Pinoy TV: primary Filmtheque unavailable; trying Singapore backup: {primary_error}")
         try:
-            rows = backup.fetch_feed().findall("programme")
+            rows = [row for row in backup.fetch_feed().findall("programme")
+                    if not is_explicit_gap_marker(row)]
+            if len(rows) < DEFAULT_REGISTRY["gmapinoytv_asia"].min_rows or not has_current_programme(rows, clock()):
+                raise RuntimeError("approved backup lacks the minimum real rows or a currently airing programme")
         except Exception as backup_error:
             raise RuntimeError(
                 f"Filmtheque failed ({primary_error}); approved backup failed ({backup_error})"

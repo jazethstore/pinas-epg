@@ -21,9 +21,11 @@ except ImportError:
 
 try:
     from source_schedule_policy import has_recent_verified_gma_gtv_off_air
+    from source_coverage import has_current_programme, latest_verified_stop
     from validate_production_coverage import validate as validate_production_coverage
 except ImportError:
     from scripts.source_schedule_policy import has_recent_verified_gma_gtv_off_air
+    from scripts.source_coverage import has_current_programme, latest_verified_stop
     from scripts.validate_production_coverage import validate as validate_production_coverage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,6 +90,26 @@ def coverage_is_stale(root, state, now):
     except (RuntimeError, SystemExit, ValueError):
         return True
     return False
+
+
+def required_programme_coverage_gaps(root, state, now, registry=DEFAULT_REGISTRY):
+    """Match watchdog horizon checks, including current coverage for GMA Pinoy."""
+    channels = state.get("channels", {}) if isinstance(state, dict) else {}
+    if not isinstance(channels, dict):
+        channels = {}
+    gaps = []
+    for channel_id, owner in registry.items():
+        if not owner.required or not owner.enabled:
+            continue
+        if has_recent_verified_gma_gtv_off_air(channel_id, channels.get(channel_id), now):
+            continue
+        rows = root.findall(f"programme[@channel='{channel_id}']")
+        latest = latest_verified_stop(rows)
+        if latest is None or latest <= now or (
+            channel_id == "gmapinoytv_asia" and not has_current_programme(rows, now)
+        ):
+            gaps.append(channel_id)
+    return gaps
 
 
 def next_refresh_is_imminent(local_now, grace_minutes=5):
@@ -167,18 +189,22 @@ def recover(now=None):
     source_stale = freshness_is_stale(state, now)
     try:
         xml_root = ET.parse(XML_PATH).getroot()
-        guide_coverage_stale = coverage_is_stale(xml_root, state, now)
+        ctc_coverage_stale = coverage_is_stale(xml_root, state, now)
+        channel_gaps = required_programme_coverage_gaps(xml_root, state, now)
+        guide_coverage_stale = ctc_coverage_stale or bool(channel_gaps)
     except (OSError, ET.ParseError) as exc:
         guide_coverage_stale = True
         coverage_error = f"Published XML could not be checked ({exc})"
     else:
-        coverage_error = (
-            "The published XML fails the mandatory three-hour ClickTheCity coverage gate"
-            if guide_coverage_stale else ""
-        )
+        coverage_reasons = []
+        if ctc_coverage_stale:
+            coverage_reasons.append("the published XML fails the mandatory three-hour ClickTheCity coverage gate")
+        if channel_gaps:
+            coverage_reasons.append("required channels have missing/expired programme coverage: " + ", ".join(channel_gaps))
+        coverage_error = " and ".join(coverage_reasons)
 
     if not source_stale and not guide_coverage_stale:
-        return "not_needed", "Every required source is fresh and the published guide passes the mandatory three-hour coverage gate."
+        return "not_needed", "Every required source is fresh and the published guide passes required channel horizon and mandatory three-hour ClickTheCity coverage checks."
 
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
