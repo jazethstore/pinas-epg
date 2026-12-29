@@ -12,9 +12,9 @@ except ImportError:
     from scripts.source_schedule_policy import is_gma_gtv_daily_off_air_window
 from urllib.request import Request
 try:
-    from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element
+    from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element, GmaPinoyBackupSource, SourceConfig
 except ImportError:
-    from scripts.refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element
+    from scripts.refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element, GmaPinoyBackupSource, SourceConfig
 import base64
 import gzip
 import json
@@ -24,9 +24,9 @@ import xml.etree.ElementTree as ET
 
 TARGET = "pinas_epg001.xml"
 try:
-    from deps import DEFAULT_REGISTRY, enabled_clickthecity_owners
+    from deps import DEFAULT_REGISTRY, enabled_clickthecity_owners, GMA_PINOY_BACKUP_KIND, GMA_PINOY_BACKUP_ID, GMA_PINOY_BACKUP_URL
 except ImportError:
-    from scripts.deps import DEFAULT_REGISTRY, enabled_clickthecity_owners
+    from scripts.deps import DEFAULT_REGISTRY, enabled_clickthecity_owners, GMA_PINOY_BACKUP_KIND, GMA_PINOY_BACKUP_ID, GMA_PINOY_BACKUP_URL
 LA = ZoneInfo("America/Los_Angeles")
 ALIASES = {
     "gmapinoytv_asia": ["GMA Pinoy TV", "GMA Pinoy"],
@@ -2234,6 +2234,28 @@ def refresh_filmtheque_gma_channel(root, *, source, clock):
     return len(rows)
 
 
+def refresh_gma_pinoy_with_backup(root, *, source, backup, clock):
+    """Always poll Filmtheque first; use the approved fallback only on failure."""
+    try:
+        count = refresh_filmtheque_gma_channel(root, source=source, clock=clock)
+        return count, ("filmtheque", "gma-pinoy-tv-sg")
+    except Exception as primary_error:
+        print(f"GMA Pinoy TV: primary Filmtheque unavailable; trying Singapore backup: {primary_error}")
+        try:
+            rows = backup.fetch_feed().findall("programme")
+        except Exception as backup_error:
+            raise RuntimeError(
+                f"Filmtheque failed ({primary_error}); approved backup failed ({backup_error})"
+            ) from backup_error
+        added, skipped, markers_replaced = merge_missing_programmes(root, "gmapinoytv_asia", rows)
+        print(
+            f"GMA Pinoy TV: FALLBACK ACTIVE epg_pw/491168; {len(rows)} verified rows, "
+            f"{added} added, {skipped} overlapping/invalid, {markers_replaced} gap markers replaced. "
+            "Filmtheque remains primary and will be checked again next refresh."
+        )
+        return len(rows), (GMA_PINOY_BACKUP_KIND, GMA_PINOY_BACKUP_ID)
+
+
 def remove_unverified_gap_markers(root, successfully_refreshed_channels=()):
     """Remove only the exact legacy marker on channels reconciled successfully this run.
 
@@ -2276,6 +2298,12 @@ def main():
     orchestrator = RefreshOrchestrator(store, http_get, clock, sources)
     refresh_result = {}
     expected_off_air_targets = set()
+    actual_sources = {}
+    pinoy_backup = GmaPinoyBackupSource(
+        SourceConfig("gmapinoytv_asia", GMA_PINOY_BACKUP_KIND, GMA_PINOY_BACKUP_ID,
+                     GMA_PINOY_BACKUP_URL, DEFAULT_REGISTRY["gmapinoytv_asia"].min_rows),
+        http_get, clock,
+    )
 
     def refresh_all(current, sources, clock):
 
@@ -2305,8 +2333,8 @@ def main():
         horizon = now + timedelta(days=14)
         applied_targets = set()
 
-        # Each channel has exactly one authoritative owner. No secondary feed is
-        # merged into a channel already assigned to another source.
+        # Each channel has exactly one authoritative owner; only the approved
+        # GMA Pinoy TV Singapore backup may fill gaps when Filmtheque fails.
         # Cinema One and TFC are exclusively owned by their StreamingTVGuides pages (UTC).
 
         # Cinema One has a separate sole owner; do not request ClickTheCity for it.
@@ -2389,15 +2417,15 @@ def main():
                 f"previous guide preserved: {exc}"
             )
 
-        # GMA Pinoy TV: Filmtheque is the sole source.
+        # GMA Pinoy TV: Filmtheque primary, approved Singapore backup on failure.
         try:
-            count = refresh_filmtheque_gma_channel(
-                current, source=sources["gmapinoytv_asia"], clock=clock
+            count, actual_sources["gmapinoytv_asia"] = refresh_gma_pinoy_with_backup(
+                current, source=sources["gmapinoytv_asia"], backup=pinoy_backup, clock=clock
             )
             applied_targets.add("gmapinoytv_asia")
         except Exception as exc:
             print(
-                f"UPDATER ERROR [gmapinoytv_asia]: Filmtheque failed; "
+                f"UPDATER ERROR [gmapinoytv_asia]: both approved sources failed; "
                 f"previous guide preserved: {exc}"
             )
 
@@ -2499,10 +2527,11 @@ def main():
     checked_at = clock().astimezone(timezone.utc).isoformat()
     for channel_id in sorted(applied_targets):
         owner = DEFAULT_REGISTRY[channel_id]
+        kind, source_id = actual_sources.get(channel_id, (owner.kind, owner.source_id))
         freshness_state["channels"][channel_id] = {
             "last_successful_fetch_utc": checked_at,
-            "source_kind": owner.kind,
-            "source_id": owner.source_id,
+            "source_kind": kind,
+            "source_id": source_id,
         }
         freshness_state["channels"][channel_id].pop("last_verified_off_air_utc", None)
         freshness_state["channels"][channel_id].pop("last_refresh_failure_utc", None)
@@ -2512,9 +2541,10 @@ def main():
     for channel_id in sorted(failed_targets):
         owner = DEFAULT_REGISTRY[channel_id]
         record = freshness_state["channels"].setdefault(channel_id, {})
+        # Do not relabel a previous backup success as a primary success.
+        record.setdefault("source_kind", owner.kind)
+        record.setdefault("source_id", owner.source_id)
         record.update({
-            "source_kind": owner.kind,
-            "source_id": owner.source_id,
             "last_refresh_failure_utc": checked_at,
             "last_refresh_status": "incomplete",
         })

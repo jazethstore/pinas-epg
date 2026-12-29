@@ -21,7 +21,7 @@ Each actively refreshed channel has one configured source owner. Source IDs and 
 |---|---|
 | Cinema One | StreamingTVGuides channel **CINEONE** (UTC, converted to Los Angeles time) |
 | TFC | StreamingTVGuides channel **FILPEHD** (UTC, converted to Los Angeles time) |
-| GMA Pinoy TV | Filmtheque Singapore guide only |
+| GMA Pinoy TV | Filmtheque Singapore (primary); EPG.pw Singapore 491168 (fallback) |
 | Kapatid TV5 | TV Passport station **11379** |
 | PBO | ClickTheCity network ID **142** |
 | Kapamilya Channel | ClickTheCity network ID **184** |
@@ -38,7 +38,7 @@ GMA 7 and GTV use their configured ClickTheCity network IDs **2** and **143**, r
 
 EPG.PW is prohibited for every channel, including TFC. TFC uses only its assigned StreamingTVGuides FILPEHD source; if that source is unavailable, the last-known-good guide is retained.
 
-GMA Pinoy TV uses only the Filmtheque Singapore guide at https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg. Its schedule is converted to Los Angeles time and shifted 30 minutes earlier for the agreed live alignment. The combined Philippine EPG is used for GMA News TV and GMA Life TV only.
+GMA Pinoy TV primarily uses the Filmtheque Singapore guide at https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg. Its schedule is converted to Los Angeles time and shifted 30 minutes earlier for the agreed live alignment. If Filmtheque cannot supply its minimum current/future listings, the approved backup is EPG.pw Singapore channel 491168 (https://epg.pw/api/epg.xml?channel_id=491168). The backup must identify the exact Singapore channel and provide at least eight contiguous current/future programmes with explicit timezones; the same 30-minute live alignment applies. Filmtheque is checked every refresh and automatically resumes supplying new listings when available. Existing real programmes are never overwritten. Freshness metadata and the watchdog identify the actual successful source; both source failures remain errors. The combined Philippine EPG is used for GMA News TV and GMA Life TV only.
 
 Cinema One is refreshed exclusively from StreamingTVGuides CINEONE. Kapatid TV5 uses TV Passport station 11379.
 
@@ -48,9 +48,9 @@ Cinema One is refreshed exclusively from StreamingTVGuides CINEONE. Kapatid TV5 
 - For every configured ClickTheCity network ID, the structured schedule API is the sole authoritative source. Public page text and Chromium output are diagnostic only and are never substituted when the API is empty or unavailable.
 - ClickTheCity rows are reconciled using a **gap-only** merge. Existing real programme rows are not replaced, split, shortened, or rewritten. A partially overlapping source row is reported as a reconciliation failure and the channel is restored to its last-known-good state.
 - A ClickTheCity stop is taken from an explicit source end time or the next published listing's start. An unbounded final listing is omitted; the updater does not invent a stop time.
-- GMA News TV and GMA Life TV use incremental gap-filling. TFC and Kapatid TV5 are refreshed only from their individually assigned sources. GMA Pinoy TV is gap-filled from Filmtheque only, with its times converted to Los Angeles time.
+- GMA News TV and GMA Life TV use incremental gap-filling. TFC and Kapatid TV5 are refreshed only from their individually assigned sources. GMA Pinoy TV is gap-filled from Filmtheque, or the approved EPG.pw Singapore backup if Filmtheque fails, with times converted to Los Angeles time.
 - GMA 7 and GTV are reconciled from their configured ClickTheCity channel IDs only; source failures preserve the previous guide and are reported.
-- If an authoritative source is unavailable, empty, stale, or insufficient, the previous guide is preserved and the updater reports the channel error. Filmtheque must identify the configured GMA Pinoy TV channel and the requested Singapore date; explicit no-schedule pages never supply programme rows.
+- If an authoritative source is unavailable, empty, stale, or insufficient and no approved fallback succeeds, the previous guide is preserved and the updater reports the channel error. Filmtheque must identify the configured GMA Pinoy TV channel and the requested Singapore date; explicit no-schedule pages never supply programme rows.
 - Blank intervals of five minutes or more are reported. **An XML gap alone is not evidence that a provider withheld a schedule**, so no “schedule not published” marker is generated from a blank interval.
 - All timestamps are converted to `America/Los_Angeles`.
 

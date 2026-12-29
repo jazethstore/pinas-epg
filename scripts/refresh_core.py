@@ -419,6 +419,74 @@ class FilmthequeSource(_HttpSource):
         return root
 
 
+class GmaPinoyBackupSource(_HttpSource):
+    """Approved EPG.pw Singapore XMLTV feed; never infer a date or timezone."""
+
+    def fetch_feed(self) -> ET.Element:
+        payload = self.get(self.config.url, 30)
+        if len(payload) > 2_000_000 or b"<!DOCTYPE" in payload.upper():
+            raise RuntimeError("GMA Pinoy TV backup returned an unexpected XML document")
+        feed = ET.fromstring(payload)
+        channels = feed.findall("channel")
+        if (
+            feed.tag != "tv" or feed.get("generator-info-name") != "epg.pw"
+            or len(channels) != 1 or channels[0].get("id") != self.config.source_id
+            or not any(
+                (name.text or "").strip().casefold() == "gma pinoy tv"
+                and name.get("lang", "").casefold() == "singapore"
+                for name in channels[0].findall("display-name")
+            )
+        ):
+            raise RuntimeError("GMA Pinoy TV backup did not identify Singapore channel 491168")
+        result = ET.Element("tv")
+        intervals = []
+        la = ZoneInfo("America/Los_Angeles")
+        adjustment = timedelta(minutes=-30)  # Same verified live alignment as Filmtheque.
+        now = self.now().astimezone(timezone.utc)
+        source_rows = feed.findall("programme")
+        for index, row in enumerate(source_rows):
+            if row.get("channel") != self.config.source_id:
+                raise RuntimeError("GMA Pinoy TV backup returned a foreign channel")
+            title = " ".join((row.findtext("title") or "").split())
+            times = [row.get(attr, "") for attr in ("start", "stop")]
+            if not title or not all(re.fullmatch(r"\d{14} [+-]\d{4}", value) for value in times):
+                raise RuntimeError("GMA Pinoy TV backup returned an invalid programme")
+            start, stop = (
+                datetime.strptime(value, "%Y%m%d%H%M%S %z").astimezone(timezone.utc) + adjustment
+                for value in times
+            )
+            if stop <= start:
+                raise RuntimeError("GMA Pinoy TV backup returned a nonpositive programme interval")
+            # EPG.pw can give its final listing a synthetic 24-hour stop when
+            # no subsequent listing is known. Never publish that interval.
+            if stop - start >= timedelta(hours=24):
+                if index == len(source_rows) - 1:
+                    continue
+                raise RuntimeError("GMA Pinoy TV backup returned an unbounded programme")
+            if stop <= now or start >= now + timedelta(days=4):
+                continue
+            intervals.append((start, stop, title))
+        intervals.sort()
+        # Require actual current coverage and a contiguous batch of at least the
+        # existing eight-row minimum. Refuse future-only or overlapping feeds.
+        if not intervals or not intervals[0][0] <= now < intervals[0][1]:
+            raise RuntimeError("GMA Pinoy TV backup does not cover the current time")
+        previous_stop = None
+        for start, stop, title in intervals:
+            if previous_stop is not None and start != previous_stop:
+                raise RuntimeError("GMA Pinoy TV backup returned a gap or overlap")
+            programme = ET.SubElement(result, "programme", {
+                "channel": self.config.channel_id,
+                "start": start.astimezone(la).strftime("%Y%m%d%H%M%S %z"),
+                "stop": stop.astimezone(la).strftime("%Y%m%d%H%M%S %z"),
+            })
+            ET.SubElement(programme, "title").text = title
+            previous_stop = stop
+        if len(intervals) < self.config.min_rows:
+            raise RuntimeError("GMA Pinoy TV backup supplied fewer than the required programme rows")
+        return result
+
+
 class CombinedPhSource(_HttpSource):
     FEED_URL = "https://raw.githubusercontent.com/kupsbabaero-ux/allepgneedko-mo/main/epg/epg.xml"
 
