@@ -42533,13 +42533,13 @@
     <title lang="en">Wooly Booly 1 (Ang Classmate Kong Alien)</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
-  <programme channel="cinemaone" start="20261230140000 -0800" stop="20261230160000 -0800">
-    <title lang="en">Michael and Madonna (1990)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261230140000 -0800" stop="20261230144000 -0800">
     <title lang="en">Goin' Bulilit</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261230140000 -0800" stop="20261230160000 -0800">
+    <title lang="en">Michael and Madonna (1990)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_news_tv_410428" start="20261230141500 -0800" stop="20261230144500 -0800">
     <title lang="zh">Saksi</title>
@@ -43985,13 +43985,43 @@
     <title lang="en">Four Sisters Before the Wedding (2020)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_life_tv_410427" start="20270101080000 -0800" stop="20270101084500 -0800">
+    <title lang="zh">Chika Cart</title>
+    <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270101081500 -0800" stop="20270101084500 -0800">
+    <title lang="zh">Agripreneur</title>
+    <desc>Features the local agriculture industry from practical tips on animal raising and planting to stories of entrepreneurs behind the country's most profitable farms and agricultural spaces.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270101084500 -0800" stop="20270101091500 -0800">
+    <title lang="zh">State of the Nation</title>
+    <desc>The flagship nightly news program that delivers the latest news and happenings around the country.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101084500 -0800" stop="20270101094500 -0800">
+    <title lang="zh">Bubble Gang Fun Size</title>
+    <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="tfc" start="20270101090000 -0800" stop="20270101094000 -0800">
     <title lang="en">The Iron Heart</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20270101091500 -0800" stop="20270101100000 -0800">
+    <title lang="zh">Born Impact</title>
+    <desc>A travel and wildlife program that features breathtaking wildlife encounters and the most extensive archive of nature footages.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="tfc" start="20270101094000 -0800" stop="20270101102000 -0800">
     <title lang="en">The General's Daughter</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101094500 -0800" stop="20270101104500 -0800">
+    <title lang="zh">Idol sa Kusina</title>
+    <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="kapatid_tv5" start="20270101100000 -0800" stop="20270101103000 -0800">
     <title lang="en">Suntok Sa Buwan</title>
@@ -44001,6 +44031,11 @@
     <title lang="en">Love You to the Stars and Back (2017)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20270101100000 -0800" stop="20270101103000 -0800">
+    <title lang="zh">Saksi</title>
+    <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="tfc" start="20270101102000 -0800" stop="20270101110000 -0800">
     <title lang="en">Got to Believe</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -44009,9 +44044,24 @@
     <title lang="en">One Balita Pilipinas</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20270101103000 -0800" stop="20270101110000 -0800">
+    <title lang="zh">Usap-usapan: What We Know So Far</title>
+    <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101104500 -0800" stop="20270101123000 -0800">
+    <title lang="zh">REEL LIFE</title>
+    <desc>MOVIE.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="tfc" start="20270101110000 -0800" stop="20270101113000 -0800">
     <title lang="en">TFC Kids' Zone</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270101110000 -0800" stop="20270101113000 -0800">
+    <title lang="zh">Balitang Bisdak</title>
+    <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="kapatid_tv5" start="20270101113000 -0800" stop="20270101120000 -0800">
     <title lang="en">Lumuhod Ka Sa Lupa</title>
@@ -44020,6 +44070,11 @@
   <programme channel="tfc" start="20270101113000 -0800" stop="20270101120000 -0800">
     <title lang="en">Oh MY Gan!</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270101113000 -0800" stop="20270101120000 -0800">
+    <title lang="zh">One North Central Luzon</title>
+    <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="kapatid_tv5" start="20270101120000 -0800" stop="20270101143000 -0800">
     <title lang="en">Eat Bulaga</title>
@@ -44033,6 +44088,31 @@
     <title lang="en">It's Showtime</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20270101120000 -0800" stop="20270101124500 -0800">
+    <title lang="zh">One Mindanao</title>
+    <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101123000 -0800" stop="20270101131500 -0800">
+    <title lang="zh">My Father's Wife</title>
+    <desc>A drama about childhood best friends Gina and Betsy whose friendship turns into a bitter rivalry when Gina falls in love with Betsy's boyfriend and Betsy retaliates by marrying Gina's father.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270101124500 -0800" stop="20270101133000 -0800">
+    <title lang="zh">Ratsada Balita</title>
+    <desc>Brings in-depth and comprehensive news from across Western Visayan region, delivered in Hiligaynon language.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101131500 -0800" stop="20270101141500 -0800">
+    <title lang="zh">Balitanghali</title>
+    <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270101133000 -0800" stop="20270101141500 -0800">
+    <title lang="zh">State of the Nation</title>
+    <desc>The flagship nightly news program that delivers the latest news and happenings around the country.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="cinemaone" start="20270101140000 -0800" stop="20270101160000 -0800">
     <title lang="en">Between Maybes (2019)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -44040,6 +44120,16 @@
   <programme channel="tfc" start="20270101140000 -0800" stop="20270101144000 -0800">
     <title lang="en">Goin' Bulilit</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270101141500 -0800" stop="20270101144500 -0800">
+    <title lang="zh">Saksi</title>
+    <desc>Brings up-to-the-minute news relentlessly delivering breaking stories and covering live reports.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101141500 -0800" stop="20270101150000 -0800">
+    <title lang="zh">Chika Cart</title>
+    <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="kapatid_tv5" start="20270101143000 -0800" stop="20270101163000 -0800">
     <title lang="en">PBA GAMES</title>
@@ -44049,9 +44139,29 @@
     <title lang="en">La Vida Lena</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20270101144500 -0800" stop="20270101153000 -0800">
+    <title lang="zh">Born Impact</title>
+    <desc>A travel and wildlife program that features breathtaking wildlife encounters and the most extensive archive of nature footages.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101150000 -0800" stop="20270101154500 -0800">
+    <title lang="zh">i-Listen</title>
+    <desc>Features raw, heartfelt, and intimate conversations highlighting extraordinary Filipino stories.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="tfc" start="20270101151500 -0800" stop="20270101155000 -0800">
     <title lang="en">Got to Believe</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270101153000 -0800" stop="20270101184500 -0800">
+    <title lang="zh">DOBOL B TV</title>
+    <desc>Various newscasts and programs of Super Radyo DZBB delivers the much-needed news and information to its viewers.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101154500 -0800" stop="20270101161500 -0800">
+    <title lang="zh">Idol sa Kusina</title>
+    <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="tfc" start="20270101155000 -0800" stop="20270101162500 -0800">
     <title lang="en">Sigabo</title>
@@ -44060,6 +44170,11 @@
   <programme channel="cinemaone" start="20270101160000 -0800" stop="20270101180000 -0800">
     <title lang="en">Mission Unstapabol: The Don Identity (2019)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101161500 -0800" stop="20270101171500 -0800">
+    <title lang="zh">Bubble Gang Fun Size</title>
+    <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="tfc" start="20270101162500 -0800" stop="20270101170000 -0800">
     <title lang="en">The Loyalty Game</title>
@@ -44077,6 +44192,11 @@
     <title lang="en">The Ghosting (2019)</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_life_tv_410427" start="20270101171500 -0800" stop="20270101181500 -0800">
+    <title lang="zh">Balitanghali</title>
+    <desc>The noontime daily newscast that delivers the hottest news and happenings in the country.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="tfc" start="20270101173500 -0800" stop="20270101175500 -0800">
     <title lang="en">TV Patrol Express</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -44093,6 +44213,11 @@
     <title lang="en">You're My Boss (2015)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_life_tv_410427" start="20270101181500 -0800" stop="20270101190000 -0800">
+    <title lang="zh">Chika Cart</title>
+    <desc>Three vibrant personalities collaborate in one-stop tambayan for your daily celebrity chika, energetic banter, and checkout-worthy finds.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="kapatid_tv5" start="20270101183000 -0800" stop="20270101190000 -0800">
     <title lang="en">Lumuhod Ka Sa Lupa</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
@@ -44101,9 +44226,29 @@
     <title lang="en">TV Patrol Global Edition</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20270101184500 -0800" stop="20270101193000 -0800">
+    <title lang="zh">Imbestigador</title>
+    <desc>An investigative show highlighting societal issues like corruption, local government problems, illegal activities, poverty, disloyalty, cleanliness, education, wasted public funds, youth, and public health and safety.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="kapatid_tv5" start="20270101190000 -0800" stop="20270102030000 -0800">
     <title lang="en">PBA GAMES</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101190000 -0800" stop="20270101194500 -0800">
+    <title lang="zh">My Father's Wife</title>
+    <desc>A drama about childhood best friends Gina and Betsy whose friendship turns into a bitter rivalry when Gina falls in love with Betsy's boyfriend and Betsy retaliates by marrying Gina's father.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270101193000 -0800" stop="20270101200000 -0800">
+    <title lang="zh">Usap-usapan: What We Know So Far</title>
+    <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101194500 -0800" stop="20270101203000 -0800">
+    <title lang="zh">Idol sa Kusina</title>
+    <desc>An entertaining and informative cooking program that showcases scrumptious cuisines. Together with the celebrities, the show unfolds topnotch kitchen skills and culinary secrets that will make cooking dishes effortless.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="cinemaone" start="20270101200000 -0800" stop="20270101220000 -0800">
     <title lang="en">A Second Chance (2022)</title>
@@ -44113,13 +44258,38 @@
     <title lang="en">Sigabo</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20270101200000 -0800" stop="20270101210000 -0800">
+    <title lang="zh">Pickle Yard Conference League Season 2</title>
+    <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101203000 -0800" stop="20270101211500 -0800">
+    <title lang="zh">Farm To Table</title>
+    <desc>Chef JR gives our viewers a peek into the fascinating process of food preparation -- from picking and harvesting fresh ingredients to cooking and plating a delicious dish.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="tfc" start="20270101204000 -0800" stop="20270101212000 -0800">
     <title lang="en">The Loyalty Game</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20270101210000 -0800" stop="20270101213000 -0800">
+    <title lang="zh">Rescue</title>
+    <desc>A gripping reality-documentary that captures real-time rescue operations and crises, showcasing modern-day heroism in the face of danger.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101211500 -0800" stop="20270101221500 -0800">
+    <title lang="zh">Bubble Gang Fun Size</title>
+    <desc>Features a collection of classic comedy sketches, parodies, and unforgettable moments from the iconic Filipino gag show.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="tfc" start="20270101212000 -0800" stop="20270101220000 -0800">
     <title lang="en">The Ghosting (2019)</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270101213000 -0800" stop="20270101221500 -0800">
+    <title lang="zh">Born Impact</title>
+    <desc>A travel and wildlife program that features breathtaking wildlife encounters and the most extensive archive of nature footages.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="cinemaone" start="20270101220000 -0800" stop="20270102000000 -0800">
     <title lang="en">Hello, Love, Goodbye (2019)</title>
@@ -44129,25 +44299,95 @@
     <title lang="en">It's Showtime</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20270101221500 -0800" stop="20270101230000 -0800">
+    <title lang="zh">Pinoy Crime Stories</title>
+    <desc>The show tackled real-life crimes such as murder, trafficking, and abductions through interviews and dramatizations, offering insight into investigations.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101221500 -0800" stop="20270101231500 -0800">
+    <title lang="zh">Weekend Getaway</title>
+    <desc>Drew Arellano treats two adventure-seekers to a weekend trip and shows them that traveling can be fun on a budget! Weekend Getaway will showcase affordable, off-the-beaten-track weekend getaway options in the Philippines and around Asia.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270101230000 -0800" stop="20270101234500 -0800">
+    <title lang="zh">Investigative Documentaries</title>
+    <desc>A documentary program that provides in-depth analysis on current national issues.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101231500 -0800" stop="20270101234500 -0800">
+    <title lang="zh">Turbo Zone</title>
+    <desc>A young, dynamic, fresh take motoring show in the Philippines that allows us to satiate our appetite for cars, motoring gadgets and automotive market trends.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270101234500 -0800" stop="20270102001500 -0800">
+    <title lang="zh">Usap-usapan: What We Know So Far</title>
+    <desc>A news and information program that will track, test and resolve trending claims, whispers and viral posts. It will investigate what's true, false or unclear and updates as facts develop.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270101234500 -0800" stop="20270102001500 -0800">
+    <title lang="zh">Sarap 'Di Ba?</title>
+    <desc>A talk-variety show hosted by celebrity mom Carmina Villarroel, along with her talented twins Mavy and Cassy. Join them as they share new recipes and parenting tips with their Kapuso celebrity guests.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="cinemaone" start="20270102000000 -0800" stop="20270102020000 -0800">
     <title lang="en">A Moment in Time (2013)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270102001500 -0800" stop="20270102011500 -0800">
+    <title lang="zh">Pickle Yard Conference League Season 2</title>
+    <desc>Pickle Yard Conference League is the Philippines' first professional pickleball league, featuring franchise teams and a structured national competition.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270102001500 -0800" stop="20270102010000 -0800">
+    <title lang="zh">Born To Be Wild</title>
+    <desc>A travel and wildlife documentary series that brings viewers up close with nature, wildlife, and environmental conservation issues across the Philippines and beyond.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270102010000 -0800" stop="20270102014500 -0800">
+    <title lang="zh">Wish Ko Lang</title>
+    <desc>A public-service program hosted by Vicky Morales that shares real-life stories of Filipinos' struggles and hopes, aiming to inspire and help make meaningful wishes come true.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270102011500 -0800" stop="20270102021500 -0800">
+    <title lang="zh">Brigada</title>
+    <desc>An award-winning investigative documentary program hosted by multi-awarded broadcast journalist Kara David.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270102014500 -0800" stop="20270102034500 -0800">
+    <title lang="zh">Reel Life Weekend "Five Breakups and A Romance"</title>
+    <desc>Over a five-year span beginning prior to the pandemic, a medical student and a fashion designer navigate the highs, lows, and distance of their relationship, framed around the idea of "quantum entanglement" between two people.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="cinemaone" start="20270102020000 -0800" stop="20270102040000 -0800">
     <title lang="en">Bakit 'Di Totohanin (2001)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="tfc" start="20270102030000 -0800" stop="20270102033000 -0800">
-    <title lang="en">Chef RV's Kitchen</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  <programme channel="gma_news_tv_410428" start="20270102021500 -0800" stop="20270102031500 -0800">
+    <title lang="zh">Good News</title>
+    <desc>A program that rounds up the trending feel-good stories in the Philippines and offers fashion tips and affordable healthy recipes for Kapuso viewers on a budget.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="kapatid_tv5" start="20270102030000 -0800" stop="20270102070000 -0800">
     <title lang="en">PBA GAMES</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
+  <programme channel="tfc" start="20270102030000 -0800" stop="20270102033000 -0800">
+    <title lang="en">Chef RV's Kitchen</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270102031500 -0800" stop="20270102040000 -0800">
+    <title lang="zh">Pera Paraan</title>
+    <desc>Offers practical tips on handling household finances and earning additional income.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="tfc" start="20270102033000 -0800" stop="20270102040000 -0800">
     <title lang="en">Juan Big Bite</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270102034500 -0800" stop="20270102043000 -0800">
+    <title lang="zh">Daig Kayo ng Lola Ko</title>
+    <desc>A fantasy-anthology series where Lola Goreng and her grandchildren share magical stories that teach values and life lessons to children and families.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="cinemaone" start="20270102040000 -0800" stop="20270102060000 -0800">
     <title lang="en">Ala eh... con Bisoy Hale-Hale-Hoy! (1998)</title>
@@ -44157,29 +44397,74 @@
     <title lang="en">Beached</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20270102040000 -0800" stop="20270102044500 -0800">
+    <title lang="zh">Balitang Bisdak</title>
+    <desc>Provides news and features around Cebu and the rest of Central Visayas including Negros Oriental, Bohol, and Siquijor.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270102043000 -0800" stop="20270102051500 -0800">
+    <title lang="zh">Wish Ko Lang</title>
+    <desc>A public-service program hosted by Vicky Morales that shares real-life stories of Filipinos' struggles and hopes, aiming to inspire and help make meaningful wishes come true.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270102044500 -0800" stop="20270102053000 -0800">
+    <title lang="zh">One North Central Luzon</title>
+    <desc>Delivers all the freshest news, events, and updates from North Central Luzon.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="tfc" start="20270102045000 -0800" stop="20270102052000 -0800">
     <title lang="en">Wow</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270102051500 -0800" stop="20270102060000 -0800">
+    <title lang="zh">Biyahe ni Drew</title>
+    <desc>Let Drew Arellano be your personal tour guide every week on GMA Life TV's top travel show. Travel hacks, bucket list ideas, and tipid tips for local and international? Biyahero Drew has got you covered!</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="tfc" start="20270102052000 -0800" stop="20270102062000 -0800">
     <title lang="en">Bro. Eddie Classics</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="gma_news_tv_410428" start="20270102053000 -0800" stop="20270102061500 -0800">
+    <title lang="zh">One Mindanao</title>
+    <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
+    <date>2027-01-02</date>
+  </programme>
   <programme channel="cinemaone" start="20270102060000 -0800" stop="20270102080000 -0800">
     <title lang="en">No Other Woman (2011)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270102060000 -0800" stop="20270102064500 -0800">
+    <title lang="zh">I Juander</title>
+    <desc>A magazine program that delves deep into different aspects of Filipino culture to gain better understanding of traditions, folklore, cuisine, and also demystifying old beliefs and mysteries.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_news_tv_410428" start="20270102061500 -0800" stop="20270102064500 -0800">
+    <title lang="zh">Ratsada Balita</title>
+    <desc>Brings in-depth and comprehensive news from across Western Visayan region, delivered in Hiligaynon language.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="tfc" start="20270102062000 -0800" stop="20270102070000 -0800">
     <title lang="en">Pamilya Talk With Tita Jing</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="tfc" start="20270102070000 -0800" stop="20270102073000 -0800">
-    <title lang="en">Kapamilya Daily Mass</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  <programme channel="gma_news_tv_410428" start="20270102064500 -0800" stop="20270102080000 -0800">
+    <title lang="zh">Pinoy Crime Stories</title>
+    <desc>The show tackled real-life crimes such as murder, trafficking, and abductions through interviews and dramatizations, offering insight into investigations.</desc>
+    <date>2027-01-02</date>
+  </programme>
+  <programme channel="gma_life_tv_410427" start="20270102064500 -0800" stop="20270102080000 -0800">
+    <title lang="zh">Tunay na Buhay</title>
+    <desc>Pia Arcanghel takes you on a journey of hope, courage, and determination; real people, real stories providing you with real inspiration.</desc>
+    <date>2027-01-02</date>
   </programme>
   <programme channel="kapatid_tv5" start="20270102070000 -0800" stop="20270102110000 -0800">
     <title lang="en">PBA GAMES</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102070000 -0800" stop="20270102073000 -0800">
+    <title lang="en">Kapamilya Daily Mass</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20270102073000 -0800" stop="20270102083000 -0800">
     <title lang="en">TV Patrol Sabado</title>
@@ -44205,13 +44490,13 @@
     <title lang="en">Tabing Ilog</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="tfc" start="20270102110000 -0800" stop="20270102120000 -0800">
-    <title lang="en">Mars Ravelo's Darna</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="kapatid_tv5" start="20270102110000 -0800" stop="20270102150000 -0800">
     <title lang="en">PBA GAMES</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270102110000 -0800" stop="20270102120000 -0800">
+    <title lang="en">Mars Ravelo's Darna</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="cinemaone" start="20270102120000 -0800" stop="20270102140000 -0800">
     <title lang="en">Lorna (2014)</title>
@@ -44229,6 +44514,10 @@
     <title lang="en">Rainbow Rumble</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20270102150000 -0800" stop="20270102190000 -0800">
+    <title lang="en">PBA GAMES</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20270102150000 -0800" stop="20270102170000 -0800">
     <title lang="en">The Girl in the Orange Dress (2018)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -44236,10 +44525,6 @@
   <programme channel="tfc" start="20270102150000 -0800" stop="20270102160000 -0800">
     <title lang="en">Your Face Sounds Familiar</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="kapatid_tv5" start="20270102150000 -0800" stop="20270102190000 -0800">
-    <title lang="en">PBA GAMES</title>
-    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="tfc" start="20270102160000 -0800" stop="20270102170000 -0800">
     <title lang="en">The B Side</title>
@@ -44261,6 +44546,10 @@
     <title lang="en">Soco: Limited Crime Docu Drama</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20270102190000 -0800" stop="20270102230000 -0800">
+    <title lang="en">PBA GAMES</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20270102190000 -0800" stop="20270102210000 -0800">
     <title lang="en">Ang Tanging Pamilya (2009)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -44268,10 +44557,6 @@
   <programme channel="tfc" start="20270102190000 -0800" stop="20270102200000 -0800">
     <title lang="en">Rainbow Rumble</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="kapatid_tv5" start="20270102190000 -0800" stop="20270102230000 -0800">
-    <title lang="en">PBA GAMES</title>
-    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="tfc" start="20270102200000 -0800" stop="20270102210000 -0800">
     <title lang="en">Your Face Sounds Familiar</title>
@@ -44293,6 +44578,10 @@
     <title lang="en">Love in 40 Days</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20270102230000 -0800" stop="20270103030000 -0800">
+    <title lang="en">PBA GAMES</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20270102230000 -0800" stop="20270103000000 -0800">
     <title lang="en">Lorna (2014)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -44300,10 +44589,6 @@
   <programme channel="tfc" start="20270102230000 -0800" stop="20270103000000 -0800">
     <title lang="en">Maalaala Mo Kaya</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="kapatid_tv5" start="20270102230000 -0800" stop="20270103030000 -0800">
-    <title lang="en">PBA GAMES</title>
-    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="cinemaone" start="20270103000000 -0800" stop="20270103020000 -0800">
     <title lang="en">The B Side</title>
