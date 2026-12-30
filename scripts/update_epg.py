@@ -341,41 +341,57 @@ def refresh_tvpassport_tfc(root, *, source, clock):
 
 
 def refresh_tvpassport_kapatid(root, *, source, clock):
-    """Refresh Kapatid TV5 International exclusively from TV Passport station 11379."""
+    """Refresh the verified station; a partial far-future page is not a failed poll."""
+    channel_id = "kapatid_tv5"
     today = clock().astimezone(LA).date()
     entries = []
     dates_ok = []
+    minimum = DEFAULT_REGISTRY[channel_id].min_rows
     for offset in range(4):
         day = today + timedelta(days=offset)
         body = source.fetch_day_text(day)
         rows = parse_tvpassport_text(body, day)
-        if len(rows) < 8:
-            raise RuntimeError(
-                f"TV Passport returned only {len(rows)} parseable Kapatid TV5 rows for {day}; "
-                "previous guide preserved."
-            )
+        if not rows:
+            if offset == 0:
+                raise RuntimeError("TV Passport has no parseable Kapatid listings for the current day")
+            # Do not derive a stop across a missing calendar-day page or use
+            # later days to disguise an incomplete earlier publication.
+            print(f"Kapatid TV5: no listings for future date {day}; retaining earlier verified dates only.")
+            break
+        if len(rows) < minimum:
+            print(f"Kapatid TV5: {day} has {len(rows)} listed starts; validating the aggregate bounded current/future schedule rather than rejecting a partial date.")
         entries.extend(rows)
         dates_ok.append(day.isoformat())
-    entries.sort(key=lambda row: row[0])
     deduped = {}
     for start, title in entries:
         if start not in deduped:
             deduped[start] = title
         elif deduped[start].casefold() != title.casefold():
-            raise RuntimeError(
-                f"TV Passport conflicting titles at {fmt_dt(start)}: "
-                f"{deduped[start]!r} vs {title!r}"
-            )
+            raise RuntimeError(f"TV Passport conflicting titles at {fmt_dt(start)}: {deduped[start]!r} vs {title!r}")
     normalized = sorted(deduped.items(), key=lambda row: row[0])
-    # A stop is established only by the next independently listed start;
-    # the final row is intentionally left unbounded and quarantined.
-    if len(normalized) < 8:
-        raise RuntimeError("TV Passport did not provide enough unique Kapatid listings")
+    previous = [clone_element(row) for row in root.findall(f"programme[@channel='{channel_id}']")]
+    try:
+        # The same independent next-start boundaries, unbounded-tail quarantine
+        # and eight-hour maximum used in reconciliation also validate source evidence.
+        source_only = ET.Element("tv")
+        reconcile_source_channel(source_only, channel_id, normalized,
+            source_name="TV Passport (Pacific / America/Los_Angeles)", clock=clock)
+        source_rows = source_only.findall("programme")
+        if len(source_rows) < minimum:
+            raise RuntimeError(f"TV Passport supplied only {len(source_rows)} bounded current/future Kapatid programmes; expected at least {minimum}")
+        require_fresh_source_coverage(source_rows, previous, clock(), channel_id=channel_id)
+        count = reconcile_source_channel(root, channel_id, normalized,
+            source_name="TV Passport (Pacific / America/Los_Angeles)", clock=clock)
+        require_future_coverage([row for row in root.findall(f"programme[@channel='{channel_id}']")
+                                 if not is_explicit_gap_marker(row)], clock(), hours=3, gap_minutes=5)
+    except Exception:
+        for row in list(root.findall(f"programme[@channel='{channel_id}']")):
+            root.remove(row)
+        root.extend(previous)
+        raise
     print("Kapatid TV5: TV Passport Pacific guide dates loaded: " + ", ".join(dates_ok))
-    return reconcile_source_channel(
-        root, "kapatid_tv5", normalized,
-        source_name="TV Passport (Pacific / America/Los_Angeles)", clock=clock
-    )
+    print(f"Kapatid TV5: verified {len(source_rows)} bounded current/future rows; {count} gap-filled; existing programmes preserved.")
+    return count
 
 
 def parse_clickthecity_json(payload, *, expected_netid=None, expected_name=None, today=None):
@@ -584,6 +600,42 @@ def require_future_coverage(
         f"source covers only until {cursor.isoformat()}, not the next {hours} hours; "
         "refusing to replace the working guide"
     )
+
+def require_fresh_source_coverage(source_rows, previous, now, *, channel_id, **signon):
+    """Validate fresh rows, with one tightly bounded, existing on-air prefix.
+
+    Some sources omit a programme already in progress. Only an existing real
+    programme that covers now and ends exactly at the first new source start
+    may bridge that prefix. All three hours after the new start must be fresh
+    and independently covered, and the merged guide must still pass the normal
+    production gate. Historical/future rows cannot hide gaps inside the batch.
+    """
+    real = [row for row in source_rows if not is_explicit_gap_marker(row)
+            and (row.findtext("title") or "").strip()]
+    try:
+        require_future_coverage(real, now, hours=3, gap_minutes=5, **signon)
+        return
+    except RuntimeError as original:
+        now_utc = now.astimezone(timezone.utc)
+        starts = [parse_dt(row.get("start")).astimezone(timezone.utc) for row in real
+                  if parse_dt(row.get("start")) and parse_dt(row.get("stop"))
+                  and parse_dt(row.get("stop")).astimezone(timezone.utc) > now_utc]
+        first = min(starts, default=None)
+        if first is None or not now_utc < first <= now_utc + timedelta(hours=3):
+            raise
+        bridges = [row for row in previous if row.get("channel") == channel_id
+                   and not is_explicit_gap_marker(row) and (row.findtext("title") or "").strip()
+                   and parse_dt(row.get("start")) and parse_dt(row.get("stop"))
+                   and parse_dt(row.get("start")).astimezone(timezone.utc) <= now_utc
+                   and parse_dt(row.get("stop")).astimezone(timezone.utc) == first
+                   and first - parse_dt(row.get("start")).astimezone(timezone.utc) <= timedelta(hours=8)]
+        if len(bridges) != 1:
+            raise original
+        # No daily sign-on exceptions or old rows within the fresh batch.
+        require_future_coverage(real, first, hours=3, gap_minutes=5)
+        require_future_coverage(bridges + real, now, hours=3, gap_minutes=5)
+        print(f"VERIFIED CURRENT-PROGRAMME BRIDGE [{channel_id}]: existing on-air programme ends exactly at new authoritative listing {first.isoformat()}; fresh source covers next three hours independently.")
+
 
 def merge_missing_programmes(root, channel_id, rows):
     """Fill uncovered slices of source intervals without editing real existing shows.
@@ -1882,11 +1934,10 @@ def reconcile_source_channel(root, channel_id, entries, *, source_name, clock, m
 def refresh_clickthecity_channel_with_coverage(
     root, channel_id, url, minimum_rows=8, *, source, clock
 ):
-    """Refresh atomically: incoming source rows and final XML must each cover 3h.
+    """Refresh atomically, requiring fresh and final three-hour coverage.
 
-    The existing XML is never allowed to mask an empty or short incoming
-    source response. Fetch once, validate a temporary source-only timeline,
-    then reconcile those same entries and validate the combined timeline.
+    Only an exact currently airing prefix can bridge an omitted source row.
+    Empty/short incoming source batches and internal gaps still fail closed.
     """
     previous = [
         clone_element(row)
@@ -1918,8 +1969,8 @@ def refresh_clickthecity_channel_with_coverage(
             row for row in source_only.findall(f"programme[@channel='{channel_id}']")
             if not is_explicit_gap_marker(row)
         ]
-        require_future_coverage(
-            source_real_rows, clock(), hours=3, gap_minutes=5,
+        require_fresh_source_coverage(
+            source_real_rows, previous, clock(), channel_id=channel_id,
             allow_gma_daily_signon=allow_daily_signon,
             allow_gtv_0600_daily_signon=allow_gtv_0600_signon,
             allow_kapamilya_daily_signon=allow_kapamilya_signon,
