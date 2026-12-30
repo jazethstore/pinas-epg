@@ -254,11 +254,15 @@ def parse_tvpassport_text(text, schedule_date):
     day = schedule_date
     previous = None
     for clock_time, title in found:
-        if previous is not None and clock_time <= previous:
+        if previous is not None and clock_time == previous:
+            # Duplicate cards are not evidence of a new calendar day.
+            # Conflicting titles at the same instant are unsafe to reconcile.
+            if result[-1][1].casefold() != title.casefold():
+                raise ValueError(f"TV Passport conflicting titles at {result[-1][0].isoformat()}")
+            continue
+        if previous is not None and clock_time < previous:
             day += timedelta(days=1)
         start = datetime.combine(day, clock_time, LA)
-        if result and start == result[-1][0]:
-            continue
         result.append((start, title))
         previous = clock_time
     # Repeated page headers and duplicate rows are not accepted as evidence.
@@ -447,15 +451,16 @@ def parse_clickthecity_json(payload, *, expected_netid=None, expected_name=None,
             raise ValueError(f"Unrecognized ClickTheCity date: {label!r}")
         month_day = f"{match.group(1)} {match.group(2)}"
         candidates = []
-        for year in (today.year, today.year + 1):
+        for year in (today.year - 1, today.year, today.year + 1):
             try:
                 candidate = datetime.strptime(f"{month_day} {year}", "%B %d %Y").date()
             except ValueError:
                 continue
-            # ClickTheCity may publish schedules many days ahead. Accept
-            # any non-past date and let the source's chronological ordering
-            # disambiguate yearless month/day labels.
-            if candidate >= today:
+            # Around Manila midnight the source may still include yesterday,
+            # including the show crossing midnight. Preserve only that one
+            # preceding date; the live coverage gate still rejects stale batches.
+            # The preceding year is needed on January 1.
+            if candidate >= today - timedelta(days=1):
                 if previous is None or candidate >= previous:
                     candidates.append(candidate)
         if not candidates:
@@ -1697,13 +1702,6 @@ def refresh_streamingtvguides_channel(root, *, channel_id, source, clock):
     # Repair legacy rows created by the former poll-time clipping behavior.
     # This is deliberately limited to adjacent, same-title STVG rows whose
     # shared boundary has non-zero seconds (source starts are minute-aligned).
-    coalesced = coalesce_streamingtvguides_poll_fragments(root, channel_id)
-    if coalesced:
-        print(
-            f"{channel_id}: coalesced {coalesced} legacy StreamingTVGuides "
-            "poll-time fragment(s)."
-        )
-
     # This channel has a sole authoritative StreamingTVGuides owner. Replace
     # only the portions covered by the source's bounded intervals. Subtracting
     # those intervals (rather than clipping at poll-time) removes old refresh
@@ -1713,6 +1711,12 @@ def refresh_streamingtvguides_channel(root, *, channel_id, source, clock):
         for row in root.findall(f"programme[@channel='{channel_id}']")
     ]
     try:
+        coalesced = coalesce_streamingtvguides_poll_fragments(root, channel_id)
+        if coalesced:
+            print(
+                f"{channel_id}: coalesced {coalesced} legacy StreamingTVGuides "
+                "poll-time fragment(s)."
+            )
         source_intervals = sorted(
             (start.astimezone(timezone.utc), stop.astimezone(timezone.utc))
             for start, stop in coverage
