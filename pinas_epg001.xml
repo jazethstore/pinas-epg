@@ -45178,13 +45178,13 @@
     <title lang="en">Mars Ravelo's Darna</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="tfc" start="20270103030000 -0800" stop="20270103040000 -0800">
-    <title lang="en">Tulong Ko Pasa Mo</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="kapatid_tv5" start="20270103030000 -0800" stop="20270103070000 -0800">
     <title lang="en">PBA GAMES</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103030000 -0800" stop="20270103040000 -0800">
+    <title lang="en">Tulong Ko Pasa Mo</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="cinemaone" start="20270103040000 -0800" stop="20270103060000 -0800">
     <title lang="en">Kuya Wes (2018)</title>
@@ -45206,13 +45206,13 @@
     <title lang="en">Citizen Pinoy</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="tfc" start="20270103070000 -0800" stop="20270103073000 -0800">
-    <title lang="en">So Jannelle</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="kapatid_tv5" start="20270103070000 -0800" stop="20270103110000 -0800">
     <title lang="en">PBA GAMES</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103070000 -0800" stop="20270103073000 -0800">
+    <title lang="en">So Jannelle</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20270103073000 -0800" stop="20270103074500 -0800">
     <title lang="en">TV Patrol Regional</title>
@@ -45230,13 +45230,13 @@
     <title lang="en">Movie to be announced</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start. StreamingTVGuides identifies this bounded slot as a movie to be announced; no movie title has been supplied by the source.</desc>
   </programme>
-  <programme channel="tfc" start="20270103110000 -0800" stop="20270103120000 -0800">
-    <title lang="en">Rated Korina</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="kapatid_tv5" start="20270103110000 -0800" stop="20270103150000 -0800">
     <title lang="en">PBA GAMES</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103110000 -0800" stop="20270103120000 -0800">
+    <title lang="en">Rated Korina</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="cinemaone" start="20270103120000 -0800" stop="20270103130000 -0800">
     <title lang="en">The B Side</title>
@@ -45250,13 +45250,13 @@
     <title lang="en">Rainbow Rumble</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
-  <programme channel="tfc" start="20270103150000 -0800" stop="20270103160000 -0800">
-    <title lang="en">Your Face Sounds Familiar</title>
-    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="kapatid_tv5" start="20270103150000 -0800" stop="20270103190000 -0800">
     <title lang="en">PBA GAMES</title>
     <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
+  <programme channel="tfc" start="20270103150000 -0800" stop="20270103160000 -0800">
+    <title lang="en">Your Face Sounds Familiar</title>
+    <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="tfc" start="20270103160000 -0800" stop="20270103163000 -0800">
     <title lang="en">Home Away From Home</title>
@@ -45278,6 +45278,10 @@
     <title lang="en">Citizen Pinoy</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
+  <programme channel="kapatid_tv5" start="20270103190000 -0800" stop="20270103230000 -0800">
+    <title lang="en">PBA GAMES</title>
+    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
+  </programme>
   <programme channel="cinemaone" start="20270103190000 -0800" stop="20270103200000 -0800">
     <title lang="en">The B Side</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -45285,10 +45289,6 @@
   <programme channel="tfc" start="20270103190000 -0800" stop="20270103200000 -0800">
     <title lang="en">Rainbow Rumble</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="kapatid_tv5" start="20270103190000 -0800" stop="20270103230000 -0800">
-    <title lang="en">PBA GAMES</title>
-    <desc lang="en">TV Passport (Pacific / America/Los_Angeles) schedule; Philippine time converted to America/Los_Angeles; stop time taken from next listed programme start.</desc>
   </programme>
   <programme channel="tfc" start="20270103200000 -0800" stop="20270103210000 -0800">
     <title lang="en">Your Face Sounds Familiar</title>
