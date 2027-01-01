@@ -251,7 +251,26 @@ def parse_streamingtvguides_text(text, *, now):
         ))
     return result
 
-def parse_tvpassport_text(text, schedule_date):
+def resolve_tvpassport_title(existing, incoming, start, generic_title=None):
+    """Prefer a real same-source listing over the station-name filler at one start.
+
+    Do not guess between two different named programmes. Case-only duplicates
+    retain the original spelling; no timestamps or programme boundaries change.
+    """
+    if existing.casefold() == incoming.casefold():
+        return existing
+    if generic_title:
+        generic = generic_title.casefold()
+        if existing.casefold() == generic:
+            return incoming
+        if incoming.casefold() == generic:
+            return existing
+    raise ValueError(
+        f"TV Passport conflicting titles at {fmt_dt(start)}: {existing!r} vs {incoming!r}"
+    )
+
+
+def parse_tvpassport_text(text, schedule_date, *, generic_title=None):
     """Parse TV Passport's visible time/title rows as Pacific-local starts."""
     lines = [re.sub(r"\s+", " ", line).strip() for line in (text or "").splitlines()]
     time_re = re.compile(r"^(\d{1,2}:\d{2}\s*[AP]M)$", re.I)
@@ -284,8 +303,8 @@ def parse_tvpassport_text(text, schedule_date):
         if previous is not None and clock_time == previous:
             # Duplicate cards are not evidence of a new calendar day.
             # Conflicting titles at the same instant are unsafe to reconcile.
-            if result[-1][1].casefold() != title.casefold():
-                raise ValueError(f"TV Passport conflicting titles at {result[-1][0].isoformat()}")
+            start, prior_title = result[-1]
+            result[-1] = (start, resolve_tvpassport_title(prior_title, title, start, generic_title))
             continue
         if previous is not None and clock_time < previous:
             day += timedelta(days=1)
@@ -381,7 +400,7 @@ def refresh_tvpassport_kapatid(root, *, source, clock):
     for offset in range(4):
         day = today + timedelta(days=offset)
         body = source.fetch_day_text(day)
-        rows = parse_tvpassport_text(body, day)
+        rows = parse_tvpassport_text(body, day, generic_title="Kapatid TV5")
         if not rows:
             if offset == 0:
                 raise RuntimeError("TV Passport has no parseable Kapatid listings for the current day")
@@ -397,8 +416,13 @@ def refresh_tvpassport_kapatid(root, *, source, clock):
     for start, title in entries:
         if start not in deduped:
             deduped[start] = title
-        elif deduped[start].casefold() != title.casefold():
-            raise RuntimeError(f"TV Passport conflicting titles at {fmt_dt(start)}: {deduped[start]!r} vs {title!r}")
+        else:
+            try:
+                deduped[start] = resolve_tvpassport_title(
+                    deduped[start], title, start, generic_title="Kapatid TV5"
+                )
+            except ValueError as exc:
+                raise RuntimeError(str(exc)) from exc
     normalized = sorted(deduped.items(), key=lambda row: row[0])
     previous = [clone_element(row) for row in root.findall(f"programme[@channel='{channel_id}']")]
     try:
