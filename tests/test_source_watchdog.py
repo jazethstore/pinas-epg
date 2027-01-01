@@ -45,6 +45,18 @@ class SourceWatchdogFreshnessTests(unittest.TestCase):
         self.assertTrue(failed)
         self.assertIn("STALE SOURCE [pbo]", report)
 
+    def test_optional_pinoy_missing_or_expired_never_blocks_required_channels(self):
+        root, state = fixture_xml(), fixture_state(timedelta(minutes=1))
+        root.remove(root.find("programme[@channel='gmapinoytv_asia']"))
+        state["channels"].pop("gmapinoytv_asia")
+        report, failed = build_report(root, state, now=NOW)
+        self.assertFalse(failed, report)
+        self.assertIn("OPTIONAL WARNING: NEVER VERIFIED [gmapinoytv_asia]", report)
+        state["channels"]["pbo"]["last_successful_fetch_utc"] = (NOW-timedelta(hours=1)).isoformat()
+        report, failed = build_report(root, state, now=NOW)
+        self.assertTrue(failed, report)
+        self.assertIn("STALE SOURCE [pbo]", report)
+
     def test_source_at_34_minutes_remains_fresh(self):
         report, failed = build_report(fixture_xml(), fixture_state(timedelta(minutes=34)), now=NOW)
         self.assertFalse(failed, report)

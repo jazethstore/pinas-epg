@@ -1,13 +1,19 @@
 import unittest
+import os
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from scripts.deps import (DEFAULT_REGISTRY, GMA_PINOY_BACKUP_KIND,
                           GMA_PINOY_BACKUP_ID, GMA_PINOY_BACKUP_URL)
 from scripts.refresh_core import GmaPinoyBackupSource, SourceConfig
 from scripts.update_epg import refresh_gma_pinoy_with_backup
+from scripts import update_epg
+from test_future_source_coverage import fixture
 from scripts.source_watchdog import build_report
 from scripts.recover_stale_refresh import freshness_is_stale
 
@@ -38,6 +44,74 @@ def adapter(root):
 
 
 class BackupTests(unittest.TestCase):
+    def test_year_end_short_default_feed_recovers_from_explicit_dates(self):
+        now = datetime(2026, 12, 31, 23, 0, tzinfo=timezone.utc)
+        anchor = now + timedelta(minutes=15)
+        def batch(offset, count):
+            root = payload(count=0)
+            for i in range(offset, offset+count):
+                start = anchor + timedelta(minutes=30*i)
+                row = ET.SubElement(root, "programme", {
+                    "channel": "491168", "start": start.strftime("%Y%m%d%H%M%S %z"),
+                    "stop": (start+timedelta(minutes=30)).strftime("%Y%m%d%H%M%S %z"),
+                })
+                ET.SubElement(row, "title").text = f"Verified {i}"
+            return ET.tostring(root)
+        requests = []
+        def http(request, timeout):
+            requests.append(request.full_url)
+            if "date=20270101" in request.full_url:
+                return batch(2, 8)
+            return batch(0, 2)
+        source = GmaPinoyBackupSource(
+            SourceConfig(CHANNEL, GMA_PINOY_BACKUP_KIND, GMA_PINOY_BACKUP_ID, GMA_PINOY_BACKUP_URL, 8),
+            http, lambda: now,
+        )
+        self.assertEqual(len(source.fetch_feed().findall("programme")), 10)
+        self.assertEqual(len(requests), 3)
+        self.assertIn("date=20261231", requests[1])
+        self.assertIn("date=20270101", requests[2])
+
+    def test_optional_source_failure_is_nonblocking_in_actual_updater(self):
+        root, state = fixture()
+        for channel in DEFAULT_REGISTRY:
+            ET.SubElement(root, "channel", {"id": channel})
+        sources = {channel: Mock() for channel in DEFAULT_REGISTRY}
+        sources[CHANNEL].fetch_feed.side_effect = RuntimeError("no listings")
+        original = root.find(f"programme[@channel='{CHANNEL}']")
+        old_success = (NOW-timedelta(days=1)).isoformat()
+        state["channels"][CHANNEL].update(last_successful_fetch_utc=old_success)
+        cwd = os.getcwd()
+        with TemporaryDirectory() as temp:
+            try:
+                os.chdir(temp)
+                ET.ElementTree(root).write("pinas_epg001.xml")
+                Path("source_freshness.json").write_text(json.dumps(state))
+                combined = {"gma_news_tv_410428": 1, "gma_life_tv_410427": 1}
+                with patch.multiple(update_epg, utc_clock=lambda: NOW, sleep=lambda _: None,
+                                    build_source_registry=Mock(return_value=sources),
+                                    refresh_clickthecity_channel_with_coverage=Mock(return_value=1),
+                                    refresh_streamingtvguides_cinemaone=Mock(return_value=1),
+                                    refresh_streamingtvguides_channel=Mock(return_value=1),
+                                    refresh_tvpassport_kapatid=Mock(return_value=1),
+                                    refresh_allepgneedko_gma_channels=Mock(return_value=combined)):
+                    update_epg.main()
+                    saved = json.loads(Path("source_freshness.json").read_text())["channels"]
+                    self.assertEqual(saved[CHANNEL]["last_successful_fetch_utc"], old_success)
+                    self.assertEqual(saved[CHANNEL]["last_refresh_status"], "optional_source_unavailable")
+                    self.assertEqual(saved["tfc"]["last_successful_fetch_utc"], NOW.isoformat())
+                    saved_row = ET.parse("pinas_epg001.xml").getroot().find(f"programme[@channel='{CHANNEL}']")
+                    self.assertEqual(saved_row.attrib, original.attrib)
+                    self.assertEqual(saved_row.findtext("title"), original.findtext("title"))
+                    update_epg.refresh_streamingtvguides_channel.side_effect = RuntimeError("required unavailable")
+                    # TFC remains required even if its old data is still available.
+                    with self.assertRaisesRegex(RuntimeError, "tfc"):
+                        update_epg.main()
+                self.assertEqual(sources[CHANNEL].fetch_feed.call_count, 2)
+                sources[CHANNEL].fetch_channel_for_date.assert_not_called()
+            finally:
+                os.chdir(cwd)
+
     def test_timezone_alignment_and_exact_channel(self):
         rows = adapter(payload()).fetch_feed().findall("programme")
         self.assertEqual(len(rows), 10)
@@ -121,5 +195,7 @@ class BackupTests(unittest.TestCase):
         self.assertFalse(freshness_is_stale(state, NOW))
         self.assertTrue(freshness_is_stale(state, NOW+timedelta(minutes=36)))
         rec["source_id"] = "wrong"
-        self.assertTrue(build_report(root, state, now=NOW)[1])
-        self.assertTrue(freshness_is_stale(state, NOW))
+        report, failed = build_report(root, state, now=NOW)
+        self.assertFalse(failed, report)
+        self.assertIn("OPTIONAL WARNING: SOURCE IDENTITY MISMATCH", report)
+        self.assertFalse(freshness_is_stale(state, NOW))

@@ -359,7 +359,7 @@ Host helps ordinary citizens.
         self.assertIn('channel_id="tfc"', updater)
         self.assertIn("refresh_streamingtvguides_channel", updater)
         self.assertNotIn("refresh_tvpassport_tfc(current", updater)
-        self.assertNotIn("epg.pw", updater)
+        self.assertNotIn("https://epg.pw", updater)  # URL belongs only in the registry
         self.assertNotIn("epgpw", refresh_core)
         self.assertNotIn("no active source [tfc]", updater)
 

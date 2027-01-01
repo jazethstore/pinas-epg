@@ -73,13 +73,14 @@ class FutureCoverageTests(unittest.TestCase):
             refresh_gma_pinoy_with_backup(root, source=primary, backup=backup, clock=lambda: NOW)
         self.assertEqual(len(root), 0)
 
-    def test_fresh_future_only_gma_fails_watchdog_and_triggers_recovery_check(self):
+    def test_fresh_future_only_gma_is_warning_and_does_not_trigger_recovery(self):
         root, state = fixture()
         root.find(f"programme[@channel='{GMA}']").set("start", (NOW+timedelta(minutes=1)).strftime("%Y%m%d%H%M%S %z"))
         report, failed = build_report(root, state, now=NOW)
-        self.assertTrue(failed)
+        self.assertFalse(failed, report)
+        self.assertIn("OPTIONAL WARNING", report)
         self.assertIn("current programme gap", report)
-        self.assertEqual(required_programme_coverage_gaps(root, state, NOW), [GMA])
+        self.assertEqual(required_programme_coverage_gaps(root, state, NOW), [])
 
     def test_fresh_non_ctc_expired_horizon_triggers_recovery_check(self):
         root, state = fixture()
