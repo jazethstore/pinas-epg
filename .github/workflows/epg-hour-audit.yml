@@ -1,0 +1,46 @@
+name: One-hour EPG reliability audit
+
+on:
+  push:
+    branches:
+      - audit/epg-one-hour-20261231
+
+permissions:
+  contents: read
+
+concurrency:
+  group: epg-hour-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Baseline compilation and 232 regression tests
+        run: |
+          set -euo pipefail
+          mkdir -p audit-results
+          python -m compileall -q scripts tests
+          python -m unittest discover -s tests -v 2>&1 | tee audit-results/unit-tests.log
+          python scripts/validate_epg.py pinas_epg001.xml 2>&1 | tee audit-results/xml-validation.log
+      - name: Run randomized offline fault and boundary tests for 60 minutes
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p audit-results
+          python -u -m scripts.audit_epg_stress --seconds 3600 --report audit-results/stress-report.json 2>&1 | tee audit-results/stress.log
+      - name: Ensure production XML and freshness ledger were never changed
+        if: always()
+        run: git diff --exit-code -- pinas_epg001.xml source_freshness.json
+      - name: Preserve diagnostic results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: epg-hour-audit-results
+          path: audit-results/
+          if-no-files-found: error
