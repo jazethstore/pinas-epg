@@ -43773,12 +43773,12 @@
     <title lang="en">Starla</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261231160000 -0800" stop="20261231163000 -0800">
+    <title>Delivery Boi</title>
+  </programme>
   <programme channel="cinemaone" start="20261231160000 -0800" stop="20261231180000 -0800">
     <title lang="en">Momshies! Ang Soul Mo'y Akin! (2021)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261231160000 -0800" stop="20261231163000 -0800">
-    <title>Delivery Boi</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261231161500 -0800" stop="20261231171500 -0800">
     <title lang="zh">Bubble Gang Fun Size</title>
@@ -43820,12 +43820,12 @@
     <title lang="en">Magandang Buhay</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261231170000 -0800" stop="20261231193000 -0800">
+    <title>Unang Hirit</title>
+  </programme>
   <programme channel="tfc" start="20261231170000 -0800" stop="20261231173500 -0800">
     <title lang="en">The Ghosting (2019)</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261231170000 -0800" stop="20261231193000 -0800">
-    <title>Unang Hirit</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261231171500 -0800" stop="20261231181500 -0800">
     <title lang="zh">Balitanghali</title>
@@ -44041,6 +44041,9 @@
     <title lang="en">May Minamahal</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261231220000 -0800" stop="20261231225000 -0800">
+    <title>Tiktoclock: Happy Hour Na</title>
+  </programme>
   <programme channel="cinemaone" start="20261231220000 -0800" stop="20270101000000 -0800">
     <title lang="en">Cedie (1996)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -44048,9 +44051,6 @@
   <programme channel="tfc" start="20261231220000 -0800" stop="20261231222500 -0800">
     <title lang="en">The Iron Heart</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261231220000 -0800" stop="20261231225000 -0800">
-    <title>Tiktoclock: Happy Hour Na</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261231221500 -0800" stop="20261231231500 -0800">
     <title lang="zh">Balitanghali</title>
@@ -44114,12 +44114,12 @@
     <title lang="en">Delivery Boi</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20261231232000 -0800" stop="20261231235000 -0800">
+    <title>Born to Shine</title>
+  </programme>
   <programme channel="tfc" start="20261231232000 -0800" stop="20270101000500 -0800">
     <title lang="en">Salubong 2027</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20261231232000 -0800" stop="20261231235000 -0800">
-    <title>Born to Shine</title>
   </programme>
   <programme channel="pbo" start="20261231233000 -0800" stop="20270101011500 -0800">
     <title lang="en">Masamang Ugat</title>
@@ -44422,12 +44422,12 @@
     <title lang="en">Endless Love</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20270101050000 -0800" stop="20270101054000 -0800">
+    <title>Task Force Firewall</title>
+  </programme>
   <programme channel="tfc" start="20270101050000 -0800" stop="20270101060000 -0800">
     <title lang="en">Gising Pilipinas</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20270101050000 -0800" stop="20270101054000 -0800">
-    <title>Task Force Firewall</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20270101051500 -0800" stop="20270101061500 -0800">
     <title lang="zh">Pinoy M.D.</title>
@@ -44559,12 +44559,12 @@
     <title lang="en">Boy Golden: Shoot To Kill</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20270101073000 -0800" stop="20270101080500 -0800">
+    <title>I Can See You</title>
+  </programme>
   <programme channel="tfc" start="20270101073000 -0800" stop="20270101090000 -0800">
     <title lang="en">TV Patrol Global Edition</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20270101073000 -0800" stop="20270101080500 -0800">
-    <title>I Can See You</title>
   </programme>
   <programme channel="kapatid_tv5" start="20270101080000 -0800" stop="20270101100000 -0800">
     <title lang="en">Wanted</title>
@@ -44666,12 +44666,12 @@
     <title lang="en">Sambahin Mo Ang Katawan Ko</title>
     <desc lang="en">ClickTheCity schedule; Philippine time converted to America/Los_Angeles; stop time taken from source-provided start/end times.</desc>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20270101100000 -0800" stop="20270101120000 -0800">
+    <title>It's Showtime</title>
+  </programme>
   <programme channel="cinemaone" start="20270101100000 -0800" stop="20270101120000 -0800">
     <title lang="en">Love You to the Stars and Back (2017)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20270101100000 -0800" stop="20270101120000 -0800">
-    <title>It's Showtime</title>
   </programme>
   <programme channel="tfc" start="20270101102000 -0800" stop="20270101110000 -0800">
     <title lang="en">Got to Believe</title>
@@ -44722,6 +44722,9 @@
     <desc>The newscast covers the most significant news and features in six regions in Mindanao.</desc>
     <date>2027-01-02</date>
   </programme>
+  <programme channel="gmapinoytv_asia" start="20270101120000 -0800" stop="20270101123000 -0800">
+    <title>Usap-usapan: What We Know So Far</title>
+  </programme>
   <programme channel="cinemaone" start="20270101120000 -0800" stop="20270101140000 -0800">
     <title lang="en">Must Be... Love (2013)</title>
     <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
@@ -44729,9 +44732,6 @@
   <programme channel="tfc" start="20270101120000 -0800" stop="20270101140000 -0800">
     <title lang="en">It's Showtime</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
-  <programme channel="gmapinoytv_asia" start="20270101120000 -0800" stop="20270101123000 -0800">
-    <title>Usap-usapan: What We Know So Far</title>
   </programme>
   <programme channel="gma_life_tv_410427" start="20270101123000 -0800" stop="20270101131500 -0800">
     <title lang="zh">My Father's Wife</title>
