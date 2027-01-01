@@ -54,6 +54,17 @@ class WorkflowOutcomeTests(unittest.TestCase):
                                ("WORKER_OUTCOME", "worker_verification_failed")):
             self.assertEqual(self.run_outcome(**{**args, gate: "failure"})["outcome"], expected)
 
+    def test_required_retention_is_explicit_and_never_overrides_failed_gates(self):
+        args = dict(REFRESH_WINDOW_ACTIVE="true", REFRESH_OUTCOME="success",
+                    COVERAGE_OUTCOME="success", WORKER_OUTCOME="success",
+                    GMA_PINOY_RETAINED="true", REQUIRED_SOURCES_RETAINED="true")
+        result = self.run_outcome(**args)
+        self.assertEqual(result["outcome"], "refresh_succeeded_with_retained_required_sources")
+        self.assertTrue(result["required_sources_retained"])
+        self.assertTrue(result["gma_pinoy_retained"])
+        self.assertEqual(self.run_outcome(**{**args, "WORKER_OUTCOME": "failure"})["outcome"],
+                         "worker_verification_failed")
+
     def test_failed_window_check_is_not_a_normal_skip(self):
         self.assertEqual(self.run_outcome(WINDOW_OUTCOME="failure")["outcome"],
                          "refresh_window_failed")

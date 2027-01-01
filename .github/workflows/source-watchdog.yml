@@ -27,7 +27,7 @@ concurrency:
 jobs:
   report:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 9
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -79,4 +79,4 @@ jobs:
           echo "No source freshness or coverage check was performed." >> "$GITHUB_STEP_SUMMARY"
       - name: Report future programme coverage for all configured channels
         if: always() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch') || steps.refresh_window.outputs.active == 'true')
-        run: python scripts/source_watchdog.py
+        run: python scripts/watchdog_snapshot.py

@@ -56,11 +56,13 @@ Cinema One is refreshed exclusively from StreamingTVGuides CINEONE. Kapatid TV5 
 
 ## Validation
 
-The scheduled workflow runs the regression suite, refreshes configured sources, validates the XMLTV file, and verifies the Cloudflare Worker feed against the published XML on `main`. The obsolete ClickTheCity legacy POST probe is available only on manual dispatch and never supplies schedule data. The XML is committed only when it changes.
+The scheduled workflow runs the regression suite, refreshes configured sources, validates the XMLTV file, and verifies the Cloudflare Worker feed against the published XML on `main`. The obsolete ClickTheCity legacy POST probe is opt-in on manual dispatch, time-bounded, non-blocking, and never supplies schedule data. The XML is committed only when it changes.
 
-A successful GitHub Actions job can be an intentional overnight skip: check the durable run outcome and the per-channel source freshness rather than the green icon alone. The watchdog reports stale coverage even when recovery has been dispatched or deferred; failed dispatched refreshes have a 15-minute cooldown before another watchdog retry.
+A successful GitHub Actions job can be an intentional overnight skip: check the durable run outcome and the per-channel source freshness rather than the green icon alone. The watchdog rechecks the latest jointly published XML and freshness snapshot up to three times before alerting, without relaxing age or coverage requirements. It still reports stale coverage even when recovery has been dispatched or deferred; failed dispatched refreshes have a 15-minute cooldown before another watchdog retry.
 
 Independent CI checks code and workflow changes on main and pull requests, without running the production updater.
+
+The refresh runs tests once against the exact latest source revision. It may publish validated sibling updates after the explicit required-source failure exit (42), but unexpected updater or diagnostic-write failures cannot publish candidate files. An incomplete required poll is explicitly identified as retained coverage rather than a fresh success. The TV Passport updater can stop at an unavailable future page or use the existing exact current-programme prefix when a previous broadcast page is unavailable; all existing source-identity, minimum-row and contiguous three-hour checks remain mandatory. Existing programme history is retained; gap-fill and overnight audits parse existing timestamps once per batch instead of repeatedly parsing every archived row.
 
 To validate locally:
 

@@ -537,11 +537,15 @@ class CombinedPhSource(_HttpSource):
 
 
 
+class TVPassportPageUnavailable(RuntimeError):
+    """A date could not be fetched; distinct from invalid station/date evidence."""
+
+
 class TVPassportSource(_HttpSource):
     """TV Passport Kapatid TV5 guide rendered and pinned to Pacific time."""
     def fetch_day_text(self, schedule_date: date) -> str:
         try:
-            from playwright.sync_api import sync_playwright
+            from playwright.sync_api import sync_playwright, TimeoutError as BrowserTimeout
         except ImportError as exc:
             raise RuntimeError("Playwright is required for TV Passport timezone selection") from exc
         url = (
@@ -560,8 +564,13 @@ class TVPassportSource(_HttpSource):
                     ),
                 )
                 page = context.new_page()
-                response = page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                try:
+                    response = page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                except BrowserTimeout as exc:
+                    raise TVPassportPageUnavailable(f"TV Passport navigation timed out for {schedule_date}") from exc
                 if response is not None and response.status >= 400:
+                    if response.status in {404, 408, 410, 425, 429, 500, 502, 503, 504}:
+                        raise TVPassportPageUnavailable(f"TV Passport returned HTTP {response.status} for {schedule_date}")
                     raise RuntimeError(f"TV Passport returned HTTP {response.status}")
                 try:
                     page.wait_for_load_state("networkidle", timeout=12000)

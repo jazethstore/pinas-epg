@@ -13,6 +13,10 @@ on:
         description: "Automatic watchdog recovery (honors refresh window)"
         type: boolean
         default: false
+      diagnostic_probe:
+        description: "Run the optional obsolete ClickTheCity POST diagnostic"
+        type: boolean
+        default: false
   # Merged fixes on main also trigger the production refresh via push.
 
 permissions:
@@ -79,6 +83,7 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
           RECOVERY_DISPATCH: ${{ github.event.inputs.recovery == 'true' }}
+          DIAGNOSTIC_PROBE: ${{ github.event.inputs.diagnostic_probe == 'true' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -86,6 +91,7 @@ jobs:
           echo "xml_changed=false" >> "$GITHUB_OUTPUT"
           echo "source_freshness_changed=false" >> "$GITHUB_OUTPUT"
           echo "gma_pinoy_retained=false" >> "$GITHUB_OUTPUT"
+          echo "required_sources_retained=false" >> "$GITHUB_OUTPUT"
           echo "source_revision=unavailable" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -109,13 +115,6 @@ jobs:
             done
           }
 
-          python -m unittest discover -s tests -v 2>&1 | tee diagnostics/tests.log
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$RECOVERY_DISPATCH" != "true" ]; then
-            python scripts/clickthecity_probe.py 2>&1 | tee diagnostics/probe.log
-          else
-            echo "Optional legacy ClickTheCity POST diagnostic skipped on automatic refresh; configured channels use the structured API." | tee diagnostics/probe.log
-          fi
-
           # Retry GitHub transport operations independently. A temporary GitHub
           # fetch outage must not abort the entire refresh after a single timeout.
           retry_git "Git fetch" git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 fetch --no-tags origin "$GITHUB_REF_NAME"
@@ -124,10 +123,17 @@ jobs:
           echo "source_revision=$source_revision" >> "$GITHUB_OUTPUT"
           echo "Updater source revision: $source_revision"
 
-          # The branch may have advanced after checkout while dependencies were
-          # installing. Re-test the exact source tree that will run in production;
-          # the earlier checkout tests alone are not sufficient after this reset.
+          # Test the exact current source tree, not an older checkout that
+          # might contain a failure already fixed on main. Running the same
+          # suite twice wastes the bounded production refresh budget.
           python -m unittest discover -s tests -v 2>&1 | tee diagnostics/tests-current-main.log
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$RECOVERY_DISPATCH" != "true" ] && [ "$DIAGNOSTIC_PROBE" = "true" ]; then
+            if ! timeout 120s python scripts/clickthecity_probe.py 2>&1 | tee diagnostics/probe.log; then
+              echo "::warning title=Optional ClickTheCity diagnostic::Probe did not complete; continuing the authoritative refresh."
+            fi
+          else
+            echo "Optional legacy ClickTheCity POST diagnostic skipped; configured channels use the structured API." | tee diagnostics/probe.log
+          fi
           python scripts/validate_epg.py pinas_epg001.xml 2>&1 | tee diagnostics/validate-current-main.log
           # Do not require the old committed feed to pass the post-refresh coverage gate here.
           # The updater must be allowed to repair stale/short coverage; the mandatory
@@ -137,8 +143,22 @@ jobs:
           # in the shared HTTP adapter; healthy providers are not re-fetched.
           set +e
           EPG_ENABLE_CLICKTHECITY_LEGACY_POST=0 python scripts/update_epg.py 2>&1 | tee diagnostics/updater.log
-          updater_status=${PIPESTATUS[0]}
+          pipeline_status=("${PIPESTATUS[@]}")
+          updater_status=${pipeline_status[0]}
           set -e
+          if [ "${pipeline_status[1]}" -ne 0 ]; then
+            echo "::error title=Updater log write failed::Refusing to publish without complete diagnostics."
+            exit 1
+          fi
+
+          # Only the updater's explicit required-source failure exit is eligible
+          # for partial publication. An unexpected exception (disk error, crash,
+          # bad configuration, interrupted run) must not commit an unverified
+          # candidate or a ledger that may not have been saved.
+          if [ "$updater_status" -ne 0 ] && [ "$updater_status" -ne 42 ]; then
+            echo "::error title=Unexpected updater failure::Exit $updater_status; refusing to publish any candidate files."
+            exit "$updater_status"
+          fi
 
           # Validate XML even when one provider failed so valid sibling-channel
           # updates can be safely published. The production coverage gate remains
@@ -201,6 +221,11 @@ jobs:
           if [ "$optional_status" = optional_source_unavailable ] || grep -q '^GMA_PINOY_RETENTION_ACTIVE:' diagnostics/updater.log; then
             echo "gma_pinoy_retained=true" >> "$GITHUB_OUTPUT"
             echo "::warning title=GMA Pinoy TV retained::Optional GMA Pinoy TV fetch did not succeed; existing guide rows retained, not a fresh source fetch."
+          fi
+          retained_required=$(python -c 'from scripts.freshness_state import load_freshness_state; from scripts.deps import DEFAULT_REGISTRY; state, _ = load_freshness_state("source_freshness.json"); print(", ".join(sorted(k for k, owner in DEFAULT_REGISTRY.items() if owner.required and state["channels"].get(k, {}).get("last_refresh_status") == "incomplete")))')
+          if [ -n "$retained_required" ]; then
+            echo "required_sources_retained=true" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Required sources retained::Last verified coverage retained, not a successful fresh fetch: $retained_required."
           else
             echo "All required channel refreshes succeeded."
           fi
@@ -339,6 +364,7 @@ jobs:
           REFRESH_XML_CHANGED: ${{ steps.refresh.outputs.xml_changed }}
           SOURCE_FRESHNESS_CHANGED: ${{ steps.refresh.outputs.source_freshness_changed }}
           GMA_PINOY_RETAINED: ${{ steps.refresh.outputs.gma_pinoy_retained }}
+          REQUIRED_SOURCES_RETAINED: ${{ steps.refresh.outputs.required_sources_retained }}
           COVERAGE_OUTCOME: ${{ steps.coverage.outcome }}
           WORKER_OUTCOME: ${{ steps.worker.outcome }}
           IS_MAIN: ${{ github.ref == 'refs/heads/main' }}
@@ -369,6 +395,8 @@ jobs:
               outcome = "coverage_failed"
           elif is_main and worker != "success":
               outcome = "worker_verification_failed"
+          elif os.environ.get("REQUIRED_SOURCES_RETAINED") == "true":
+              outcome = "refresh_succeeded_with_retained_required_sources"
           elif os.environ.get("GMA_PINOY_RETAINED") == "true":
               outcome = "refresh_succeeded_with_retained_gma_pinoy"
           else:
@@ -391,6 +419,7 @@ jobs:
               "xml_changed": os.environ.get("REFRESH_XML_CHANGED", "").lower() == "true",
               "source_freshness_changed": os.environ.get("SOURCE_FRESHNESS_CHANGED", "").lower() == "true",
               "gma_pinoy_retained": os.environ.get("GMA_PINOY_RETAINED", "").lower() == "true",
+              "required_sources_retained": os.environ.get("REQUIRED_SOURCES_RETAINED", "").lower() == "true",
               "steps": {
                   "refresh": refresh,
                   "coverage": coverage,
@@ -413,6 +442,7 @@ jobs:
               summary.write(f"- XML changed: `{report['xml_changed']}`\n")
               summary.write(f"- Freshness ledger changed: `{report['source_freshness_changed']}`\n")
               summary.write(f"- Optional GMA Pinoy TV retained: `{report['gma_pinoy_retained']}`\n")
+              summary.write(f"- Required source(s) retained, not freshly fetched: `{report['required_sources_retained']}`\n")
               summary.write(f"- Refresh / coverage / Worker: `{refresh}` / `{coverage}` / `{worker}`\n")
               summary.write("- Overnight skips are recorded as skips, never as successful refreshes.\n")
           print(json.dumps(report, indent=2))
@@ -426,7 +456,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Preserve ClickTheCity probe report
-        if: always() && github.event_name == 'workflow_dispatch' && github.event.inputs.recovery != 'true'
+        if: always() && github.event_name == 'workflow_dispatch' && github.event.inputs.recovery != 'true' && github.event.inputs.diagnostic_probe == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: clickthecity-legacy-probe
