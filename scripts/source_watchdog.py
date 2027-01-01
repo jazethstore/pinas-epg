@@ -57,23 +57,26 @@ def build_report(root, freshness_state, now=None):
     ]
     failed = False
     for channel_id, owner in DEFAULT_REGISTRY.items():
+        channel_failed = False
         rows = root.findall(f"programme[@channel='{channel_id}']")
         record = channels_state.get(channel_id, {}) if isinstance(channels_state, dict) else {}
+        if not isinstance(record, dict):
+            record = {}
         verified_off_air = has_recent_verified_gma_gtv_off_air(channel_id, record, now)
         latest = latest_verified_stop(rows)
         if verified_off_air:
             horizon_status, horizon = "VERIFIED DAILY OFF-AIR", "not scheduled before 05:30 Manila"
         elif latest is None:
             horizon_status, horizon = "NO VALID PROGRAMME DATA", "none"
-            failed = True
+            channel_failed = True
         else:
             remaining = (latest - now).total_seconds()
             horizon_status = "EXPIRED" if remaining <= 0 else "FUTURE COVERAGE"
             horizon = f"{max(0, remaining) / 3600:.2f}h"
-            failed = failed or remaining <= 0
+            channel_failed = remaining <= 0
             if channel_id == "gmapinoytv_asia" and remaining > 0 and not has_current_programme(rows, now):
                 horizon_status = "CURRENT PROGRAMME GAP"
-                failed = True
+                channel_failed = True
 
         fetched = parse_timestamp(record.get("last_successful_fetch_utc")) if isinstance(record, dict) else None
         if verified_off_air:
@@ -81,30 +84,38 @@ def build_report(root, freshness_state, now=None):
         elif fetched is None:
             # Unknown metadata must fail closed, including newly added channels.
             freshness_status, age_text = "NEVER VERIFIED", "unknown"
-            failed = True
+            channel_failed = True
         else:
             age_hours = (now - fetched).total_seconds() / 3600
             if age_hours < -0.05:
                 freshness_status, age_text = "INVALID FUTURE TIMESTAMP", f"{age_hours:.2f}h"
-                failed = True
+                channel_failed = True
             elif (channel_id == "gmapinoytv_asia"
                   and record.get("last_refresh_status") == GMA_PINOY_RETAINED_STATUS
                   and gma_pinoy_retention_allowed(rows, record, now)):
                 freshness_status, age_text = "RETAINED VERIFIED COVERAGE (not refreshed)", f"{age_hours:.2f}h since last success"
             elif record.get("last_refresh_status") == GMA_PINOY_RETAINED_STATUS and channel_id == "gmapinoytv_asia":
                 freshness_status, age_text = "RETAINED COVERAGE GRACE EXPIRED", f"{age_hours:.2f}h"
-                failed = True
+                channel_failed = True
             elif age_hours * 60 > MAX_FRESHNESS_AGE_MINUTES:
                 freshness_status, age_text = "STALE SOURCE", f"{age_hours:.2f}h"
-                failed = True
+                channel_failed = True
             else:
                 freshness_status, age_text = "FRESH SOURCE", f"{max(0, age_hours):.2f}h old"
 
         if isinstance(record, dict) and record:
             if not source_identity_matches(channel_id, owner, record):
                 freshness_status = "SOURCE IDENTITY MISMATCH"
-                failed = True
+                channel_failed = True
 
+        if not owner.required and record.get("last_refresh_status") == "optional_source_unavailable":
+            freshness_status = "OPTIONAL SOURCE UNAVAILABLE (last successful fetch unchanged)"
+            channel_failed = True
+        if channel_failed:
+            if owner.required:
+                failed = True
+            else:
+                freshness_status = "OPTIONAL WARNING: " + freshness_status
         lines.append(
             f"{freshness_status} [{channel_id}]: last_success={fetched.isoformat() if fetched else 'none'}; "
             f"age={age_text}; {horizon_status.lower()} horizon={horizon}; rows={len(rows)}; "
