@@ -1,0 +1,22 @@
+name: Read-only watchdog recovery proof
+on:
+  push:
+    branches: ['audit/watchdog-recovery-proof-20270101']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Verify actual production run and published snapshot with new watchdog
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RECOVERY_ACTION: deferred
+          RECOVERY_TARGET: '{"run_id":53194026870}'
+        run: python scripts/watchdog_snapshot.py
