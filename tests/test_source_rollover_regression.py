@@ -118,6 +118,34 @@ class SourceRolloverRegressionTests(TestCase):
         self.assertEqual(rows[0][1].astimezone(timezone.utc).hour, 8)
         self.assertEqual(rows[1][0].astimezone(timezone.utc).hour, 9)
 
+    def test_tvpassport_spring_forward_nonexistent_wall_time_is_not_published(self):
+        rows = parse_tvpassport_text(
+            "1:30 AM\nBefore DST\n2:30 AM\nNonexistent local time\n3:30 AM\nAfter DST\n4:30 AM\nLater",
+            date(2027,3,14), generic_title="Kapatid TV5")
+        self.assertEqual([title for _,title in rows], ["Before DST", "After DST", "Later"])
+        self.assertEqual([dt.astimezone(timezone.utc).hour for dt,_ in rows], [9,10,11])
+
+    def test_tvpassport_fall_back_clock_decrease_is_not_next_day(self):
+        rows = parse_tvpassport_text(
+            "12:30 AM\nBefore fold\n1:30 AM\nFirst hour\n1:00 AM\nRepeated hour\n2:30 AM\nAfter fold",
+            date(2027,11,7), generic_title="Kapatid TV5")
+        self.assertEqual([dt.date() for dt,_ in rows], [date(2027,11,7)]*4)
+        times = [dt.astimezone(timezone.utc) for dt,_ in rows]
+        self.assertEqual([dt.hour for dt in times], [7,8,9,10])
+        self.assertEqual([dt.utcoffset().total_seconds() for dt,_ in rows], [-25200,-25200,-28800,-28800])
+
+    def test_tvpassport_dst_same_clock_conflict_is_not_guessed(self):
+        with self.assertRaisesRegex(ValueError,"conflicting titles"):
+            parse_tvpassport_text(
+                "12:00 AM\nIntro\n1:00 AM\nFirst show\n1:00 AM\nSecond show\n2:00 AM\nFinal",
+                date(2027,11,7), generic_title="Kapatid TV5")
+
+    def test_tvpassport_unexplained_same_day_decrease_does_not_invent_tomorrow(self):
+        with self.assertRaisesRegex(ValueError,"non-increasing"):
+            parse_tvpassport_text(
+                "3:00 PM\nAfternoon show\n2:00 PM\nOut of order",
+                date(2027,1,1), generic_title="Kapatid TV5")
+
     def test_kapatid_duplicate_same_start_does_not_move_schedule_to_tomorrow(self):
         rows = parse_tvpassport_text("11:00 PM\nLate show\n11:00 PM\nLate show\n1:00 AM\nEarly show\n3:00 AM\nNext show", date(2026,12,31))
         self.assertEqual([(start.isoformat(), title) for start,title in rows], [

@@ -303,28 +303,56 @@ def parse_tvpassport_text(text, schedule_date, *, generic_title=None):
         except ValueError:
             continue
         found.append((clock_time, title))
-    # The station's daily grid can roll past midnight. Preserve source order
-    # and advance the calendar when the clock moves backwards.
+    # Resolve Pacific wall clocks to actual instants. A fall-back clock
+    # decrease is not midnight; spring-forward times that never occurred
+    # cannot be treated as programme starts. Freeze offsets to keep the
+    # two real 01:xx hours distinct during sorting and deduplication.
+    def valid_instants(day, wall_time):
+        naive = datetime.combine(day, wall_time)
+        candidates = {}
+        for fold in (0, 1):
+            local = naive.replace(tzinfo=LA, fold=fold)
+            utc = local.astimezone(timezone.utc)
+            if utc.astimezone(LA).replace(tzinfo=None) == naive:
+                candidates[utc] = la_boundary(local)
+        return [candidates[utc] for utc in sorted(candidates)]
+
     result = []
     day = schedule_date
-    previous = None
+    previous_clock = None
+    previous_start = None
     for clock_time, title in found:
-        if previous is not None and clock_time == previous:
-            # Duplicate cards are not evidence of a new calendar day.
-            # Conflicting titles at the same instant are unsafe to reconcile.
+        candidates = valid_instants(day, clock_time)
+        # Equal-clock cards alone do not prove a fall-back transition;
+        # retain the existing same-start conflict rule instead of guessing.
+        if previous_clock == clock_time and previous_start is not None:
             start, prior_title = result[-1]
             result[-1] = (start, resolve_tvpassport_title(prior_title, title, start, generic_title))
             continue
-        if previous is not None and clock_time < previous:
-            day += timedelta(days=1)
-        start = datetime.combine(day, clock_time, LA)
-        result.append((start, title))
-        previous = clock_time
-    # Repeated page headers and duplicate rows are not accepted as evidence.
-    unique = {}
-    for start, title in result:
-        unique[start] = title
-    return sorted(((start, title) for start, title in unique.items()), key=lambda row: row[0])
+        else:
+            later = [item for item in candidates if previous_start is None or item > previous_start]
+            if not candidates:
+                # This local clock was skipped by the DST transition.
+                # Do not let it manufacture a conflicting programme or
+                # change the date of subsequent valid clock readings.
+                continue
+            if later:
+                chosen = later[0]
+            elif previous_clock is not None and previous_clock.hour >= 12 and clock_time.hour < 12:
+                # A normal overnight rollover crosses from PM to AM.
+                # A small backwards change within the same half-day is
+                # not evidence of tomorrow and must not invent a date.
+                day += timedelta(days=1)
+                candidates = valid_instants(day, clock_time)
+                if not candidates:
+                    continue
+                chosen = candidates[0]
+            else:
+                raise ValueError(f"TV Passport non-increasing programme time: {day} {clock_time}")
+        result.append((chosen, title))
+        previous_clock = clock_time
+        previous_start = chosen
+    return result
 
 
 def refresh_tvpassport_tfc(root, *, source, clock):
