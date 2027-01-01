@@ -100,6 +100,8 @@ def build_report(root, freshness_state, now=None):
             elif age_hours * 60 > MAX_FRESHNESS_AGE_MINUTES:
                 freshness_status, age_text = "STALE SOURCE", f"{age_hours:.2f}h"
                 channel_failed = True
+            elif owner.required and record.get("last_refresh_status") == "incomplete":
+                freshness_status, age_text = "RETAINED SOURCE (last attempt incomplete)", f"{max(0, age_hours):.2f}h since last success"
             else:
                 freshness_status, age_text = "FRESH SOURCE", f"{max(0, age_hours):.2f}h old"
 

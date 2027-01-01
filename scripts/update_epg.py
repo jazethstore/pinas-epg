@@ -15,9 +15,9 @@ except ImportError:
 from urllib.request import Request
 from urllib.error import HTTPError, URLError
 try:
-    from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element, GmaPinoyBackupSource, SourceConfig, FilmthequeNoSchedule
+    from refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element, GmaPinoyBackupSource, SourceConfig, FilmthequeNoSchedule, TVPassportPageUnavailable
 except ImportError:
-    from scripts.refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element, GmaPinoyBackupSource, SourceConfig, FilmthequeNoSchedule
+    from scripts.refresh_core import FileEpgStore, RefreshOrchestrator, build_source_registry, urllib_http_get, utc_clock, clone_element, GmaPinoyBackupSource, SourceConfig, FilmthequeNoSchedule, TVPassportPageUnavailable
 import base64
 import gzip
 import json
@@ -27,9 +27,9 @@ import xml.etree.ElementTree as ET
 
 TARGET = "pinas_epg001.xml"
 try:
-    from deps import DEFAULT_REGISTRY, enabled_clickthecity_owners, GMA_PINOY_BACKUP_KIND, GMA_PINOY_BACKUP_ID, GMA_PINOY_BACKUP_URL
+    from deps import DEFAULT_REGISTRY, enabled_clickthecity_owners, GMA_PINOY_BACKUP_KIND, GMA_PINOY_BACKUP_ID, GMA_PINOY_BACKUP_URL, source_identity_matches
 except ImportError:
-    from scripts.deps import DEFAULT_REGISTRY, enabled_clickthecity_owners, GMA_PINOY_BACKUP_KIND, GMA_PINOY_BACKUP_ID, GMA_PINOY_BACKUP_URL
+    from scripts.deps import DEFAULT_REGISTRY, enabled_clickthecity_owners, GMA_PINOY_BACKUP_KIND, GMA_PINOY_BACKUP_ID, GMA_PINOY_BACKUP_URL, source_identity_matches
 LA = ZoneInfo("America/Los_Angeles")
 ALIASES = {
     "gmapinoytv_asia": ["GMA Pinoy TV", "GMA Pinoy"],
@@ -436,7 +436,17 @@ def refresh_tvpassport_kapatid(root, *, source, clock):
     minimum = DEFAULT_REGISTRY[channel_id].min_rows
     for offset in range(4):
         day = today + timedelta(days=offset)
-        body = source.fetch_day_text(day)
+        try:
+            body = source.fetch_day_text(day)
+        except TVPassportPageUnavailable as exc:
+            if offset == 0:
+                raise
+            # A distant unpublished/unreachable page is not evidence that the
+            # already verified dates are invalid. Stop at the first missing
+            # date; the existing minimum-row, fresh and merged coverage gates
+            # still decide whether those earlier pages are sufficient.
+            print(f"Kapatid TV5: future date {day} unavailable ({exc}); validating earlier verified dates.")
+            break
         rows = parse_tvpassport_text(body, day, generic_title="Kapatid TV5")
         if not rows:
             if offset == 0:
@@ -471,8 +481,16 @@ def refresh_tvpassport_kapatid(root, *, source, clock):
             and first.astimezone(LA).date() == today
             and first.astimezone(LA).hour < 8):
         yesterday = today - timedelta(days=1)
-        prior = parse_tvpassport_text(source.fetch_day_text(yesterday), yesterday,
-                                      generic_title="Kapatid TV5")
+        try:
+            prior_body = source.fetch_day_text(yesterday)
+        except TVPassportPageUnavailable as exc:
+            # Do not require this extra historical page when the existing real
+            # on-air programme independently bridges today's first start.
+            # Without that exact bridge, require_fresh_source_coverage fails.
+            print(f"Kapatid TV5: previous broadcast date unavailable ({exc}); checking verified existing prefix.")
+            prior = []
+        else:
+            prior = parse_tvpassport_text(prior_body, yesterday, generic_title="Kapatid TV5")
         prefix = [(start, title) for start, title in prior
                   if now - timedelta(hours=8) <= start.astimezone(timezone.utc)
                   <= first.astimezone(timezone.utc)]
@@ -629,6 +647,8 @@ def require_future_coverage(
     GMA and GTV have a verified 05:30 Asia/Manila daily start. Run #832 also
     recorded Kapamilya Channel's first bounded listing at 02:00 Manila, and
     production run #839 repeatedly observed TV5's first listing at 04:30 Manila.
+    Run #1099 verified TV5's Saturday first listing at 07:00 Manila, with
+    identity-verified listings continuously through 10:00 and beyond.
     These channel-specific daily sign-ons are allowed only at the exact times,
     the refresh occurring before that listing. These narrowly scoped
     exceptions leave the pre-listing interval blank; they do not count it as
@@ -662,6 +682,10 @@ def require_future_coverage(
             permitted_signons.append((2, 0, "Kapamilya Channel"))
         if allow_tv5_daily_signon:
             permitted_signons.append((4, 30, "TV5"))
+            # Source network 5, run #1099: Saturday 07:00 Manila, not
+            # a mid-broadcast gap. Still require three real hours from sign-on.
+            if first_start_local.weekday() == 5:
+                permitted_signons.append((7, 0, "TV5 Saturday"))
         if allow_pbo_daily_signon:
             permitted_signons.append((1, 30, "PBO"))
         matched_signon = next(
@@ -765,22 +789,36 @@ def _merge_missing_programmes(root, channel_id, rows):
     Incoming rows are clipped against existing real programmes so an overlap
     does not discard an otherwise valid programme's uncovered portions.
     """
-    existing = list(root.findall(f"programme[@channel='{channel_id}']"))
-    added = skipped = markers_replaced = 0
-    for incoming in sorted(rows, key=programme_sort_key):
+    # Parse each incoming and existing timestamp once, and keep only existing
+    # intervals intersecting the batch's full time range. This prevents the
+    # indefinitely retained XML history from being reparsed for every new row.
+    prepared = []
+    skipped = 0
+    for incoming in rows:
         start, stop = parse_dt(incoming.get("start")), parse_dt(incoming.get("stop"))
         title = " ".join((incoming.findtext("title") or "").split())
         if not start or not stop or stop <= start or not title or is_explicit_gap_marker(incoming):
             skipped += 1
             continue
+        prepared.append((start, stop, incoming))
+    if not prepared:
+        return 0, skipped, 0
+    prepared.sort(key=lambda item: item[0])
+    batch_start, batch_stop = prepared[0][0], max(item[1] for item in prepared)
+    existing = []
+    for old in root.findall(f"programme[@channel='{channel_id}']"):
+        old_start, old_stop = parse_dt(old.get("start")), parse_dt(old.get("stop"))
+        if old_start and old_stop and old_start < batch_stop and old_stop > batch_start:
+            existing.append((old, old_start, old_stop, is_explicit_gap_marker(old)))
+    added = markers_replaced = 0
+    for start, stop, incoming in prepared:
         markers = []
         occupied = []
-        for old in list(existing):
-            old_start, old_stop = parse_dt(old.get("start")), parse_dt(old.get("stop"))
-            if not old_start or not old_stop or old_stop <= start or old_start >= stop:
+        for old, old_start, old_stop, marker in existing:
+            if old_stop <= start or old_start >= stop:
                 continue
-            if is_explicit_gap_marker(old):
-                markers.append((old, old_start, old_stop))
+            if marker:
+                markers.append((old, old_start, old_stop, marker))
             else:
                 occupied.append((old_start, old_stop))
         # Subtract existing real programmes from the incoming interval.
@@ -798,10 +836,9 @@ def _merge_missing_programmes(root, channel_id, rows):
             pieces = next_pieces
         # Remove explicit placeholder markers only where newly verified rows
         # cover them; retain and split marker fragments outside inserted pieces.
-        for marker, marker_start, marker_stop in markers:
+        for marker, marker_start, marker_stop, marker_flag in markers:
             root.remove(marker)
-            if marker in existing:
-                existing.remove(marker)
+            existing.remove((marker, marker_start, marker_stop, marker_flag))
             fragments = [(marker_start, marker_stop)]
             for piece_start, piece_stop in pieces:
                 next_fragments = []
@@ -820,7 +857,7 @@ def _merge_missing_programmes(root, channel_id, rows):
                     fragment.set("start", fmt_dt(frag_start))
                     fragment.set("stop", fmt_dt(frag_stop))
                     root.append(fragment)
-                    existing.append(fragment)
+                    existing.append((fragment, frag_start, frag_stop, True))
             markers_replaced += 1
         for piece_start, piece_stop in pieces:
             if piece_stop <= piece_start:
@@ -829,7 +866,7 @@ def _merge_missing_programmes(root, channel_id, rows):
             row.set("start", fmt_dt(piece_start))
             row.set("stop", fmt_dt(piece_stop))
             root.append(row)
-            existing.append(row)
+            existing.append((row, piece_start, piece_stop, False))
             added += 1
         if not pieces:
             skipped += 1
@@ -1570,10 +1607,31 @@ def replace_authoritative_window(root, channel_id, new_rows, window_start, windo
     return removed, trimmed, len(new_rows)
 
 
+def _uncovered_intervals(existing, start, stop):
+    """Find gaps inside a source window using sorted real programme intervals."""
+    cursor = start
+    gaps = []
+    for old_start, old_stop in existing:
+        if old_stop <= cursor:
+            continue
+        if old_start >= stop:
+            break
+        if old_start > cursor:
+            gaps.append((cursor, min(old_start, stop)))
+        cursor = max(cursor, old_stop)
+        if cursor >= stop:
+            break
+    if cursor < stop:
+        gaps.append((cursor, stop))
+    return gaps
+
+
 def _uncovered_clickthecity_source_intervals(root, channel_id, source_rows):
     """Return uncovered pieces inside bounded source intervals after gap-only merge."""
     existing = []
     for program in root.findall(f"programme[@channel='{channel_id}']"):
+        if is_explicit_gap_marker(program) or not (program.findtext("title") or "").strip():
+            continue
         start, stop = parse_dt(program.get("start")), parse_dt(program.get("stop"))
         if start and stop and stop > start:
             existing.append((start, stop))
@@ -1581,22 +1639,9 @@ def _uncovered_clickthecity_source_intervals(root, channel_id, source_rows):
     gaps = []
     for source_row in source_rows:
         start, stop = parse_dt(source_row.get("start")), parse_dt(source_row.get("stop"))
-        if not start or not stop or stop <= start:
-            continue
-        cursor = start
-        for old_start, old_stop in existing:
-            if old_stop <= cursor:
-                continue
-            if old_start >= stop:
-                break
-            if old_start > cursor:
-                gaps.append((cursor, min(old_start, stop)))
-            cursor = max(cursor, old_stop)
-            if cursor >= stop:
-                break
-        if cursor < stop:
-            gaps.append((cursor, stop))
-    return [(start, stop) for start, stop in gaps if start < stop]
+        if start and stop and stop > start:
+            gaps.extend(_uncovered_intervals(existing, start, stop))
+    return gaps
 
 
 def audit_clickthecity_2_8am(root, channel_id, source_rows):
@@ -1604,6 +1649,8 @@ def audit_clickthecity_2_8am(root, channel_id, source_rows):
     manila = ZoneInfo("Asia/Manila")
     xml_rows = []
     for row in root.findall(f"programme[@channel='{channel_id}']"):
+        if is_explicit_gap_marker(row) or not (row.findtext("title") or "").strip():
+            continue
         start, stop = parse_dt(row.get("start")), parse_dt(row.get("stop"))
         if start and stop and stop > start:
             xml_rows.append((
@@ -1620,6 +1667,10 @@ def audit_clickthecity_2_8am(root, channel_id, source_rows):
         print(f"2-8AM AUDIT [{channel_id}]: no bounded source intervals to compare.")
         return
 
+    # Reuse the already parsed snapshot for each clipped audit interval instead
+    # of reparsing the entire channel archive for every source programme.
+    real_intervals = sorted((start, stop) for start, stop, _ in xml_rows)
+    exact_keys = {(start, stop, title.casefold()) for start, stop, title in xml_rows}
     first_day = min(start.date() for start, _, _ in parsed_source)
     last_day = max((stop - timedelta(seconds=1)).date() for _, stop, _ in parsed_source)
     day = first_day
@@ -1635,10 +1686,7 @@ def audit_clickthecity_2_8am(root, channel_id, source_rows):
             exact = missing = discrepancies = wrong_gaps = 0
             tz_verified = True
             for start, stop, title, clip_start, clip_stop in relevant:
-                exact_match = any(
-                    xs == start and xe == stop and xt.casefold() == title.casefold()
-                    for xs, xe, xt in xml_rows
-                )
+                exact_match = (start, stop, title.casefold()) in exact_keys
                 if exact_match:
                     exact += 1
                 else:
@@ -1649,15 +1697,7 @@ def audit_clickthecity_2_8am(root, channel_id, source_rows):
                 ]
                 if overlapping and not exact_match:
                     discrepancies += 1
-                clipped = ET.Element("programme", {
-                    "channel": channel_id,
-                    "start": fmt_dt(clip_start),
-                    "stop": fmt_dt(clip_stop),
-                })
-                ET.SubElement(clipped, "title").text = title
-                wrong_gaps += len(
-                    _uncovered_clickthecity_source_intervals(root, channel_id, [clipped])
-                )
+                wrong_gaps += len(_uncovered_intervals(real_intervals, clip_start, clip_stop))
                 # Round-trip each converted LA instant through Manila. This
                 # checks the actual zone rules (PST/PDT), not a fixed offset.
                 if start.astimezone(manila).astimezone(timezone.utc) != start.astimezone(timezone.utc):
@@ -1851,10 +1891,13 @@ def refresh_streamingtvguides_channel(root, *, channel_id, source, clock):
             (start.astimezone(timezone.utc), stop.astimezone(timezone.utc))
             for start, stop in coverage
         )
+        first_source_start = source_intervals[0][0]
+        last_source_stop = max(stop for _, stop in source_intervals)
         for old in list(root.findall(f"programme[@channel='{channel_id}']")):
             old_start = parse_dt(old.get("start"))
             old_stop = parse_dt(old.get("stop"))
-            if not old_start or not old_stop or old_stop <= old_start:
+            if (not old_start or not old_stop or old_stop <= old_start
+                    or old_stop <= first_source_start or old_start >= last_source_stop):
                 continue
             remaining = [(old_start.astimezone(timezone.utc), old_stop.astimezone(timezone.utc))]
             for source_start, source_stop in source_intervals:
@@ -2498,6 +2541,10 @@ def mark_near_term_gaps(root, clock, hours=3):
     print("Gap markers disabled: XML gaps are not proof of unpublished schedules.")
     return 0
 
+class RequiredSourceRefreshError(RuntimeError):
+    """Known required-source failure after verified sibling work and ledger save."""
+
+
 def main():
     # Composition root: production adapters are selected here; tests inject fakes.
     store = FileEpgStore(TARGET)
@@ -2825,6 +2872,7 @@ def main():
         has_future_lkg = bool(future_stops) and max(future_stops) > now_utc
         if (
             owner.kind == "clickthecity"
+            and source_identity_matches(channel_id, owner, record)
             and age_hours is not None
             and 0 <= age_hours <= 3
             and has_future_lkg
@@ -2838,7 +2886,7 @@ def main():
             fatal_targets.append(channel_id)
 
     if fatal_targets:
-        raise RuntimeError(
+        raise RequiredSourceRefreshError(
             "UPDATER ERROR: required channel owners did not refresh and no recent "
             "last-known-good grace applies; successful sibling updates were saved: "
             + ", ".join(fatal_targets)
@@ -2846,6 +2894,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except RequiredSourceRefreshError as exc:
+        # Exit 42 explicitly authorizes ONLY validated sibling updates after a
+        # completed pipeline with a successfully written freshness ledger.
+        # Other exceptions retain their normal nonzero (unexpected) exit.
+        print(exc)
+        raise SystemExit(42)
 
 # Review-run trigger: execute the existing refresh on this isolated review branch.
