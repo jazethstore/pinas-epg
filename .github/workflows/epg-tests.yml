@@ -9,6 +9,8 @@ on:
       - "scripts/**"
       - "tests/**"
       - ".github/workflows/**"
+      - "pinas_epg001.xml"
+      - "source_freshness.json"
   pull_request:
     # Always report the required CI check, including XML-only changes.
 
@@ -31,3 +33,11 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Validate committed XMLTV feed
         run: python scripts/validate_epg.py pinas_epg001.xml
+      - name: Validate freshness ledger structure without requiring recent timestamps
+        run: |
+          python - <<'PY'
+          from scripts.freshness_state import load_freshness_state
+          _, warning = load_freshness_state("source_freshness.json")
+          if warning:
+              raise SystemExit(warning)
+          PY

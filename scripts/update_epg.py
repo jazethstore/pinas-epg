@@ -48,20 +48,47 @@ ALIASES = {
 def norm(value):
     return re.sub(r"[^a-z0-9]+", "", value.lower())
 
+def la_boundary(dt):
+    """Return a Los Angeles timestamp with its actual offset frozen for comparisons.
+
+    ZoneInfo wall-clock comparisons can collapse the two 01:00 hours during
+    the autumn transition. Explicit fixed offsets preserve distinct instants
+    while keeping XMLTV's Los Angeles date/time and offset representation.
+    """
+    local = dt.astimezone(LA)
+    return local.replace(tzinfo=timezone(local.utcoffset()))
+
+
 def parse_dt(value):
     # XMLTV date: YYYYMMDDHHMMSS +HHMM (or -HHMM).
-    m = re.fullmatch(r"(\d{14})\s*([+-]\d{4})?", value or "")
+    # An invalid source row must return None rather than abort a healthy sibling.
+    if not isinstance(value, str):
+        return None
+    m = re.fullmatch(r"(\d{14})\s*([+-]\d{4})?", value)
     if not m:
         return None
-    dt = datetime.strptime(m.group(1), "%Y%m%d%H%M%S")
-    zone = m.group(2)
-    if zone:
-        sign = 1 if zone[0] == "+" else -1
-        offset = timezone(sign * timedelta(hours=int(zone[1:3]), minutes=int(zone[3:5])))
-        dt = dt.replace(tzinfo=offset)
-    else:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(LA)
+    try:
+        dt = datetime.strptime(m.group(1), "%Y%m%d%H%M%S")
+        zone = m.group(2)
+        if zone:
+            hours, minutes = int(zone[1:3]), int(zone[3:5])
+            if hours > 14 or minutes >= 60 or (hours == 14 and minutes):
+                return None
+            sign = 1 if zone[0] == "+" else -1
+            offset = timezone(sign * timedelta(hours=hours, minutes=minutes))
+            dt = dt.replace(tzinfo=offset)
+        else:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return la_boundary(dt)
+    except (ValueError, OverflowError):
+        return None
+
+
+def programme_sort_key(row):
+    """Order by the actual instant, not lexical wall time across DST folds."""
+    start = parse_dt(row.get("start"))
+    return start.astimezone(timezone.utc) if start else datetime.min.replace(tzinfo=timezone.utc)
+
 
 def fmt_dt(dt):
     return dt.strftime("%Y%m%d%H%M%S %z")
@@ -217,8 +244,8 @@ def parse_streamingtvguides_text(text, *, now):
         if stop_source <= start_source or stop_source - start_source > timedelta(hours=8):
             continue
         result.append((
-            start_source.astimezone(LA),
-            stop_source.astimezone(LA),
+            la_boundary(start_source),
+            la_boundary(stop_source),
             title,
             is_now,
         ))
@@ -534,7 +561,7 @@ def require_future_coverage(
     exact configured time on the current Manila date, followed by three
     continuous hours of real listings.
     """
-    cursor = now.astimezone(timezone.utc)
+    cursor = now.astimezone(timezone.utc).replace(microsecond=0)
     horizon = cursor + timedelta(hours=hours)
     tolerance = timedelta(minutes=gap_minutes)
     intervals = []
@@ -643,6 +670,21 @@ def require_fresh_source_coverage(source_rows, previous, now, *, channel_id, **s
 
 
 def merge_missing_programmes(root, channel_id, rows):
+    """Apply one channel's gap fill atomically; do not leak a partially applied merge."""
+    rows = list(rows)
+    if any(row.get("channel") != channel_id for row in rows):
+        raise ValueError(f"{channel_id}: source supplied a row belonging to a different channel")
+    original_children = list(root)
+    try:
+        return _merge_missing_programmes(root, channel_id, rows)
+    except Exception:
+        # The merge only adds/removes/clones children; existing real elements
+        # themselves are never edited. Restoring references also preserves order.
+        root[:] = original_children
+        raise
+
+
+def _merge_missing_programmes(root, channel_id, rows):
     """Fill uncovered slices of source intervals without editing real existing shows.
 
     Incoming rows are clipped against existing real programmes so an overlap
@@ -650,7 +692,7 @@ def merge_missing_programmes(root, channel_id, rows):
     """
     existing = list(root.findall(f"programme[@channel='{channel_id}']"))
     added = skipped = markers_replaced = 0
-    for incoming in sorted(rows, key=lambda p: p.get("start", "")):
+    for incoming in sorted(rows, key=programme_sort_key):
         start, stop = parse_dt(incoming.get("start")), parse_dt(incoming.get("stop"))
         title = " ".join((incoming.findtext("title") or "").split())
         if not start or not stop or stop <= start or not title or is_explicit_gap_marker(incoming):
@@ -719,6 +761,19 @@ def merge_missing_programmes(root, channel_id, rows):
     return added, skipped, markers_replaced
 
 def merge_verified_future_programmes(root, channel_id, rows, clock):
+    """Reject cross-channel rows and restore the original tree if replacement fails."""
+    rows = list(rows)
+    if any(row.get("channel") != channel_id for row in rows):
+        raise ValueError(f"{channel_id}: source supplied a row belonging to a different channel")
+    original_children = list(root)
+    try:
+        return _merge_verified_future_programmes(root, channel_id, rows, clock)
+    except Exception:
+        root[:] = original_children
+        raise
+
+
+def _merge_verified_future_programmes(root, channel_id, rows, clock):
     """Replace only conflicting future intervals with fully verified source rows.
 
     Past entries are immutable. If an old entry crosses the current time, its
@@ -729,7 +784,7 @@ def merge_verified_future_programmes(root, channel_id, rows, clock):
     existing = list(root.findall(f"programme[@channel='{channel_id}']"))
     added = skipped = markers_replaced = programmes_replaced = 0
 
-    for incoming in sorted(rows, key=lambda row: row.get("start", "")):
+    for incoming in sorted(rows, key=programme_sort_key):
         start, stop = parse_dt(incoming.get("start")), parse_dt(incoming.get("stop"))
         title = " ".join((incoming.findtext("title") or "").split())
         # TFC constructs the currently airing source row with start=the clock
@@ -979,7 +1034,7 @@ def parse_clickthecity_legacy_html(raw, schedule_date):
             continue
         if stop <= start:
             stop += timedelta(days=1)
-        result.append((start.astimezone(LA), title, stop.astimezone(LA)))
+        result.append((la_boundary(start), title, la_boundary(stop)))
     result.sort(key=lambda row: row[0])
     if any(b[0] <= a[0] for a, b in zip(result, result[1:])):
         raise RuntimeError("ClickTheCity legacy response has duplicate or non-increasing starts")
@@ -1107,7 +1162,7 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                 payload, expected_netid=netid, today=manila_today,
             )
             api_rows = [
-                (start.astimezone(LA), title, stop.astimezone(LA))
+                (la_boundary(start), title, la_boundary(stop))
                 for start, stop, title in parsed_rows
             ]
             if api_rows:
@@ -1366,8 +1421,8 @@ def clickthecity_schedule(url, minimum_rows=8, *, source, clock):
                             f"{title!r}: next listing is {gap_seconds / 3600:.2f}h later "
                             f"and does not establish continuity."
                         )
-            la_start = start_manila.astimezone(LA)
-            la_stop = stop_manila.astimezone(LA) if stop_manila else None
+            la_start = la_boundary(start_manila)
+            la_stop = la_boundary(stop_manila) if stop_manila else None
             la_entries.append((la_start, title, la_stop))
 
     la_entries.sort(key=lambda item: item[0])
@@ -1530,7 +1585,7 @@ def audit_clickthecity_2_8am(root, channel_id, source_rows):
                 )
                 # Round-trip each converted LA instant through Manila. This
                 # checks the actual zone rules (PST/PDT), not a fixed offset.
-                if start.astimezone(manila).astimezone(LA) != start:
+                if start.astimezone(manila).astimezone(timezone.utc) != start.astimezone(timezone.utc):
                     tz_verified = False
             print(
                 f"2-8AM AUDIT [{channel_id}] {day.isoformat()}: "
@@ -1826,11 +1881,11 @@ def reconcile_source_channel(root, channel_id, entries, *, source_name, clock, m
                 f"{title!r} at {fmt_dt(start)}"
             )
             continue
-        if stop <= start:
+        if stop.astimezone(timezone.utc) <= start.astimezone(timezone.utc):
             quarantined += 1
             print(f"{channel_id}: quarantined invalid source interval for {title!r}.")
             continue
-        if stop - start > timedelta(hours=8):
+        if stop.astimezone(timezone.utc) - start.astimezone(timezone.utc) > timedelta(hours=8):
             quarantined += 1
             print(
                 f"{channel_id}: quarantined {title!r}; interval to next listed start "
@@ -2182,6 +2237,8 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
         try:
             rows = []
             for source_program in feed.findall(f"programme[@channel='{source_id}']"):
+                if is_explicit_gap_marker(source_program):
+                    continue
                 start = parse_dt(source_program.get("start"))
                 stop = parse_dt(source_program.get("stop"))
                 title = " ".join((source_program.findtext("title") or "").split())
@@ -2526,7 +2583,7 @@ def main():
         programme_rows = list(current.findall("programme"))
         for program in programme_rows:
             current.remove(program)
-        programme_rows.sort(key=lambda program: program.get("start", ""))
+        programme_rows.sort(key=programme_sort_key)
         current.extend(programme_rows)
 
         current.attrib.pop("generator-info-url", None)

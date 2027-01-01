@@ -135,18 +135,20 @@ def main():
     if freshness_warning:
         print("WARNING: freshness metadata is incomplete; treating unknown records as stale: " + freshness_warning)
 
-    # The independent watchdog must enforce the same hard production gates as
-    # the publisher, not merely check that each channel has some future row.
+    # Always capture the per-channel report before running the hard gates.
+    # A coverage or structure exception is still fatal, but no longer hides
+    # the freshness and horizon evidence needed to diagnose the failure.
     now = datetime.now(timezone.utc)
-    validate_structure(root)
-    validate_production_coverage(root, now=now, freshness_state=freshness_state)
-
     report, failed = build_report(root, freshness_state, now=now)
     print(report)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as stream:
             stream.write(report + "\n")
+
+    # The independent watchdog must still enforce both production gates.
+    validate_structure(root)
+    validate_production_coverage(root, now=now, freshness_state=freshness_state)
     if failed:
         raise SystemExit("One or more channels have stale/unverified source fetches or no future programme coverage.")
 

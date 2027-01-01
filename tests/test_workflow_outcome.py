@@ -63,5 +63,80 @@ class WorkflowOutcomeTests(unittest.TestCase):
         self.assertEqual(result["outcome"], "refresh_failed")
         self.assertFalse(result["refresh_attempted"])
 
+
+    def test_freshness_only_publication_is_not_xml_change(self):
+        result = self.run_outcome(REFRESH_WINDOW_ACTIVE="true",
+                                  REFRESH_OUTCOME="success", COVERAGE_OUTCOME="success",
+                                  WORKER_OUTCOME="success", REFRESH_XML_CHANGED="false",
+                                  SOURCE_FRESHNESS_CHANGED="true", GMA_PINOY_RETAINED="true")
+        self.assertFalse(result["xml_changed"])
+        self.assertTrue(result["source_freshness_changed"])
+        self.assertTrue(result["gma_pinoy_retained"])
+
+    def test_publication_flags_follow_actual_git_diff(self):
+        workflow = (ROOT / ".github/workflows/daily-epg.yml").read_text()
+        start = workflow.index('          # Track the two independently;')
+        end = workflow.index('          if [ "$updater_status" -ne 0 ]; then', start)
+        code = textwrap.dedent(workflow[start:end])
+        for xml, freshness in ((False, False), (True, False), (False, True), (True, True)):
+            with self.subTest(xml=xml, freshness=freshness), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                remote = root / "remote.git"
+                repo = root / "repo"
+                repo.mkdir()
+                def git(*args):
+                    subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+                git("init", "-q", "-b", "main")
+                git("init", "-q", "--bare", str(remote))
+                git("config", "user.name", "Regression test")
+                git("config", "user.email", "test@example.invalid")
+                git("remote", "add", "origin", str(remote))
+                for name in ("pinas_epg001.xml", "source_freshness.json"):
+                    (repo / name).write_text("original")
+                git("add", ".")
+                git("commit", "-qm", "baseline")
+                git("push", "-q", "origin", "HEAD:main")
+                if xml:
+                    (repo / "pinas_epg001.xml").write_text("changed")
+                if freshness:
+                    (repo / "source_freshness.json").write_text("changed")
+                out = root / "outputs"
+                out.write_text("xml_changed=false\nsource_freshness_changed=false\n")
+                subprocess.run(["bash", "-euo", "pipefail", "-c", code], cwd=repo,
+                               env={**os.environ, "GITHUB_OUTPUT": str(out),
+                                    "GITHUB_REF_NAME": "main"}, check=True, capture_output=True)
+                outputs = dict(line.split("=", 1) for line in out.read_text().splitlines())
+                self.assertEqual(outputs["xml_changed"], str(xml).lower())
+                self.assertEqual(outputs["source_freshness_changed"], str(freshness).lower())
+
+
+    def test_optional_gma_ledger_warning_does_not_fail_the_refresh(self):
+        workflow = (ROOT / ".github/workflows/daily-epg.yml").read_text()
+        start = workflow.index("          # The committed freshness record is authoritative")
+        end = workflow.index("      - name: Enforce final future coverage", start)
+        code = textwrap.dedent(workflow[start:end])
+        for status, expected in (("optional_source_unavailable", "true"), ("", "false")):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "diagnostics").mkdir()
+                (root / "diagnostics/updater.log").write_text("No legacy retention marker")
+                (root / "source_freshness.json").write_text(json.dumps({"channels": {
+                    "gmapinoytv_asia": {"last_refresh_status": status}}}))
+                out = root / "outputs"
+                out.write_text("gma_pinoy_retained=false\n")
+                subprocess.run(["bash", "-euo", "pipefail", "-c", code], cwd=root,
+                               env={**os.environ, "GITHUB_OUTPUT": str(out),
+                                    "PYTHONPATH": str(ROOT)}, check=True, capture_output=True)
+                outputs = dict(line.split("=", 1) for line in out.read_text().splitlines())
+                self.assertEqual(outputs["gma_pinoy_retained"], expected)
+
+
+    def test_independent_main_ci_covers_xml_and_freshness_only_changes(self):
+        workflow = (ROOT / ".github/workflows/epg-tests.yml").read_text()
+        push = workflow.split("  push:", 1)[1].split("  pull_request:", 1)[0]
+        self.assertIn('- "pinas_epg001.xml"', push)
+        self.assertIn('- "source_freshness.json"', push)
+        self.assertIn("load_freshness_state", workflow)
+
 if __name__ == "__main__":
     unittest.main()

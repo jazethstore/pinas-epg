@@ -145,13 +145,13 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
 
     def test_next_normal_trigger_within_five_minutes_is_deferred(self):
         la = ZoneInfo("America/Los_Angeles")
-        self.assertTrue(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 27, tzinfo=la)))
-        self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 24, tzinfo=la)))
+        self.assertTrue(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 31, tzinfo=la)))
+        self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 28, tzinfo=la)))
 
-    def test_next_refresh_tick_after_minute_30_is_next_hour_minute_00(self):
+    def test_next_refresh_tick_after_minute_34_is_next_hour_minute_04(self):
         la = ZoneInfo("America/Los_Angeles")
         self.assertTrue(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 59, tzinfo=la)))
-        self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 54, tzinfo=la)))
+        self.assertFalse(next_refresh_is_imminent(datetime(2026, 12, 22, 9, 58, tzinfo=la)))
 
     def test_does_not_defer_to_nine_pm_tick_outside_refresh_window(self):
         la = ZoneInfo("America/Los_Angeles")
@@ -238,6 +238,65 @@ class StaleRefreshRecoveryTests(unittest.TestCase):
         self.assertIsNone(find_recent_failed_dispatch([{**recent, "event": "schedule"}], NOW))
         self.assertIsNone(find_recent_failed_dispatch([recent], NOW + timedelta(minutes=12)))
         self.assertIsNone(find_recent_failed_dispatch([{**recent, "conclusion": "success"}], NOW))
+
+
+    def test_production_cron_matches_recovery_schedule(self):
+        from pathlib import Path
+        from scripts.recover_stale_refresh import REFRESH_CRON_MINUTES
+        cron = ",".join(map(str, REFRESH_CRON_MINUTES))
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/daily-epg.yml").read_text()
+        self.assertIn(f'- cron: "{cron} * * * *"', workflow)
+
+    def test_fresh_ledger_cannot_hide_failed_production_workflow(self):
+        from unittest.mock import patch, MagicMock
+        from scripts import recover_stale_refresh as recovery
+        response = MagicMock()
+        response.__enter__.return_value.status = 204
+        with patch.dict("os.environ", {"GITHUB_TOKEN": "test", "GITHUB_REPOSITORY": "owner/repo"}), \
+             patch.object(recovery, "load_freshness_state", return_value=({}, None)), \
+             patch.object(recovery, "freshness_is_stale", return_value=False), \
+             patch.object(recovery.ET, "parse"), \
+             patch.object(recovery, "coverage_is_stale", return_value=False), \
+             patch.object(recovery, "required_programme_coverage_gaps", return_value=[]), \
+             patch.object(recovery, "request_json", return_value={"workflow_runs": []}), \
+             patch.object(recovery, "urlopen", return_value=response) as send:
+            self.assertEqual(recovery.recover(NOW)[0], "not_needed")
+            send.assert_not_called()
+            self.assertEqual(recovery.recover(NOW, failed_refresh=True)[0], "dispatched")
+            self.assertEqual(send.call_count, 1)
+            self.assertEqual(recovery.recover(NOW.replace(hour=6), failed_refresh=True)[0], "outside_window")
+            self.assertEqual(send.call_count, 1)
+
+    def test_invalid_runs_api_response_does_not_dispatch_blindly(self):
+        from unittest.mock import patch
+        from scripts import recover_stale_refresh as recovery
+        with patch.dict("os.environ", {"GITHUB_TOKEN": "test", "GITHUB_REPOSITORY": "owner/repo"}), \
+             patch.object(recovery, "load_freshness_state", return_value=({}, None)), \
+             patch.object(recovery, "freshness_is_stale", return_value=True), \
+             patch.object(recovery.ET, "parse"), \
+             patch.object(recovery, "coverage_is_stale", return_value=False), \
+             patch.object(recovery, "required_programme_coverage_gaps", return_value=[]), \
+             patch.object(recovery, "request_json", return_value={"unexpected": []}), \
+             patch.object(recovery, "urlopen") as send:
+            self.assertEqual(recovery.recover(NOW)[0], "error")
+            send.assert_not_called()
+
+
+    def test_github_read_retries_transient_errors_but_not_auth_failure(self):
+        from unittest.mock import patch, MagicMock
+        from urllib.error import HTTPError, URLError
+        from scripts import recover_stale_refresh as recovery
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = b'{"workflow_runs": []}'
+        pause = MagicMock()
+        with patch.object(recovery, "urlopen", side_effect=[URLError("temporary"), response]) as read:
+            self.assertEqual(recovery.request_json("https://api.github.com/test", "test", pause), {"workflow_runs": []})
+            self.assertEqual(read.call_count, 2)
+            pause.assert_called_once_with(3)
+        with patch.object(recovery, "urlopen", side_effect=HTTPError("https://api.github.com/test", 401, "Unauthorized", {}, None)) as read:
+            with self.assertRaises(HTTPError):
+                recovery.request_json("https://api.github.com/test", "test", pause)
+            self.assertEqual(read.call_count, 1)
 
 
 if __name__ == "__main__":
