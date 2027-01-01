@@ -1,0 +1,26 @@
+name: Independent source accuracy audit
+on:
+  push:
+    branches: ['audit/source-accuracy-20270101']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright && python -m playwright install chromium
+      - name: Fetch published guide without changing executable code
+        run: |
+          git fetch --no-tags origin main
+          git checkout FETCH_HEAD -- pinas_epg001.xml source_freshness.json
+          git rev-parse FETCH_HEAD
+      - name: Compare configured sources with published XML
+        env:
+          PYTHONUNBUFFERED: '1'
+          EPG_ENABLE_CLICKTHECITY_LEGACY_POST: '0'
+        run: python -m scripts.independent_source_audit
