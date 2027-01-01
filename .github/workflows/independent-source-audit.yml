@@ -14,12 +14,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install playwright && python -m playwright install chromium
-      - name: Wait for actual production publication after PR 95
+      - name: Wait for actual current production publication after watchdog fix
         run: |
           for attempt in $(seq 1 25); do
             git fetch --no-tags origin main
             git checkout FETCH_HEAD -- pinas_epg001.xml source_freshness.json
-            if python -c 'import json; s=json.load(open("source_freshness.json")); assert s["updated_at_utc"] > "2027-01-01T19:27:34"'; then
+            if python -c 'import json; s=json.load(open("source_freshness.json")); assert s["updated_at_utc"] > "2027-01-01T20:18:00"'; then
               git rev-parse FETCH_HEAD
               exit 0
             fi
