@@ -44044,13 +44044,13 @@
   <programme channel="gmapinoytv_asia" start="20261231220000 -0800" stop="20261231225000 -0800">
     <title>Tiktoclock: Happy Hour Na</title>
   </programme>
-  <programme channel="cinemaone" start="20261231220000 -0800" stop="20270101000000 -0800">
-    <title lang="en">Cedie (1996)</title>
-    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
-  </programme>
   <programme channel="tfc" start="20261231220000 -0800" stop="20261231222500 -0800">
     <title lang="en">The Iron Heart</title>
     <desc lang="en">Schedule source: StreamingTVGuides tfc; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
+  </programme>
+  <programme channel="cinemaone" start="20261231220000 -0800" stop="20270101000000 -0800">
+    <title lang="en">Cedie (1996)</title>
+    <desc lang="en">Schedule source: StreamingTVGuides cinemaone; source times are UTC and converted to America/Los_Angeles. Stop time is the next listed start.</desc>
   </programme>
   <programme channel="gma_life_tv_410427" start="20261231221500 -0800" stop="20261231231500 -0800">
     <title lang="zh">Balitanghali</title>
