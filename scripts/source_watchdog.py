@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check both XML programme horizon and authoritative source-fetch freshness."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import json
 import os
@@ -21,10 +21,15 @@ except ImportError:
     from scripts.source_coverage import has_current_programme, latest_verified_stop, gma_pinoy_retention_allowed, GMA_PINOY_RETAINED_STATUS
     from scripts.validate_production_coverage import validate as validate_production_coverage
 
+try:
+    from freshness_state import MAX_SOURCE_AGE, MAX_SOURCE_AGE_MINUTES, latest_source_check, parse_aware_timestamp
+except ImportError:
+    from scripts.freshness_state import MAX_SOURCE_AGE, MAX_SOURCE_AGE_MINUTES, latest_source_check, parse_aware_timestamp
+
 ROOT = Path(__file__).resolve().parents[1]
 XML_PATH = ROOT / "pinas_epg001.xml"
 FRESHNESS_PATH = ROOT / "source_freshness.json"
-MAX_FRESHNESS_AGE_MINUTES = 35
+MAX_FRESHNESS_AGE_MINUTES = MAX_SOURCE_AGE_MINUTES
 
 
 def parse_xmltv(value):
@@ -38,13 +43,7 @@ def parse_xmltv(value):
 
 
 def parse_timestamp(value):
-    try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        if parsed.tzinfo is None:
-            return None
-        return parsed.astimezone(timezone.utc)
-    except (AttributeError, TypeError, ValueError):
-        return None
+    return parse_aware_timestamp(value)
 
 
 def build_report(root, freshness_state, now=None):
@@ -78,18 +77,24 @@ def build_report(root, freshness_state, now=None):
                 horizon_status = "CURRENT PROGRAMME GAP"
                 channel_failed = True
 
-        fetched = parse_timestamp(record.get("last_successful_fetch_utc")) if isinstance(record, dict) else None
-        if verified_off_air:
-            freshness_status, age_text = "VERIFIED OFF-AIR", "explicit ClickTheCity No schedule response within 3h"
-        elif fetched is None:
+        fetched = parse_timestamp(record.get("last_successful_fetch_utc"))
+        checked = latest_source_check(channel_id, record, now)
+        if checked is None:
             # Unknown metadata must fail closed, including newly added channels.
             freshness_status, age_text = "NEVER VERIFIED", "unknown"
             channel_failed = True
         else:
-            age_hours = (now - fetched).total_seconds() / 3600
-            if age_hours < -0.05:
+            age = now - checked
+            age_hours = age.total_seconds() / 3600
+            if age < timedelta(0):
                 freshness_status, age_text = "INVALID FUTURE TIMESTAMP", f"{age_hours:.2f}h"
                 channel_failed = True
+            elif verified_off_air:
+                if age > MAX_SOURCE_AGE:
+                    freshness_status, age_text = "STALE OFF-AIR SOURCE", f"{age.total_seconds()/60:.2f}min since verification"
+                    channel_failed = True
+                else:
+                    freshness_status, age_text = "VERIFIED OFF-AIR", f"{age.total_seconds()/60:.2f}min since authoritative source verification"
             elif (channel_id == "gmapinoytv_asia"
                   and record.get("last_refresh_status") == GMA_PINOY_RETAINED_STATUS
                   and gma_pinoy_retention_allowed(rows, record, now)):
@@ -97,7 +102,7 @@ def build_report(root, freshness_state, now=None):
             elif record.get("last_refresh_status") == GMA_PINOY_RETAINED_STATUS and channel_id == "gmapinoytv_asia":
                 freshness_status, age_text = "RETAINED COVERAGE GRACE EXPIRED", f"{age_hours:.2f}h"
                 channel_failed = True
-            elif age_hours * 60 > MAX_FRESHNESS_AGE_MINUTES:
+            elif age > MAX_SOURCE_AGE:
                 freshness_status, age_text = "STALE SOURCE", f"{age_hours:.2f}h"
                 channel_failed = True
             elif owner.required and record.get("last_refresh_status") == "incomplete":

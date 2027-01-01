@@ -29,9 +29,9 @@ def has_recent_verified_gma_gtv_off_air(channel_id, record, now, max_age_hours=3
         return False
     try:
         observed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        if observed.tzinfo is None:
+        if observed.tzinfo is None or not is_gma_gtv_daily_off_air_window(observed):
             return False
         age = (now.astimezone(timezone.utc) - observed.astimezone(timezone.utc)).total_seconds()
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return False
     return 0 <= age <= max_age_hours * 3600

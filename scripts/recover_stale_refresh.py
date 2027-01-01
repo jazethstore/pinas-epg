@@ -29,11 +29,16 @@ except ImportError:
     from scripts.source_coverage import has_current_programme, latest_verified_stop
     from scripts.validate_production_coverage import validate as validate_production_coverage
 
+try:
+    from freshness_state import MAX_SOURCE_AGE, latest_source_check, parse_aware_timestamp
+except ImportError:
+    from scripts.freshness_state import MAX_SOURCE_AGE, latest_source_check, parse_aware_timestamp
+
 ROOT = Path(__file__).resolve().parents[1]
 FRESHNESS_PATH = ROOT / "source_freshness.json"
 XML_PATH = ROOT / "pinas_epg001.xml"
 LA = ZoneInfo("America/Los_Angeles")
-STALE_AFTER = timedelta(minutes=35)
+STALE_AFTER = MAX_SOURCE_AGE
 RECENT_RUN_WINDOW = timedelta(minutes=45)
 RECOVERY_COOLDOWN = timedelta(minutes=15)
 REFRESH_WORKFLOW = "daily-epg.yml"
@@ -42,15 +47,7 @@ API = "https://api.github.com"
 
 
 def parse_time(value):
-    if not isinstance(value, str):
-        return None
-    try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        if parsed.tzinfo is None:
-            return None
-        return parsed.astimezone(timezone.utc)
-    except ValueError:
-        return None
+    return parse_aware_timestamp(value)
 
 
 def freshness_is_stale(state, now, registry=DEFAULT_REGISTRY):
@@ -69,13 +66,7 @@ def freshness_is_stale(state, now, registry=DEFAULT_REGISTRY):
         if not source_identity_matches(channel_id, owner, record):
             return True
 
-        checked_at = parse_time(record.get("last_successful_fetch_utc"))
-        # Count an off-air observation only when the shared policy confirms
-        # the Manila blackout window, recency, and registered source identity.
-        if has_recent_verified_gma_gtv_off_air(channel_id, record, now_utc):
-            off_air_at = parse_time(record.get("last_verified_off_air_utc"))
-            if off_air_at is not None and (checked_at is None or off_air_at > checked_at):
-                checked_at = off_air_at
+        checked_at = latest_source_check(channel_id, record, now_utc)
 
         if checked_at is None:
             return True
