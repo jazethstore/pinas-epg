@@ -179,7 +179,9 @@ def parse_streamingtvguides_text(text, *, now):
                 continue
             if date_only_re.fullmatch(candidate) or compact_re.fullmatch(candidate):
                 break
-            if clock_re.fullmatch(candidate) or candidate.startswith("["):
+            if clock_re.fullmatch(candidate):
+                break
+            if candidate.startswith("["):
                 continue
             if candidate.casefold().startswith(("button:", "image:")):
                 continue
@@ -217,8 +219,8 @@ def parse_streamingtvguides_text(text, *, now):
         is_placeholder = title.casefold() in {
             "movie", "movie to be announced", "tba", "to be announced"
         }
-        if not title or (title.casefold() in ignored and not is_placeholder):
-            continue
+        if title.casefold() in ignored and not is_placeholder:
+            title = ""
         try:
             schedule_day = resolve_day(month, day_text)
             clock_time = datetime.strptime(
@@ -231,9 +233,10 @@ def parse_streamingtvguides_text(text, *, now):
 
     unique = {}
     for start, title, is_now in starts:
-        if start in unique and unique[start][0].casefold() != title.casefold():
+        previous_title, previous_now = unique.get(start, ("", False))
+        if previous_title and title and previous_title.casefold() != title.casefold():
             raise ValueError(f"StreamingTVGuides has conflicting titles at {start.isoformat()}")
-        unique[start] = (title, is_now or unique.get(start, ("", False))[1])
+        unique[start] = (previous_title or title, is_now or previous_now)
     ordered = sorted(
         ((start, value[0], value[1]) for start, value in unique.items()),
         key=lambda row: row[0],
@@ -241,7 +244,7 @@ def parse_streamingtvguides_text(text, *, now):
     result = []
     for index, (start_source, title, is_now) in enumerate(ordered[:-1]):
         stop_source = ordered[index + 1][0]
-        if stop_source <= start_source or stop_source - start_source > timedelta(hours=8):
+        if not title or stop_source <= start_source or stop_source - start_source > timedelta(hours=8):
             continue
         result.append((
             la_boundary(start_source),
@@ -258,6 +261,10 @@ def resolve_tvpassport_title(existing, incoming, start, generic_title=None):
     retain the original spelling; no timestamps or programme boundaries change.
     """
     if existing.casefold() == incoming.casefold():
+        return existing
+    if not existing:
+        return incoming
+    if not incoming:
         return existing
     if generic_title:
         generic = generic_title.casefold()
@@ -283,12 +290,14 @@ def parse_tvpassport_text(text, schedule_date, *, generic_title=None):
         match = time_re.fullmatch(line)
         if not match:
             continue
-        title = next((candidate for candidate in lines[index + 1:index + 4]
-                      if candidate and candidate.casefold() not in excluded
-                      and not time_re.fullmatch(candidate)
-                      and not candidate.lower().startswith(("basketball games featuring", "newscast anchored", "a story of", "the longest", "host "))), None)
-        if not title:
-            continue
+        title = ""
+        for candidate in lines[index + 1:index + 4]:
+            if time_re.fullmatch(candidate):
+                break
+            if (candidate and candidate.casefold() not in excluded
+                    and not candidate.lower().startswith(("basketball games featuring", "newscast anchored", "a story of", "the longest", "host "))):
+                title = candidate
+                break
         try:
             clock_time = datetime.strptime(match.group(1).upper().replace(" ", ""), "%I:%M%p").time()
         except ValueError:
@@ -489,7 +498,7 @@ def parse_clickthecity_json(payload, *, expected_netid=None, expected_name=None,
     if not sched_days:
         return []
 
-    def parse_day(label, previous=None):
+    def parse_day(label):
         if not isinstance(label, str):
             raise ValueError("ClickTheCity schedule day has no date label")
         match = re.fullmatch(
@@ -504,68 +513,59 @@ def parse_clickthecity_json(payload, *, expected_netid=None, expected_name=None,
         candidates = []
         for year in (today.year - 1, today.year, today.year + 1):
             try:
-                candidate = datetime.strptime(f"{month_day} {year}", "%B %d %Y").date()
+                candidates.append(datetime.strptime(f"{month_day} {year}", "%B %d %Y").date())
             except ValueError:
                 continue
-            # Around Manila midnight the source may still include yesterday,
-            # including the show crossing midnight. Preserve only that one
-            # preceding date; the live coverage gate still rejects stale batches.
-            # The preceding year is needed on January 1.
-            if candidate >= today - timedelta(days=1):
-                if previous is None or candidate >= previous:
-                    candidates.append(candidate)
         if not candidates:
-            raise ValueError(
-                f"ClickTheCity date {label!r} is before today in Asia/Manila"
-            )
-        candidate = min(candidates)
+            raise ValueError(f"Invalid ClickTheCity date: {label!r}")
+        candidate = min(candidates, key=lambda d: abs((d - today).days))
+        # Never turn a stale date into a programme a year in the future.
+        # Retain yesterday's cross-midnight boundary and the updater's
+        # existing 14-day future horizon; ignore unrelated dated groups.
+        if not today - timedelta(days=1) <= candidate <= today + timedelta(days=14):
+            return None
         weekday_match = re.match(r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),", label.strip(), re.I)
         if weekday_match and candidate.strftime("%A").casefold() != weekday_match.group(1).casefold():
             raise ValueError(f"ClickTheCity weekday does not match date {label!r}")
         return candidate
 
-    all_rows = []
-    previous_day = None
+    # A source may repeat a day group or return groups out of order.
+    # Index by actual date/time, not by response position.
+    titles_by_start = {}
     for day_obj in sched_days:
         if not isinstance(day_obj, dict):
             raise ValueError("ClickTheCity schedule day must be an object")
-        day = parse_day(day_obj.get("date"), previous_day)
-        if previous_day is not None and day <= previous_day:
-            raise ValueError("ClickTheCity schedule days are not strictly chronological")
-        previous_day = day
+        day = parse_day(day_obj.get("date"))
+        if day is None:
+            continue
         items = day_obj.get("sched")
         if not isinstance(items, list):
             continue
-        day_rows = []
-        seen_starts = set()
         for item in items:
             if not isinstance(item, dict):
                 continue
-            title = " ".join(str(item.get("title") or "").split())
-            time_text = " ".join(str(item.get("time") or "").split())
-            if not title or len(title) < 2:
-                continue
+            raw_title = item.get("title")
+            title = " ".join(raw_title.split()) if isinstance(raw_title, str) else ""
+            raw_time = item.get("time")
+            time_text = " ".join(raw_time.split()) if isinstance(raw_time, str) else ""
             try:
                 local_time = datetime.strptime(time_text.upper(), "%I:%M %p").time()
             except ValueError:
                 continue
             start = datetime.combine(day, local_time).replace(tzinfo=manila)
-            # Keep the first source row at a duplicated start; quarantine later
-            # rows at that same instant rather than creating zero-length shows.
-            if start in seen_starts:
-                continue
-            seen_starts.add(start)
-            day_rows.append((start, title))
-        day_rows.sort(key=lambda row: row[0])
-        all_rows.extend(day_rows)
+            titles = titles_by_start.setdefault(start, {})
+            if len(title) >= 2:
+                titles.setdefault(title.casefold(), title)
 
+    all_starts = sorted(titles_by_start)
     result = []
-    for index, (start, title) in enumerate(all_rows):
-        if index + 1 >= len(all_rows):
-            continue
-        stop = all_rows[index + 1][0]
-        if stop > start:
-            result.append((start, stop, title))
+    for start, stop in zip(all_starts, all_starts[1:]):
+        titles = titles_by_start[start]
+        # A missing or ambiguous title is still a known start boundary. It
+        # must not lengthen the preceding show or become a guessed listing.
+        # Do not infer a boundary across an entirely missing calendar day.
+        if len(titles) == 1 and (stop.date() - start.date()).days <= 1:
+            result.append((start, stop, next(iter(titles.values()))))
     return result
 def require_future_coverage(
     rows, now, hours=3, gap_minutes=5, *,
