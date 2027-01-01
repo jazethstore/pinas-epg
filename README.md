@@ -70,3 +70,9 @@ To validate locally:
 python -m unittest discover -s tests -v
 python scripts/validate_epg.py pinas_epg001.xml
 ```
+
+## Scheduler recovery
+
+Both GitHub cron triggers share GitHub's scheduling service; an interruption can suppress both. A manual dispatch of the watchdog on main now runs the same recovery checks within 08:30–21:00 Los Angeles time, with active-run and cooldown protections. An independent authorized monitor can use this entry point when no recent production run exists. Outside the refresh window a manual watchdog reports status but cannot dispatch a refresh. This is a recovery mechanism, not a guarantee of GitHub scheduler delivery.
+
+TV5 uses a narrow Saturday 07:00 Manila sign-on exception observed from its authoritative ClickTheCity network 5 schedule in run #1099. It leaves the earlier interval blank and requires three continuous hours of actual source listings from sign-on; other initial and internal gaps still fail.

@@ -647,6 +647,8 @@ def require_future_coverage(
     GMA and GTV have a verified 05:30 Asia/Manila daily start. Run #832 also
     recorded Kapamilya Channel's first bounded listing at 02:00 Manila, and
     production run #839 repeatedly observed TV5's first listing at 04:30 Manila.
+    Run #1099 verified TV5's Saturday first listing at 07:00 Manila, with
+    identity-verified listings continuously through 10:00 and beyond.
     These channel-specific daily sign-ons are allowed only at the exact times,
     the refresh occurring before that listing. These narrowly scoped
     exceptions leave the pre-listing interval blank; they do not count it as
@@ -680,6 +682,10 @@ def require_future_coverage(
             permitted_signons.append((2, 0, "Kapamilya Channel"))
         if allow_tv5_daily_signon:
             permitted_signons.append((4, 30, "TV5"))
+            # Source network 5, run #1099: Saturday 07:00 Manila, not
+            # a mid-broadcast gap. Still require three real hours from sign-on.
+            if first_start_local.weekday() == 5:
+                permitted_signons.append((7, 0, "TV5 Saturday"))
         if allow_pbo_daily_signon:
             permitted_signons.append((1, 30, "PBO"))
         matched_signon = next(

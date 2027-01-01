@@ -198,3 +198,45 @@ class PublicationFailureTests(unittest.TestCase):
         self.assertLess(workflow.index('git reset --hard'), workflow.index("python -m unittest discover"))
         self.assertLess(workflow.index("python -m unittest discover"), workflow.index("python scripts/update_epg.py"))
         self.assertIn('if ! timeout 120s python scripts/clickthecity_probe.py', workflow)
+
+
+class IndependentWatchdogDispatchTests(unittest.TestCase):
+    def test_manual_watchdog_recovery_is_window_guarded(self):
+        workflow = (ROOT / '.github/workflows/source-watchdog.yml').read_text()
+        window = workflow.split('- name: Determine Los Angeles monitoring window', 1)[1].split('- name: Recover a missed', 1)[0]
+        self.assertNotIn("if: github.event_name != 'workflow_dispatch'", window)
+        self.assertIn('active={str(active).lower()}', window)
+        recovery = workflow.split('- name: Recover a missed scheduled production refresh', 1)[1].split('- name: Explain intentionally paused monitoring', 1)[0]
+        self.assertIn("github.event_name == 'workflow_dispatch'", recovery)
+        self.assertIn("&& steps.refresh_window.outputs.active == 'true'", recovery)
+        self.assertIn('python scripts/recover_stale_refresh.py', recovery)
+
+class TV5SaturdaySignonTests(unittest.TestCase):
+    def test_verified_saturday_0700_first_listing_with_three_hours(self):
+        from scripts import update_epg as u
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        from xml.etree.ElementTree import Element
+        zone = ZoneInfo("Asia/Manila")
+        now = datetime(2027, 1, 2, 3, 15, tzinfo=zone)
+        start = now.replace(hour=7, minute=0)
+        def row(begin, end):
+            return Element("programme", start=u.fmt_dt(begin), stop=u.fmt_dt(end))
+        rows = [row(start + timedelta(hours=i), start + timedelta(hours=i+1))
+                for i in range(3)]
+        u.require_future_coverage(rows, now, allow_tv5_daily_signon=True)
+        with self.assertRaises(RuntimeError):
+            u.require_future_coverage(rows[:2], now, allow_tv5_daily_signon=True)
+        with self.assertRaises(RuntimeError):
+            u.require_future_coverage([rows[0], rows[2]], now, allow_tv5_daily_signon=True)
+        with self.assertRaises(RuntimeError):
+            u.require_future_coverage(rows, now)
+        late = [row(start + timedelta(minutes=1, hours=i),
+                    start + timedelta(minutes=1, hours=i+1)) for i in range(3)]
+        with self.assertRaises(RuntimeError):
+            u.require_future_coverage(late, now, allow_tv5_daily_signon=True)
+        sunday = [row(start + timedelta(days=1, hours=i),
+                      start + timedelta(days=1, hours=i+1)) for i in range(3)]
+        with self.assertRaises(RuntimeError):
+            u.require_future_coverage(sunday, now + timedelta(days=1),
+                                      allow_tv5_daily_signon=True)
