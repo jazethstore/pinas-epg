@@ -188,6 +188,36 @@ class SourceRolloverRegressionTests(TestCase):
                 self.assertEqual(actual.findtext("title"), "PBA GAMES")
                 self.assertEqual(actual.get("stop"), "20270103050000 -0800")
 
+    def test_kapatid_previous_broadcast_day_covers_early_morning(self):
+        now = datetime(2027, 1, 1, 1, 20, tzinfo=LA)
+        today = now.date()
+        schedule = "3:00 AM\nKapatid TV5\n7:00 AM\nMorning\n11:00 AM\nNoon\n3:00 PM\nAfternoon\n7:00 PM\nEvening\n11:00 PM\nLate\n3:00 AM\nKapatid TV5"
+        source = Mock()
+        def fetch(day):
+            if day == today - timedelta(days=1):
+                return "9:00 PM\nLate\n1:00 AM\nKapatid TV5\n3:00 AM\nKapatid TV5"
+            return schedule
+        source.fetch_day_text.side_effect = fetch
+        root = ET.Element("tv")
+        self.assertGreater(refresh_tvpassport_kapatid(root, source=source, clock=lambda: now), 0)
+        row = root.find("programme[@start='20270101010000 -0800']")
+        self.assertIsNotNone(row)
+        self.assertEqual(row.get("stop"), "20270101030000 -0800")
+        source.fetch_day_text.assert_any_call(today - timedelta(days=1))
+
+    def test_kapatid_previous_broadcast_day_without_shared_boundary_fails(self):
+        now = datetime(2027, 1, 1, 1, 20, tzinfo=LA)
+        today = now.date()
+        source = Mock()
+        source.fetch_day_text.side_effect = lambda day: (
+            "9:00 PM\nLate\n1:00 AM\nPrevious show"
+            if day < today else
+            "3:00 AM\nKapatid TV5\n7:00 AM\nMorning\n11:00 AM\nNoon\n3:00 PM\nAfternoon\n7:00 PM\nEvening\n11:00 PM\nLate\n3:00 AM\nKapatid TV5")
+        root = ET.Element("tv")
+        with self.assertRaisesRegex(RuntimeError, "gap before"):
+            refresh_tvpassport_kapatid(root, source=source, clock=lambda: now)
+        self.assertEqual(len(root), 0)
+
     def test_kapatid_cross_page_two_specific_titles_still_fail_closed(self):
         now = datetime(2027, 1, 2, 5, tzinfo=LA)
         source = Mock()
