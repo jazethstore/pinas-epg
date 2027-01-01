@@ -1,0 +1,11 @@
+name = "pinas-epg-scheduler"
+main = "scheduler.mjs"
+compatibility_date = "2027-01-01"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true
