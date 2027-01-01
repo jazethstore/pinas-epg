@@ -2554,6 +2554,8 @@ def main():
     orchestrator = RefreshOrchestrator(store, http_get, clock, sources)
     refresh_result = {}
     expected_off_air_targets = set()
+    source_check_times = {}
+    off_air_check_times = {}
     actual_sources = {}
     temporary_pinoy_unavailable = set()
 
@@ -2585,6 +2587,14 @@ def main():
         horizon = now + timedelta(days=14)
         applied_targets = set()
 
+        def mark_verified(*channel_ids):
+            # Record when this specific authoritative response finished validation,
+            # not the later moment when the entire multi-provider batch is saved.
+            verified_at = clock().astimezone(timezone.utc).isoformat()
+            for channel_id in channel_ids:
+                applied_targets.add(channel_id)
+                source_check_times[channel_id] = verified_at
+
         # Each channel has exactly one authoritative owner; only the approved
         # GMA Pinoy TV Singapore backup may fill gaps when Filmtheque fails.
         # Cinema One and TFC are exclusively owned by their StreamingTVGuides pages (UTC).
@@ -2613,17 +2623,19 @@ def main():
                             current, channel_id, url, minimum_rows=minimum_rows,
                             source=sources[channel_id], clock=clock,
                         )
-                        applied_targets.add(channel_id)
+                        mark_verified(channel_id)
                         print(f"{channel_id}: refreshed {count} programmes from its sole ClickTheCity source.")
                     except Exception as exc:
                         message = str(exc)
+                        observed_at = clock()
                         if (
                             channel_id in {"gma", "gtv"}
-                            and is_gma_gtv_daily_off_air_window(clock())
+                            and is_gma_gtv_daily_off_air_window(observed_at)
                             and "no schedul" in message.casefold()
                             and "could not verify" in message.casefold()
                         ):
                             expected_off_air_targets.add(channel_id)
+                            off_air_check_times[channel_id] = observed_at.astimezone(timezone.utc).isoformat()
                             print(
                                 f"VERIFIED DAILY OFF-AIR [{channel_id}]: ClickTheCity explicitly "
                                 "reported 'No schedule' during the configured 23:30–05:30 Manila "
@@ -2639,7 +2651,7 @@ def main():
             count = refresh_streamingtvguides_cinemaone(
                 current, source=sources["cinemaone"], clock=clock
             )
-            applied_targets.add("cinemaone")
+            mark_verified("cinemaone")
         except Exception as exc:
             print(f"UPDATER ERROR [cinemaone]: StreamingTVGuides failed; previous guide preserved: {exc}")
 
@@ -2651,7 +2663,7 @@ def main():
             count = refresh_streamingtvguides_channel(
                 current, channel_id="tfc", source=sources["tfc"], clock=clock
             )
-            applied_targets.add("tfc")
+            mark_verified("tfc")
             print(f"tfc: refreshed {count} programmes from StreamingTVGuides.")
         except Exception as exc:
             print(f"UPDATER ERROR [tfc]: StreamingTVGuides failed; previous guide preserved: {exc}")
@@ -2661,7 +2673,7 @@ def main():
             count = refresh_tvpassport_kapatid(
                 current, source=sources["kapatid_tv5"], clock=clock
             )
-            applied_targets.add("kapatid_tv5")
+            mark_verified("kapatid_tv5")
             print(f"kapatid_tv5: refreshed {count} programmes from TV Passport.")
         except Exception as exc:
             print(
@@ -2678,7 +2690,7 @@ def main():
                 raise RuntimeError("EPG.pw lacks the required real rows or current programme")
             added, skipped, markers_replaced = merge_missing_programmes(current, "gmapinoytv_asia", rows)
             print(f"GMA Pinoy TV: EPG.pw/491168 supplied {len(rows)} verified rows; {added} added, {skipped} skipped, {markers_replaced} gap markers replaced.")
-            applied_targets.add("gmapinoytv_asia")
+            mark_verified("gmapinoytv_asia")
         except Exception as exc:
             print(f"OPTIONAL SOURCE WARNING [gmapinoytv_asia]: EPG.pw refresh unavailable; existing XML retained: {exc}")
 
@@ -2686,7 +2698,7 @@ def main():
         try:
             combined_source = sources["gma_news_tv_410428"]
             counts = refresh_allepgneedko_gma_channels(current, source=combined_source, clock=clock)
-            applied_targets.update(counts.keys())
+            mark_verified(*counts.keys())
         except Exception as exc:
             print(f"UPDATER ERROR [combined_ph]: authoritative combined PH EPG source failed; previous guides preserved: {exc}")
 
@@ -2786,7 +2798,7 @@ def main():
         owner = DEFAULT_REGISTRY[channel_id]
         kind, source_id = actual_sources.get(channel_id, (owner.kind, owner.source_id))
         freshness_state["channels"][channel_id] = {
-            "last_successful_fetch_utc": checked_at,
+            "last_successful_fetch_utc": source_check_times[channel_id],
             "source_kind": kind,
             "source_id": source_id,
         }
@@ -2815,7 +2827,7 @@ def main():
         owner = DEFAULT_REGISTRY[channel_id]
         record = freshness_state["channels"].setdefault(channel_id, {})
         record.update({
-            "last_verified_off_air_utc": checked_at,
+            "last_verified_off_air_utc": off_air_check_times[channel_id],
             "source_kind": owner.kind,
             "source_id": owner.source_id,
         })
@@ -2836,7 +2848,7 @@ def main():
 
     # A failed ClickTheCity poll may temporarily retain last-known-good rows.
     # Defer only while the same authoritative source was successfully fetched
-    # within the watchdog's three-hour freshness window and the retained guide
+    # within the three-hour last-known-good retention window and the retained guide
     # still has a future stop. The watchdog remains the hard expiry boundary.
     fatal_targets = []
     now_utc = clock().astimezone(timezone.utc)
@@ -2880,7 +2892,7 @@ def main():
             print(
                 f"DEFERRED CTC SOURCE GAP [{channel_id}]: retaining last-known-good "
                 f"schedule; last successful authoritative fetch is {age_hours:.2f}h old. "
-                "The three-hour watchdog remains the expiry gate."
+                "The watchdog still requires an authoritative check within 35 minutes."
             )
         else:
             fatal_targets.append(channel_id)
