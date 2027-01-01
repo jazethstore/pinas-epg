@@ -11,6 +11,7 @@ from scripts.deps import enabled_clickthecity_owners
 from scripts.update_epg import (
     LA, fmt_dt, parse_tvpassport_text, refresh_clickthecity_channel_with_coverage,
     refresh_streamingtvguides_channel, parse_clickthecity_json,
+    refresh_tvpassport_kapatid,
 )
 
 
@@ -71,6 +72,50 @@ class SourceRolloverRegressionTests(TestCase):
     def test_kapatid_conflicting_duplicate_is_not_a_new_day(self):
         with self.assertRaisesRegex(ValueError, "conflicting titles"):
             parse_tvpassport_text("9:00 AM\nNews\n9:00 AM\nDifferent show\n11:00 AM\nMovie", date(2026,12,31))
+
+    def test_kapatid_station_label_duplicate_prefers_specific_title_in_either_order(self):
+        for first, second in (("PBA GAMES", "Kapatid TV5"),
+                              ("Kapatid TV5", "PBA GAMES")):
+            rows = parse_tvpassport_text(
+                f"3:00 AM\n{first}\n3:00 AM\n{second}\n7:00 AM\nNext show",
+                date(2027, 1, 3), generic_title="Kapatid TV5")
+            self.assertEqual([title for _, title in rows], ["PBA GAMES", "Next show"])
+            self.assertEqual(rows[0][0], datetime(2027, 1, 3, 3, tzinfo=LA))
+
+    def test_kapatid_rollover_generic_next_day_does_not_abort_refresh(self):
+        now = datetime(2027, 1, 2, 5, tzinfo=LA)
+        def page(starts):
+            return "\n".join(f"{time}\n{title}" for time, title in starts)
+        schedule = [(f"{hour % 12 or 12}:00 {'AM' if hour < 12 else 'PM'}",
+                     f"Programme {hour}") for hour in range(3, 24, 2)]
+        for detailed, generic in (("PBA GAMES", "Kapatid TV5"),
+                                  ("Kapatid TV5", "PBA GAMES")):
+            with self.subTest(rollover=detailed):
+                source = Mock()
+                source.fetch_day_text.side_effect = [
+                    page(schedule + [("3:00 AM", detailed)]),
+                    page([("3:00 AM", generic)] + schedule[1:]),
+                    page(schedule), page(schedule)]
+                root = ET.Element("tv")
+                count = refresh_tvpassport_kapatid(root, source=source, clock=lambda: now)
+                self.assertGreater(count, 8)
+                actual = root.find("programme[@start='20270103030000 -0800']")
+                self.assertIsNotNone(actual)
+                self.assertEqual(actual.findtext("title"), "PBA GAMES")
+                self.assertEqual(actual.get("stop"), "20270103050000 -0800")
+
+    def test_kapatid_cross_page_two_specific_titles_still_fail_closed(self):
+        now = datetime(2027, 1, 2, 5, tzinfo=LA)
+        source = Mock()
+        source.fetch_day_text.side_effect = [
+            "11:00 PM\nNews\n3:00 AM\nPBA GAMES",
+            "3:00 AM\nDifferent game\n7:00 AM\nNext show",
+            "3:00 AM\nOther show", "3:00 AM\nOther show"]
+        root = ET.Element("tv")
+        original = ET.tostring(root)
+        with self.assertRaisesRegex(RuntimeError, "conflicting titles"):
+            refresh_tvpassport_kapatid(root, source=source, clock=lambda: now)
+        self.assertEqual(ET.tostring(root), original)
 
     def test_both_streamingtvguides_channels_rollback_legacy_coalescing_when_coverage_fails(self):
         now = datetime(2026,12,10,20,25,tzinfo=timezone.utc)
