@@ -2377,11 +2377,6 @@ def main():
     expected_off_air_targets = set()
     actual_sources = {}
     temporary_pinoy_unavailable = set()
-    pinoy_backup = GmaPinoyBackupSource(
-        SourceConfig("gmapinoytv_asia", GMA_PINOY_BACKUP_KIND, GMA_PINOY_BACKUP_ID,
-                     GMA_PINOY_BACKUP_URL, DEFAULT_REGISTRY["gmapinoytv_asia"].min_rows),
-        http_get, clock,
-    )
 
     def refresh_all(current, sources, clock):
 
@@ -2495,20 +2490,18 @@ def main():
                 f"previous guide preserved: {exc}"
             )
 
-        # GMA Pinoy TV: Filmtheque primary, approved Singapore backup on failure.
+        # Filmtheque is paused; the explicitly approved EPG.pw Singapore
+        # channel is best-effort. Never fail sibling-channel refreshes for it.
         try:
-            count, actual_sources["gmapinoytv_asia"] = refresh_gma_pinoy_with_backup(
-                current, source=sources["gmapinoytv_asia"], backup=pinoy_backup, clock=clock
-            )
+            rows = [row for row in sources["gmapinoytv_asia"].fetch_feed().findall("programme")
+                    if not is_explicit_gap_marker(row)]
+            if len(rows) < DEFAULT_REGISTRY["gmapinoytv_asia"].min_rows or not has_current_programme(rows, clock()):
+                raise RuntimeError("EPG.pw lacks the required real rows or current programme")
+            added, skipped, markers_replaced = merge_missing_programmes(current, "gmapinoytv_asia", rows)
+            print(f"GMA Pinoy TV: EPG.pw/491168 supplied {len(rows)} verified rows; {added} added, {skipped} skipped, {markers_replaced} gap markers replaced.")
             applied_targets.add("gmapinoytv_asia")
-        except GmaPinoyTemporaryUnavailable as exc:
-            temporary_pinoy_unavailable.add("gmapinoytv_asia")
-            print(f"GMA Pinoy TV: no update, temporary backup transport failure; checking retained verified coverage: {exc}")
         except Exception as exc:
-            print(
-                f"UPDATER ERROR [gmapinoytv_asia]: both approved sources failed; "
-                f"previous guide preserved: {exc}"
-            )
+            print(f"OPTIONAL SOURCE WARNING [gmapinoytv_asia]: EPG.pw refresh unavailable; existing XML retained: {exc}")
 
         # GMA News TV and GMA Life TV use their mapped combined-PH channels.
         try:
@@ -2573,17 +2566,21 @@ def main():
                         "no replacement is activated and no programmes are fabricated."
                     )
                 else:
-                    print(f"UPDATER NOTE [{optional}]: optional placeholder/unverified source; retaining existing schedule.")
+                    print(f"UPDATER NOTE [{optional}]: optional source unavailable; retaining existing schedule (non-blocking).")
         if missing_targets:
             print(
                 "UPDATER STATUS: channels not freshly verified; evaluating retained coverage: "
                 + ", ".join(missing_targets)
             )
         else:
-            print("UPDATER STATUS: all authoritative channel owners refreshed.")
+            print("UPDATER STATUS: all required authoritative channel owners refreshed.")
 
         refresh_result["applied_targets"] = applied_targets
         refresh_result["failed_targets"] = missing_targets
+        refresh_result["optional_failed_targets"] = [
+            channel_id for channel_id in optional_targets
+            if DEFAULT_REGISTRY[channel_id].enabled and channel_id not in applied_targets
+        ]
 
     # Successful channel work is atomically saved by run_pipeline before
     # required-owner failures are raised to GitHub Actions.
@@ -2624,7 +2621,7 @@ def main():
             freshness_state["channels"].get(channel_id), clock())}
     # Record failed attempts without advancing the successful-fetch timestamp.
     # This lets downstream gates distinguish a recent source outage from fresh data.
-    for channel_id in sorted(failed_targets):
+    for channel_id in sorted(set(failed_targets) | set(refresh_result["optional_failed_targets"])):
         owner = DEFAULT_REGISTRY[channel_id]
         record = freshness_state["channels"].setdefault(channel_id, {})
         # Do not relabel a previous backup success as a primary success.
@@ -2632,7 +2629,8 @@ def main():
         record.setdefault("source_id", owner.source_id)
         record.update({
             "last_refresh_failure_utc": checked_at,
-            "last_refresh_status": GMA_PINOY_RETAINED_STATUS if channel_id in retained_pinoy else "incomplete",
+            "last_refresh_status": (GMA_PINOY_RETAINED_STATUS if channel_id in retained_pinoy
+                                    else "incomplete" if owner.required else "optional_source_unavailable"),
         })
     for channel_id in sorted(expected_off_air_targets):
         owner = DEFAULT_REGISTRY[channel_id]

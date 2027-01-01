@@ -34,7 +34,7 @@ class SourceRegistryTests(unittest.TestCase):
 
     def test_verified_source_mappings_are_explicit(self):
         expected = {
-            "gmapinoytv_asia": ("filmtheque", "gma-pinoy-tv-sg"),
+            "gmapinoytv_asia": ("epg_pw", "491168"),
             "gma_news_tv_410428": ("combined_ph", "491164"),
             "gma_life_tv_410427": ("combined_ph", "491154"),
             "cinemaone": ("streamingtvguides", "CINEONE"),
@@ -57,8 +57,12 @@ class SourceRegistryTests(unittest.TestCase):
 
         self.assertEqual(
             DEFAULT_REGISTRY["gmapinoytv_asia"].url,
-            "https://www.filmtheque.com/en/guide/channel/gma-pinoy-tv-sg",
+            "https://epg.pw/api/epg.xml?channel_id=491168",
         )
+        self.assertFalse(DEFAULT_REGISTRY["gmapinoytv_asia"].required)
+        self.assertEqual(set(DEFAULT_REGISTRY)-required_channel_ids(), {"gmapinoytv_asia"})
+        with self.assertRaises(ValueError):
+            validate_registry({"tfc": ChannelOwner("tfc", "epg_pw", "491168", "https://epg.pw/api/epg.xml?channel_id=491168")})
         for channel_id, netid, slug in (("gma", "2", "gma"), ("gtv", "143", "gtv")):
             owner = DEFAULT_REGISTRY[channel_id]
             self.assertTrue(owner.required)

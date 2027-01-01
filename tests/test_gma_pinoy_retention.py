@@ -47,17 +47,17 @@ class RetentionTests(unittest.TestCase):
         rows[2].find('title').text = 'Schedule information not published'
         self.assertFalse(gma_pinoy_retention_allowed(rows, record, NOW))
 
-    def test_watchdog_distinguishes_retention_from_success_and_recovery_stays_due(self):
+    def test_watchdog_distinguishes_retention_from_success_without_blocking_others(self):
         root, state = fixture()
         rec = state['channels'][GMA]
         rec.update(source_kind='epg_pw', source_id='491168', last_successful_fetch_utc=(NOW-timedelta(hours=2)).isoformat(), last_refresh_status=GMA_PINOY_RETAINED_STATUS)
         report, failed = build_report(root, state, NOW)
         self.assertFalse(failed, report)
         self.assertIn('RETAINED VERIFIED COVERAGE (not refreshed)', report)
-        self.assertTrue(freshness_is_stale(state, NOW))
+        self.assertFalse(freshness_is_stale(state, NOW))
         rec['last_successful_fetch_utc'] = (NOW-timedelta(hours=3, seconds=1)).isoformat()
         report, failed = build_report(root, state, NOW)
-        self.assertTrue(failed)
-        self.assertIn('RETAINED COVERAGE GRACE EXPIRED', report)
+        self.assertFalse(failed, report)
+        self.assertIn('OPTIONAL WARNING: RETAINED COVERAGE GRACE EXPIRED', report)
         rec['last_refresh_status'] = 'incomplete'
-        self.assertTrue(build_report(root, state, NOW)[1])
+        self.assertFalse(build_report(root, state, NOW)[1])

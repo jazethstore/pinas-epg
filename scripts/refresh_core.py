@@ -19,7 +19,7 @@ import tempfile
 from typing import Callable, Mapping, Protocol
 from zoneinfo import ZoneInfo
 from urllib.request import Request, urlopen
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit, parse_qsl, urlunsplit
 from urllib.error import HTTPError, URLError
 from email.utils import parsedate_to_datetime
 from time import sleep
@@ -426,8 +426,8 @@ class FilmthequeSource(_HttpSource):
 class GmaPinoyBackupSource(_HttpSource):
     """Approved EPG.pw Singapore XMLTV feed; never infer a date or timezone."""
 
-    def fetch_feed(self) -> ET.Element:
-        payload = self.get(self.config.url, 30)
+    def _fetch_intervals(self, url, now):
+        payload = self.get(url, 30)
         if len(payload) > 2_000_000 or b"<!DOCTYPE" in payload.upper():
             raise RuntimeError("GMA Pinoy TV backup returned an unexpected XML document")
         feed = ET.fromstring(payload)
@@ -442,11 +442,8 @@ class GmaPinoyBackupSource(_HttpSource):
             )
         ):
             raise RuntimeError("GMA Pinoy TV backup did not identify Singapore channel 491168")
-        result = ET.Element("tv")
         intervals = []
-        la = ZoneInfo("America/Los_Angeles")
         adjustment = timedelta(minutes=-30)  # Same verified live alignment as Filmtheque.
-        now = self.now().astimezone(timezone.utc)
         source_rows = feed.findall("programme")
         for index, row in enumerate(source_rows):
             if row.get("channel") != self.config.source_id:
@@ -471,6 +468,38 @@ class GmaPinoyBackupSource(_HttpSource):
                 continue
             intervals.append((start, stop, title))
         intervals.sort()
+        for previous, current in zip(intervals, intervals[1:]):
+            if previous[1] > current[0]:
+                raise RuntimeError("GMA Pinoy TV backup returned an overlap")
+        return intervals
+
+    def _dated_url(self, day):
+        parts = urlsplit(self.config.url)
+        query = dict(parse_qsl(parts.query))
+        query.update(date=day.strftime("%Y%m%d"), timezone="None")
+        return urlunsplit(parts._replace(query=urlencode(query)))
+
+    def fetch_feed(self) -> ET.Element:
+        now = self.now().astimezone(timezone.utc)
+        intervals = self._fetch_intervals(self.config.url, now)
+        # The default endpoint can return the final hours of an old UTC date.
+        # Fetch explicitly dated pages if current/future coverage is too short.
+        if len(intervals) < self.config.min_rows or not intervals or not intervals[0][0] <= now < intervals[0][1]:
+            source_today = (now + timedelta(minutes=30)).date()
+            for offset in range(2):
+                day = source_today + timedelta(days=offset)
+                try:
+                    dated = self._fetch_intervals(self._dated_url(day), now)
+                except (HTTPError, URLError, TimeoutError, OSError) as exc:
+                    print(f"GMA Pinoy TV: dated EPG.pw request for {day} unavailable: {exc}")
+                    continue
+                # Exact duplicates across pages are safe; contradictory overlaps are not.
+                intervals = sorted(set(intervals + dated))
+                if (len(intervals) >= self.config.min_rows and intervals[0][0] <= now < intervals[0][1]
+                        and all(left[1] == right[0] for left, right in zip(intervals, intervals[1:]))):
+                    break
+        result = ET.Element("tv")
+        la = ZoneInfo("America/Los_Angeles")
         # Require actual current coverage and a contiguous batch of at least the
         # existing eight-row minimum. Refuse future-only or overlapping feeds.
         if not intervals or not intervals[0][0] <= now < intervals[0][1]:
@@ -489,6 +518,15 @@ class GmaPinoyBackupSource(_HttpSource):
         if len(intervals) < self.config.min_rows:
             raise RuntimeError("GMA Pinoy TV backup supplied fewer than the required programme rows")
         return result
+
+
+class GmaPinoyBackupFactory:
+    def create(self, config: SourceConfig, http_get: HttpGet, clock: Clock) -> SourceClient:
+        if (config.kind, config.channel_id, config.source_id, config.url) != (
+            "epg_pw", "gmapinoytv_asia", "491168", "https://epg.pw/api/epg.xml?channel_id=491168"
+        ):
+            raise ValueError("EPG.pw is approved only for GMA Pinoy TV Singapore 491168")
+        return GmaPinoyBackupSource(config, http_get, clock)
 
 
 class CombinedPhSource(_HttpSource):
@@ -754,6 +792,7 @@ class StreamFixFactory:
 FAMILY_FACTORIES: Mapping[str, type] = {
     "combined_ph": CombinedPhFactory,
     "filmtheque": FilmthequeFactory,
+    "epg_pw": GmaPinoyBackupFactory,
     "clickthecity": ClickTheCityFamilyFactory,
     "ontvtonight": OnTVTonightFactory,
     "tvpassport": TVPassportFactory,
