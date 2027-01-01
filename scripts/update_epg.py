@@ -461,6 +461,29 @@ def refresh_tvpassport_kapatid(root, *, source, clock):
             except ValueError as exc:
                 raise RuntimeError(str(exc)) from exc
     normalized = sorted(deduped.items(), key=lambda row: row[0])
+    # TV Passport's Pacific broadcast day can begin at 03:00, not midnight.
+    # The previous dated page contains the early morning starts (and the
+    # shared first start on today's page). Fetch it only when needed, and
+    # require that shared boundary; never infer across a missing page.
+    now = clock().astimezone(timezone.utc)
+    first = normalized[0][0]
+    if (first.astimezone(timezone.utc) > now + timedelta(minutes=5)
+            and first.astimezone(LA).date() == today
+            and first.astimezone(LA).hour < 8):
+        yesterday = today - timedelta(days=1)
+        prior = parse_tvpassport_text(source.fetch_day_text(yesterday), yesterday,
+                                      generic_title="Kapatid TV5")
+        prefix = [(start, title) for start, title in prior
+                  if now - timedelta(hours=8) <= start.astimezone(timezone.utc)
+                  <= first.astimezone(timezone.utc)]
+        if (prefix and prefix[-1][0] == first and
+                any(start.astimezone(timezone.utc) <= now for start, _ in prefix[:-1])):
+            for start, title in prefix:
+                deduped[start] = (resolve_tvpassport_title(deduped[start], title, start,
+                                    generic_title="Kapatid TV5")
+                                  if start in deduped else title)
+            normalized = sorted(deduped.items(), key=lambda row: row[0])
+            print(f"Kapatid TV5: verified previous broadcast-day carryover from {yesterday}.")
     previous = [clone_element(row) for row in root.findall(f"programme[@channel='{channel_id}']")]
     try:
         # The same independent next-start boundaries, unbounded-tail quarantine
