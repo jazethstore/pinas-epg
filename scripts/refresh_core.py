@@ -597,6 +597,18 @@ class TVPassportSource(_HttpSource):
                     raise RuntimeError(
                         f"Unexpected TV Passport station heading for {self.config.channel_id}: {heading!r}"
                     )
+                # A past-date URL may redirect or display a different broadcast
+                # day. Verify the visible date before assigning any timestamps.
+                day_label = page.locator("#daySelector").inner_text(timeout=10000)
+                expected_day = f"{schedule_date:%A, %B} {schedule_date.day}"
+                import re
+                if not re.search(r"(?<![\w])" + re.escape(expected_day) +
+                                 r"(?:st|nd|rd|th)?(?![\w])", day_label, re.I):
+                    raise RuntimeError(
+                        f"TV Passport requested {schedule_date} but displayed {day_label!r}"
+                    )
+                if f"/{schedule_date.isoformat()}" not in page.url:
+                    raise RuntimeError(f"TV Passport redirected away from requested date {schedule_date}")
                 body = page.locator("body").inner_text(timeout=15000)
                 if "Your Time Zone" not in body or len(body) < 300:
                     raise RuntimeError("TV Passport returned an incomplete guide page")
