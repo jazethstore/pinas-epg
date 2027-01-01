@@ -25,7 +25,7 @@ def show(row):
 
 def main():
     now = datetime.now(timezone.utc)
-    horizon = now + timedelta(hours=3)
+    horizon = now + timedelta(hours=6)
     clock = lambda: now
     sources = build_source_registry(DEFAULT_REGISTRY, urllib_http_get, clock)
     published = ET.parse("pinas_epg001.xml").getroot()
