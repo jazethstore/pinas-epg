@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
+from time import sleep
 import json
 import xml.etree.ElementTree as ET
 
@@ -36,6 +37,7 @@ STALE_AFTER = timedelta(minutes=35)
 RECENT_RUN_WINDOW = timedelta(minutes=45)
 RECOVERY_COOLDOWN = timedelta(minutes=15)
 REFRESH_WORKFLOW = "daily-epg.yml"
+REFRESH_CRON_MINUTES = (4, 34)
 API = "https://api.github.com"
 
 
@@ -113,15 +115,15 @@ def required_programme_coverage_gaps(root, state, now, registry=DEFAULT_REGISTRY
 
 
 def next_refresh_is_imminent(local_now, grace_minutes=5):
-    minute_of_hour = local_now.minute
-    next_minute = 30 if minute_of_hour < 30 else 60
-    minutes = next_minute - minute_of_hour - local_now.second / 60
-    if next_minute == 60:
-        next_tick = local_now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
-    else:
-        next_tick = local_now.replace(minute=30, second=0, microsecond=0)
-    # Do not defer recovery to a cron tick that the production window will skip.
-    return is_active_refresh_window(next_tick) and 0 <= minutes <= grace_minutes
+    # Match the actual staggered production cron and respect its closing boundary.
+    hour = local_now.replace(minute=0, second=0, microsecond=0)
+    next_tick = next(
+        tick for tick in (
+            *(hour + timedelta(minutes=m) for m in REFRESH_CRON_MINUTES),
+            hour + timedelta(hours=1, minutes=REFRESH_CRON_MINUTES[0]),
+        ) if tick > local_now
+    )
+    return is_active_refresh_window(next_tick) and next_tick - local_now <= timedelta(minutes=grace_minutes)
 
 
 def find_active_recent_refresh(runs, now):
@@ -158,15 +160,25 @@ def find_recent_failed_dispatch(runs, now):
     return None
 
 
-def request_json(url, token):
+def request_json(url, token, pause=sleep):
     request = Request(url, headers={
         "Accept": "application/vnd.github+json",
         "Authorization": f"Bearer {token}",
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "pinas-epg-stale-refresh-recovery",
     })
-    with urlopen(request, timeout=20) as response:
-        return json.loads(response.read().decode("utf-8"))
+    # Retrying a read is safe; never blindly repeat an ambiguous dispatch POST.
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=20) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise
+        except (URLError, TimeoutError, OSError):
+            if attempt == 2:
+                raise
+        pause(3 * (attempt + 1))
 
 
 def load_freshness_state(path=FRESHNESS_PATH):
@@ -178,7 +190,7 @@ def load_freshness_state(path=FRESHNESS_PATH):
     return load(path)
 
 
-def recover(now=None):
+def recover(now=None, failed_refresh=False):
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     local_now = now.astimezone(LA)
     if not is_active_refresh_window(local_now):
@@ -203,7 +215,7 @@ def recover(now=None):
             coverage_reasons.append("required channels have missing/expired programme coverage: " + ", ".join(channel_gaps))
         coverage_error = " and ".join(coverage_reasons)
 
-    if not source_stale and not guide_coverage_stale:
+    if not source_stale and not guide_coverage_stale and not failed_refresh:
         return "not_needed", "Every required source is fresh and the published guide passes required channel horizon and mandatory three-hour ClickTheCity coverage checks."
 
     token = os.environ.get("GITHUB_TOKEN", "").strip()
@@ -213,7 +225,10 @@ def recover(now=None):
 
     try:
         runs_url = f"{API}/repos/{repository}/actions/workflows/{REFRESH_WORKFLOW}/runs?branch=main&per_page=10"
-        runs = request_json(runs_url, token).get("workflow_runs", [])
+        payload = request_json(runs_url, token)
+        if not isinstance(payload, dict) or not isinstance(payload.get("workflow_runs"), list) or any(not isinstance(run, dict) for run in payload["workflow_runs"]):
+            raise RuntimeError("GitHub returned an invalid workflow-run list")
+        runs = payload["workflow_runs"]
         latest = find_active_recent_refresh(runs, now)
         if latest is not None:
             return "deferred", (
@@ -228,7 +243,7 @@ def recover(now=None):
                 "before dispatching another. Source freshness remains unverified."
             )
 
-        if next_refresh_is_imminent(local_now):
+        if not (failed_refresh or guide_coverage_stale) and next_refresh_is_imminent(local_now):
             return "deferred", (
                 "The next normal 30-minute production trigger is due within five minutes; "
                 "avoiding a duplicate dispatch and waiting for that scheduled run."
@@ -251,6 +266,8 @@ def recover(now=None):
             if response.status not in (201, 204):
                 raise RuntimeError(f"GitHub dispatch returned HTTP {response.status}")
         reasons = []
+        if failed_refresh:
+            reasons.append("the preceding production workflow failed, even if the published source timestamps and coverage are fresh")
         if freshness_state_error:
             reasons.append(f"source freshness metadata is unavailable or corrupt ({freshness_state_error})")
         elif source_stale:
@@ -268,7 +285,7 @@ def recover(now=None):
 
 
 def main():
-    action, message = recover()
+    action, message = recover(failed_refresh=os.environ.get("FAILED_PRODUCTION_REFRESH", "").lower() == "true")
     print(f"RECOVERY_ACTION={action}")
     print(message)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

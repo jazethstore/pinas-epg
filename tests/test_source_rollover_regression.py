@@ -89,3 +89,88 @@ class SourceRolloverRegressionTests(TestCase):
                 with self.assertRaisesRegex(RuntimeError, "not the next 3 hours"):
                     refresh_streamingtvguides_channel(root,channel_id=channel,source=source,clock=lambda:now)
                 self.assertEqual(ET.tostring(root), before)
+
+
+class ExplicitOffsetAndMergeRegressionTests(TestCase):
+    def row(self, channel, start, stop, title):
+        row = ET.Element("programme", {"channel": channel, "start": start, "stop": stop})
+        ET.SubElement(row, "title").text = title
+        return row
+
+    def test_invalid_dates_and_offsets_are_quarantined_without_crashing(self):
+        from scripts.update_epg import parse_dt
+        for value in ("20270230010000 -0800", "20270101010000 +1260",
+                      "20270101010000 +1401", "20270101010000 +2500", None, 123):
+            with self.subTest(value=value):
+                self.assertIsNone(parse_dt(value))
+
+    def test_fall_back_both_one_am_hours_are_distinct_and_contiguous(self):
+        from scripts.update_epg import parse_dt, normalize_channel_rows, require_future_coverage
+        start = parse_dt("20271107010000 -0700")
+        repeated = parse_dt("20271107010000 -0800")
+        self.assertEqual(repeated - start, timedelta(hours=1))
+        first = self.row("pbo", "20271107010000 -0700", "20271107010000 -0800", "First 1 AM")
+        second = self.row("pbo", "20271107010000 -0800", "20271107030000 -0800", "Second 1 AM")
+        rows = normalize_channel_rows([second, first])
+        self.assertEqual([row.findtext("title") for row in rows], ["First 1 AM", "Second 1 AM"])
+        require_future_coverage(rows, start, hours=3)
+
+    def test_fall_back_reconciliation_keeps_cross_fold_programme(self):
+        from scripts.update_epg import reconcile_source_channel
+        first = datetime(2027, 11, 7, 1, 0, tzinfo=LA, fold=0)
+        second = datetime(2027, 11, 7, 1, 0, tzinfo=LA, fold=1)
+        root = ET.Element("tv")
+        count = reconcile_source_channel(root, "pbo", [(first, "Cross-fold programme", second)],
+                                         source_name="Verified test", clock=lambda: first)
+        self.assertEqual(count, 1)
+        row = root.find("programme")
+        self.assertEqual(row.get("start"), "20271107010000 -0700")
+        self.assertEqual(row.get("stop"), "20271107010000 -0800")
+
+    def test_production_coverage_matches_whole_second_xml_precision(self):
+        from scripts.update_epg import require_future_coverage
+        now = datetime(2027, 1, 1, 8, 0, 0, 987654, tzinfo=timezone.utc)
+        row = self.row("pbo", "20270101000000 -0800", "20270101030000 -0800", "Exact three hours")
+        require_future_coverage([row], now)
+
+    def test_gap_fill_rolls_back_partial_channel_mutation(self):
+        from unittest.mock import patch
+        from scripts import update_epg as updater
+        root = ET.Element("tv")
+        sibling = self.row("gtv", "20270101000000 -0800", "20270101010000 -0800", "Sibling")
+        root.append(sibling)
+        before = ET.tostring(root)
+        incoming = [
+            self.row("pbo", "20270101000000 -0800", "20270101010000 -0800", "First"),
+            self.row("pbo", "20270101010000 -0800", "20270101020000 -0800", "Second"),
+        ]
+        clone = updater.clone_element
+        with patch.object(updater, "clone_element", side_effect=[clone(incoming[0]), RuntimeError("mid-merge failure")]):
+            with self.assertRaisesRegex(RuntimeError, "mid-merge failure"):
+                updater.merge_missing_programmes(root, "pbo", incoming)
+        self.assertEqual(ET.tostring(root), before)
+        self.assertIs(root[0], sibling)
+
+    def test_wrong_channel_rows_cannot_mutate_other_channel(self):
+        from scripts import update_epg as updater
+        root = ET.Element("tv")
+        wrong = self.row("gtv", "20270101000000 -0800", "20270101010000 -0800", "Wrong channel")
+        with self.assertRaisesRegex(ValueError, "different channel"):
+            updater.merge_missing_programmes(root, "pbo", [wrong])
+        with self.assertRaisesRegex(ValueError, "different channel"):
+            updater.merge_verified_future_programmes(root, "pbo", [wrong], clock=lambda: datetime.now(timezone.utc))
+        self.assertEqual(len(root), 0)
+
+    def test_combined_feed_gap_marker_cannot_count_as_success(self):
+        from scripts.update_epg import refresh_allepgneedko_gma_channels
+        now = datetime(2027, 1, 1, 8, tzinfo=timezone.utc)
+        feed = ET.Element("tv")
+        feed.append(self.row("491164", "20270101000000 -0800", "20270101010000 -0800",
+                             "Schedule information not published by ClickTheCity"))
+        feed.append(self.row("491154", "20270101000000 -0800", "20270101010000 -0800", "Verified Life TV programme"))
+        source = Mock()
+        source.fetch_feed.return_value = feed
+        root = ET.Element("tv")
+        result = refresh_allepgneedko_gma_channels(root, source=source, clock=lambda: now)
+        self.assertNotIn("gma_news_tv_410428", result)
+        self.assertIn("gma_life_tv_410427", result)

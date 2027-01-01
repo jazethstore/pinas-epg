@@ -71,5 +71,23 @@ class SourceWatchdogFreshnessTests(unittest.TestCase):
         self.assertIn("NEVER VERIFIED [pbo]", report)
 
 
+    def test_report_is_saved_even_if_mandatory_validation_fails(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from scripts import source_watchdog
+        with TemporaryDirectory() as directory:
+            summary = Path(directory) / "summary.md"
+            with patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(summary)}), \
+                 patch.object(source_watchdog.ET, "parse") as parse, \
+                 patch("scripts.freshness_state.load_freshness_state", return_value=(fixture_state(timedelta(minutes=1)), None)), \
+                 patch.object(source_watchdog, "validate_structure"), \
+                 patch.object(source_watchdog, "validate_production_coverage", side_effect=RuntimeError("mandatory coverage failed")):
+                parse.return_value.getroot.return_value = fixture_xml()
+                with self.assertRaisesRegex(RuntimeError, "mandatory coverage failed"):
+                    source_watchdog.main()
+                self.assertIn("EPG CHANNEL COVERAGE AND SOURCE FRESHNESS WATCHDOG", summary.read_text())
+
+
 if __name__ == "__main__":
     unittest.main()

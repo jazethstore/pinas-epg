@@ -5,8 +5,8 @@ on:
     branches:
       - main
   schedule:
-    # Run on the half-hour and hour. GitHub may delay or drop scheduled events.
-    - cron: "0,30 * * * *"
+    # Stagger from heavily used hour/half-hour boundaries. The LA window still applies.
+    - cron: "4,34 * * * *"
   workflow_dispatch:
     inputs:
       recovery:
@@ -84,6 +84,7 @@ jobs:
           set -euo pipefail
           mkdir -p diagnostics
           echo "xml_changed=false" >> "$GITHUB_OUTPUT"
+          echo "source_freshness_changed=false" >> "$GITHUB_OUTPUT"
           echo "gma_pinoy_retained=false" >> "$GITHUB_OUTPUT"
           echo "source_revision=unavailable" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
@@ -149,7 +150,12 @@ jobs:
           # post-refresh coverage step remains as a second verification.
           python scripts/validate_production_coverage.py pinas_epg001.xml 2>&1 | tee diagnostics/prepublish-coverage.log
 
-          if ! git diff --quiet -- pinas_epg001.xml source_freshness.json; then
+          # Track the two independently; refreshing a ledger is not changing XML.
+          xml_changed=false
+          source_freshness_changed=false
+          if ! git diff --quiet -- pinas_epg001.xml; then xml_changed=true; fi
+          if ! git diff --quiet -- source_freshness.json; then source_freshness_changed=true; fi
+          if [ "$xml_changed" = true ] || [ "$source_freshness_changed" = true ]; then
             git add pinas_epg001.xml source_freshness.json
             git commit -m "EPG refresh and source freshness (every 30 minutes, UTC)"
 
@@ -178,7 +184,8 @@ jobs:
             }
 
             push_refresh_commit
-            echo "xml_changed=true" >> "$GITHUB_OUTPUT"
+            echo "xml_changed=$xml_changed" >> "$GITHUB_OUTPUT"
+            echo "source_freshness_changed=$source_freshness_changed" >> "$GITHUB_OUTPUT"
             echo "Published validated updates from successful channels."
           else
             echo "No XML or source-freshness changes on this run."
@@ -188,9 +195,12 @@ jobs:
             echo "One or more authoritative sources failed. Their last-known-good data was preserved; the next scheduled poll will retry them."
             exit 1
           fi
-          if grep -q '^GMA_PINOY_RETENTION_ACTIVE:' diagnostics/updater.log; then
+          # The committed freshness record is authoritative for optional warnings,
+          # including the dated EPG.pw path that replaced paused Filmtheque.
+          optional_status=$(python -c 'from scripts.freshness_state import load_freshness_state; state, _ = load_freshness_state("source_freshness.json"); print(state.get("channels", {}).get("gmapinoytv_asia", {}).get("last_refresh_status", ""))')
+          if [ "$optional_status" = optional_source_unavailable ] || grep -q '^GMA_PINOY_RETENTION_ACTIVE:' diagnostics/updater.log; then
             echo "gma_pinoy_retained=true" >> "$GITHUB_OUTPUT"
-            echo "::warning title=GMA Pinoy TV retained::No new Filmtheque listing and transient backup timeout; verified last-known-good coverage retained, not a fresh source fetch."
+            echo "::warning title=GMA Pinoy TV retained::Optional GMA Pinoy TV fetch did not succeed; existing guide rows retained, not a fresh source fetch."
           else
             echo "All required channel refreshes succeeded."
           fi
@@ -327,6 +337,7 @@ jobs:
           REFRESH_WINDOW_ACTIVE: ${{ steps.refresh_window.outputs.active }}
           REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
           REFRESH_XML_CHANGED: ${{ steps.refresh.outputs.xml_changed }}
+          SOURCE_FRESHNESS_CHANGED: ${{ steps.refresh.outputs.source_freshness_changed }}
           GMA_PINOY_RETAINED: ${{ steps.refresh.outputs.gma_pinoy_retained }}
           COVERAGE_OUTCOME: ${{ steps.coverage.outcome }}
           WORKER_OUTCOME: ${{ steps.worker.outcome }}
@@ -378,6 +389,8 @@ jobs:
               "refresh_window_active": active,
               "refresh_attempted": refresh_ran,
               "xml_changed": os.environ.get("REFRESH_XML_CHANGED", "").lower() == "true",
+              "source_freshness_changed": os.environ.get("SOURCE_FRESHNESS_CHANGED", "").lower() == "true",
+              "gma_pinoy_retained": os.environ.get("GMA_PINOY_RETAINED", "").lower() == "true",
               "steps": {
                   "refresh": refresh,
                   "coverage": coverage,
@@ -398,6 +411,8 @@ jobs:
               summary.write(f"- **Outcome:** `{outcome}`\n")
               summary.write(f"- Refresh attempted: `{refresh_ran}`\n")
               summary.write(f"- XML changed: `{report['xml_changed']}`\n")
+              summary.write(f"- Freshness ledger changed: `{report['source_freshness_changed']}`\n")
+              summary.write(f"- Optional GMA Pinoy TV retained: `{report['gma_pinoy_retained']}`\n")
               summary.write(f"- Refresh / coverage / Worker: `{refresh}` / `{coverage}` / `{worker}`\n")
               summary.write("- Overnight skips are recorded as skips, never as successful refreshes.\n")
           print(json.dumps(report, indent=2))

@@ -14,7 +14,7 @@ on:
   # Independent 15-minute checks catch missed, cancelled, or stalled refreshes.
   # Offset from :00/:15/:30/:45 to avoid synchronizing with common cron boundaries.
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "12,27,42,57 * * * *"
 
 permissions:
   contents: read
@@ -70,6 +70,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          FAILED_PRODUCTION_REFRESH: ${{ github.event_name == 'workflow_run' && (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out') }}
         run: python scripts/recover_stale_refresh.py
       - name: Explain intentionally paused monitoring
         if: steps.refresh_window.outputs.active == 'false' && !(github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch')
@@ -77,5 +78,5 @@ jobs:
           echo "## Monitoring paused outside the Los Angeles refresh window" >> "$GITHUB_STEP_SUMMARY"
           echo "No source freshness or coverage check was performed." >> "$GITHUB_STEP_SUMMARY"
       - name: Report future programme coverage for all configured channels
-        if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch') || steps.refresh_window.outputs.active == 'true')
+        if: always() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch') || steps.refresh_window.outputs.active == 'true')
         run: python scripts/source_watchdog.py
