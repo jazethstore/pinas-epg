@@ -1,0 +1,58 @@
+name: Live candidate proof (read only)
+on:
+  push:
+    branches: ['audit/live-candidate-20270101']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright && python -m playwright install chromium
+      - name: Load exact production XML and freshness
+        run: |
+          git fetch --no-tags origin main
+          git checkout FETCH_HEAD -- pinas_epg001.xml source_freshness.json
+          git rev-parse FETCH_HEAD
+          cp pinas_epg001.xml /tmp/before.xml
+      - name: Run candidate against real sources
+        env:
+          PYTHONUNBUFFERED: '1'
+          EPG_ENABLE_CLICKTHECITY_LEGACY_POST: '0'
+        run: |
+          python -m unittest discover -s tests -q > /tmp/candidate-tests.log 2>&1
+          grep -E '^Ran |^OK$' /tmp/candidate-tests.log
+          python scripts/update_epg.py > /tmp/candidate-updater.log 2>&1 || code=$?
+          grep -E 'structured API returned|UPDATER ERROR|SOURCE FRESHNESS UPDATED|refreshed [0-9]+ programmes|TV5 Saturday|RECONCILE \[' /tmp/candidate-updater.log || true
+          exit "${code:-0}"
+      - name: Prove all mandatory coverage gates
+        if: always()
+        run: |
+          python scripts/validate_epg.py pinas_epg001.xml > /tmp/candidate-validate.log 2>&1
+          tail -n 5 /tmp/candidate-validate.log
+          python scripts/validate_production_coverage.py pinas_epg001.xml
+      - name: Compare candidate XML to separately fetched authoritative sources
+        if: always()
+        env:
+          PYTHONUNBUFFERED: '1'
+          EPG_ENABLE_CLICKTHECITY_LEGACY_POST: '0'
+        run: python -m scripts.independent_source_audit
+      - name: Count retained programme tuples and verify freshness metadata
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, xml.etree.ElementTree as E
+          from scripts.deps import DEFAULT_REGISTRY
+          def rows(path):
+              return {(r.get('channel'), r.get('start'), r.get('stop'), r.findtext('title')) for r in E.parse(path).getroot().findall('programme')}
+          old, new = rows('/tmp/before.xml'), rows('pinas_epg001.xml')
+          print('OLD', len(old), 'NEW', len(new), 'OLD_TUPLES_RETAINED', len(old & new), 'OLD_TUPLES_NOT_RETAINED', len(old - new))
+          state=json.load(open('source_freshness.json'))
+          for ch, owner in DEFAULT_REGISTRY.items():
+              if owner.required: print('FRESHNESS', ch, state['channels'].get(ch))
+          PY
