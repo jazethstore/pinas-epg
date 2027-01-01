@@ -11,7 +11,7 @@ from scripts.deps import enabled_clickthecity_owners
 from scripts.update_epg import (
     LA, fmt_dt, parse_tvpassport_text, refresh_clickthecity_channel_with_coverage,
     refresh_streamingtvguides_channel, parse_clickthecity_json,
-    refresh_tvpassport_kapatid,
+    refresh_tvpassport_kapatid, parse_streamingtvguides_text,
 )
 
 
@@ -61,6 +61,62 @@ class SourceRolloverRegressionTests(TestCase):
         owner = enabled_clickthecity_owners()[0]
         with self.assertRaisesRegex(ValueError, "network_id mismatch"):
             parse_clickthecity_json(ctc_payload(owner, []), expected_netid="wrong", today=date(2027,1,1))
+
+    def test_ctc_stale_undated_year_is_not_advanced_to_next_year(self):
+        owner = enabled_clickthecity_owners()[0]
+        today = date(2026, 12, 31)
+        payload = ctc_payload(owner, [(today-timedelta(days=3),
+                                       [("8:00 AM", "Old show"), ("9:00 AM", "Old tail")])])
+        payload["data"]["sched"][0]["date"] = "December 28"
+        self.assertEqual(parse_clickthecity_json(payload, today=today), [])
+
+    def test_ctc_every_owner_sorts_repeated_and_reversed_date_groups(self):
+        today = date(2027, 1, 1)
+        prior = today-timedelta(days=1)
+        for owner in enabled_clickthecity_owners():
+            with self.subTest(owner=owner.channel_id):
+                payload = ctc_payload(owner, [
+                    (today, [("3:00 AM", "Third show"), ("5:00 AM", "Tail")]),
+                    (prior, [("11:00 PM", "Late show")]),
+                    (today, [("1:00 AM", "First show"), ("3:00 AM", "THIRD SHOW")])])
+                rows = parse_clickthecity_json(payload, today=today, expected_netid=owner.source_id)
+                self.assertEqual([title for _, _, title in rows], ["Late show", "First show", "Third show"])
+                self.assertTrue(all(a[1] == b[0] for a,b in zip(rows, rows[1:])))
+
+    def test_ctc_unknown_or_conflicting_title_still_bounds_previous_show(self):
+        owner = enabled_clickthecity_owners()[0]
+        today = date(2027, 1, 1)
+        for unknown in ([("9:00 AM", "")], [("9:00 AM", "One show"), ("9:00 AM", "Different show")]):
+            with self.subTest(unknown=unknown):
+                payload = ctc_payload(owner, [(today,
+                    [("8:00 AM", "Real show")] + unknown + [("10:00 AM", "Next show"), ("11:00 AM", "Tail")])])
+                rows = parse_clickthecity_json(payload, today=today)
+                self.assertEqual([title for _,_,title in rows], ["Real show", "Next show"])
+                self.assertEqual(rows[0][1].hour, 9)
+                self.assertEqual(rows[1][0].hour, 10)
+
+    def test_ctc_does_not_infer_stop_across_missing_calendar_day(self):
+        owner = enabled_clickthecity_owners()[0]
+        today = date(2027, 1, 1)
+        payload = ctc_payload(owner, [
+            (today, [("8:00 AM", "Morning show"), ("11:00 PM", "Unbounded tail")]),
+            (today+timedelta(days=2), [("1:00 AM", "Third day show"), ("3:00 AM", "Tail")])])
+        rows = parse_clickthecity_json(payload, today=today)
+        self.assertEqual([title for _,_,title in rows], ["Morning show", "Third day show"])
+
+    def test_tvpassport_missing_title_is_boundary_not_next_programme(self):
+        rows = parse_tvpassport_text("8:00 AM\n9:00 AM\nActual show\n10:00 AM\nNext show", date(2027,1,1))
+        self.assertEqual([title for _,title in rows], ["", "Actual show", "Next show"])
+
+    def test_stvg_missing_title_is_boundary_not_next_programme(self):
+        now = datetime(2027,1,1,8,tzinfo=timezone.utc)
+        text = ("Listings in UTC\nFri, Jan 1 7:00 AM Real show\n"
+                "Fri, Jan 1 8:00 AM\nFri, Jan 1 9:00 AM Actual show\n"
+                "Fri, Jan 1 10:00 AM Tail")
+        rows = parse_streamingtvguides_text(text, now=now)
+        self.assertEqual([title for _,_,title,_ in rows], ["Real show", "Actual show"])
+        self.assertEqual(rows[0][1].astimezone(timezone.utc).hour, 8)
+        self.assertEqual(rows[1][0].astimezone(timezone.utc).hour, 9)
 
     def test_kapatid_duplicate_same_start_does_not_move_schedule_to_tomorrow(self):
         rows = parse_tvpassport_text("11:00 PM\nLate show\n11:00 PM\nLate show\n1:00 AM\nEarly show\n3:00 AM\nNext show", date(2026,12,31))
