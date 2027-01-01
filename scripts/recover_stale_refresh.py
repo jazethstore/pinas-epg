@@ -190,7 +190,7 @@ def load_freshness_state(path=FRESHNESS_PATH):
     return load(path)
 
 
-def recover(now=None, failed_refresh=False):
+def recover(now=None, failed_refresh=False, await_target=None):
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     local_now = now.astimezone(LA)
     if not is_active_refresh_window(local_now):
@@ -231,6 +231,8 @@ def recover(now=None, failed_refresh=False):
         runs = payload["workflow_runs"]
         latest = find_active_recent_refresh(runs, now)
         if latest is not None:
+            if await_target is not None:
+                await_target.update(run_id=latest.get("id"), after=latest["created_at"])
             return "deferred", (
                 "A production refresh is still active within the last 45 minutes "
                 f"(run {latest.get('run_number')}, status={latest.get('status')}); "
@@ -244,6 +246,8 @@ def recover(now=None, failed_refresh=False):
             )
 
         if not (failed_refresh or guide_coverage_stale) and next_refresh_is_imminent(local_now):
+            if await_target is not None:
+                await_target.update(after=now.replace(microsecond=0).isoformat())
             return "deferred", (
                 "The next normal 30-minute production trigger is due within five minutes; "
                 "avoiding a duplicate dispatch and waiting for that scheduled run."
@@ -265,6 +269,8 @@ def recover(now=None, failed_refresh=False):
         with urlopen(request, timeout=20) as response:
             if response.status not in (201, 204):
                 raise RuntimeError(f"GitHub dispatch returned HTTP {response.status}")
+        if await_target is not None:
+            await_target.update(after=now.replace(microsecond=0).isoformat(), event="workflow_dispatch")
         reasons = []
         if failed_refresh:
             reasons.append("the preceding production workflow failed, even if the published source timestamps and coverage are fresh")
@@ -285,7 +291,8 @@ def recover(now=None, failed_refresh=False):
 
 
 def main():
-    action, message = recover(failed_refresh=os.environ.get("FAILED_PRODUCTION_REFRESH", "").lower() == "true")
+    target = {}
+    action, message = recover(failed_refresh=os.environ.get("FAILED_PRODUCTION_REFRESH", "").lower() == "true", await_target=target)
     print(f"RECOVERY_ACTION={action}")
     print(message)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -298,6 +305,7 @@ def main():
     if output:
         with open(output, "a", encoding="utf-8") as stream:
             stream.write(f"action={action}\n")
+            stream.write(f"target={json.dumps(target, separators=(',', ':'))}\n")
     if action == "error":
         raise SystemExit(1)
 
