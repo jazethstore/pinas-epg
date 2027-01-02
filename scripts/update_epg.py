@@ -2866,9 +2866,9 @@ def main():
     # Persist per-channel successful source fetches; XML horizon alone is not freshness.
     freshness_path = "source_freshness.json"
     try:
-        from freshness_state import load_freshness_state
+        from freshness_state import load_freshness_state, parse_aware_timestamp
     except ImportError:
-        from scripts.freshness_state import load_freshness_state
+        from scripts.freshness_state import load_freshness_state, parse_aware_timestamp
     freshness_state, freshness_warning = load_freshness_state(freshness_path)
     if freshness_warning:
         print(
@@ -2944,17 +2944,7 @@ def main():
             continue
         owner = DEFAULT_REGISTRY[channel_id]
         record = freshness_state["channels"].get(channel_id, {})
-        fetched_value = record.get("last_successful_fetch_utc")
-        fetched_at = None
-        if isinstance(fetched_value, str):
-            try:
-                fetched_at = datetime.fromisoformat(fetched_value.replace("Z", "+00:00"))
-                if fetched_at.tzinfo is not None:
-                    fetched_at = fetched_at.astimezone(timezone.utc)
-                else:
-                    fetched_at = None
-            except ValueError:
-                fetched_at = None
+        fetched_at = parse_aware_timestamp(record.get("last_successful_fetch_utc"))
         age_hours = (
             (now_utc - fetched_at).total_seconds() / 3600
             if fetched_at is not None else None
