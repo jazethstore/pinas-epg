@@ -14,8 +14,10 @@ except ImportError:
     from scripts.update_epg import is_explicit_gap_marker, require_future_coverage, parse_dt
 try:
     from source_schedule_policy import has_recent_verified_gma_gtv_off_air
+    from freshness_state import parse_aware_timestamp
 except ImportError:
     from scripts.source_schedule_policy import has_recent_verified_gma_gtv_off_air
+    from scripts.freshness_state import parse_aware_timestamp
 
 XML_PATH = Path(__file__).resolve().parents[1] / "pinas_epg001.xml"
 # Eight active ClickTheCity owners. Other source families retain their own
@@ -65,22 +67,8 @@ def validate(root, now=None, freshness_state=None):
         # attempt may use LKG, and only while its last successful fetch is <3h old
         # and the retained XML still has at least some future programme data.
         owner = DEFAULT_REGISTRY[channel_id]
-        fetched = record.get("last_successful_fetch_utc") if isinstance(record, dict) else None
-        failed_at = record.get("last_refresh_failure_utc") if isinstance(record, dict) else None
-        fetched_dt = failed_dt = None
-        try:
-            fetched_dt = datetime.fromisoformat(fetched.replace("Z", "+00:00")) if isinstance(fetched, str) else None
-            failed_dt = datetime.fromisoformat(failed_at.replace("Z", "+00:00")) if isinstance(failed_at, str) else None
-            if fetched_dt is not None and fetched_dt.tzinfo is None:
-                fetched_dt = None
-            if failed_dt is not None and failed_dt.tzinfo is None:
-                failed_dt = None
-        except ValueError:
-            fetched_dt = failed_dt = None
-        if fetched_dt is not None:
-            fetched_dt = fetched_dt.astimezone(timezone.utc)
-        if failed_dt is not None:
-            failed_dt = failed_dt.astimezone(timezone.utc)
+        fetched_dt = parse_aware_timestamp(record.get("last_successful_fetch_utc"))
+        failed_dt = parse_aware_timestamp(record.get("last_refresh_failure_utc"))
         now_utc = now.astimezone(timezone.utc)
         fetch_age = (now_utc - fetched_dt).total_seconds() / 3600 if fetched_dt else None
         failure_age = (now_utc - failed_dt).total_seconds() / 3600 if failed_dt else None
