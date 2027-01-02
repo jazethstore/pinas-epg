@@ -38,13 +38,15 @@ class CombinedFutureSplitTests(unittest.TestCase):
                    (u.fmt_dt(START+timedelta(minutes=minutes)),u.fmt_dt(START+timedelta(minutes=75)),"Next show")})
 
     def test_sparse_partial_different_title_and_elapsed_evidence_preserve_old(self):
-        for mode in ('sparse','partial','different_title','elapsed'):
+        for mode in ('sparse','partial','different_title','unicode_collision','elapsed'):
             with self.subTest(mode=mode):
                 ch,src='gma_news_tv_410428','491164'
                 root,old,before,after,feed=self.fixture(ch,src)
                 if mode=='sparse': feed[1].set('start',u.fmt_dt(START+timedelta(minutes=46)))
                 if mode=='partial': feed[1].set('stop',u.fmt_dt(START+timedelta(minutes=74)))
                 if mode=='different_title':feed[0].find('title').text='Unrelated'
+                if mode=='unicode_collision':
+                    old.find('title').text='É';feed[0].find('title').text='À'
                 now=START+timedelta(minutes=1) if mode=='elapsed' else NOW
                 u.refresh_allepgneedko_gma_channels(root,source=SimpleNamespace(fetch_feed=lambda:feed),clock=lambda:now)
                 self.assertIn(old,list(root))
