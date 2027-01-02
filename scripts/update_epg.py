@@ -2354,7 +2354,9 @@ def reconcile_combined_future_splits(root, channel_id, rows, now):
         if not start or not stop or start < now or stop <= start or is_explicit_gap_marker(old):
             continue
         first = incoming_by_start.get(start)
-        if first is None or norm(first.findtext("title")) != norm(old.findtext("title")):
+        old_title = " ".join((old.findtext("title") or "").split()).casefold()
+        first_title = " ".join((first.findtext("title") or "").split()).casefold() if first is not None else ""
+        if not old_title or first_title != old_title:
             continue
         cursor, replacements = start, []
         while cursor < stop:
