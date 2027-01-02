@@ -228,7 +228,33 @@ def parse_streamingtvguides_text(text, *, now):
             ).time()
         except ValueError:
             continue
-        start_source = datetime.combine(schedule_day, clock_time, source_zone)
+        # Resolve wall clocks to real instants before sorting. On spring-forward
+        # days a skipped wall clock cannot define a programme or boundary. On
+        # fall-back days an observed backward clock during the repeated hour
+        # identifies the second occurrence; retain separate UTC instants.
+        naive = datetime.combine(schedule_day, clock_time)
+        candidates = sorted({
+            local.astimezone(timezone.utc)
+            for fold in (0, 1)
+            for local in (naive.replace(tzinfo=source_zone, fold=fold),)
+            if local.astimezone(timezone.utc).astimezone(source_zone).replace(tzinfo=None) == naive
+        })
+        if not candidates:
+            continue
+        start_source = candidates[0]
+        if len(candidates) == 2 and starts:
+            previous = starts[-1][0]
+            previous_wall = previous.astimezone(source_zone).replace(tzinfo=None)
+            if previous_wall.date() == naive.date():
+                if previous_wall == naive:
+                    # Identical consecutive cards continue to use the same
+                    # instant; conflicting titles still fail closed below.
+                    if previous in candidates:
+                        start_source = previous
+                elif previous_wall > naive and candidates[0] < previous < candidates[1]:
+                    start_source = candidates[1]
+                elif previous_wall < naive and candidates[0] < previous < candidates[1]:
+                    start_source = candidates[1]
         starts.append((start_source, title, is_now))
 
     unique = {}
