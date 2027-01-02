@@ -2339,8 +2339,57 @@ def refresh_freeepg_channels(root, target_map, *, http_get, clock):
     return counts
 
 
+def reconcile_combined_future_splits(root, channel_id, rows, now):
+    """Correct a future overlong row only if the authoritative feed fully tiles it.
+
+    A matching first title/start plus contiguous, bounded successor listings
+    can prove that an older extended programme hid a later real programme.
+    Never truncate on a sparse source, replace elapsed rows, or erase data
+    beyond the complete source window.
+    """
+    incoming_by_start = {parse_dt(row.get("start")): row for row in rows}
+    corrected = 0
+    for old in list(root.findall(f"programme[@channel='{channel_id}']")):
+        start, stop = parse_dt(old.get("start")), parse_dt(old.get("stop"))
+        if not start or not stop or start < now or stop <= start or is_explicit_gap_marker(old):
+            continue
+        first = incoming_by_start.get(start)
+        old_title = " ".join((old.findtext("title") or "").split()).casefold()
+        first_title = " ".join((first.findtext("title") or "").split()).casefold() if first is not None else ""
+        if not old_title or first_title != old_title:
+            continue
+        cursor, replacements = start, []
+        while cursor < stop:
+            row = incoming_by_start.get(cursor)
+            if row is None:
+                break
+            end = parse_dt(row.get("stop"))
+            if not end or end <= cursor or end > stop:
+                break
+            replacements.append(row)
+            cursor = end
+        if cursor != stop or len(replacements) < 2:
+            continue
+        # A complete bounded split is only safe if the old row is the sole
+        # real programme intersecting that interval.
+        other_overlap = False
+        for other in root.findall(f"programme[@channel='{channel_id}']"):
+            if other is old or is_explicit_gap_marker(other):
+                continue
+            left, right = parse_dt(other.get("start")), parse_dt(other.get("stop"))
+            if left and right and left < stop and right > start:
+                other_overlap = True
+                break
+        if other_overlap:
+            continue
+        root.remove(old)
+        root.extend(clone_element(row) for row in replacements)
+        corrected += 1
+    return corrected
+
+
 def refresh_allepgneedko_gma_channels(root, *, source, clock):
-    """Gap-fill only channels whose configured owner is the combined PH EPG feed."""
+    """Gap-fill combined PH owners; reconcile fully evidenced future splits."""
     feed = source.fetch_feed()
     source_map = {
         owner.source_id: owner.channel_id
@@ -2389,10 +2438,18 @@ def refresh_allepgneedko_gma_channels(root, *, source, clock):
             # Gap-only policy means merge every individually bounded verified
             # programme into empty XML intervals; a source-side gap must not
             # roll back otherwise valid rows or mark the channel refresh failed.
-            added, skipped, markers_replaced = merge_missing_programmes(
-                root, target_id, rows
-            )
-            counts[target_id] = added
+            original_children = list(root)
+            try:
+                corrected = reconcile_combined_future_splits(root, target_id, rows, now_local)
+                added, skipped, markers_replaced = merge_missing_programmes(
+                    root, target_id, rows
+                )
+            except Exception:
+                root[:] = original_children
+                raise
+            counts[target_id] = added + corrected
+            if corrected:
+                print(f"{target_id}: corrected {corrected} fully evidenced future programme split(s).")
             print(
                 f"{target_id}: combined source gap-filled {added} programmes; "
                 f"skipped {skipped} overlapping/invalid rows and replaced "
